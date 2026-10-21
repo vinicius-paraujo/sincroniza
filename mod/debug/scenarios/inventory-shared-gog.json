@@ -1,0 +1,114 @@
+{
+  "name": "inventory-shared-gog",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "hostServer",
+      "args": {
+        "username": "Gog",
+        "slot": "4"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "steam-in"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "setPlayerBool",
+      "args": {
+        "field": "hasDoubleJump",
+        "value": "false"
+      }
+    },
+    {
+      "action": "setPlayerBool",
+      "args": {
+        "field": "gotCharm_17",
+        "value": "false"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "reset"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "steam-recorded"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "grant",
+      "args": {
+        "item": "mask"
+      }
+    },
+    {
+      "action": "grant",
+      "args": {
+        "item": "vessel"
+      }
+    },
+    {
+      "action": "setPlayerBool",
+      "args": {
+        "field": "hasDoubleJump",
+        "value": "true"
+      }
+    },
+    {
+      "action": "setPlayerBool",
+      "args": {
+        "field": "gotCharm_17",
+        "value": "true"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "granted"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "5"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "hud-host"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "steam-checked"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      }
+    }
+  ]
+}

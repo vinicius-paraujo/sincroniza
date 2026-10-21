@@ -97,4 +97,8 @@ The extra boss cases check room return and end-signal interoperability. Their re
 | `placeInCameraLock` | | Holds the survivor inside the nearest active camera lock for a repeatable camera check. |
 | `disconnect` | | Disconnects the local client through HKMP's public API. |
 | `watchedPlayer` | `username`, optional `switch`: `left` or `right` | Optionally switches with the call the left and right buttons make, then checks the watched player's name and that the indicator and the dream border are fully shown. |
+| `grant` | `item`: `mask` or `vessel` | Gives a mask or a soul vessel through the game's own calls and HUD events. |
+| `recordPlayerData` | `fields` | Remembers whole-number save fields for a later `expectPlayerDataDelta`. |
+| `expectPlayerDataDelta` | `field`, `delta` | Waits until a recorded field has changed by the given amount, for values that arrive from another player. |
+| `expectPlayerBool` | `field`, `value` | Waits until a boolean save field has the given value. |
 | `listAudioClips` | `contains` | Lists the loaded audio clips whose names contain the text, to find a game sound to reuse. |

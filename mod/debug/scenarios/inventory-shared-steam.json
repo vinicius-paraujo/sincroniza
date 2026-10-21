@@ -1,0 +1,128 @@
+{
+  "name": "inventory-shared-steam",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "address": "127.0.0.1",
+        "username": "Steam"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "steam-in"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "reset"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectPlayerBool",
+      "args": {
+        "field": "hasDoubleJump",
+        "value": "false"
+      }
+    },
+    {
+      "action": "expectPlayerBool",
+      "args": {
+        "field": "gotCharm_17",
+        "value": "false"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "hud-before"
+      }
+    },
+    {
+      "action": "recordPlayerData",
+      "args": {
+        "fields": "maxHealthBase, maxHealth, health, MPReserveMax"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "steam-recorded"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "granted"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectPlayerBool",
+      "args": {
+        "field": "hasDoubleJump",
+        "value": "true"
+      }
+    },
+    {
+      "action": "expectPlayerBool",
+      "args": {
+        "field": "gotCharm_17",
+        "value": "true"
+      }
+    },
+    {
+      "action": "expectPlayerDataDelta",
+      "args": {
+        "field": "maxHealthBase",
+        "delta": "1"
+      }
+    },
+    {
+      "action": "expectPlayerDataDelta",
+      "args": {
+        "field": "maxHealth",
+        "delta": "1"
+      }
+    },
+    {
+      "action": "expectPlayerDataDelta",
+      "args": {
+        "field": "MPReserveMax",
+        "delta": "33"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "5"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "hud"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "steam-checked"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      }
+    }
+  ]
+}

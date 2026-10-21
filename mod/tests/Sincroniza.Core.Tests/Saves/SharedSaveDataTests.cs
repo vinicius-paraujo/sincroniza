@@ -1,0 +1,66 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using Newtonsoft.Json.Linq;
+using Xunit;
+
+namespace Sincroniza.Core.Tests.Saves {
+    // Reads the save description embedded in the HKMP build the installer ships, which decides what players share.
+    public class SharedSaveDataTests {
+        private const string Resource = "Hkmp.Resource.save-data.json";
+
+        private static readonly Lazy<JObject> PlayerData = new Lazy<JObject>(Load);
+
+        private static readonly string[] SharedFields = {
+            "hasDash", "hasWalljump", "hasSuperDash", "hasShadowDash", "hasAcidArmour", "hasDoubleJump",
+            "hasDreamNail", "hasDreamGate", "dreamNailUpgraded", "hasCyclone", "hasDashSlash", "hasUpwardSlash",
+            "hasLantern", "hasTramPass", "hasCityKey", "hasSlykey", "hasWhiteKey", "hasLoveKey", "hasKingsBrand",
+            "gotCharm_1", "gotCharm_40", "brokenCharm_23", "fragileHealth_unbreakable", "hasJournal", "hasMap",
+            "slyVesselFrag3", "slyNotch1", "maxHealthBase", "heartPieces", "MPReserveMax", "vesselFragments",
+            "charmSlots", "nailDamage", "nailSmithUpgrades", "fireballLevel", "quakeLevel", "screamLevel",
+            "grimmChildLevel", "simpleKeys", "rancidEggs", "ore", "trinket1", "trinket4",
+        };
+
+        private static readonly string[] IndividualFields = {
+            "health", "maxHealth", "healthBlue", "MPCharge", "MPReserve", "equippedCharms", "equippedCharm_1",
+            "respawnScene", "respawnMarkerName", "shadeScene", "geoPool",
+        };
+
+        public static IEnumerable<object[]> Shared() => SharedFields.Select(field => new object[] { field });
+
+        public static IEnumerable<object[]> Individual() => IndividualFields.Select(field => new object[] { field });
+
+        [Theory]
+        [MemberData(nameof(Shared))]
+        public void Inventory_is_shared(string field) {
+            Assert.True(PlayerData.Value.TryGetValue(field, out var entry), $"{field} is not synchronised");
+            Assert.Equal("Server", (string) entry["SyncType"]);
+        }
+
+        // Absent from the description means not synchronised at all, which also keeps the value individual.
+        [Theory]
+        [MemberData(nameof(Individual))]
+        public void The_body_of_each_player_stays_individual(string field) {
+            if (PlayerData.Value.TryGetValue(field, out var entry)) {
+                Assert.Equal("Player", (string) entry["SyncType"]);
+            }
+        }
+
+        private static JObject Load() {
+            var assembly = Assembly.ReflectionOnlyLoadFrom(Payload());
+            using (var stream = assembly.GetManifestResourceStream(Resource))
+            using (var reader = new StreamReader(stream)) {
+                return (JObject) JObject.Parse(reader.ReadToEnd())["playerData"];
+            }
+        }
+
+        private static string Payload() {
+            var folder = new DirectoryInfo(AppDomain.CurrentDomain.BaseDirectory);
+            while (folder != null && !Directory.Exists(Path.Combine(folder.FullName, "installer"))) folder = folder.Parent;
+            if (folder == null) throw new InvalidOperationException("The installer folder with the HKMP payload was not found.");
+            return Path.Combine(folder.FullName, "installer", "src", "Sincroniza.Installer.Core", "Payload", "HKMP.dll");
+        }
+    }
+}

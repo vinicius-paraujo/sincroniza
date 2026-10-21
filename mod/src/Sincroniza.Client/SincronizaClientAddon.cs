@@ -48,6 +48,7 @@ namespace Sincroniza.Client {
             CombatPlayers = CombatPlayers.Attach(clientApi, sender, receiver);
 
             new SaveBackupService(log).Register();
+            SharedInventoryRefresh.Attach(log);
 
             new BossDamage(Bosses, () => PlayerCount.Count, log).Register();
             new BossTargeting(Bosses, new TargetPlayers(clientApi.ClientManager, CombatPlayers), clientApi.NetClient, log).Register();
