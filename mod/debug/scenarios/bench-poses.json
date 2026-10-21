@@ -1,0 +1,128 @@
+{
+  "name": "bench-poses",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "loadSave",
+      "args": {
+        "slot": "4"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "3"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "sit-center"
+      }
+    },
+    {
+      "action": "poseAtBench",
+      "args": {
+        "clip": "Idle",
+        "offset": "2.2",
+        "faceRight": "false"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.6"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "idle-right-of-bench"
+      }
+    },
+    {
+      "action": "poseAtBench",
+      "args": {
+        "clip": "Walk",
+        "offset": "1.6",
+        "faceRight": "false"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.6"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "walk-left"
+      }
+    },
+    {
+      "action": "poseAtBench",
+      "args": {
+        "clip": "Sit",
+        "offset": "1.0",
+        "faceRight": "false"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.6"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "sit-right-seat"
+      }
+    },
+    {
+      "action": "poseAtBench",
+      "args": {
+        "clip": "Sit Idle",
+        "offset": "1.0",
+        "faceRight": "true"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.6"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "sit-idle-right-seat"
+      }
+    },
+    {
+      "action": "poseAtBench",
+      "args": {
+        "clip": "Idle",
+        "offset": "0",
+        "faceRight": "true"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.6"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "idle-center"
+      }
+    }
+  ]
+}

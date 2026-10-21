@@ -1,0 +1,63 @@
+{
+  "name": "bench-rest-gog",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "hostServer",
+      "args": {
+        "username": "Gog",
+        "slot": "4"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "steam-marked"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "setSceneState",
+      "args": {
+        "scene": "Crossroads_01",
+        "id": "Zombie Runner",
+        "value": "true"
+      }
+    },
+    {
+      "action": "rest"
+    },
+    {
+      "action": "expectSceneState",
+      "args": {
+        "scene": "Crossroads_01",
+        "id": "Zombie Runner",
+        "value": "false"
+      },
+      "timeoutSeconds": 10
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "rested"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "steam-checked"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      }
+    }
+  ]
+}

@@ -36,6 +36,8 @@ namespace Sincroniza.Server {
             barrier.FightStarted += fights.Start;
             combat.StateChanged += fights.Report;
 
+            new BenchRestService(serverApi.ServerManager, sender, log).Register(receiver);
+
             var hello = new HelloReceiver(log);
             hello.ClientReady += playerCount.SendTo;
             hello.ClientReady += combat.SendTo;

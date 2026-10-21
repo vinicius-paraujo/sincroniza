@@ -1,0 +1,161 @@
+{
+  "name": "seats-gog",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "hostServer",
+      "args": {
+        "username": "Gog",
+        "slot": "4"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "third-ready"
+      },
+      "timeoutSeconds": 300
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "steam-arrive"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.4"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "arrive"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "gog-arrive"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "steam-walk-1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.4"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "walk-1"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "gog-walk-1"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "steam-walk-2"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.4"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "walk-2"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "gog-walk-2"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "steam-sit"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.4"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "sit"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "gog-sit"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "steam-seated"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.4"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "seated"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "gog-seated"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      }
+    }
+  ]
+}

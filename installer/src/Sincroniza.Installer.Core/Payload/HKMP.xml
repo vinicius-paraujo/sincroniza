@@ -2281,6 +2281,13 @@
             <param name="id">The ID of the player.</param>
             <param name="reason">The reason for the disconnect.</param>
         </member>
+        <member name="M:Hkmp.Api.Server.IServerManager.ResetSemiPersistentItems">
+            <summary>
+            Forget the stored state of every semi-persistent room object, such as most enemies, as resting at a bench
+            does in a single-player game. Players that enter those rooms afterwards find the objects in their initial
+            state, unless a player changes them again.
+            </summary>
+        </member>
         <member name="M:Hkmp.Api.Server.IServerManager.ApplyServerSettings(Hkmp.Game.Settings.ServerSettings)">
             <summary>
             Apply the given <see cref="P:Hkmp.Api.Server.IServerManager.ServerSettings"/> to the game. Will copy all property values to the used
@@ -6396,6 +6403,11 @@
             Whether to ignore the check for scene host when sending/processing a save data for this value.
             </summary>
         </member>
+        <member name="P:Hkmp.Game.Client.Save.SaveDataMapping.VarProperties.SemiPersistent">
+            <summary>
+            Whether this is a room object that returns to its initial state when a player rests at a bench.
+            </summary>
+        </member>
         <member name="P:Hkmp.Game.Client.Save.SaveDataMapping.VarProperties.VarType">
             <summary>
             The type of the variable that holds this value.
@@ -8143,6 +8155,9 @@
             <inheritdoc />
         </member>
         <member name="M:Hkmp.Game.Server.ServerManager.BroadcastMessage(System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:Hkmp.Game.Server.ServerManager.ResetSemiPersistentItems">
             <inheritdoc />
         </member>
         <member name="M:Hkmp.Game.Server.ServerManager.DisconnectPlayer(System.UInt16,Hkmp.Networking.Packet.Data.DisconnectReason)">

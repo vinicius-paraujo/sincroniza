@@ -11,7 +11,8 @@ namespace Sincroniza.Core.Tests.Saves {
     public class SharedSaveDataTests {
         private const string Resource = "Hkmp.Resource.save-data.json";
 
-        private static readonly Lazy<JObject> PlayerData = new Lazy<JObject>(Load);
+        private static readonly Lazy<JObject> Root = new Lazy<JObject>(Load);
+        private static readonly Lazy<JObject> PlayerData = new Lazy<JObject>(() => (JObject) Root.Value["playerData"]);
 
         private static readonly string[] SharedFields = {
             "hasDash", "hasWalljump", "hasSuperDash", "hasShadowDash", "hasAcidArmour", "hasDoubleJump",
@@ -52,11 +53,23 @@ namespace Sincroniza.Core.Tests.Saves {
             }
         }
 
+        // A rest brings these enemies back; the server forgets their state only when they are marked.
+        [Theory]
+        [InlineData("Crossroads_01", "Zombie Runner", true)]
+        [InlineData("Crossroads_01", "Bursting Zombie", true)]
+        [InlineData("Crossroads_01", "Secret Mask", false)]
+        [InlineData("Town", "Mines Lever", false)]
+        public void Semi_persistent_room_objects_are_marked(string scene, string id, bool semiPersistent) {
+            var entry = ((JArray) Root.Value["persistentBoolItems"])
+                .Single(item => (string) item["Key"]["sceneName"] == scene && (string) item["Key"]["id"] == id);
+            Assert.Equal(semiPersistent, (bool?) entry["Value"]["SemiPersistent"] ?? false);
+        }
+
         private static JObject Load() {
             var assembly = Assembly.ReflectionOnlyLoadFrom(Payload());
             using (var stream = assembly.GetManifestResourceStream(Resource))
             using (var reader = new StreamReader(stream)) {
-                return (JObject) JObject.Parse(reader.ReadToEnd())["playerData"];
+                return JObject.Parse(reader.ReadToEnd());
             }
         }
 

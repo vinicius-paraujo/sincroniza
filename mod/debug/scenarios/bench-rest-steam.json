@@ -1,0 +1,73 @@
+{
+  "name": "bench-rest-steam",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "address": "127.0.0.1",
+        "username": "Steam"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "6"
+      }
+    },
+    {
+      "action": "setSceneState",
+      "args": {
+        "scene": "Crossroads_01",
+        "id": "Zombie Runner",
+        "value": "true"
+      }
+    },
+    {
+      "action": "expectSceneState",
+      "args": {
+        "scene": "Crossroads_01",
+        "id": "Zombie Runner",
+        "value": "true"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "steam-marked"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "rested"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectSceneState",
+      "args": {
+        "scene": "Crossroads_01",
+        "id": "Zombie Runner",
+        "value": "false"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "steam-checked"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      }
+    }
+  ]
+}

@@ -12,5 +12,6 @@ namespace Sincroniza.Protocol {
         CombatState = 5,
         FightState = 6,
         FightEnd = 7,
+        BenchRest = 8,
     }
 }

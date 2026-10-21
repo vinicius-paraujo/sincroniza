@@ -80,3 +80,58 @@ namespace Sincroniza.Debug.Steps {
         }
     }
 }
+
+namespace Sincroniza.Debug.Steps {
+    // Writes a room object's state straight into the game's scene memory, as if the object had changed there.
+    public sealed class SetSceneStateStep : IStep {
+        private readonly string _scene;
+        private readonly string _id;
+        private readonly bool _value;
+
+        public SetSceneStateStep(string scene, string id, bool value) {
+            _scene = scene;
+            _id = id;
+            _value = value;
+        }
+
+        public string Description => $"set {_scene} / {_id} to {_value} in scene memory";
+
+        public void Start() => SceneData.instance.SaveMyState(new PersistentBoolData {
+            sceneName = _scene, id = _id, activated = _value, semiPersistent = true,
+        });
+
+        public StepResult Poll() => StepResult.Succeeded();
+    }
+
+    // Waits until a room object's state in scene memory is the expected one; a missing entry counts as false.
+    public sealed class ExpectSceneStateStep : IStep {
+        private readonly string _scene;
+        private readonly string _id;
+        private readonly bool _value;
+
+        public ExpectSceneStateStep(string scene, string id, bool value) {
+            _scene = scene;
+            _id = id;
+            _value = value;
+        }
+
+        public string Description => $"expect {_scene} / {_id} to be {_value} in scene memory";
+
+        public void Start() { }
+
+        public StepResult Poll() {
+            var data = SceneData.instance.FindMyState(new PersistentBoolData { sceneName = _scene, id = _id });
+            var value = data != null && data.activated;
+            return value == _value ? StepResult.Succeeded() : StepResult.Waiting($"state {value}");
+        }
+    }
+
+    // Rests the way a bench does: the game's own reset of semi-persistent room objects.
+    public sealed class RestStep : IStep {
+        public string Description => "rest at a bench";
+
+        public void Start() => GameManager.instance.ResetSemiPersistentItems();
+
+        public StepResult Poll() => StepResult.Succeeded();
+    }
+}

@@ -24,6 +24,8 @@ namespace Sincroniza.Protocol {
                     return new FightStatePacket();
                 case PacketId.FightEnd:
                     return new FightEndPacket();
+                case PacketId.BenchRest:
+                    return new BenchRestPacket();
                 default:
                     throw new ArgumentOutOfRangeException(nameof(id), id, "Unknown packet identifier.");
             }

@@ -103,4 +103,6 @@ The extra boss cases check room return and end-signal interoperability. Their re
 | `expectPlayerBool` | `field`, `value` | Waits until a boolean save field has the given value. |
 | `addMapMarker`, `expectMapMarker` | | Places a red marker at a fixed point of the map, or waits until that marker arrives from another player. |
 | `setRoomObject`, `expectRoomObject` | `object`, `value` | Changes, or waits for, the `Activated` variable of a room object in the current scene, such as a lever or a breakable wall. HKMP watches this variable. |
+| `setSceneState`, `expectSceneState` | `scene`, `id`, `value` | Writes, or waits for, a room object's state in the game's scene memory, for rooms nobody is in. A missing entry counts as `false`. |
+| `rest` | | Rests the way a bench does, through the game's reset of semi-persistent room objects. |
 | `listAudioClips` | `contains` | Lists the loaded audio clips whose names contain the text, to find a game sound to reuse. |
