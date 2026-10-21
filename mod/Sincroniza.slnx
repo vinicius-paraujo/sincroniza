@@ -15,5 +15,6 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Sincroniza.Core.Tests/Sincroniza.Core.Tests.csproj" />
+    <Project Path="tests/Sincroniza.GameFiles.Tests/Sincroniza.GameFiles.Tests.csproj" />
   </Folder>
 </Solution>

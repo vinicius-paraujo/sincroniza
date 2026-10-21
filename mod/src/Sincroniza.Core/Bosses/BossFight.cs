@@ -23,7 +23,16 @@ namespace Sincroniza.Core.Bosses {
         /// <summary>The objects whose damage is divided by N.</summary>
         public List<string> Bosses { get; set; } = new List<string>();
 
+        public List<BossTarget> Targets { get; set; } = new List<BossTarget>();
+
         public Displacement Displacement { get; set; } = Displacement.None;
+    }
+
+    public sealed class BossTarget {
+        public string Object { get; set; }
+        public string Fsm { get; set; }
+        public List<string> Variables { get; set; } = new List<string>();
+        public List<string> SelectStates { get; set; } = new List<string>();
     }
 
     /// <summary>

@@ -52,3 +52,18 @@ Both test copies share HKMP's settings, so each one needs its own `username`; HK
 To check the loading screen, which ends before any scenario can run, start the game with `--sincroniza-capture-loading=<folder>`: the development mod saves a screenshot every 1.5 s for the first 24 s.
 
 New actions are added as one class in `src/Sincroniza.Debug/Steps` and one line in `GameSteps.cs`, only when a scenario needs them.
+
+## Boss target checks
+
+Run `run-targeting.ps1 -GogGame "<GOG executable>" -SteamGame "<Steam executable>"` to start both scenarios with visible windows and separate Unity logs. The script clears the local coordination signals and closes both copies on completion, failure or timeout. Both scenarios disable saving. If startup pauses before the development mod loads, bring each window to the foreground until its main menu appears.
+
+The pair checks target changes by distance, reported death and spectator status, absence from the room, and scene-host transfer. It also checks the private target bindings of Hornet and each Mantis Lord. `combatStatus` changes eligibility only; it does not exercise the complete death or spectator flow.
+
+`targeting-mantis.json` is a short offline check for the sleeping Mantis Lord FSM, independent of HKMP's entity initialization. The paired scenario also checks the template replacement performed during network initialization.
+
+| Action | Arguments | Purpose |
+|---|---|---|
+| `placeForTargeting` | `boss`, `offset` | Holds the knight at a horizontal offset from a boss for repeatable distance comparisons. |
+| `combatStatus` | `status`: `Alive`, `Dead` or `Spectating` | Changes Sincroniza's explicit spectator flag and the in-memory health used to report combat status. |
+| `assertBossTarget` | `object`, `fsm`, `state`, `expected`: `local`, `remote` or `none`; optional `remoteStatus` | Exercises the production state-entry hook with attack side effects suppressed, then checks the private target references and that global `Hero` is unchanged. |
+| `signal`, `waitForSignal` | `name` | Coordinates the two local test copies through files in `targeting.signals/`. |

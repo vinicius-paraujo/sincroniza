@@ -1,0 +1,10 @@
+{
+  "name": "targeting-mantis",
+  "steps": [
+    { "action": "waitForMenu", "timeoutSeconds": 120 },
+    { "action": "armNextLoad", "args": { "slot": "4", "falseFields": "defeatedMantisLords", "scene": "Fungus2_15", "gate": "top1", "forget": "" } },
+    { "action": "loadSave", "args": { "slot": "4" }, "timeoutSeconds": 60 },
+    { "action": "wait", "args": { "seconds": "10" } },
+    { "action": "assertBossTarget", "args": { "object": "Mantis Lord", "fsm": "Mantis Lord", "state": "Attack Choice", "expected": "local" } }
+  ]
+}

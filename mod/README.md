@@ -41,6 +41,10 @@ The mod follows semantic versioning, and the version is defined once in `Sincron
 
 Each boss fight is described by one JSON file in `src/Sincroniza.Client/Bosses/Data/`: the scenes, the state machine events that start the fight, the signal that ends it, the boss objects whose damage is divided and what happens to the players' positions afterwards. Adding a boss means adding a file; the tests reject incomplete files.
 
+The `targets` entries name each boss FSM, its target variables and the states that prepare an attack. At those states the scene host selects the nearest living player in the room, excluding spectators. With nobody eligible, the boss keeps its previous target, or the local knight if it has none. The target stays with that attack; the game's own actions still determine its direction, trajectory and limits. Each boss has a private target reference, leaving the global `Hero` and other FSMs untouched. State-entry interception preserves action indexes used by HKMP and reapplies the binding when HKMP creates a new FSM from a template.
+
+Player positions and room presence come from HKMP. Sincroniza reports combat status only when it changes and relays it through the server, including a snapshot for a newly connected client. An unreported player is ineligible until its status arrives. Spectating is an explicit Sincroniza state, independent of visibility; it does not implement the spectator camera or respawn flow.
+
 ## Save backups
 
 The first time a save slot is loaded in a session, before the game or the mod writes to it, the slot's files are copied to `Sincroniza Backups/slot<n>/<date and time>` in the game's save folder. The five newest backups of each slot are kept. To restore one, close the game and copy its files back to the save folder.

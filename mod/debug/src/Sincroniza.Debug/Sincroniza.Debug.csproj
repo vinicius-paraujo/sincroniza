@@ -7,9 +7,15 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Sincroniza.Debug.Core\Sincroniza.Debug.Core.csproj" />
+    <ProjectReference Include="..\..\..\src\Sincroniza.Client\Sincroniza.Client.csproj" />
+    <ProjectReference Include="..\..\..\src\Sincroniza.Core\Sincroniza.Core.csproj" />
   </ItemGroup>
 
   <ItemGroup>
+    <Reference Include="HKMP">
+      <HintPath>$(HkmpDir)\HKMP.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
     <Reference Include="Assembly-CSharp">
       <HintPath>$(HollowKnightManaged)\Assembly-CSharp.dll</HintPath>
       <Private>false</Private>

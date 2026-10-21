@@ -18,6 +18,8 @@ namespace Sincroniza.Protocol {
                     return new BarrierStatusPacket();
                 case PacketId.BarrierRelease:
                     return new BarrierReleasePacket();
+                case PacketId.CombatState:
+                    return new CombatStatePacket();
                 default:
                     throw new ArgumentOutOfRangeException(nameof(id), id, "Unknown packet identifier.");
             }

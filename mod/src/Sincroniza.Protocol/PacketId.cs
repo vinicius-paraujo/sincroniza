@@ -9,5 +9,6 @@ namespace Sincroniza.Protocol {
         BarrierUpdate = 2,
         BarrierStatus = 3,
         BarrierRelease = 4,
+        CombatState = 5,
     }
 }

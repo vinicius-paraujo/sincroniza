@@ -26,8 +26,12 @@ namespace Sincroniza.Server {
 
             new BarrierService(sender, playerCount, log).Register(receiver);
 
+            var combat = new CombatStateService(sender);
+            combat.Register(serverApi.ServerManager, receiver);
+
             var hello = new HelloReceiver(log);
             hello.ClientReady += playerCount.SendTo;
+            hello.ClientReady += combat.SendTo;
             hello.Register(receiver);
 
             log.Info($"Server addon {ModVersion.Current} initialized.");

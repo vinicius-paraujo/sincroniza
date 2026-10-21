@@ -29,6 +29,8 @@ namespace Sincroniza.Client {
         /// <summary>The N announced by the server, for the features that balance by player count.</summary>
         internal PlayerCountReceiver PlayerCount { get; private set; }
 
+        internal CombatPlayers CombatPlayers { get; private set; }
+
         public override void Initialize(IClientApi clientApi) {
             var log = ModLog.Create(Logger, "Client");
             Texts = new Localizer(EmbeddedTextLoader.Load(), GameLanguage.Current);
@@ -42,9 +44,12 @@ namespace Sincroniza.Client {
             PlayerCount = new PlayerCountReceiver(log);
             PlayerCount.Register(receiver, clientApi.ClientManager);
 
+            CombatPlayers = CombatPlayers.Attach(clientApi, sender, receiver);
+
             new SaveBackupService(log).Register();
 
             new BossDamage(Bosses, () => PlayerCount.Count, log).Register();
+            new BossTargeting(Bosses, new TargetPlayers(clientApi.ClientManager, CombatPlayers), clientApi.NetClient, log).Register();
 
             new BarrierClient(new FightStarts(Bosses, log), WaitingIndicator.Create(Texts), sender,
                 clientApi.ClientManager, clientApi.NetClient, () => PlayerCount.Count, log).Register(receiver);

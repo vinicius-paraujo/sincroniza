@@ -1,0 +1,744 @@
+{
+  "steps": [
+    {
+      "args": {},
+      "timeoutSeconds": 120,
+      "action": "waitForMenu"
+    },
+    {
+      "args": {
+        "forget": "Battle Scene, Zombie Hornhead, Zombie Barger, Zombie Runner",
+        "falseFields": "falseKnightDefeated, killedFalseKnight, hornet1Defeated, defeatedMantisLords",
+        "slot": "4",
+        "scene": "Crossroads_10",
+        "gate": "right1",
+        "intFields": "nailDamage=5"
+      },
+      "timeoutSeconds": 30,
+      "action": "armNextLoad"
+    },
+    {
+      "args": {
+        "username": "Gog",
+        "slot": "4"
+      },
+      "timeoutSeconds": 120,
+      "action": "hostServer"
+    },
+    {
+      "args": {
+        "name": "far"
+      },
+      "timeoutSeconds": 120,
+      "action": "waitForSignal"
+    },
+    {
+      "args": {
+        "offset": "-4",
+        "boss": "False Knight New"
+      },
+      "timeoutSeconds": 30,
+      "action": "placeForTargeting"
+    },
+    {
+      "args": {
+        "expected": "local",
+        "remoteStatus": "Alive",
+        "fsm": "FalseyControl",
+        "state": "Idle",
+        "object": "False Knight New"
+      },
+      "timeoutSeconds": 30,
+      "action": "assertBossTarget"
+    },
+    {
+      "args": {
+        "name": "first"
+      },
+      "timeoutSeconds": 30,
+      "action": "signal"
+    },
+    {
+      "args": {
+        "name": "near"
+      },
+      "timeoutSeconds": 120,
+      "action": "waitForSignal"
+    },
+    {
+      "args": {
+        "seconds": "1"
+      },
+      "timeoutSeconds": 30,
+      "action": "wait"
+    },
+    {
+      "args": {
+        "expected": "remote",
+        "remoteStatus": "Alive",
+        "fsm": "FalseyControl",
+        "state": "Move Choice",
+        "object": "False Knight New"
+      },
+      "timeoutSeconds": 30,
+      "action": "assertBossTarget"
+    },
+    {
+      "args": {
+        "name": "picked"
+      },
+      "timeoutSeconds": 30,
+      "action": "signal"
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "moved-far"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "assertBossTarget",
+      "args": {
+        "state": "JA Right",
+        "fsm": "FalseyControl",
+        "expected": "remote",
+        "remoteStatus": "Alive",
+        "object": "False Knight New"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "assertBossTarget",
+      "args": {
+        "state": "Move Choice",
+        "fsm": "FalseyControl",
+        "expected": "local",
+        "remoteStatus": "Alive",
+        "object": "False Knight New"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "lock-checked"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "near-again"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "assertBossTarget",
+      "args": {
+        "state": "Move Choice",
+        "fsm": "FalseyControl",
+        "expected": "remote",
+        "remoteStatus": "Alive",
+        "object": "False Knight New"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "resumed"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "args": {
+        "name": "spectating"
+      },
+      "timeoutSeconds": 120,
+      "action": "waitForSignal"
+    },
+    {
+      "args": {
+        "expected": "local",
+        "remoteStatus": "Spectating",
+        "fsm": "FalseyControl",
+        "state": "Idle",
+        "object": "False Knight New"
+      },
+      "timeoutSeconds": 30,
+      "action": "assertBossTarget"
+    },
+    {
+      "args": {
+        "status": "Spectating"
+      },
+      "timeoutSeconds": 30,
+      "action": "combatStatus"
+    },
+    {
+      "args": {
+        "expected": "local",
+        "remoteStatus": "Spectating",
+        "fsm": "FalseyControl",
+        "state": "Move Choice",
+        "object": "False Knight New"
+      },
+      "timeoutSeconds": 30,
+      "action": "assertBossTarget"
+    },
+    {
+      "args": {
+        "status": "Alive"
+      },
+      "timeoutSeconds": 30,
+      "action": "combatStatus"
+    },
+    {
+      "args": {
+        "name": "spectator-checked"
+      },
+      "timeoutSeconds": 30,
+      "action": "signal"
+    },
+    {
+      "args": {
+        "name": "dead"
+      },
+      "timeoutSeconds": 120,
+      "action": "waitForSignal"
+    },
+    {
+      "args": {
+        "expected": "local",
+        "remoteStatus": "Dead",
+        "fsm": "FalseyControl",
+        "state": "Idle",
+        "object": "False Knight New"
+      },
+      "timeoutSeconds": 30,
+      "action": "assertBossTarget"
+    },
+    {
+      "args": {
+        "name": "death-checked"
+      },
+      "timeoutSeconds": 30,
+      "action": "signal"
+    },
+    {
+      "args": {
+        "name": "alive"
+      },
+      "timeoutSeconds": 120,
+      "action": "waitForSignal"
+    },
+    {
+      "args": {
+        "expected": "remote",
+        "remoteStatus": "Alive",
+        "fsm": "FalseyControl",
+        "state": "Move Choice",
+        "object": "False Knight New"
+      },
+      "timeoutSeconds": 30,
+      "action": "assertBossTarget"
+    },
+    {
+      "args": {
+        "name": "alive-checked"
+      },
+      "timeoutSeconds": 30,
+      "action": "signal"
+    },
+    {
+      "args": {
+        "name": "away"
+      },
+      "timeoutSeconds": 120,
+      "action": "waitForSignal"
+    },
+    {
+      "args": {
+        "seconds": "1"
+      },
+      "timeoutSeconds": 30,
+      "action": "wait"
+    },
+    {
+      "args": {
+        "expected": "local",
+        "remoteStatus": "Alive",
+        "fsm": "FalseyControl",
+        "state": "Idle",
+        "object": "False Knight New"
+      },
+      "timeoutSeconds": 30,
+      "action": "assertBossTarget"
+    },
+    {
+      "args": {
+        "name": "return"
+      },
+      "timeoutSeconds": 30,
+      "action": "signal"
+    },
+    {
+      "args": {
+        "name": "returned"
+      },
+      "timeoutSeconds": 120,
+      "action": "waitForSignal"
+    },
+    {
+      "args": {
+        "seconds": "1"
+      },
+      "timeoutSeconds": 30,
+      "action": "wait"
+    },
+    {
+      "args": {
+        "expected": "remote",
+        "remoteStatus": "Alive",
+        "fsm": "FalseyControl",
+        "state": "Move Choice",
+        "object": "False Knight New"
+      },
+      "timeoutSeconds": 30,
+      "action": "assertBossTarget"
+    },
+    {
+      "args": {
+        "gate": "left1",
+        "scene": "Town"
+      },
+      "timeoutSeconds": 60,
+      "action": "goToScene"
+    },
+    {
+      "args": {
+        "name": "host-left"
+      },
+      "timeoutSeconds": 30,
+      "action": "signal"
+    },
+    {
+      "args": {
+        "name": "transfer-checked"
+      },
+      "timeoutSeconds": 120,
+      "action": "waitForSignal"
+    },
+    {
+      "args": {
+        "gate": "right1",
+        "scene": "Crossroads_10"
+      },
+      "timeoutSeconds": 60,
+      "action": "goToScene"
+    },
+    {
+      "args": {
+        "name": "host-returned"
+      },
+      "timeoutSeconds": 30,
+      "action": "signal"
+    },
+    {
+      "args": {
+        "name": "return-checked"
+      },
+      "timeoutSeconds": 120,
+      "action": "waitForSignal"
+    },
+    {
+      "args": {
+        "ids": "",
+        "scene": "Fungus1_04"
+      },
+      "timeoutSeconds": 30,
+      "action": "resetSceneState"
+    },
+    {
+      "args": {
+        "gate": "left1",
+        "scene": "Fungus1_04"
+      },
+      "timeoutSeconds": 60,
+      "action": "goToScene"
+    },
+    {
+      "args": {
+        "offset": "-1",
+        "boss": "Hornet Boss 1"
+      },
+      "timeoutSeconds": 30,
+      "action": "placeForTargeting"
+    },
+    {
+      "args": {
+        "expected": "local",
+        "remoteStatus": "Alive",
+        "fsm": "Control",
+        "state": "Idle",
+        "object": "Hornet Boss 1"
+      },
+      "timeoutSeconds": 30,
+      "action": "assertBossTarget"
+    },
+    {
+      "args": {
+        "expected": "local",
+        "remoteStatus": "Alive",
+        "fsm": "Control",
+        "state": "Can Throw?",
+        "object": "Hornet Boss 1"
+      },
+      "timeoutSeconds": 30,
+      "action": "assertBossTarget"
+    },
+    {
+      "args": {
+        "expected": "local",
+        "remoteStatus": "Alive",
+        "fsm": "Control",
+        "state": "GDash Antic",
+        "object": "Hornet Boss 1"
+      },
+      "timeoutSeconds": 30,
+      "action": "assertBossTarget"
+    },
+    {
+      "args": {
+        "expected": "local",
+        "remoteStatus": "Alive",
+        "fsm": "Control",
+        "state": "Jump Antic",
+        "object": "Hornet Boss 1"
+      },
+      "timeoutSeconds": 30,
+      "action": "assertBossTarget"
+    },
+    {
+      "args": {
+        "expected": "local",
+        "remoteStatus": "Alive",
+        "fsm": "Control",
+        "state": "ADash Antic",
+        "object": "Hornet Boss 1"
+      },
+      "timeoutSeconds": 30,
+      "action": "assertBossTarget"
+    },
+    {
+      "args": {
+        "expected": "local",
+        "remoteStatus": "Alive",
+        "fsm": "Control",
+        "state": "Sphere Antic G",
+        "object": "Hornet Boss 1"
+      },
+      "timeoutSeconds": 30,
+      "action": "assertBossTarget"
+    },
+    {
+      "args": {
+        "expected": "local",
+        "remoteStatus": "Alive",
+        "fsm": "Control",
+        "state": "Sphere Antic A",
+        "object": "Hornet Boss 1"
+      },
+      "timeoutSeconds": 30,
+      "action": "assertBossTarget"
+    },
+    {
+      "args": {
+        "expected": "local",
+        "remoteStatus": "Alive",
+        "fsm": "Control",
+        "state": "Throw Antic",
+        "object": "Hornet Boss 1"
+      },
+      "timeoutSeconds": 30,
+      "action": "assertBossTarget"
+    },
+    {
+      "args": {
+        "expected": "local",
+        "remoteStatus": "Alive",
+        "fsm": "Control",
+        "state": "Evade Antic",
+        "object": "Hornet Boss 1"
+      },
+      "timeoutSeconds": 30,
+      "action": "assertBossTarget"
+    },
+    {
+      "args": {
+        "expected": "local",
+        "remoteStatus": "Alive",
+        "fsm": "Control",
+        "state": "Run Away?",
+        "object": "Hornet Boss 1"
+      },
+      "timeoutSeconds": 30,
+      "action": "assertBossTarget"
+    },
+    {
+      "args": {
+        "expected": "local",
+        "remoteStatus": "Alive",
+        "fsm": "Control",
+        "state": "Stun Start",
+        "object": "Hornet Boss 1"
+      },
+      "timeoutSeconds": 30,
+      "action": "assertBossTarget"
+    },
+    {
+      "args": {
+        "ids": "",
+        "scene": "Fungus2_15"
+      },
+      "timeoutSeconds": 30,
+      "action": "resetSceneState"
+    },
+    {
+      "args": {
+        "gate": "top1",
+        "scene": "Fungus2_15"
+      },
+      "timeoutSeconds": 60,
+      "action": "goToScene"
+    },
+    {
+      "args": {
+        "expected": "local",
+        "remoteStatus": "Alive",
+        "fsm": "Mantis Lord",
+        "state": "Attack Choice",
+        "object": "Mantis Lord"
+      },
+      "timeoutSeconds": 30,
+      "action": "assertBossTarget"
+    },
+    {
+      "args": {
+        "expected": "local",
+        "remoteStatus": "Alive",
+        "fsm": "Mantis Lord",
+        "state": "Sub Idle",
+        "object": "Mantis Lord"
+      },
+      "timeoutSeconds": 30,
+      "action": "assertBossTarget"
+    },
+    {
+      "args": {
+        "expected": "local",
+        "remoteStatus": "Alive",
+        "fsm": "Mantis Lord",
+        "state": "Dash Dir",
+        "object": "Mantis Lord"
+      },
+      "timeoutSeconds": 30,
+      "action": "assertBossTarget"
+    },
+    {
+      "args": {
+        "expected": "local",
+        "remoteStatus": "Alive",
+        "fsm": "Mantis Lord",
+        "state": "Dstab Pos",
+        "object": "Mantis Lord"
+      },
+      "timeoutSeconds": 30,
+      "action": "assertBossTarget"
+    },
+    {
+      "args": {
+        "expected": "local",
+        "remoteStatus": "Alive",
+        "fsm": "Mantis Lord",
+        "state": "Throw Pos",
+        "object": "Mantis Lord"
+      },
+      "timeoutSeconds": 30,
+      "action": "assertBossTarget"
+    },
+    {
+      "args": {
+        "expected": "local",
+        "remoteStatus": "Alive",
+        "fsm": "Mantis Lord",
+        "state": "High Check LR",
+        "object": "Mantis Lord"
+      },
+      "timeoutSeconds": 30,
+      "action": "assertBossTarget"
+    },
+    {
+      "args": {
+        "expected": "local",
+        "remoteStatus": "Alive",
+        "fsm": "Mantis Lord",
+        "state": "Attack Choice",
+        "object": "Mantis Lord S1"
+      },
+      "timeoutSeconds": 30,
+      "action": "assertBossTarget"
+    },
+    {
+      "args": {
+        "expected": "local",
+        "remoteStatus": "Alive",
+        "fsm": "Mantis Lord",
+        "state": "Sub Idle",
+        "object": "Mantis Lord S1"
+      },
+      "timeoutSeconds": 30,
+      "action": "assertBossTarget"
+    },
+    {
+      "args": {
+        "expected": "local",
+        "remoteStatus": "Alive",
+        "fsm": "Mantis Lord",
+        "state": "Dash Dir",
+        "object": "Mantis Lord S1"
+      },
+      "timeoutSeconds": 30,
+      "action": "assertBossTarget"
+    },
+    {
+      "args": {
+        "expected": "local",
+        "remoteStatus": "Alive",
+        "fsm": "Mantis Lord",
+        "state": "Dstab Pos",
+        "object": "Mantis Lord S1"
+      },
+      "timeoutSeconds": 30,
+      "action": "assertBossTarget"
+    },
+    {
+      "args": {
+        "expected": "local",
+        "remoteStatus": "Alive",
+        "fsm": "Mantis Lord",
+        "state": "Throw Pos",
+        "object": "Mantis Lord S1"
+      },
+      "timeoutSeconds": 30,
+      "action": "assertBossTarget"
+    },
+    {
+      "args": {
+        "expected": "local",
+        "remoteStatus": "Alive",
+        "fsm": "Mantis Lord",
+        "state": "High Check LR",
+        "object": "Mantis Lord S1"
+      },
+      "timeoutSeconds": 30,
+      "action": "assertBossTarget"
+    },
+    {
+      "args": {
+        "expected": "local",
+        "remoteStatus": "Alive",
+        "fsm": "Mantis Lord",
+        "state": "Attack Choice",
+        "object": "Mantis Lord S2"
+      },
+      "timeoutSeconds": 30,
+      "action": "assertBossTarget"
+    },
+    {
+      "args": {
+        "expected": "local",
+        "remoteStatus": "Alive",
+        "fsm": "Mantis Lord",
+        "state": "Sub Idle",
+        "object": "Mantis Lord S2"
+      },
+      "timeoutSeconds": 30,
+      "action": "assertBossTarget"
+    },
+    {
+      "args": {
+        "expected": "local",
+        "remoteStatus": "Alive",
+        "fsm": "Mantis Lord",
+        "state": "Dash Dir",
+        "object": "Mantis Lord S2"
+      },
+      "timeoutSeconds": 30,
+      "action": "assertBossTarget"
+    },
+    {
+      "args": {
+        "expected": "local",
+        "remoteStatus": "Alive",
+        "fsm": "Mantis Lord",
+        "state": "Dstab Pos",
+        "object": "Mantis Lord S2"
+      },
+      "timeoutSeconds": 30,
+      "action": "assertBossTarget"
+    },
+    {
+      "args": {
+        "expected": "local",
+        "remoteStatus": "Alive",
+        "fsm": "Mantis Lord",
+        "state": "Throw Pos",
+        "object": "Mantis Lord S2"
+      },
+      "timeoutSeconds": 30,
+      "action": "assertBossTarget"
+    },
+    {
+      "args": {
+        "expected": "local",
+        "remoteStatus": "Alive",
+        "fsm": "Mantis Lord",
+        "state": "High Check LR",
+        "object": "Mantis Lord S2"
+      },
+      "timeoutSeconds": 30,
+      "action": "assertBossTarget"
+    },
+    {
+      "args": {
+        "name": "finished"
+      },
+      "timeoutSeconds": 30,
+      "action": "signal"
+    },
+    {
+      "args": {
+        "seconds": "2"
+      },
+      "timeoutSeconds": 30,
+      "action": "wait"
+    }
+  ],
+  "name": "targeting-host"
+}

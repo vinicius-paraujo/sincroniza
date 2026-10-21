@@ -1,4 +1,5 @@
 using System.Reflection;
+using Hkmp.Api.Client;
 using Modding;
 using Sincroniza.Debug.Core;
 
@@ -15,6 +16,7 @@ namespace Sincroniza.Debug.Steps {
         private readonly object _connectInterface;
         private readonly object _netClient;
         private readonly object _serverSettings;
+        public IClientManager ClientManager { get; private set; }
 
         private HkmpMenu(object connectInterface, object netClient, object serverSettings) {
             _connectInterface = connectInterface;
@@ -29,7 +31,9 @@ namespace Sincroniza.Debug.Steps {
             var clientManager = Field(gameManager, "ClientManager");
             var uiManager = Field(clientManager, "_uiManager");
             var serverSettings = Field(Field(gameManager, "ServerManager"), "InternalServerSettings");
-            return new HkmpMenu(Field(uiManager, "_connectInterface"), Field(gameManager, "NetClient"), serverSettings);
+            return new HkmpMenu(Field(uiManager, "_connectInterface"), Field(gameManager, "NetClient"), serverSettings) {
+                ClientManager = (IClientManager) clientManager,
+            };
         }
 
         public string Status => Property(_netClient, "ConnectionStatus").ToString();

@@ -75,6 +75,25 @@ namespace Sincroniza.Core.Tests.Bosses {
         public void The_catalog_rejects_repeated_ids() {
             Assert.Throws<ArgumentException>(() => new BossCatalog(new[] { Valid(), Valid() }));
         }
+
+        [Fact]
+        public void An_incomplete_target_is_rejected() {
+            var fight = Valid();
+            fight.Targets.Add(new BossTarget { Object = "False Knight New" });
+            Assert.Contains(BossFightValidator.Problems(fight), problem => problem.StartsWith("target 1"));
+        }
+
+        [Fact]
+        public void A_target_fsm_cannot_be_installed_twice() {
+            var fight = Valid();
+            var target = new BossTarget {
+                Object = "False Knight New", Fsm = "FalseyControl",
+                Variables = new List<string> { "Hero" }, SelectStates = new List<string> { "Idle" },
+            };
+            fight.Targets.Add(target);
+            fight.Targets.Add(target);
+            Assert.Contains(BossFightValidator.Problems(fight), problem => problem.Contains("more than once"));
+        }
     }
 
     /// <summary>
@@ -93,6 +112,14 @@ namespace Sincroniza.Core.Tests.Bosses {
         [MemberData(nameof(Files))]
         public void Every_file_is_complete(string file) {
             Assert.Empty(BossFightValidator.Problems(Load(file)));
+        }
+
+        [Theory]
+        [InlineData("false-knight.json")]
+        [InlineData("hornet-1.json")]
+        [InlineData("mantis-lords.json")]
+        public void The_representative_fights_define_target_bindings(string file) {
+            Assert.NotEmpty(Load(file).Targets);
         }
 
         [Theory]

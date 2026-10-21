@@ -42,6 +42,23 @@ namespace Sincroniza.Core.Bosses {
                 problems.Add("an fsmState end needs object, fsm and state");
             }
 
+            if (fight.Targets == null) {
+                problems.Add("targets must be a list");
+            } else {
+                for (var i = 0; i < fight.Targets.Count; i++) {
+                    var target = fight.Targets[i];
+                    if (target == null || Missing(target.Object, target.Fsm)
+                        || target.Variables == null || target.Variables.Count == 0 || target.Variables.Any(string.IsNullOrWhiteSpace)
+                        || target.SelectStates == null || target.SelectStates.Count == 0 || target.SelectStates.Any(string.IsNullOrWhiteSpace)) {
+                        problems.Add($"target {i + 1} needs object, fsm, variables and selectStates");
+                    }
+                }
+
+                if (fight.Targets.Where(t => t != null).GroupBy(t => new { t.Object, t.Fsm }).Any(g => g.Count() > 1)) {
+                    problems.Add("a target FSM is listed more than once");
+                }
+            }
+
             return problems;
         }
 

@@ -9,5 +9,13 @@
   ],
   "end": { "kind": "BossesDefeated" },
   "bosses": ["Hornet Boss 1"],
+  "targets": [
+    {
+      "object": "Hornet Boss 1",
+      "fsm": "Control",
+      "variables": ["Hero", "Hero Obj"],
+      "selectStates": ["Idle", "Can Throw?", "GDash Antic", "Jump Antic", "ADash Antic", "Sphere Antic G", "Sphere Antic A", "Throw Antic", "Evade Antic", "Run Away?", "Stun Start"]
+    }
+  ],
   "displacement": "None"
 }

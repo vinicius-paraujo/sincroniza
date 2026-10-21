@@ -1,0 +1,292 @@
+{
+  "steps": [
+    {
+      "args": {},
+      "timeoutSeconds": 120,
+      "action": "waitForMenu"
+    },
+    {
+      "args": {
+        "username": "Steam"
+      },
+      "timeoutSeconds": 180,
+      "action": "joinServer"
+    },
+    {
+      "args": {
+        "gate": "right1",
+        "scene": "Crossroads_10"
+      },
+      "timeoutSeconds": 60,
+      "action": "goToScene"
+    },
+    {
+      "args": {
+        "offset": "12",
+        "boss": "False Knight New"
+      },
+      "timeoutSeconds": 30,
+      "action": "placeForTargeting"
+    },
+    {
+      "args": {
+        "name": "far"
+      },
+      "timeoutSeconds": 30,
+      "action": "signal"
+    },
+    {
+      "args": {
+        "name": "first"
+      },
+      "timeoutSeconds": 120,
+      "action": "waitForSignal"
+    },
+    {
+      "args": {
+        "offset": "0.25",
+        "boss": "False Knight New"
+      },
+      "timeoutSeconds": 30,
+      "action": "placeForTargeting"
+    },
+    {
+      "args": {
+        "name": "near"
+      },
+      "timeoutSeconds": 30,
+      "action": "signal"
+    },
+    {
+      "args": {
+        "name": "picked"
+      },
+      "timeoutSeconds": 120,
+      "action": "waitForSignal"
+    },
+    {
+      "action": "placeForTargeting",
+      "args": {
+        "boss": "False Knight New",
+        "offset": "12"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "moved-far"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "lock-checked"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "placeForTargeting",
+      "args": {
+        "boss": "False Knight New",
+        "offset": "0.25"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "near-again"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "resumed"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "args": {
+        "status": "Spectating"
+      },
+      "timeoutSeconds": 30,
+      "action": "combatStatus"
+    },
+    {
+      "args": {
+        "name": "spectating"
+      },
+      "timeoutSeconds": 30,
+      "action": "signal"
+    },
+    {
+      "args": {
+        "name": "spectator-checked"
+      },
+      "timeoutSeconds": 120,
+      "action": "waitForSignal"
+    },
+    {
+      "args": {
+        "status": "Dead"
+      },
+      "timeoutSeconds": 30,
+      "action": "combatStatus"
+    },
+    {
+      "args": {
+        "name": "dead"
+      },
+      "timeoutSeconds": 30,
+      "action": "signal"
+    },
+    {
+      "args": {
+        "name": "death-checked"
+      },
+      "timeoutSeconds": 120,
+      "action": "waitForSignal"
+    },
+    {
+      "args": {
+        "status": "Alive"
+      },
+      "timeoutSeconds": 30,
+      "action": "combatStatus"
+    },
+    {
+      "args": {
+        "name": "alive"
+      },
+      "timeoutSeconds": 30,
+      "action": "signal"
+    },
+    {
+      "args": {
+        "name": "alive-checked"
+      },
+      "timeoutSeconds": 120,
+      "action": "waitForSignal"
+    },
+    {
+      "args": {
+        "gate": "left1",
+        "scene": "Town"
+      },
+      "timeoutSeconds": 60,
+      "action": "goToScene"
+    },
+    {
+      "args": {
+        "name": "away"
+      },
+      "timeoutSeconds": 30,
+      "action": "signal"
+    },
+    {
+      "args": {
+        "name": "return"
+      },
+      "timeoutSeconds": 120,
+      "action": "waitForSignal"
+    },
+    {
+      "args": {
+        "gate": "right1",
+        "scene": "Crossroads_10"
+      },
+      "timeoutSeconds": 60,
+      "action": "goToScene"
+    },
+    {
+      "args": {
+        "offset": "0.25",
+        "boss": "False Knight New"
+      },
+      "timeoutSeconds": 30,
+      "action": "placeForTargeting"
+    },
+    {
+      "args": {
+        "name": "returned"
+      },
+      "timeoutSeconds": 30,
+      "action": "signal"
+    },
+    {
+      "args": {
+        "name": "host-left"
+      },
+      "timeoutSeconds": 120,
+      "action": "waitForSignal"
+    },
+    {
+      "args": {
+        "seconds": "1"
+      },
+      "timeoutSeconds": 30,
+      "action": "wait"
+    },
+    {
+      "args": {
+        "expected": "local",
+        "remoteStatus": "Alive",
+        "fsm": "FalseyControl",
+        "state": "Move Choice",
+        "object": "False Knight New"
+      },
+      "timeoutSeconds": 30,
+      "action": "assertBossTarget"
+    },
+    {
+      "args": {
+        "name": "transfer-checked"
+      },
+      "timeoutSeconds": 30,
+      "action": "signal"
+    },
+    {
+      "args": {
+        "name": "host-returned"
+      },
+      "timeoutSeconds": 120,
+      "action": "waitForSignal"
+    },
+    {
+      "args": {
+        "seconds": "1"
+      },
+      "timeoutSeconds": 30,
+      "action": "wait"
+    },
+    {
+      "args": {
+        "expected": "local",
+        "remoteStatus": "Alive",
+        "fsm": "FalseyControl",
+        "state": "Move Choice",
+        "object": "False Knight New"
+      },
+      "timeoutSeconds": 30,
+      "action": "assertBossTarget"
+    },
+    {
+      "args": {
+        "name": "return-checked"
+      },
+      "timeoutSeconds": 30,
+      "action": "signal"
+    },
+    {
+      "args": {
+        "name": "finished"
+      },
+      "timeoutSeconds": 120,
+      "action": "waitForSignal"
+    }
+  ],
+  "name": "targeting-peer"
+}

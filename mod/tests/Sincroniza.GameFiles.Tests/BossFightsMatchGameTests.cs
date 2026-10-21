@@ -58,5 +58,16 @@ namespace Sincroniza.GameFiles.Tests {
             var fight = Load(id);
             Assert.All(fight.Bosses, boss => Assert.True(GameIndex.Current.HasObject(fight.Scenes, boss), $"boss {boss}"));
         }
+
+        [GameIndexTheory]
+        [MemberData(nameof(Fights))]
+        public void Every_target_preparation_state_exists(string id) {
+            var fight = Load(id);
+            foreach (var target in fight.Targets) {
+                var states = GameIndex.Current.Fsm(fight.Scenes, target.Object, target.Fsm);
+                Assert.True(states != null, $"target FSM {target.Object} / {target.Fsm}");
+                Assert.All(target.SelectStates, state => Assert.True(states.ContainsKey(state), $"target state {target.Object} / {state}"));
+            }
+        }
     }
 }
