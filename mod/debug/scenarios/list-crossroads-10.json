@@ -1,0 +1,30 @@
+{
+  "name": "list-crossroads-10",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "loadSave",
+      "args": {
+        "slot": "4"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "resetSceneState",
+      "args": {
+        "scene": "Crossroads_10",
+        "ids": "__list-only__"
+      }
+    },
+    {
+      "action": "resetSceneState",
+      "args": {
+        "scene": "Crossroads_10_boss",
+        "ids": "__list-only__"
+      }
+    }
+  ]
+}

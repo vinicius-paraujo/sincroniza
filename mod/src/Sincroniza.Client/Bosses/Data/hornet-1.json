@@ -1,0 +1,13 @@
+{
+  "id": "hornet-1",
+  "name": "Hornet (Greenpath)",
+  "scenes": ["Fungus1_04", "Fungus1_04_boss"],
+  "starts": [
+    { "object": "Hornet Infected Knight Encounter", "fsm": "Encounter", "fromState": "Idle", "event": "START" },
+    { "object": "Hornet Infected Knight Encounter", "fsm": "Encounter", "fromState": "Idle", "event": "ATTACKED" },
+    { "object": "Hornet Boss 1", "fsm": "Control", "fromState": "Refight Ready", "event": "WAKE" }
+  ],
+  "end": { "kind": "BossesDefeated" },
+  "bosses": ["Hornet Boss 1"],
+  "displacement": "None"
+}

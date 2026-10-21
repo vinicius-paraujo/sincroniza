@@ -1,0 +1,101 @@
+{
+  "name": "barrier-indicator",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "loadSave",
+      "args": {
+        "slot": "4"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Crossroads_10",
+        "gate": "left1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "moveHeroTo",
+      "args": {
+        "target": "CameraLockArea"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "3"
+      }
+    },
+    {
+      "action": "indicatorShow",
+      "args": {
+        "waiting": "1",
+        "required": "2"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1.5"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "waiting-1-of-2"
+      }
+    },
+    {
+      "action": "indicatorShow",
+      "args": {
+        "waiting": "2",
+        "required": "3"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.5"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "waiting-2-of-3"
+      }
+    },
+    {
+      "action": "indicatorStart"
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.6"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "starting"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1.5"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "after"
+      }
+    }
+  ]
+}

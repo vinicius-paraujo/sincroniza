@@ -1,0 +1,26 @@
+using System;
+using Hkmp.Networking.Packet;
+
+namespace Sincroniza.Protocol {
+    /// <summary>
+    /// Creates an empty packet for each identifier, so HKMP can deserialize incoming data.
+    /// </summary>
+    public static class PacketFactory {
+        public static IPacketData Create(PacketId id) {
+            switch (id) {
+                case PacketId.Hello:
+                    return new HelloPacket();
+                case PacketId.PlayerCount:
+                    return new PlayerCountPacket();
+                case PacketId.BarrierUpdate:
+                    return new BarrierUpdatePacket();
+                case PacketId.BarrierStatus:
+                    return new BarrierStatusPacket();
+                case PacketId.BarrierRelease:
+                    return new BarrierReleasePacket();
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(id), id, "Unknown packet identifier.");
+            }
+        }
+    }
+}

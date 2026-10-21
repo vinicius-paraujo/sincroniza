@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net472</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>Sincroniza</AssemblyName>
+    <RootNamespace>Sincroniza.Installer.App</RootNamespace>
+    <ApplicationIcon>Assets\sincroniza.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Product>Sincroniza</Product>
+    <AssemblyTitle>Sincroniza — Instalador do HKMP 3.0.0</AssemblyTitle>
+    <Version>0.3.0</Version>
+    <Company>Sincroniza</Company>
+    <Authors>Sincroniza</Authors>
+    <Description>Instalador do HKMP 3.0.0 para o Sincroniza, um mod cooperativo de fã para Hollow Knight.</Description>
+    <Copyright>Sincroniza, projeto de fã sem relação com a Team Cherry. Hollow Knight é uma marca da Team Cherry.</Copyright>
+    <NeutralLanguage>en</NeutralLanguage>
+    <DebugType>none</DebugType>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Sincroniza.Installer.Core\Sincroniza.Installer.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\sincroniza.ico" />
+    <Resource Include="Assets\guerreiro.png" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,12 @@
+{
+  "id": "mantis-lords",
+  "name": "Mantis Lords",
+  "scenes": ["Fungus2_15", "Fungus2_15_boss"],
+  "starts": [
+    { "object": "Challenge Prompt", "fsm": "Challenge Start", "fromState": "In Range", "event": "UP PRESSED" },
+    { "object": "Challenge Prompt", "fsm": "Challenge Start", "fromState": "In Range Turns", "event": "UP PRESSED" }
+  ],
+  "end": { "kind": "FsmState", "object": "Mantis Battle", "fsm": "Battle Control", "state": "Journal" },
+  "bosses": ["Mantis Lord", "Mantis Lord S1", "Mantis Lord S2"],
+  "displacement": "None"
+}

@@ -1,0 +1,51 @@
+{
+  "name": "next-load-check",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "armNextLoad",
+      "args": {
+        "falseFields": "falseKnightDefeated, killedFalseKnight",
+        "scene": "Crossroads_10",
+        "forget": "Battle Scene, Zombie Hornhead, Zombie Barger, Zombie Runner",
+        "gate": "right1",
+        "slot": "4"
+      }
+    },
+    {
+      "action": "loadSave",
+      "args": {
+        "slot": "4"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "6"
+      }
+    },
+    {
+      "action": "observeCamera",
+      "args": {
+        "label": "after the prepared load"
+      }
+    },
+    {
+      "action": "observeFsm",
+      "args": {
+        "object": "Battle Scene",
+        "fsm": "Battle Control"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "prepared"
+      }
+    }
+  ]
+}

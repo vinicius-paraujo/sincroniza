@@ -1,0 +1,62 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Newtonsoft.Json;
+using Sincroniza.Core.Bosses;
+using Xunit;
+
+namespace Sincroniza.GameFiles.Tests {
+    /// <summary>
+    /// Every name a fight file uses must exist in the game, so a typo or a game update is caught here
+    /// instead of during a fight.
+    /// </summary>
+    public class BossFightsMatchGameTests {
+        private static readonly string Folder = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Bosses");
+
+        public static IEnumerable<object[]> Fights() =>
+            Directory.GetFiles(Folder, "*.json").Select(path => new object[] { Path.GetFileNameWithoutExtension(path) });
+
+        private static BossFight Load(string id) =>
+            JsonConvert.DeserializeObject<BossFight>(File.ReadAllText(Path.Combine(Folder, id + ".json")));
+
+        [GameIndexTheory]
+        [MemberData(nameof(Fights))]
+        public void Every_scene_exists(string id) {
+            var fight = Load(id);
+            Assert.All(fight.Scenes, scene => Assert.True(GameIndex.Current.Scenes.ContainsKey(scene), $"scene {scene}"));
+        }
+
+        [GameIndexTheory]
+        [MemberData(nameof(Fights))]
+        public void Every_start_leaves_its_state_through_its_event(string id) {
+            var fight = Load(id);
+            foreach (var start in fight.Starts) {
+                var states = GameIndex.Current.Fsm(fight.Scenes, start.Object, start.Fsm);
+                Assert.True(states != null, $"FSM {start.Object} / {start.Fsm}");
+                Assert.True(states.ContainsKey(start.FromState), $"state {start.FromState} in {start.Fsm}");
+                Assert.Contains(start.Event, states[start.FromState]);
+            }
+        }
+
+        [GameIndexTheory]
+        [MemberData(nameof(Fights))]
+        public void The_end_state_exists(string id) {
+            var fight = Load(id);
+            if (fight.End.Kind != FightEndKind.FsmState) {
+                return;
+            }
+
+            var states = GameIndex.Current.Fsm(fight.Scenes, fight.End.Object, fight.End.Fsm);
+            Assert.True(states != null, $"FSM {fight.End.Object} / {fight.End.Fsm}");
+            Assert.True(states.ContainsKey(fight.End.State), $"state {fight.End.State}");
+        }
+
+        [GameIndexTheory]
+        [MemberData(nameof(Fights))]
+        public void Every_boss_object_exists(string id) {
+            var fight = Load(id);
+            Assert.All(fight.Bosses, boss => Assert.True(GameIndex.Current.HasObject(fight.Scenes, boss), $"boss {boss}"));
+        }
+    }
+}

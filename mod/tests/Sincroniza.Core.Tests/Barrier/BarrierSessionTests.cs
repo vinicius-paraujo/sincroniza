@@ -1,0 +1,94 @@
+using Sincroniza.Core.Barrier;
+using Xunit;
+
+namespace Sincroniza.Core.Tests.Barrier {
+    public class BarrierSessionTests {
+        [Fact]
+        public void Reaching_a_start_while_connected_waits() {
+            var session = new BarrierSession();
+            Assert.Equal(BarrierDecision.Wait, session.StartReached("false-knight", connected: true));
+            Assert.Equal("false-knight", session.WaitingAt);
+        }
+
+        [Fact]
+        public void Without_a_server_the_fight_starts_as_usual() {
+            var session = new BarrierSession();
+            Assert.Equal(BarrierDecision.Release, session.StartReached("false-knight", connected: false));
+            Assert.False(session.IsWaiting);
+        }
+
+        [Fact]
+        public void The_release_for_the_waited_fight_starts_it() {
+            var session = new BarrierSession();
+            session.StartReached("false-knight", true);
+
+            Assert.Equal(BarrierDecision.Release, session.ReleaseReceived("false-knight"));
+            Assert.False(session.IsWaiting);
+        }
+
+        [Fact]
+        public void A_release_for_another_fight_is_ignored() {
+            var session = new BarrierSession();
+            session.StartReached("false-knight", true);
+
+            Assert.Equal(BarrierDecision.None, session.ReleaseReceived("hornet-1"));
+            Assert.True(session.IsWaiting);
+        }
+
+        [Fact]
+        public void Leaving_frees_the_knight_but_keeps_the_start_held() {
+            var session = new BarrierSession();
+            session.StartReached("false-knight", true);
+
+            Assert.Equal(BarrierDecision.Leave, session.LeaveRequested());
+            Assert.True(session.HasLeft("false-knight"));
+            Assert.Equal(BarrierDecision.None, session.StartReached("false-knight", true));
+        }
+
+        [Fact]
+        public void Walking_away_after_leaving_rearms_the_start() {
+            var session = new BarrierSession();
+            session.StartReached("false-knight", true);
+            session.LeaveRequested();
+
+            Assert.Equal(BarrierDecision.Rearm, session.AwayFromStart("false-knight"));
+            Assert.Equal(BarrierDecision.Wait, session.StartReached("false-knight", true));
+        }
+
+        [Fact]
+        public void Being_away_without_having_left_changes_nothing() {
+            Assert.Equal(BarrierDecision.None, new BarrierSession().AwayFromStart("false-knight"));
+        }
+
+        [Fact]
+        public void A_second_start_while_waiting_is_ignored() {
+            var session = new BarrierSession();
+            session.StartReached("hornet-1", true);
+            Assert.Equal(BarrierDecision.None, session.StartReached("hornet-1", true));
+        }
+
+        [Fact]
+        public void Leaving_without_waiting_does_nothing() {
+            Assert.Equal(BarrierDecision.None, new BarrierSession().LeaveRequested());
+        }
+
+        [Fact]
+        public void A_disconnection_releases_a_held_fight() {
+            var session = new BarrierSession();
+            session.StartReached("false-knight", true);
+            Assert.Equal(BarrierDecision.Release, session.Disconnected());
+        }
+
+        [Fact]
+        public void A_new_room_clears_everything() {
+            var session = new BarrierSession();
+            session.StartReached("false-knight", true);
+            session.LeaveRequested();
+
+            session.SceneChanged();
+
+            Assert.False(session.HasLeft("false-knight"));
+            Assert.False(session.IsWaiting);
+        }
+    }
+}

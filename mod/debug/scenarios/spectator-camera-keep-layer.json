@@ -1,0 +1,114 @@
+{
+  "name": "spectator-camera-keep-layer",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "loadSave",
+      "args": {
+        "slot": "4"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Town",
+        "gate": "left1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      }
+    },
+    {
+      "action": "observeCamera",
+      "args": {
+        "label": "normal knight at the entrance"
+      }
+    },
+    {
+      "action": "setSpectator",
+      "args": {
+        "keepLayer": "true"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      }
+    },
+    {
+      "action": "observeCamera",
+      "args": {
+        "label": "spectator at the entrance"
+      }
+    },
+    {
+      "action": "moveHeroTo",
+      "args": {
+        "target": "CameraLockArea Town"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "observeCamera",
+      "args": {
+        "label": "spectator in CameraLockArea Town"
+      }
+    },
+    {
+      "action": "moveHeroTo",
+      "args": {
+        "target": "CameraLockArea Left"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "observeCamera",
+      "args": {
+        "label": "spectator in CameraLockArea Left"
+      }
+    },
+    {
+      "action": "moveHeroTo",
+      "args": {
+        "target": "CameraLockArea Town"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "observeCamera",
+      "args": {
+        "label": "spectator in CameraLockArea Town"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "end"
+      }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Runs inside the game when a player hosts, and inside the standalone HKMP server, so it must not
+       reference Unity or the game. -->
+  <PropertyGroup>
+    <RootNamespace>Sincroniza.Server</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Sincroniza.Core\Sincroniza.Core.csproj" />
+    <ProjectReference Include="..\Sincroniza.Protocol\Sincroniza.Protocol.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="HKMP">
+      <HintPath>$(HkmpDir)\HKMP.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>

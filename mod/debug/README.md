@@ -1,0 +1,47 @@
+# Sincroniza Debug
+
+A development mod that runs test scenarios inside the game without anyone playing. It is never part of the installer or of a release.
+
+## How it works
+
+When the game starts with `--sincroniza-scenario=<file>`, the mod reads the scenario, runs its steps one per frame, writes `<file>.report.txt` next to it and closes the game. Without that argument the mod does nothing.
+
+Every step has a time limit, so a scenario always ends. The first failure stops the run, and a step that times out reports what it was waiting for. Loading a save switches saving off, so scenarios never change the save they use.
+
+## Projects
+
+| Project | Responsibility |
+|---|---|
+| `src/Sincroniza.Debug.Core` | Scenario files, the runner, time limits and the report. It does not reference the game, so it is tested without it. |
+| `src/Sincroniza.Debug` | The Modding API mod and one class per game step. |
+| `tests/Sincroniza.Debug.Core.Tests` | Tests for the runner and the scenario setup. |
+
+## Running a scenario
+
+1. In `mod/LocalBuildProperties.props`, set `SincronizaDebugGameDirs` to the `Managed` folder of the game copy that runs scenarios. A copy that starts without a launcher, such as the GOG version, works best.
+2. Build the solution; the mod is copied to `Mods\SincronizaDebug` in that copy.
+3. Run:
+
+```powershell
+./run-scenario.ps1 -Scenario scenarios/smoke.json -Game "D:\Games\Hollow Knight\Hollow Knight.exe"
+```
+
+The script starts the game, waits for it to close and prints the report. Screenshots go to `scenarios/<name>.output/`. Reports and screenshots are not committed.
+
+## Scenario files
+
+A scenario is a JSON file with a name and a list of steps. Each step has an `action`, its `args` and an optional `timeoutSeconds` (30 by default).
+
+| Action | Arguments | What it does |
+|---|---|---|
+| `waitForMenu` | | Waits until the title menu is ready. |
+| `loadSave` | `slot` | Loads a save slot as the menu would and waits until the knight is in the room. Saving is switched off. |
+| `goToScene` | `scene`, `gate` | Moves the knight to a room through one of its gates and waits until it can move. |
+| `wait` | `seconds` | Waits a fixed time. |
+| `screenshot` | `name` | Saves `<name>.png` and records the room it shows. |
+| `setSpectator` | `keepLayer` (optional, `true`) | Puts the knight in the state the game uses after death: invisible, not hittable, without physics or input, on the Ignore Raycast layer unless `keepLayer` is set. |
+| `moveHeroTo` | `target` | Places the knight at the centre of a named object in the room. |
+| `driveCameraLocks` | | From now on, applies camera lock areas from the knight's position instead of from collisions. |
+| `observeCamera` | `label` | Records the camera mode, the active lock areas, the camera and knight positions and the knight's layer. |
+
+New actions are added as one class in `src/Sincroniza.Debug/Steps` and one line in `GameSteps.cs`, only when a scenario needs them.

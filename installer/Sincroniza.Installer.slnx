@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Sincroniza.Installer.App/Sincroniza.Installer.App.csproj" />
+    <Project Path="src/Sincroniza.Installer.Core/Sincroniza.Installer.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Sincroniza.Installer.Core.Tests/Sincroniza.Installer.Core.Tests.csproj" />
+  </Folder>
+</Solution>

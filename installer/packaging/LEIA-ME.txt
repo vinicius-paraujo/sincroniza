@@ -1,0 +1,63 @@
+Sincroniza se trata de um projeto de fã e sem relação com a Team Cherry.
+Hollow Knight é uma marca da Team Cherry.
+
+Sincroniza - Instalador do HKMP 3.0.0
+=====================================
+
+O que faz
+---------
+Prepara o Hollow Knight (Steam, GOG ou outra copia cujos arquivos possam
+ser alterados) para jogar com o Sincroniza:
+- instala a Modding API 77, baixada do release oficial (github.com/hk-modding/api),
+  quando ela nao estiver instalada ou estiver em outra versao;
+- instala ou atualiza o HKMP para a versao 3.0.0;
+- ativa a opcao Full Synchronisation do HKMP.
+Antes de qualquer alteracao, o instalador mostra a lista do que sera feito.
+Os outros mods, as skins e as configuracoes do HKMP sao mantidos.
+Quando o Sincroniza ja esta instalado, o programa abre na tela de gerenciamento,
+onde as opcoes do HKMP podem ser ligadas e desligadas e a instalacao pode ser refeita.
+
+Como usar
+---------
+1. Feche o Hollow Knight, o Scarab e o Lumafly.
+2. Abra Sincroniza.exe.
+3. Confira a pasta do jogo. O instalador procura a instalacao da Steam
+   sozinho; em outras lojas, como o GOG, ou se nao encontrar, use
+   "Procurar..." ou cole o caminho.
+4. Clique em Instalar.
+
+Todos os jogadores precisam da mesma versao do HKMP.
+
+Requisitos
+----------
+- Windows 10 ou 11 (usa o .NET Framework 4.7.2, que ja vem no Windows).
+- Hollow Knight na versao 1.5.78.11833. Na Steam, selecione o ramo beta
+  "1.5.78.11833" em Propriedades > Betas; o instalador explica como.
+  Copias da Microsoft Store e do Xbox nao sao suportadas.
+
+Registro
+--------
+Tudo o que o instalador le, baixa e altera fica em Sincroniza.log, na pasta
+do jogo, e pode ser consultado no botao "Ver registro da instalacao".
+
+Backup e como desfazer
+----------------------
+Os arquivos originais do jogo substituidos pela Modding API ficam ao lado
+deles, como Assembly-CSharp.dll.v e mscorlib.dll.v.
+Com a opcao de backup marcada, a pasta Mods\HKMP atual e copiada para
+a pasta do jogo com o nome HKMP-backup-<versao>-<data>.
+Para voltar a versao anterior, copie o conteudo dessa pasta de volta
+para hollow_knight_Data\Managed\Mods\HKMP e apague o arquivo
+BouncyCastle.Cryptography.dll de la.
+
+Aviso do Windows
+----------------
+O executavel nao e assinado. O Windows SmartScreen pode exibir um
+aviso; use "Mais informacoes" > "Executar assim mesmo".
+
+Licencas
+--------
+O HKMP e distribuido sob a LGPL-2.1 (codigo-fonte:
+https://github.com/Extremelyd1/HKMP). Este pacote contem um build nao
+oficial da versao 3.0.0. O BouncyCastle e o Mono.Cecil sao distribuidos
+sob a licenca MIT. Os textos estao na pasta "licencas".

@@ -1,0 +1,19 @@
+<Solution>
+  <Folder Name="/debug/" />
+  <Folder Name="/debug/src/">
+    <Project Path="debug/src/Sincroniza.Debug.Core/Sincroniza.Debug.Core.csproj" />
+    <Project Path="debug/src/Sincroniza.Debug/Sincroniza.Debug.csproj" />
+  </Folder>
+  <Folder Name="/debug/tests/">
+    <Project Path="debug/tests/Sincroniza.Debug.Core.Tests/Sincroniza.Debug.Core.Tests.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Sincroniza.Client/Sincroniza.Client.csproj" />
+    <Project Path="src/Sincroniza.Core/Sincroniza.Core.csproj" />
+    <Project Path="src/Sincroniza.Protocol/Sincroniza.Protocol.csproj" />
+    <Project Path="src/Sincroniza.Server/Sincroniza.Server.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Sincroniza.Core.Tests/Sincroniza.Core.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,13 @@
+namespace Sincroniza.Protocol {
+    /// <summary>
+    /// Identifiers of the packets exchanged between the Sincroniza client and server addons.
+    /// Values are part of the protocol: never reorder or reuse them within a major version.
+    /// </summary>
+    public enum PacketId {
+        Hello = 0,
+        PlayerCount = 1,
+        BarrierUpdate = 2,
+        BarrierStatus = 3,
+        BarrierRelease = 4,
+    }
+}

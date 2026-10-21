@@ -1,0 +1,3 @@
+Mono.Cecil 0.11.6
+Licenca: MIT (declarada no pacote NuGet Mono.Cecil 0.11.6).
+Codigo-fonte e texto completo da licenca: https://github.com/jbevain/cecil

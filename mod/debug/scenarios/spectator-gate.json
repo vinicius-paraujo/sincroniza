@@ -1,0 +1,66 @@
+{
+  "name": "spectator-gate",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "loadSave",
+      "args": {
+        "slot": "4"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Town",
+        "gate": "left1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      }
+    },
+    {
+      "action": "setSpectator",
+      "args": {
+        "keepLayer": "true"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      }
+    },
+    {
+      "action": "moveHeroTo",
+      "args": {
+        "target": "right1"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "4"
+      }
+    },
+    {
+      "action": "observeCamera",
+      "args": {
+        "label": "spectator on the right1 gate"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "on-gate"
+      }
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+using System;
+using System.Globalization;
+using System.Linq;
+using Sincroniza.Debug.Core;
+using Sincroniza.Debug.Steps;
+
+namespace Sincroniza.Debug {
+    /// <summary>
+    /// The actions available to scenario files. Each action is one small step class.
+    /// </summary>
+    public static class GameSteps {
+        public static StepCatalog Catalog(Func<double> clock, string outputFolder) {
+            return new StepCatalog()
+                .Add("waitForMenu", _ => new WaitForMenuStep())
+                .Add("loadSave", spec => new LoadSaveStep(Int(spec, "slot")))
+                .Add("goToScene", spec => new GoToSceneStep(spec.Arg("scene"), spec.Arg("gate")))
+                .Add("wait", spec => new WaitStep(Number(spec, "seconds"), clock))
+                .Add("screenshot", spec => new ScreenshotStep(outputFolder, spec.Arg("name")))
+                .Add("setSpectator", spec => new SetSpectatorStep(Flag(spec, "keepLayer")))
+                .Add("moveHeroTo", spec => new MoveHeroToStep(spec.Arg("target")))
+                .Add("observeCamera", spec => new ObserveCameraStep(spec.Arg("label")))
+                .Add("driveCameraLocks", _ => new DriveCameraLocksStep())
+                .Add("setPlayerBool", spec => new SetPlayerBoolStep(spec.Arg("field"), Flag(spec, "value")))
+                .Add("resetSceneState", spec => new ResetSceneStateStep(spec.Arg("scene"), List(spec, "ids")))
+                .Add("indicatorShow", spec => new DriveIndicatorStep("Show", Int(spec, "waiting"), Int(spec, "required")))
+                .Add("indicatorStart", _ => new DriveIndicatorStep("FightStarting"))
+                .Add("indicatorHide", _ => new DriveIndicatorStep("Hide"))
+                .Add("handOver", _ => new HandOverStep())
+                .Add("armNextLoad", spec => new ArmNextLoadStep(Int(spec, "slot"),
+                    List(spec, "falseFields").ToDictionary(field => field, _ => false),
+                    spec.Arg("scene"), List(spec, "forget"), spec.Arg("gate")))
+                .Add("observeFsm", spec => new ObserveFsmStep(spec.Arg("object"), spec.Arg("fsm")));
+        }
+
+        private static int Int(StepSpec spec, string name) {
+            if (!int.TryParse(spec.Arg(name), NumberStyles.None, CultureInfo.InvariantCulture, out var value)) {
+                throw new ScenarioException($"Step '{spec.Action}' needs a whole number for '{name}'.");
+            }
+
+            return value;
+        }
+
+        private static bool Flag(StepSpec spec, string name) =>
+            spec.Args != null && spec.Args.TryGetValue(name, out var value)
+                && string.Equals(value, "true", StringComparison.OrdinalIgnoreCase);
+
+        private static string[] List(StepSpec spec, string name) =>
+            spec.Args != null && spec.Args.TryGetValue(name, out var value) && !string.IsNullOrEmpty(value)
+                ? value.Split(',').Select(item => item.Trim()).ToArray()
+                : new string[0];
+
+        private static double Number(StepSpec spec, string name) {
+            if (!double.TryParse(spec.Arg(name), NumberStyles.Float, CultureInfo.InvariantCulture, out var value)) {
+                throw new ScenarioException($"Step '{spec.Action}' needs a number for '{name}'.");
+            }
+
+            return value;
+        }
+    }
+}

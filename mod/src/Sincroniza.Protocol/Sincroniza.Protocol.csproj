@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Sincroniza.Protocol</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Sincroniza.Core\Sincroniza.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="HKMP">
+      <HintPath>$(HkmpDir)\HKMP.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>

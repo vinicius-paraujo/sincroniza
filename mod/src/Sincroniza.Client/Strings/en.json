@@ -1,0 +1,8 @@
+{
+  "mod.name": "Sincroniza",
+  "spectator.watching": "Spectating",
+  "barrier.waiting": "Waiting for players",
+  "barrier.starting": "The fight begins",
+  "barrier.leave.before": "Press",
+  "barrier.leave.after": "to stop waiting"
+}

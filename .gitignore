@@ -1,0 +1,15 @@
+bin/
+obj/
+.vs/
+*.user
+TestResults/
+
+# Machine-specific build paths.
+LocalBuildProperties.props
+
+# Distribution packages are produced by the release build, never committed.
+installer/dist/
+
+# Scenario results are produced locally by the development mod.
+mod/debug/scenarios/*.report.txt
+mod/debug/scenarios/*.output/

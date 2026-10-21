@@ -1,0 +1,15 @@
+{
+  "name": "capture-false-knight",
+  "steps": [
+    { "action": "waitForMenu", "timeoutSeconds": 120 },
+    { "action": "loadSave", "args": { "slot": "4" }, "timeoutSeconds": 60 },
+    { "action": "goToScene", "args": { "scene": "Crossroads_10", "gate": "left1" }, "timeoutSeconds": 60 },
+    { "action": "wait", "args": { "seconds": "2" } },
+    { "action": "observeCamera", "args": { "label": "entrance" } },
+    { "action": "screenshot", "args": { "name": "entrance" } },
+    { "action": "moveHeroTo", "args": { "target": "CameraLockArea" } },
+    { "action": "wait", "args": { "seconds": "3" } },
+    { "action": "observeCamera", "args": { "label": "arena" } },
+    { "action": "screenshot", "args": { "name": "arena" } }
+  ]
+}

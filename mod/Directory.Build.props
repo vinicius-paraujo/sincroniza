@@ -1,0 +1,15 @@
+<Project>
+  <!-- Machine-specific paths live in LocalBuildProperties.props, which is not committed. -->
+  <Import Project="LocalBuildProperties.props" Condition="Exists('LocalBuildProperties.props')" />
+
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <Deterministic>true</Deterministic>
+    <PathMap>$(MSBuildProjectDirectory)=source</PathMap>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <HkmpDir Condition="'$(HkmpDir)' == '' and '$(HollowKnightManaged)' != ''">$(HollowKnightManaged)\Mods\HKMP</HkmpDir>
+  </PropertyGroup>
+</Project>

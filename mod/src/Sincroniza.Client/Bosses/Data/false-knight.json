@@ -1,0 +1,11 @@
+{
+  "id": "false-knight",
+  "name": "False Knight",
+  "scenes": ["Crossroads_10", "Crossroads_10_boss"],
+  "starts": [
+    { "object": "Battle Scene", "fsm": "Battle Control", "fromState": "Detect", "event": "START" }
+  ],
+  "end": { "kind": "FsmState", "object": "Battle Scene", "fsm": "Battle Control", "state": "End" },
+  "bosses": ["False Knight New", "Head"],
+  "displacement": "None"
+}

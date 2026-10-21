@@ -1,0 +1,14 @@
+namespace Sincroniza.Client.Barrier {
+    /// <summary>
+    /// What the player sees while waiting at the start of a fight.
+    /// </summary>
+    public interface IWaitingIndicator {
+        void Show(int waiting, int required);
+
+        /// <summary>Everyone arrived: the indicator announces the fight and disappears.</summary>
+        void FightStarting();
+
+        /// <summary>The player left the wait or the room: the indicator disappears.</summary>
+        void Hide();
+    }
+}

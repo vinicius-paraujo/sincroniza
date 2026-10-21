@@ -1,0 +1,42 @@
+<Project>
+  <!--
+    Copies the mod to local test installations after each build. It only runs when LocalBuildProperties.props
+    lists a destination, so a clean checkout or a CI build never touches a game folder.
+    Game folders receive the whole mod in Mods\Sincroniza, where the Modding API loads it.
+    Standalone server folders receive only the server addon, which HKMP loads from its own folder.
+    The game or the server must be closed, because Windows locks loaded assemblies.
+  -->
+  <Target Name="DeployToGames"
+          AfterTargets="Build"
+          Condition="'$(MSBuildProjectName)' == 'Sincroniza.Client' and '$(SincronizaGameDirs)' != ''">
+    <ItemGroup>
+      <_SincronizaGameFile Include="$(OutDir)Sincroniza.*.dll" />
+      <_SincronizaGameDir Include="$(SincronizaGameDirs)" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_SincronizaGameFile)" DestinationFolder="%(_SincronizaGameDir.Identity)\Mods\Sincroniza" SkipUnchangedFiles="true" />
+    <Message Importance="high" Text="Sincroniza deployed to %(_SincronizaGameDir.Identity)\Mods\Sincroniza" />
+  </Target>
+
+  <!-- The development mod goes only to the copies listed for it, in Mods\SincronizaDebug. -->
+  <Target Name="DeployDebugToGames"
+          AfterTargets="Build"
+          Condition="'$(MSBuildProjectName)' == 'Sincroniza.Debug' and '$(SincronizaDebugGameDirs)' != ''">
+    <ItemGroup>
+      <_SincronizaDebugFile Include="$(OutDir)Sincroniza.Debug*.dll" />
+      <_SincronizaDebugDir Include="$(SincronizaDebugGameDirs)" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_SincronizaDebugFile)" DestinationFolder="%(_SincronizaDebugDir.Identity)\Mods\SincronizaDebug" SkipUnchangedFiles="true" />
+    <Message Importance="high" Text="Sincroniza Debug deployed to %(_SincronizaDebugDir.Identity)\Mods\SincronizaDebug" />
+  </Target>
+
+  <Target Name="DeployToServers"
+          AfterTargets="Build"
+          Condition="'$(MSBuildProjectName)' == 'Sincroniza.Server' and '$(SincronizaServerDirs)' != ''">
+    <ItemGroup>
+      <_SincronizaServerFile Include="$(OutDir)Sincroniza.Core.dll;$(OutDir)Sincroniza.Protocol.dll;$(TargetPath)" />
+      <_SincronizaServerDir Include="$(SincronizaServerDirs)" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_SincronizaServerFile)" DestinationFolder="%(_SincronizaServerDir.Identity)" SkipUnchangedFiles="true" />
+    <Message Importance="high" Text="Sincroniza server addon deployed to %(_SincronizaServerDir.Identity)" />
+  </Target>
+</Project>

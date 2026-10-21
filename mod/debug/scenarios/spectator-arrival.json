@@ -1,0 +1,74 @@
+{
+  "name": "spectator-arrival",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "loadSave",
+      "args": {
+        "slot": "4"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Town",
+        "gate": "left1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      }
+    },
+    {
+      "action": "setSpectator"
+    },
+    {
+      "action": "driveCameraLocks"
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      }
+    },
+    {
+      "action": "observeCamera",
+      "args": {
+        "label": "spectator before the transition"
+      }
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Town",
+        "gate": "right1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "3"
+      }
+    },
+    {
+      "action": "observeCamera",
+      "args": {
+        "label": "spectator after arriving through right1"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "arrived"
+      }
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Pure game rules. This project must never reference Unity, the game or HKMP. -->
+  <PropertyGroup>
+    <RootNamespace>Sincroniza.Core</RootNamespace>
+  </PropertyGroup>
+
+</Project>

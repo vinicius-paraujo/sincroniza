@@ -1,0 +1,12 @@
+{
+  "name": "smoke",
+  "steps": [
+    { "action": "waitForMenu", "timeoutSeconds": 120 },
+    { "action": "loadSave", "args": { "slot": "4" }, "timeoutSeconds": 60 },
+    { "action": "wait", "args": { "seconds": "2" } },
+    { "action": "screenshot", "args": { "name": "loaded" } },
+    { "action": "goToScene", "args": { "scene": "Town", "gate": "left1" }, "timeoutSeconds": 60 },
+    { "action": "wait", "args": { "seconds": "2" } },
+    { "action": "screenshot", "args": { "name": "town" } }
+  ]
+}

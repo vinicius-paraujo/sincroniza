@@ -1,0 +1,53 @@
+using Hkmp.Api.Client;
+using Sincroniza.Client.Barrier;
+using Sincroniza.Client.Bosses;
+using Sincroniza.Client.Handshake;
+using Sincroniza.Client.Localization;
+using Sincroniza.Client.Saves;
+using Sincroniza.Client.Session;
+using Sincroniza.Core.Localization;
+using Sincroniza.Core.Versioning;
+using Sincroniza.Protocol;
+
+namespace Sincroniza.Client {
+    /// <summary>
+    /// The client side registered with HKMP. It only composes the client features; the rules live in their own classes.
+    /// </summary>
+    public sealed class SincronizaClientAddon : ClientAddon {
+        protected override string Name => AddonIdentity.Name;
+
+        protected override string Version => AddonIdentity.Version;
+
+        public override bool NeedsNetwork => true;
+
+        /// <summary>Available to the client features composed below once they need user-facing texts.</summary>
+        internal Localizer Texts { get; private set; }
+
+        /// <summary>The boss fights the mod knows, for the barrier, the damage rule and the spectator.</summary>
+        internal Sincroniza.Core.Bosses.BossCatalog Bosses { get; private set; }
+
+        /// <summary>The N announced by the server, for the features that balance by player count.</summary>
+        internal PlayerCountReceiver PlayerCount { get; private set; }
+
+        public override void Initialize(IClientApi clientApi) {
+            var log = ModLog.Create(Logger, "Client");
+            Texts = new Localizer(EmbeddedTextLoader.Load(), GameLanguage.Current);
+            Bosses = EmbeddedBossLoader.Load(log);
+
+            var sender = clientApi.NetClient.GetNetworkSender<PacketId>(this);
+            var receiver = clientApi.NetClient.GetNetworkReceiver<PacketId>(this, PacketFactory.Create);
+
+            new HelloSender(sender, log).Register(clientApi.ClientManager);
+
+            PlayerCount = new PlayerCountReceiver(log);
+            PlayerCount.Register(receiver, clientApi.ClientManager);
+
+            new SaveBackupService(log).Register();
+
+            new BarrierClient(new FightStarts(Bosses, log), WaitingIndicator.Create(Texts), sender,
+                clientApi.ClientManager, clientApi.NetClient, () => PlayerCount.Count, log).Register(receiver);
+
+            log.Info($"Client addon {ModVersion.Current} initialized.");
+        }
+    }
+}

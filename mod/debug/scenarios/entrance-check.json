@@ -1,0 +1,70 @@
+{
+  "name": "entrance-check",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "loadSave",
+      "args": {
+        "slot": "4"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "setPlayerBool",
+      "args": {
+        "field": "falseKnightDefeated",
+        "value": "false"
+      }
+    },
+    {
+      "action": "setPlayerBool",
+      "args": {
+        "field": "killedFalseKnight",
+        "value": "false"
+      }
+    },
+    {
+      "action": "resetSceneState",
+      "args": {
+        "scene": "Crossroads_10",
+        "ids": "Battle Scene, Zombie Hornhead, Zombie Barger, Zombie Runner"
+      }
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Crossroads_10",
+        "gate": "right1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "3"
+      }
+    },
+    {
+      "action": "observeCamera",
+      "args": {
+        "label": "after entering"
+      }
+    },
+    {
+      "action": "observeFsm",
+      "args": {
+        "object": "Battle Scene",
+        "fsm": "Battle Control"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "entrance-right"
+      }
+    }
+  ]
+}

@@ -1,0 +1,5280 @@
+Mono path[0] = 'D:/SteamLibrary/steamapps/common/Hollow Knight/hollow_knight_Data/Managed'
+Mono config path = 'D:/SteamLibrary/steamapps/common/Hollow Knight/MonoBleedingEdge/etc'
+Initialize engine version: 2020.2.2f1 (068178b99f32)
+[Subsystems] Discovering subsystems at path D:/SteamLibrary/steamapps/common/Hollow Knight/hollow_knight_Data/UnitySubsystems
+GfxDevice: creating device client; threaded=1
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: AMD Radeon RX 580 2048SP (ID=0x6fdf)
+    Vendor:   
+    VRAM:     8170 MB
+    Driver:   31.0.21925.1001
+Begin MonoManager ReloadAssembly
+- Completed reload, in  0.275 seconds
+OnLevelWasLoaded was found on GameMap
+This message has been deprecated and will be removed in a later version of Unity.
+Add a delegate to SceneManager.sceneLoaded instead to get notifications after scene loading has completed
+
+OnLevelWasLoaded was found on PlayMakerUnity2d
+This message has been deprecated and will be removed in a later version of Unity.
+Add a delegate to SceneManager.sceneLoaded instead to get notifications after scene loading has completed
+
+D3D11 device created for Microsoft Media Foundation video decoding.
+<RI> Initializing input.
+<RI> Input initialized.
+<RI> Initialized touch support.
+The class named 'ConfigManager' is abstract. The script class can't be abstract!
+
+UnloadTime: 1.074000 ms
+Graphics tier changed to High
+
+Steam initializing
+
+Steam logged in as Markineo
+
+Selected online subsystem SteamOnlineSubsystem
+
+Discovered supported languages: DE, EN, ES, FR, IT, JA, KO, PT, RU, ZH
+
+Unloading 5 Unused Serialized files (Serialized files now loaded: 0)
+Loaded saved language code 'PT'
+
+Restored language code 'PT'
+
+GameVersionData must be instantiated using the ScriptableObject.CreateInstance method instead of new GameVersionData.
+
+
+Unloading 362 unused Assets to reduce memory usage. Loaded Objects now: 3825.
+Total: 2.154000 ms (FindLiveObjects: 0.221700 ms CreateObjectMapping: 0.122700 ms MarkObjects: 1.668800 ms  DeleteObjects: 0.139800 ms)
+
+Steam stats received.
+
+Unloading 5 Unused Serialized files (Serialized files now loaded: 0)
+UnloadTime: 10.151600 ms
+DontDestroyOnLoad only works for root GameObjects or components on root GameObjects.
+
+Creating Mod Logger
+
+Fallback handler could not load library D:/SteamLibrary/steamapps/common/Hollow Knight/hollow_knight_Data/Mono/data-000001AA7327E8A0.dll
+Performing automatic level start.
+
+Game controller set to None.
+
+
+Unloading 30 unused Assets to reduce memory usage. Loaded Objects now: 46269.
+Total: 361.791900 ms (FindLiveObjects: 3.615200 ms CreateObjectMapping: 2.108900 ms MarkObjects: 351.899000 ms  DeleteObjects: 4.168100 ms)
+
+GameObject contains a component type that is not recognized
+
+Unloading 7 Unused Serialized files (Serialized files now loaded: 1)
+UnloadTime: 2.714600 ms
+Performing automatic level start.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+NullReferenceException: Object reference not set to an instance of an object
+  at GameManager.SetupHeroRefs () [0x00016] in <2b54cdaf7a934f0eb297d50c4090ea9f>:0 
+  at GameManager.orig_SetupSceneRefs (System.Boolean refreshTilemapInfo) [0x0006c] in <2b54cdaf7a934f0eb297d50c4090ea9f>:0 
+  at GameManager.SetupSceneRefs (System.Boolean refreshTilemapInfo) [0x00000] in <2b54cdaf7a934f0eb297d50c4090ea9f>:0 
+  at GameManager.LevelActivated (UnityEngine.SceneManagement.Scene sceneFrom, UnityEngine.SceneManagement.Scene sceneTo) [0x0003c] in <2b54cdaf7a934f0eb297d50c4090ea9f>:0 
+  at (wrapper delegate-invoke) UnityEngine.Events.UnityAction`2[UnityEngine.SceneManagement.Scene,UnityEngine.SceneManagement.Scene].invoke_void_T0_T1(UnityEngine.SceneManagement.Scene,UnityEngine.SceneManagement.Scene)
+  at UnityEngine.SceneManagement.SceneManager.Internal_ActiveSceneChanged (UnityEngine.SceneManagement.Scene previousActiveScene, UnityEngine.SceneManagement.Scene newActiveScene) [0x0000e] in <047294ce45cf4b9a9441e48d2b8435e4>:0 
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+
+Unloading 159 unused Assets to reduce memory usage. Loaded Objects now: 45394.
+Total: 314.852400 ms (FindLiveObjects: 3.670700 ms CreateObjectMapping: 3.508600 ms MarkObjects: 305.106700 ms  DeleteObjects: 2.565700 ms)
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Unloading 5 Unused Serialized files (Serialized files now loaded: 1)
+UnloadTime: 0.394800 ms
+DontDestroyOnLoad only works for root GameObjects or components on root GameObjects.
+
+Performing automatic level start.
+
+Game controller set to None.
+
+DontDestroyOnLoad only works for root GameObjects or components on root GameObjects.
+
+DontDestroyOnLoad only works for root GameObjects or components on root GameObjects.
+
+DontDestroyOnLoad only works for root GameObjects or components on root GameObjects.
+
+DontDestroyOnLoad only works for root GameObjects or components on root GameObjects.
+
+DontDestroyOnLoad only works for root GameObjects or components on root GameObjects.
+
+DontDestroyOnLoad only works for root GameObjects or components on root GameObjects.
+
+DontDestroyOnLoad only works for root GameObjects or components on root GameObjects.
+
+DontDestroyOnLoad only works for root GameObjects or components on root GameObjects.
+
+DontDestroyOnLoad only works for root GameObjects or components on root GameObjects.
+
+DontDestroyOnLoad only works for root GameObjects or components on root GameObjects.
+
+Fallback handler could not load library D:/SteamLibrary/steamapps/common/Hollow Knight/hollow_knight_Data/Mono/data-000001A9CA16D4F0.dll
+Coroutine couldn't be started because the the game object 'OptionsMenuScreen' is inactive!
+
+
+Unloading 7 unused Assets to reduce memory usage. Loaded Objects now: 48617.
+Total: 320.456500 ms (FindLiveObjects: 12.836200 ms CreateObjectMapping: 3.385100 ms MarkObjects: 304.059900 ms  DeleteObjects: 0.174800 ms)
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Making UI menu lean.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+Couldn't find a Hero, make sure one exists in the scene.
+
+AddEventHandlerComponent: PlayMakerFixedUpdate
+
+AddEventHandlerComponent: PlayMakerFixedUpdate
+
+AddEventHandlerComponent: PlayMakerFixedUpdate
+
+AddEventHandlerComponent: PlayMakerFixedUpdate
+
+AddEventHandlerComponent: PlayMakerFixedUpdate
+
+AddEventHandlerComponent: PlayMakerFixedUpdate
+
+AddEventHandlerComponent: PlayMakerFixedUpdate
+
+AddEventHandlerComponent: PlayMakerFixedUpdate
+
+AddEventHandlerComponent: PlayMakerFixedUpdate
+
+AddEventHandlerComponent: PlayMakerFixedUpdate
+
+AddEventHandlerComponent: PlayMakerFixedUpdate
+
+AddEventHandlerComponent: PlayMakerFixedUpdate
+
+AddEventHandlerComponent: PlayMakerFixedUpdate
+
+Deferring level start (marked as manual).
+
+Unloading 22 Unused Serialized files (Serialized files now loaded: 1)
+
+Unloading 189 unused Assets to reduce memory usage. Loaded Objects now: 54500.
+Total: 561.397100 ms (FindLiveObjects: 4.085100 ms CreateObjectMapping: 3.896600 ms MarkObjects: 551.832400 ms  DeleteObjects: 1.582300 ms)
+
+PlayOneShot was called with a null AudioClip.
+
+AddEventHandlerComponent: PlayMakerFixedUpdate
+
+AddEventHandlerComponent: PlayMakerFixedUpdate
+
+AddEventHandlerComponent: PlayMakerFixedUpdate
+
+Deferring level start (marked as manual).
+
+AddEventHandlerComponent: PlayMakerFixedUpdate
+
+AddEventHandlerComponent: PlayMakerFixedUpdate
+
+AddEventHandlerComponent: PlayMakerFixedUpdate
+
+AddEventHandlerComponent: PlayMakerFixedUpdate
+
+AddEventHandlerComponent: PlayMakerFixedUpdate
+
+AddEventHandlerComponent: PlayMakerFixedUpdate
+
+AddEventHandlerComponent: PlayMakerFixedUpdate
+
+AddEventHandlerComponent: PlayMakerFixedUpdate
+
+AddEventHandlerComponent: PlayMakerFixedUpdate
+
+AddEventHandlerComponent: PlayMakerFixedUpdate
+
+Additively loaded scene: Crossroads_10_boss in sequence
+
+Object Pool attached to GlobalPool has run out of Particle Rock Small prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Particle Rock Small prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Particle Rock Small prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Particle Rock Small prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Particle Rock Small prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Particle Rock Small prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Particle Rock Small prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Particle Rock Small prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Particle Rock Small prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Particle Rock Small prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Particle Rock Small prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Particle Rock Small prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Particle Rock Small prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Particle Rock Small prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Particle Rock Small prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Particle Rock Small prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Particle Rock Small prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Particle Rock Small prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Particle Rock Small prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Particle Rock Small prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Run Effects prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Run Effects prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Strike Nail R prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Slash Impact R prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Slash Impact R prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Strike Nail R prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Strike Nail R prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Slash Impact R prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool could not find a copy of Dust Hit Plume R, Instantiating a new one.
+
+AddEventHandlerComponent: PlayMakerFixedUpdate
+
+Object Pool attached to GlobalPool has run out of Shockwave Spurt L prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Shockwave Spurt L prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Shockwave Spurt L prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Shockwave Spurt L prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Shockwave Spurt L prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Shockwave Spurt L prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Shockwave Spurt L prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Shockwave Spurt L prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Shockwave Spurt L prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Shockwave Spurt L prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Shockwave Spurt L prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Shockwave Spurt L prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Shockwave Spurt L prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Shockwave Spurt L prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Shockwave Spurt L prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Shockwave Spurt L prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Shockwave Spurt L prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Run Effects prefabs, Instantiating an additional one.
+
+AddEventHandlerComponent: PlayMakerFixedUpdate
+
+Object Pool attached to GlobalPool has run out of Run Effects prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Run Effects prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Shockwave Spurt L prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Shockwave Spurt L prefabs, Instantiating an additional one.
+
+AddEventHandlerComponent: PlayMakerFixedUpdate
+
+Object Pool attached to GlobalPool could not find a copy of Audio Player NoDestroy, Instantiating a new one.
+
+Saving game disabled. No save file written.
+
+AddEventHandlerComponent: PlayMakerCollisionEnter2D
+
+AddEventHandlerComponent: PlayMakerFixedUpdate
+
+AddEventHandlerComponent: PlayMakerCollisionEnter2D
+
+AddEventHandlerComponent: PlayMakerFixedUpdate
+
+Object Pool attached to GlobalPool has run out of Shockwave Spurt L prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Shockwave Spurt L prefabs, Instantiating an additional one.
+
+Object Pool attached to GlobalPool has run out of Shockwave Spurt L prefabs, Instantiating an additional one.
+
+AddEventHandlerComponent: PlayMakerFixedUpdate
+
+AddEventHandlerComponent: PlayMakerFixedUpdate
+
+AddEventHandlerComponent: PlayMakerFixedUpdate
+
+AddEventHandlerComponent: PlayMakerFixedUpdate
+
+Deferring level start (marked as manual).
+
+AddEventHandlerComponent: PlayMakerFixedUpdate
+
+Deferring level start (marked as manual).
+
+Unloading 32 Unused Serialized files (Serialized files now loaded: 1)
+
+Unloading 829 unused Assets to reduce memory usage. Loaded Objects now: 63207.
+Total: 665.635300 ms (FindLiveObjects: 5.436800 ms CreateObjectMapping: 3.070500 ms MarkObjects: 648.965200 ms  DeleteObjects: 8.162300 ms)
+
+Setting up 2 worker threads for Enlighten.
+  Thread -> id: 3434 -> priority: 1 
+  Thread -> id: 39e8 -> priority: 1 
+Shutting down Steam API.
+

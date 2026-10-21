@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Scenario logic for the development mod. Like Sincroniza.Core, it never references Unity or the game. -->
+  <PropertyGroup>
+    <RootNamespace>Sincroniza.Debug.Core</RootNamespace>
+  </PropertyGroup>
+
+</Project>

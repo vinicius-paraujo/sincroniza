@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "dependencies": {
+    ".NETFramework,Version=v4.7.2": {
+      "Mono.Cecil": {
+        "type": "Transitive",
+        "resolved": "0.11.6",
+        "contentHash": "f33RkDtZO8VlGXCtmQIviOtxgnUdym9xx/b1p9h91CRGOsJFxCFOFK1FDbVt1OCf1aWwYejUFa2MOQyFWTFjbA=="
+      },
+      "sincroniza.installer.core": {
+        "type": "Project",
+        "dependencies": {
+          "Mono.Cecil": "[0.11.6, )"
+        }
+      }
+    },
+    ".NETFramework,Version=v4.7.2/win-x86": {}
+  }
+}

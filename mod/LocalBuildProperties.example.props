@@ -1,0 +1,22 @@
+<Project>
+  <!-- Copy this file to LocalBuildProperties.props and point it at your own installation. -->
+  <PropertyGroup>
+    <!-- The managed assemblies folder of a game with the Modding API and HKMP installed, used to compile. -->
+    <HollowKnightManaged>C:\Program Files (x86)\Steam\steamapps\common\Hollow Knight\hollow_knight_Data\Managed</HollowKnightManaged>
+
+    <!--
+      Optional: the Managed folder of each game copy you test with, separated by semicolons.
+      Every build copies the mod to Mods\Sincroniza inside them. Leave it empty to copy nothing.
+    -->
+    <SincronizaGameDirs></SincronizaGameDirs>
+
+    <!-- Optional: the Managed folder of the copies that run scenarios with the development mod. -->
+    <SincronizaDebugGameDirs></SincronizaDebugGameDirs>
+
+    <!-- Optional: the game index used by Sincroniza.GameFiles.Tests. Without it those tests are skipped. -->
+    <SincronizaGameIndex></SincronizaGameIndex>
+
+    <!-- Optional: folders of standalone HKMP servers. They receive only the server addon. -->
+    <SincronizaServerDirs></SincronizaServerDirs>
+  </PropertyGroup>
+</Project>
