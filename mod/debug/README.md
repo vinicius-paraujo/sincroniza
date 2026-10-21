@@ -101,4 +101,6 @@ The extra boss cases check room return and end-signal interoperability. Their re
 | `recordPlayerData` | `fields` | Remembers whole-number save fields for a later `expectPlayerDataDelta`. |
 | `expectPlayerDataDelta` | `field`, `delta` | Waits until a recorded field has changed by the given amount, for values that arrive from another player. |
 | `expectPlayerBool` | `field`, `value` | Waits until a boolean save field has the given value. |
+| `addMapMarker`, `expectMapMarker` | | Places a red marker at a fixed point of the map, or waits until that marker arrives from another player. |
+| `setRoomObject`, `expectRoomObject` | `object`, `value` | Changes, or waits for, the `Activated` variable of a room object in the current scene, such as a lever or a breakable wall. HKMP watches this variable. |
 | `listAudioClips` | `contains` | Lists the loaded audio clips whose names contain the text, to find a game sound to reuse. |

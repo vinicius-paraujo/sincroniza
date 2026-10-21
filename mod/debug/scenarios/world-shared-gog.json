@@ -1,0 +1,170 @@
+{
+  "name": "world-shared-gog",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "hostServer",
+      "args": {
+        "username": "Gog",
+        "slot": "4"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Town",
+        "gate": "left1"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "steam-in"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "setPlayerBool",
+      "args": {
+        "field": "mapGreenpath",
+        "value": "false"
+      }
+    },
+    {
+      "action": "setPlayerBool",
+      "args": {
+        "field": "openedTramLower",
+        "value": "false"
+      }
+    },
+    {
+      "action": "setPlayerBool",
+      "args": {
+        "field": "xunRewardGiven",
+        "value": "false"
+      }
+    },
+    {
+      "action": "setPlayerBool",
+      "args": {
+        "field": "killedBuzzer",
+        "value": "false"
+      }
+    },
+    {
+      "action": "setPlayerBool",
+      "args": {
+        "field": "metElderbug",
+        "value": "false"
+      }
+    },
+    {
+      "action": "setPlayerBool",
+      "args": {
+        "field": "newDataCrawler",
+        "value": "false"
+      }
+    },
+    {
+      "action": "setRoomObject",
+      "args": {
+        "object": "Mines Lever",
+        "value": "false"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "3"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "reset"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "steam-ready"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "setPlayerBool",
+      "args": {
+        "field": "mapGreenpath",
+        "value": "true"
+      }
+    },
+    {
+      "action": "setPlayerBool",
+      "args": {
+        "field": "openedTramLower",
+        "value": "true"
+      }
+    },
+    {
+      "action": "setPlayerBool",
+      "args": {
+        "field": "xunRewardGiven",
+        "value": "true"
+      }
+    },
+    {
+      "action": "setPlayerBool",
+      "args": {
+        "field": "killedBuzzer",
+        "value": "true"
+      }
+    },
+    {
+      "action": "setPlayerBool",
+      "args": {
+        "field": "metElderbug",
+        "value": "true"
+      }
+    },
+    {
+      "action": "setPlayerBool",
+      "args": {
+        "field": "newDataCrawler",
+        "value": "true"
+      }
+    },
+    {
+      "action": "setRoomObject",
+      "args": {
+        "object": "Mines Lever",
+        "value": "true"
+      }
+    },
+    {
+      "action": "addMapMarker"
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "changed"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "steam-checked"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      }
+    }
+  ]
+}

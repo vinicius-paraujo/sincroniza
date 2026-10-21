@@ -21,11 +21,15 @@ namespace Sincroniza.Core.Tests.Saves {
             "slyVesselFrag3", "slyNotch1", "maxHealthBase", "heartPieces", "MPReserveMax", "vesselFragments",
             "charmSlots", "nailDamage", "nailSmithUpgrades", "fireballLevel", "quakeLevel", "screamLevel",
             "grimmChildLevel", "simpleKeys", "rancidEggs", "ore", "trinket1", "trinket4",
+            "mapCrossroads", "mapAbyss", "placedMarkers_r", "spareMarkers_b", "scenesVisited", "scenesEncounteredDreamPlantC",
+            "elderbugGaveFlower", "xunRewardGiven", "openedTramLower", "visitedGreenpath", "dreamReward1",
+            "colosseumBronzeCompleted", "grubRewards", "stagPosition", "falseKnightOrbsCollected",
         };
 
         private static readonly string[] IndividualFields = {
             "health", "maxHealth", "healthBlue", "MPCharge", "MPReserve", "equippedCharms", "equippedCharm_1",
             "respawnScene", "respawnMarkerName", "shadeScene", "geoPool",
+            "newDataCrawler", "newDatTraitorLord", "metElderbug", "marmConvo1", "elderbugSpeechSly", "elderbugHistory",
         };
 
         public static IEnumerable<object[]> Shared() => SharedFields.Select(field => new object[] { field });

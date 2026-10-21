@@ -1,0 +1,182 @@
+{
+  "name": "world-shared-steam",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "address": "127.0.0.1",
+        "username": "Steam"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Town",
+        "gate": "left1"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "steam-in"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "reset"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectPlayerBool",
+      "args": {
+        "field": "mapGreenpath",
+        "value": "false"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "expectPlayerBool",
+      "args": {
+        "field": "openedTramLower",
+        "value": "false"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "expectPlayerBool",
+      "args": {
+        "field": "xunRewardGiven",
+        "value": "false"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "expectPlayerBool",
+      "args": {
+        "field": "killedBuzzer",
+        "value": "false"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "expectRoomObject",
+      "args": {
+        "object": "Mines Lever",
+        "value": "false"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "setPlayerBool",
+      "args": {
+        "field": "metElderbug",
+        "value": "false"
+      }
+    },
+    {
+      "action": "setPlayerBool",
+      "args": {
+        "field": "newDataCrawler",
+        "value": "false"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "steam-ready"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "changed"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectPlayerBool",
+      "args": {
+        "field": "mapGreenpath",
+        "value": "true"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "expectPlayerBool",
+      "args": {
+        "field": "openedTramLower",
+        "value": "true"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "expectPlayerBool",
+      "args": {
+        "field": "xunRewardGiven",
+        "value": "true"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "expectPlayerBool",
+      "args": {
+        "field": "killedBuzzer",
+        "value": "true"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "expectRoomObject",
+      "args": {
+        "object": "Mines Lever",
+        "value": "true"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "expectMapMarker",
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "3"
+      }
+    },
+    {
+      "action": "expectPlayerBool",
+      "args": {
+        "field": "metElderbug",
+        "value": "false"
+      },
+      "timeoutSeconds": 5
+    },
+    {
+      "action": "expectPlayerBool",
+      "args": {
+        "field": "newDataCrawler",
+        "value": "false"
+      },
+      "timeoutSeconds": 5
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "steam-checked"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      }
+    }
+  ]
+}

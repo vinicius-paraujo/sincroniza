@@ -30,7 +30,7 @@ User-facing texts live in `src/Sincroniza.Installer.Core/Localization/Strings/`,
 
 ## Updating pinned versions
 
-- **HKMP:** the payload is built from the project's HKMP fork, which is commit `f7c35d96f84c3d7b671fc4283795a07b4df97227` of the `Extremelyd1/HKMP` repository plus a fix for scene host transfers when an entity's host object was destroyed and a save description that shares the inventory between players. To update it, build the new commit from an export without the `.git` folder (for example, `git archive`), copy `HKMP.dll` and `BouncyCastle.Cryptography.dll` to `src/Sincroniza.Installer.Core/Payload/` and update the pinned SHA-256 hashes in `HkmpPackage.cs`.
+- **HKMP:** the payload is built from the project's HKMP fork, which is commit `f7c35d96f84c3d7b671fc4283795a07b4df97227` of the `Extremelyd1/HKMP` repository plus a fix for scene host transfers when an entity's host object was destroyed and a save description that shares the inventory, the map and the world-changing NPC progress between players. To update it, build the new commit from an export without the `.git` folder (for example, `git archive`), copy `HKMP.dll` and `BouncyCastle.Cryptography.dll` to `src/Sincroniza.Installer.Core/Payload/` and update the pinned SHA-256 hashes in `HkmpPackage.cs`.
 - **Modding API:** update the URL, size and hashes in `src/Sincroniza.Installer.Core/Domain/ApiRelease.cs`.
 
 ## Known limitations
