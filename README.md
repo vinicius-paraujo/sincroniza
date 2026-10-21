@@ -31,7 +31,9 @@ Don't want to wait? Press dash and you're free to go. The indicator shows your d
 
 ## Fight Together
 
-Every hit a boss takes is divided by the number of players. With two of you, each hit does half the damage; with four, a quarter. The boss keeps its normal health, so it changes phase at the same points it would in a solo game.
+Sincroniza balances each boss fight for the number of players. Bosses get tougher as the group grows: every hit they take is divided by the number of players, so with two of you each hit does half the damage, and with four, a quarter. The boss keeps its normal health, so it changes phase at the same points it would in a solo game.
+
+Later versions will also scale how fast bosses move, how hard they hit and how many enemies they summon.
 
 Before each attack, the boss picks the closest player who's alive and in the room, then attacks with its usual moves. Anyone can be the target.
 
