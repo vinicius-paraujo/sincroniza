@@ -16,6 +16,9 @@
     <!-- Optional: the game index used by Sincroniza.GameFiles.Tests. Without it those tests are skipped. -->
     <SincronizaGameIndex></SincronizaGameIndex>
 
+    <!-- Optional: a local index of native currency FSMs, for the payment integration checks. -->
+    <SincronizaCurrencyIndex></SincronizaCurrencyIndex>
+
     <!-- Optional: folders of standalone HKMP servers. They receive only the server addon. -->
     <SincronizaServerDirs></SincronizaServerDirs>
   </PropertyGroup>

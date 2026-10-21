@@ -1,0 +1,229 @@
+{
+  "name": "wallet-shared-gog",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "armNextLoad",
+      "args": {
+        "slot": "4",
+        "scene": "Town",
+        "gate": "left1",
+        "intFields": "geo=1000,dreamOrbs=20,dreamOrbsSpent=0,bankerBalance=0,geoPool=0"
+      }
+    },
+    {
+      "action": "hostServer",
+      "args": {
+        "slot": "4",
+        "username": "Gog"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "gate": "left1",
+        "scene": "Town"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "1000"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "wallet-steam-ready"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "wallet-start"
+      }
+    },
+    {
+      "action": "changeCurrency",
+      "args": {
+        "field": "geo",
+        "amount": "7"
+      }
+    },
+    {
+      "action": "changeCurrency",
+      "args": {
+        "field": "dreamOrbs",
+        "amount": "3"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "wallet-gog-gained"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "wallet-steam-gained"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "1018"
+      }
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "dreamOrbs",
+        "value": "27"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "wallet-gog-paying"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "wallet-steam-paying"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "nativePayment",
+      "args": {
+        "kind": "dialogue",
+        "amount": "600",
+        "expected": "either"
+      },
+      "timeoutSeconds": 40
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "wallet-gog-paid"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "wallet-steam-paid"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "418"
+      }
+    },
+    {
+      "action": "nativePayment",
+      "args": {
+        "kind": "dialogue",
+        "amount": "100",
+        "expected": "cancelled"
+      },
+      "timeoutSeconds": 40
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "418"
+      }
+    },
+    {
+      "action": "die"
+    },
+    {
+      "action": "assertSpectator",
+      "args": {
+        "expected": "bench"
+      },
+      "timeoutSeconds": 80
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "209"
+      }
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geoPool",
+        "value": "209"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "wallet-gog-died"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "wallet-steam-saw-death"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Town",
+        "gate": "left1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "recoverShade",
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "418"
+      }
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geoPool",
+        "value": "0"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "wallet-recovered"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "wallet-steam-finished"
+      },
+      "timeoutSeconds": 240
+    }
+  ]
+}

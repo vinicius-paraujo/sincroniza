@@ -1,0 +1,56 @@
+{
+  "name": "wallet-join-death-third",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "join-shade-ready"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "username": "Third"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "5000"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "join-third-ready"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "join-shade-recovered"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "10000"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "join-third-finished"
+      }
+    }
+  ]
+}

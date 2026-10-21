@@ -1,0 +1,77 @@
+{
+  "name": "wallet-join-death-steam",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "username": "Steam"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "10000"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "join-steam-ready"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "join-shade-ready"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "5000"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "join-third-ready"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "5000"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "join-shade-recovered"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "10000"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "join-steam-finished"
+      }
+    }
+  ]
+}

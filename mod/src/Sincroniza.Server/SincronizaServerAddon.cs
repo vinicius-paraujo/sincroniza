@@ -38,6 +38,7 @@ namespace Sincroniza.Server {
 
             new BenchRestService(serverApi.ServerManager, sender, log).Register(receiver);
             new SeatService(sender).Register(serverApi.ServerManager, receiver);
+            new WalletService(serverApi.ServerManager, sender, log).Register(receiver);
 
             var hello = new HelloReceiver(log);
             hello.ClientReady += playerCount.SendTo;

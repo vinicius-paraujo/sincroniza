@@ -100,5 +100,24 @@ namespace Sincroniza.Debug.Core.Tests {
             runner.Tick();
             Assert.Single(runner.Records);
         }
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void A_step_exception_records_failure_and_stops_the_unattended_run(bool duringStart) {
+            var runner = Runner(new ScheduledStep(new ThrowingStep(duringStart)));
+            runner.Tick();
+            Assert.True(runner.IsFinished);
+            Assert.True(runner.Failed);
+            Assert.Contains("InvalidOperationException: native action failed", runner.Records.Single().Result.Message);
+        }
+
+        private sealed class ThrowingStep : IStep {
+            private readonly bool _duringStart;
+            public ThrowingStep(bool duringStart) { _duringStart = duringStart; }
+            public string Description => "throw in a native action";
+            public void Start() { if (_duringStart) throw new System.InvalidOperationException("native action failed"); }
+            public StepResult Poll() => throw new System.InvalidOperationException("native action failed");
+        }
     }
 }

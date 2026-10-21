@@ -33,14 +33,20 @@ namespace Sincroniza.Debug.Core {
 
             var scheduled = _steps[_current];
             var now = _clock();
-            if (!_started) {
-                _started = true;
-                _startedAt = now;
-                scheduled.Step.Start();
+            StepResult result;
+            try {
+                if (!_started) {
+                    _started = true;
+                    _startedAt = now;
+                    scheduled.Step.Start();
+                }
+                result = scheduled.Step.Poll();
+            } catch (Exception error) {
+                // An interoperability failure must still produce a report and let the unattended game close.
+                result = StepResult.Failed($"{error.GetType().Name}: {error.Message}");
             }
 
             var elapsed = now - _startedAt;
-            var result = scheduled.Step.Poll();
             if (result.State == StepState.Running && elapsed > scheduled.TimeoutSeconds) {
                 var waitingFor = string.IsNullOrEmpty(result.Message) ? string.Empty : $" ({result.Message})";
                 result = StepResult.Failed($"timed out after {scheduled.TimeoutSeconds:0.#} s{waitingFor}");

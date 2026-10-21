@@ -1,0 +1,123 @@
+{
+  "name": "wallet-bank-steam",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "username": "Steam"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Fungus3_35",
+        "gate": "right1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "1000"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "bank-steam-ready"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "bank-deposited"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "400"
+      }
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "bankerBalance",
+        "value": "600"
+      }
+    },
+    {
+      "action": "nativePayment",
+      "args": {
+        "kind": "withdraw",
+        "amount": "250",
+        "expected": "accepted"
+      },
+      "timeoutSeconds": 40
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "650"
+      }
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "bankerBalance",
+        "value": "350"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "bank-withdrawn"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "bank-rejected"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "nativePayment",
+      "args": {
+        "kind": "withdraw",
+        "amount": "400",
+        "expected": "declined"
+      },
+      "timeoutSeconds": 40
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "650"
+      }
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "bankerBalance",
+        "value": "350"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "bank-steam-finished"
+      }
+    }
+  ]
+}

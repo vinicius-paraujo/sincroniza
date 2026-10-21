@@ -16,5 +16,8 @@ namespace Sincroniza.Protocol {
         SeatRequest = 9,
         SeatAssigned = 10,
         SeatRelease = 11,
+        WalletHello = 12,
+        WalletRequest = 13,
+        WalletState = 14,
     }
 }

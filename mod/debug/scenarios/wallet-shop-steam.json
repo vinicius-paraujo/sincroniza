@@ -1,0 +1,97 @@
+{
+  "name": "wallet-shop-steam",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "username": "Steam"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "1000"
+      }
+    },
+    {
+      "action": "expectPlayerBool",
+      "args": {
+        "field": "hasLantern",
+        "value": "false"
+      }
+    },
+    {
+      "action": "expectPlayerBool",
+      "args": {
+        "field": "hasSlykey",
+        "value": "false"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "shop-steam-ready"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "shop-bought"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "900"
+      }
+    },
+    {
+      "action": "expectPlayerBool",
+      "args": {
+        "field": "hasLantern",
+        "value": "true"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "shop-steam-saw-item"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "shop-refused"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "900"
+      }
+    },
+    {
+      "action": "expectPlayerBool",
+      "args": {
+        "field": "hasSlykey",
+        "value": "false"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "shop-steam-finished"
+      }
+    }
+  ]
+}

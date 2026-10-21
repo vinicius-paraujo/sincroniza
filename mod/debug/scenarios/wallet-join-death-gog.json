@@ -1,0 +1,145 @@
+{
+  "name": "wallet-join-death-gog",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "armNextLoad",
+      "args": {
+        "slot": "4",
+        "scene": "Town",
+        "gate": "left1",
+        "intFields": "geo=10000,dreamOrbs=20,dreamOrbsSpent=0,bankerBalance=0,geoPool=0"
+      }
+    },
+    {
+      "action": "hostServer",
+      "args": {
+        "username": "Gog",
+        "slot": "4"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Town",
+        "gate": "left1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "10000"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "join-steam-ready"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "die"
+    },
+    {
+      "action": "assertSpectator",
+      "args": {
+        "expected": "bench"
+      },
+      "timeoutSeconds": 80
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "5000"
+      }
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geoPool",
+        "value": "5000"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "join-shade-ready"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "join-third-ready"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "5000"
+      }
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geoPool",
+        "value": "5000"
+      }
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Town",
+        "gate": "left1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "recoverShade",
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "10000"
+      }
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geoPool",
+        "value": "0"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "join-shade-recovered"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "join-steam-finished"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "join-third-finished"
+      },
+      "timeoutSeconds": 240
+    }
+  ]
+}

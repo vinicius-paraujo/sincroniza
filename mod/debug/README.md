@@ -53,6 +53,22 @@ To check the loading screen, which ends before any scenario can run, start the g
 
 New actions are added as one class in `src/Sincroniza.Debug/Steps` and one line in `GameSteps.cs`, only when a scenario needs them.
 
+## Shared currency checks
+
+Run `run-wallet.ps1 -GogGame "<GOG executable>" -SteamGame "<Steam executable>" -Case shared` with both copies closed. The runner opens visible windows, disables saving, gives each copy a separate Unity log, and closes the processes on completion, failure or timeout. The case checks concurrent Geo and essence gains, two purchases competing for the same remaining money, an interrupted payment, native death and shade recovery. Exactly one of the competing native debits must execute.
+
+Use `-Case bank` for native deposits, withdrawals and insufficient-balance refusals. Use `-Case shop` for the standard shop confirmation: an approved purchase sets the stock flag and takes Geo; a refused purchase does neither. Use `-Case join-death -ThirdGame "<third executable>"` for a third player joining after a death: a 10,000 Geo wallet becomes 5,000, the shade holds 5,000, and recovering it restores 10,000 even though three players are now connected.
+
+`nativePayment` drives the production hold in a real dialogue or bank FSM and leaves all original payment actions enabled. It initializes hidden menus and ticks them when inactive, so their native waits and subsequent balance writes still run. These fixtures check payment interoperability, not an interactively played shop conversation.
+
+| Action | Arguments | Purpose |
+|---|---|---|
+| `changeCurrency` | `field`, signed `amount` | Changes Geo through the knight's calls, or another integer currency field through `PlayerData.IntAdd`. |
+| `expectPlayerInt` | `field`, `value` | Requires the exact value to remain stable for one second. |
+| `nativePayment` | `kind`: `dialogue`, `deposit` or `withdraw`; `amount`; `expected`: `accepted`, `declined`, `either` or `cancelled` | Drives a real payment and observes its native Geo write. `cancelled` closes the confirmation before its response arrives. |
+| `recoverShade` | | Applies lethal native extra damage to an active shade and waits for its Geo to be released. |
+| `shopPayment` | `amount`, `stock`, `accepted` | Runs the original shop stock flag and debit actions together. Its next transition skips later window animations; the purchase actions remain enabled. |
+
 ## Boss target checks
 
 Run `run-targeting.ps1 -GogGame "<GOG executable>" -SteamGame "<Steam executable>"` to start both scenarios with visible windows and separate Unity logs. The script clears the local coordination signals and closes both copies on completion, failure or timeout. Both scenarios disable saving. If startup pauses before the development mod loads, bring each window to the foreground until its main menu appears.

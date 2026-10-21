@@ -32,6 +32,12 @@ namespace Sincroniza.Protocol {
                     return new SeatAssignedPacket();
                 case PacketId.SeatRelease:
                     return new SeatReleasePacket();
+                case PacketId.WalletHello:
+                    return new WalletHelloPacket();
+                case PacketId.WalletRequest:
+                    return new WalletRequestPacket();
+                case PacketId.WalletState:
+                    return new WalletStatePacket();
                 default:
                     throw new ArgumentOutOfRangeException(nameof(id), id, "Unknown packet identifier.");
             }

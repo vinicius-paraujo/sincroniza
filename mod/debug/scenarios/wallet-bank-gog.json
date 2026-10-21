@@ -1,0 +1,134 @@
+{
+  "name": "wallet-bank-gog",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "armNextLoad",
+      "args": {
+        "slot": "4",
+        "scene": "Fungus3_35",
+        "gate": "right1",
+        "intFields": "geo=1000,dreamOrbs=20,dreamOrbsSpent=0,bankerBalance=0,geoPool=0"
+      }
+    },
+    {
+      "action": "hostServer",
+      "args": {
+        "slot": "4",
+        "username": "Gog"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "gate": "right1",
+        "scene": "Fungus3_35"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "1000"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "bank-steam-ready"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "nativePayment",
+      "args": {
+        "kind": "deposit",
+        "amount": "600",
+        "expected": "accepted"
+      },
+      "timeoutSeconds": 40
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "400"
+      }
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "bankerBalance",
+        "value": "600"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "bank-deposited"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "bank-withdrawn"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "650"
+      }
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "bankerBalance",
+        "value": "350"
+      }
+    },
+    {
+      "action": "nativePayment",
+      "args": {
+        "kind": "deposit",
+        "amount": "700",
+        "expected": "declined"
+      },
+      "timeoutSeconds": 40
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "650"
+      }
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "bankerBalance",
+        "value": "350"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "bank-rejected"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "bank-steam-finished"
+      },
+      "timeoutSeconds": 240
+    }
+  ]
+}

@@ -1,0 +1,159 @@
+{
+  "name": "wallet-shared-steam",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "username": "Steam"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "1000"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "wallet-steam-ready"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "wallet-start"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "changeCurrency",
+      "args": {
+        "field": "geo",
+        "amount": "11"
+      }
+    },
+    {
+      "action": "changeCurrency",
+      "args": {
+        "field": "dreamOrbs",
+        "amount": "4"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "wallet-steam-gained"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "wallet-gog-gained"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "1018"
+      }
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "dreamOrbs",
+        "value": "27"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "wallet-steam-paying"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "wallet-gog-paying"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "nativePayment",
+      "args": {
+        "kind": "dialogue",
+        "amount": "600",
+        "expected": "either"
+      },
+      "timeoutSeconds": 40
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "wallet-steam-paid"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "wallet-gog-paid"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "418"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "wallet-gog-died"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "209"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "wallet-steam-saw-death"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "wallet-recovered"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "418"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "wallet-steam-finished"
+      }
+    }
+  ]
+}

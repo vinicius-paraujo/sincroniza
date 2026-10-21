@@ -1,0 +1,119 @@
+{
+  "name": "wallet-shop-gog",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "armNextLoad",
+      "args": {
+        "slot": "4",
+        "scene": "Room_shop",
+        "gate": "left1",
+        "falseFields": "hasLantern,hasSlykey",
+        "intFields": "geo=1000,dreamOrbs=20,dreamOrbsSpent=0,bankerBalance=0,geoPool=0"
+      }
+    },
+    {
+      "action": "hostServer",
+      "args": {
+        "slot": "4",
+        "username": "Gog"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Room_shop",
+        "gate": "left1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "1000"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "shop-steam-ready"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "shopPayment",
+      "args": {
+        "amount": "100",
+        "stock": "hasLantern",
+        "accepted": "true"
+      }
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "900"
+      }
+    },
+    {
+      "action": "expectPlayerBool",
+      "args": {
+        "field": "hasLantern",
+        "value": "true"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "shop-bought"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "shop-steam-saw-item"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "shopPayment",
+      "args": {
+        "amount": "1000",
+        "stock": "hasSlykey",
+        "accepted": "false"
+      }
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "900"
+      }
+    },
+    {
+      "action": "expectPlayerBool",
+      "args": {
+        "field": "hasSlykey",
+        "value": "false"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "shop-refused"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "shop-steam-finished"
+      },
+      "timeoutSeconds": 240
+    }
+  ]
+}
