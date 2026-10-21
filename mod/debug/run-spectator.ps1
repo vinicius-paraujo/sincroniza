@@ -1,10 +1,19 @@
 param(
     [Parameter(Mandatory = $true)] [string] $GogGame,
     [Parameter(Mandatory = $true)] [string] $SteamGame,
+    # A third copy, needed by the cases where a spectator switches between two living players.
+    [string] $ThirdGame,
     [int] $TimeoutSeconds = 600,
-    [ValidateSet('fight', 'all-dead', 'disconnect', 'bosses', 'delayed-target')] [string] $Case = 'fight'
+    [ValidateSet('fight', 'all-dead', 'disconnect', 'bosses', 'delayed-target', 'switch-death', 'switch-disconnect')]
+    [string] $Case = 'fight'
 )
 $ErrorActionPreference = 'Stop'
+
+$copies = @(@{ Name = 'gog'; Game = $GogGame }, @{ Name = 'steam'; Game = $SteamGame })
+if ($Case -like 'switch-*') {
+    if (-not $ThirdGame) { throw "The $Case case needs -ThirdGame." }
+    $copies += @{ Name = 'third'; Game = $ThirdGame }
+}
 
 $scenarios = Join-Path $PSScriptRoot 'scenarios'
 $signals = Join-Path $scenarios 'targeting.signals'
@@ -17,7 +26,7 @@ $processes = @()
 $reports = @()
 
 try {
-    foreach ($copy in @(@{ Name = 'gog'; Game = $GogGame }, @{ Name = 'steam'; Game = $SteamGame })) {
+    foreach ($copy in $copies) {
         $gamePath = (Resolve-Path -LiteralPath $copy.Game).Path
         $scenario = Join-Path $scenarios "spectator-$Case-$($copy.Name).json"
         $report = [IO.Path]::ChangeExtension($scenario, '.report.txt')

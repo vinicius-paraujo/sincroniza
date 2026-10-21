@@ -1,0 +1,105 @@
+{
+  "name": "spectator-switch-disconnect-third",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "steam-joined"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "address": "127.0.0.1",
+        "username": "Lia"
+      },
+      "timeoutSeconds": 180
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Crossroads_10",
+        "gate": "right1"
+      }
+    },
+    {
+      "action": "placeForTargeting",
+      "args": {
+        "boss": "False Knight New",
+        "offset": "3"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "third-placed"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "gog-placed"
+      },
+      "timeoutSeconds": 180
+    },
+    {
+      "action": "fightFsm",
+      "args": {
+        "object": "Battle Scene",
+        "fsm": "Battle Control",
+        "event": "START"
+      }
+    },
+    {
+      "action": "assertSpectator",
+      "args": {
+        "expected": "activeFight"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "third-active"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "gog-checked"
+      },
+      "timeoutSeconds": 180
+    },
+    {
+      "action": "fightFsm",
+      "args": {
+        "object": "Battle Scene",
+        "fsm": "Battle Control",
+        "state": "End"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "gog-bench"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "third-done"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    }
+  ]
+}

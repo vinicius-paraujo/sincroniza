@@ -1,0 +1,67 @@
+{
+  "name": "spectator-showcase-steam",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "address": "127.0.0.1",
+        "username": "Steam"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "steam-joined"
+      }
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Crossroads_10",
+        "gate": "right1"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "steam-placed"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "gog-placed"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "fightFsm",
+      "args": {
+        "object": "Battle Scene",
+        "fsm": "Battle Control",
+        "event": "START"
+      }
+    },
+    {
+      "action": "assertSpectator",
+      "args": {
+        "expected": "activeFight"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "gog-watching"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "handOver"
+    }
+  ]
+}

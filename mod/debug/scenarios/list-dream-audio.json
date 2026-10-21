@@ -1,0 +1,9 @@
+{
+  "name": "list-dream-audio",
+  "steps": [
+    { "action": "waitForMenu", "timeoutSeconds": 120 },
+    { "action": "loadSave", "args": { "slot": "4" }, "timeoutSeconds": 120 },
+    { "action": "wait", "args": { "seconds": "3" } },
+    { "action": "listAudioClips", "args": { "contains": "dream" } }
+  ]
+}

@@ -59,7 +59,7 @@ namespace Sincroniza.Client {
             var fight = new FightClient(Bosses, sender);
             fight.Register(clientApi.ClientManager, receiver);
             new FightEndObserver(fight, log).Register();
-            SpectatorClient.Attach(clientApi.ClientManager, CombatPlayers, fight, log);
+            SpectatorClient.Attach(clientApi.ClientManager, CombatPlayers, fight, Texts, log);
 
             log.Info($"Client addon {ModVersion.Current} initialized.");
         }

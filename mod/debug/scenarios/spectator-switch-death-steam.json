@@ -1,0 +1,99 @@
+{
+  "name": "spectator-switch-death-steam",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "address": "127.0.0.1",
+        "username": "Steam"
+      },
+      "timeoutSeconds": 180
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "steam-joined"
+      }
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Crossroads_10",
+        "gate": "right1"
+      }
+    },
+    {
+      "action": "placeForTargeting",
+      "args": {
+        "boss": "False Knight New",
+        "offset": "0.25"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "steam-placed"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "gog-placed"
+      },
+      "timeoutSeconds": 180
+    },
+    {
+      "action": "fightFsm",
+      "args": {
+        "object": "Battle Scene",
+        "fsm": "Battle Control",
+        "event": "START"
+      }
+    },
+    {
+      "action": "assertSpectator",
+      "args": {
+        "expected": "activeFight"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "steam-active"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "gog-ready"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "die"
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "steam-dead"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "third-done"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    }
+  ]
+}

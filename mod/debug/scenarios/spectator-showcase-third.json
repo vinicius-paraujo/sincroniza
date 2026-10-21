@@ -1,0 +1,67 @@
+{
+  "name": "spectator-showcase-third",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "steam-joined"
+      },
+      "timeoutSeconds": 300
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "address": "127.0.0.1",
+        "username": "Lia"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Crossroads_10",
+        "gate": "right1"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "third-placed"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "gog-placed"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "fightFsm",
+      "args": {
+        "object": "Battle Scene",
+        "fsm": "Battle Control",
+        "event": "START"
+      }
+    },
+    {
+      "action": "assertSpectator",
+      "args": {
+        "expected": "activeFight"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "third-active"
+      }
+    },
+    {
+      "action": "handOver"
+    }
+  ]
+}

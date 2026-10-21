@@ -20,6 +20,10 @@
       <HintPath>$(HollowKnightManaged)\Assembly-CSharp.dll</HintPath>
       <Private>false</Private>
     </Reference>
+    <Reference Include="UnityEngine.AudioModule">
+      <HintPath>$(HollowKnightManaged)\UnityEngine.AudioModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
     <Reference Include="UnityEngine.CoreModule">
       <HintPath>$(HollowKnightManaged)\UnityEngine.CoreModule.dll</HintPath>
       <Private>false</Private>

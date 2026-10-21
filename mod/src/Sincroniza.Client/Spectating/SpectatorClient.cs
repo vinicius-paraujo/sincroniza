@@ -6,6 +6,8 @@ using Hkmp.Api.Client;
 using Modding;
 using Sincroniza.Client.Bosses;
 using Sincroniza.Client.Session;
+using Sincroniza.Client.Spectating.Presentation;
+using Sincroniza.Core.Localization;
 using Sincroniza.Core.Logging;
 using Sincroniza.Core.Session;
 using Sincroniza.Core.Spectating;
@@ -14,6 +16,10 @@ using UnitySceneManager = UnityEngine.SceneManagement.SceneManager;
 
 namespace Sincroniza.Client.Spectating {
     public sealed class SpectatorClient : MonoBehaviour {
+        // Beyond this distance the camera would sweep across the room, so the switch uses a white veil instead.
+        private const float SlideDistance = 15f;
+        private const float ExitFadeLimit = 1f;
+
         private readonly SpectatorSession _session = new SpectatorSession();
         private readonly WatchedPlayer _watched = new WatchedPlayer();
         private readonly SpectatorCamera _camera = new SpectatorCamera();
@@ -23,6 +29,7 @@ namespace Sincroniza.Client.Spectating {
         private FightClient _fight;
         private ILog _log;
         private SpectatorVisibility _visibility;
+        private SpectatorPresentation _presentation;
         private string _arena;
         private string _gate;
         private bool _entering;
@@ -38,7 +45,7 @@ namespace Sincroniza.Client.Spectating {
             || (Phase == SpectatorPhase.Leaving && !_leaving);
         private bool HoldFade => !_revealed && !_leaving && Phase != SpectatorPhase.None;
 
-        public static SpectatorClient Attach(IClientManager manager, CombatPlayers combat, FightClient fight, ILog log) {
+        public static SpectatorClient Attach(IClientManager manager, CombatPlayers combat, FightClient fight, Localizer texts, ILog log) {
             var host = new GameObject("Sincroniza Spectator");
             DontDestroyOnLoad(host);
             var client = host.AddComponent<SpectatorClient>();
@@ -47,6 +54,7 @@ namespace Sincroniza.Client.Spectating {
             client._fight = fight;
             client._log = log;
             client._visibility = new SpectatorVisibility(manager, combat);
+            client._presentation = new SpectatorPresentation(manager, texts);
             client.Register();
             return client;
         }
@@ -126,11 +134,28 @@ namespace Sincroniza.Client.Spectating {
         private void Update() {
             if (Phase == SpectatorPhase.Leaving && !_entering && !_leaving) StartCoroutine(Leave());
             if (Phase != SpectatorPhase.Watching) return;
+            var before = _watched.Current;
             _watched.Update(LivingPlayers());
+            if (_revealed && _watched.Current.HasValue && _watched.Current != before) Switched(before, 1);
             var input = InputHandler.Instance;
-            if (input != null && input.inputActions.left.WasPressed) _watched.Move(-1);
-            if (input != null && input.inputActions.right.WasPressed) _watched.Move(1);
+            if (input != null && input.inputActions.left.WasPressed) Move(-1);
+            if (input != null && input.inputActions.right.WasPressed) Move(1);
             if (!_revealed && !_positioning && _watched.Current.HasValue) StartCoroutine(Reveal());
+        }
+
+        public void Move(int direction) {
+            if (Phase != SpectatorPhase.Watching || !_revealed) return;
+            var before = _watched.Current;
+            _watched.Move(direction);
+            if (_watched.Current != before) Switched(before, direction);
+        }
+
+        private void Switched(ushort? before, int direction) {
+            var next = _manager.GetPlayer(_watched.Current.Value);
+            var previous = before.HasValue ? _manager.GetPlayer(before.Value) : null;
+            var far = previous?.PlayerObject == null || next?.PlayerObject == null
+                || Vector2.Distance(previous.PlayerObject.transform.position, next.PlayerObject.transform.position) > SlideDistance;
+            _presentation.Switch(next?.Username ?? string.Empty, direction, far);
         }
 
         private IEnumerable<ushort> LivingPlayers() {
@@ -151,6 +176,7 @@ namespace Sincroniza.Client.Spectating {
             _visibility.Apply();
             if (!HoldingBody) return;
             _body.Keep();
+            if (_revealed) _presentation.Keep();
             if (Phase == SpectatorPhase.Watching) Follow();
         }
 
@@ -168,11 +194,15 @@ namespace Sincroniza.Client.Spectating {
             if (Phase != SpectatorPhase.Watching || !target.HasValue || _watched.Current != target) yield break;
             _revealed = true;
             camera.FadeSceneIn();
+            _presentation.Enter(_manager.GetPlayer(target.Value)?.Username ?? string.Empty);
             _log.Info("Spectator camera positioned; revealing the fight.");
         }
 
         private IEnumerator Leave() {
             _leaving = true;
+            // The dream border dissolves first, then the screen darkens as in the game's death.
+            _presentation.Exit();
+            for (var waited = 0f; !_presentation.Gone && waited < ExitFadeLimit; waited += Time.unscaledDeltaTime) yield return null;
             _camera.Reset();
             GameManager.instance.cameraCtrl.FadeOut(CameraFadeType.LEVEL_TRANSITION);
             yield return new WaitForSeconds(0.5f);
@@ -183,6 +213,7 @@ namespace Sincroniza.Client.Spectating {
         }
 
         private void Reset() {
+            _presentation.Restore();
             _combat.Spectating = false;
             _session.Reset();
             _watched.Reset();

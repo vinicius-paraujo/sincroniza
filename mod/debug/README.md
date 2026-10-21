@@ -78,6 +78,8 @@ The host scenario captures `returning.png` while the camera reveal is held and `
 
 Use `-Case delayed-target` to keep the living player outside the room when the host dies. With nobody alive in the arena, the host must respawn at the bench instead of returning as a spectator, and the fight must stay active for the player who comes back.
 
+Use `-Case switch-death` or `-Case switch-disconnect` with `-ThirdGame "<third executable>"` to run three copies. The host dies and watches the first survivor, switches right and left between the two survivors, and then sees the watched player die or disconnect and the view move to the other one. The third copy joins after the second, so the order of player IDs, and therefore the first player watched, is fixed.
+
 Use `-Case all-dead` to kill the last living participant instead. Use `-Case disconnect` to disconnect the spectator while the survivor remains in the arena. These cases also move the survivor into a camera lock and check that the spectator applies it. The death trace fails if the bench was loaded before the spectator arrived.
 
 Use `-Case bosses` for Hornet and Mantis Lords in one session. Hornet receives lethal native extra damage to exercise the boss-death observation; the Mantis Lords case drives the configured end state. Both check the complete native death, return to the arena, remote visibility and bench respawn.
@@ -94,3 +96,5 @@ The extra boss cases check room return and end-signal interoperability. Their re
 | `assertSpectator` | `expected`: `activeFight`, `returning`, `waitingForTarget`, `watching`, `locked`, `remoteHidden`, `liveBoss` or `bench` | Checks authoritative start, held camera reveal, spectator isolation and follow position, camera locks, remote visibility, the living False Knight, or restored bench state. |
 | `placeInCameraLock` | | Holds the survivor inside the nearest active camera lock for a repeatable camera check. |
 | `disconnect` | | Disconnects the local client through HKMP's public API. |
+| `watchedPlayer` | `username`, optional `switch`: `left` or `right` | Optionally switches with the call the left and right buttons make, then checks the watched player's name and that the indicator and the dream border are fully shown. |
+| `listAudioClips` | `contains` | Lists the loaded audio clips whose names contain the text, to find a game sound to reuse. |

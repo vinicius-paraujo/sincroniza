@@ -32,6 +32,8 @@ namespace Sincroniza.Debug {
                     List(spec, "falseFields").ToDictionary(field => field, _ => false),
                     Numbers(spec, "intFields"),
                     spec.Arg("scene"), List(spec, "forget"), spec.Arg("gate")))
+                .Add("listAudioClips", spec => new ListAudioClipsStep(spec.Arg("contains")))
+                .Add("watchedPlayer", spec => new WatchedPlayerStep(spec.Arg("username"), Direction(Optional(spec, "switch"))))
                 .Add("observeFsm", spec => new ObserveFsmStep(spec.Arg("object"), spec.Arg("fsm")))
                 .Add("placeForTargeting", spec => new TargetingPlacementStep(spec.Arg("boss"), (float) Number(spec, "offset")))
                 .Add("combatStatus", spec => new CombatStatusStep(spec.Arg("status")))
@@ -49,6 +51,8 @@ namespace Sincroniza.Debug {
 
         private static string SignalPath(string outputFolder, string name) =>
             System.IO.Path.Combine(System.IO.Path.GetDirectoryName(outputFolder), "targeting.signals", name);
+
+        private static int Direction(string side) => side == "left" ? -1 : side == "right" ? 1 : 0;
 
         private static int Int(StepSpec spec, string name) {
             if (!int.TryParse(spec.Arg(name), NumberStyles.None, CultureInfo.InvariantCulture, out var value)) {

@@ -1,0 +1,95 @@
+{
+  "name": "spectator-showcase-gog",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "armNextLoad",
+      "args": {
+        "falseFields": "falseKnightDefeated, killedFalseKnight",
+        "scene": "Crossroads_10",
+        "slot": "4",
+        "forget": "Battle Scene, Zombie Hornhead, Zombie Barger, Zombie Runner",
+        "gate": "right1",
+        "intFields": "nailDamage=5"
+      }
+    },
+    {
+      "action": "hostServer",
+      "args": {
+        "username": "Gog",
+        "slot": "4"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "placeForTargeting",
+      "args": {
+        "boss": "False Knight New",
+        "offset": "-4"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "gog-placed"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "steam-placed"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "third-placed"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "fightFsm",
+      "args": {
+        "object": "Battle Scene",
+        "fsm": "Battle Control",
+        "event": "START"
+      }
+    },
+    {
+      "action": "assertSpectator",
+      "args": {
+        "expected": "activeFight"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "third-active"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "die"
+    },
+    {
+      "action": "assertSpectator",
+      "args": {
+        "expected": "watching"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "gog-watching"
+      }
+    },
+    {
+      "action": "handOver"
+    }
+  ]
+}

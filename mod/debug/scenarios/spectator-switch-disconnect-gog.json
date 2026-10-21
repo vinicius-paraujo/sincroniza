@@ -1,0 +1,201 @@
+{
+  "name": "spectator-switch-disconnect-gog",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "armNextLoad",
+      "args": {
+        "falseFields": "falseKnightDefeated, killedFalseKnight",
+        "scene": "Crossroads_10",
+        "slot": "4",
+        "forget": "Battle Scene, Zombie Hornhead, Zombie Barger, Zombie Runner",
+        "gate": "right1",
+        "intFields": "nailDamage=5"
+      }
+    },
+    {
+      "action": "hostServer",
+      "args": {
+        "username": "Gog",
+        "slot": "4"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "placeForTargeting",
+      "args": {
+        "boss": "False Knight New",
+        "offset": "-4"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "gog-placed"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "steam-placed"
+      },
+      "timeoutSeconds": 180
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "third-placed"
+      },
+      "timeoutSeconds": 180
+    },
+    {
+      "action": "fightFsm",
+      "args": {
+        "object": "Battle Scene",
+        "fsm": "Battle Control",
+        "event": "START"
+      }
+    },
+    {
+      "action": "assertSpectator",
+      "args": {
+        "expected": "activeFight"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "steam-active"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "third-active"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "die"
+    },
+    {
+      "action": "assertSpectator",
+      "args": {
+        "expected": "watching"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "watchedPlayer",
+      "args": {
+        "username": "Steam"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1.5"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "watching"
+      }
+    },
+    {
+      "action": "watchedPlayer",
+      "args": {
+        "username": "Lia",
+        "switch": "right"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "switched-right"
+      }
+    },
+    {
+      "action": "watchedPlayer",
+      "args": {
+        "username": "Steam",
+        "switch": "left"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "gog-ready"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "steam-gone"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "watchedPlayer",
+      "args": {
+        "username": "Lia"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "after-disconnect"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "gog-checked"
+      }
+    },
+    {
+      "action": "assertSpectator",
+      "args": {
+        "expected": "bench"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "gog-bench"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "third-done"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      }
+    }
+  ]
+}
