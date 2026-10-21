@@ -1,0 +1,871 @@
+﻿[INFO]:[API] - Starting mod loading
+[INFO]:[API] - Loading Global Settings
+[INFO]:[API] - Deleting modlogs older than 7 days ago
+[INFO]:[API] - Assembly BouncyCastle.Cryptography (2.0.0.0) loaded with 0 mods
+[INFO]:[HkmpMod] - Initializing
+[INFO]:[HkmpMod] - Loading Global Settings
+[INFO]:[SincronizaMod] - Initializing
+[INFO]:[API] - Assembly Sincroniza.Core (1.0.0.0) loaded with 0 mods
+[INFO]:[API] - Assembly Sincroniza.Protocol (1.0.0.0) loaded with 0 mods
+[INFO]:[API] - Assembly Sincroniza.Server (1.0.0.0) loaded with 0 mods
+[INFO]:[API] - Assembly Sincroniza.Debug.Core (1.0.0.0) loaded with 0 mods
+[INFO]:[SincronizaDebugMod] - Initializing
+[INFO]:[API] - Creating mod preloads
+[INFO]:[API] - Preloading using mode RepackAssets
+[INFO]:[API] - Repacked 1 preload scenes from 1565 to 16 objects (0,02MB)
+[INFO]:[API] - Preloaded reflection in 2088ms
+[ERROR]:[API] - Finished preloading in 6,00s
+[INFO]:[Hkmp.HkmpMod] Initializing HKMP v3.0.0
+[WARN]:[Hkmp.Game.Client.Skin.SkinLoader] No skins can be loaded since there are no directories in: D:\Games\Hollow Knight\Hollow Knight_Data\Managed\Mods\HKMP\Skins
+[INFO]:[SincronizaDebugMod] - Running scenario barrier-gog with 4 steps.
+[INFO]:[API] - Finished loading mods:
+[INFO]:[API] - Modding API: 1.5.78.11833-77
+[INFO]:[API] - HKMP : 3.0.0
+[INFO]:[API] - Sincroniza : 0.1.0
+[INFO]:[API] - Sincroniza Debug : dev
+[INFO]:[API] - 
+[INFO]:[Hkmp.Api.Server.ServerAddonManager] Assigned addon Sincroniza v0 ID: 0
+[INFO]:[Hkmp.Api.Server.ServerAddonManager] Initializing server addon: Sincroniza 0
+[INFO]:[Sincroniza.Protocol.HkmpLog] [Sincroniza] [Server] Server addon 0.1.0 initialized.
+[INFO]:[Hkmp.Api.Client.ClientAddonManager] Initializing client addon: Sincroniza 0
+[INFO]:[Sincroniza.Protocol.HkmpLog] [Sincroniza] [Client] Loaded 3 boss fights.
+[INFO]:[Sincroniza.Protocol.HkmpLog] [Sincroniza] [Client] Client addon 0.1.0 initialized.
+[INFO]:[Sincroniza.Protocol.HkmpLog] [Sincroniza] [Client] Backed up save slot 4 (2 files).
+[INFO]:[Hkmp.Networking.Server.NetServer] Starting NetServer on port 19132
+[INFO]:[Hkmp.Networking.Server.ServerTlsServer] LoadOrGenerateECDHKeyPair: D:\Games\Hollow Knight\Hollow Knight_Data\Managed\Mods\HKMP\key.pem
+[INFO]:[Hkmp.Networking.Server.ServerTlsServer] KeyPair file exists, loading...
+[INFO]:[Hkmp.Networking.Server.ServerTlsServer] LoadOrGenerateCertificate: D:\Games\Hollow Knight\Hollow Knight_Data\Managed\Mods\HKMP\cert.cer
+[INFO]:[Hkmp.Networking.Server.ServerTlsServer] Certificate file exists, loading...
+[INFO]:[Hkmp.Game.Client.ClientManager] Connecting client to server: 127.0.0.1:19132 as Gog
+[INFO]:[Hkmp.Networking.Client.ClientTlsClient+TlsAuthenticationImpl] Server certificate fingerprint(s):
+[INFO]:[Hkmp.Networking.Client.ClientTlsClient+TlsAuthenticationImpl]   fingerprint:SHA256 7D:D4:E6:D6:0D:E4:F3:7E:67:52:05:20:83:27:37:35:31:C2:AC:FD:3E:B0:5F:EF:1D:E3:32:60:01:A0:3E:66 (CN=TestEE)
+[INFO]:[Hkmp.Networking.Server.NetServer] Received packet from unknown client with address: 127.0.0.1:49816, creating new client
+[INFO]:[Hkmp.Game.Server.ServerManager] Received connection request from IP: 127.0.0.1:49816, username: Gog
+[INFO]:[Hkmp.Game.Server.ServerManager]   Client tries to connect with following addons: Sincroniza v0
+[INFO]:[Sincroniza.Protocol.HkmpLog] [Sincroniza] [Server] Connected players: 1.
+[INFO]:[Hkmp.Game.Client.ClientManager] Received server info from server
+[INFO]:[Hkmp.Api.Client.ClientAddonManager] Retrieved addon Sincroniza v0 ID: 0
+[INFO]:[Sincroniza.Protocol.HkmpLog] [Sincroniza] [Client] Sent version 0.1.0 to the server.
+[INFO]:[Sincroniza.Protocol.HkmpLog] [Sincroniza] [Server] Player 0 runs version 0.1.0.
+[INFO]:[Sincroniza.Protocol.HkmpLog] [Sincroniza] [Client] Connected players: 1.
+[INFO]:[Hkmp.Game.Client.Entity.EntityManager] Scene changed, clearing registered entities
+[INFO]:[Hkmp.Game.Client.Entity.EntityProcessor] Registering entity (CameraLockArea) 'CameraLockArea' with ID '0'
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'CameraLockArea' was original active: True, last active: True
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Adding collider component to entity: CameraLockArea
+[INFO]:[Hkmp.Game.Client.ClientManager] Scene changed from Menu_Title to Ruins1_29
+[INFO]:[Hkmp.Game.Server.ServerManager] Received EnterScene data from (0, Gog), new scene: Ruins1_29
+[INFO]:[Hkmp.Game.Client.ClientManager] Received AlreadyInScene packet
+[INFO]:[Hkmp.Game.Client.Entity.EntityManager] We are scene host, releasing control of all registered entities
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Initializing entity 'CameraLockArea' with active: True, sending active: True
+[INFO]:[Hkmp.Game.Client.Entity.Component.ColliderComponent] Collider of CameraLockArea enabled changed to: True
+[INFO]:[Hkmp.Game.Server.ServerManager] Save update from (0, Gog), index: 547
+[INFO]:[Hkmp.Game.Client.Save.SaveManager] Received save update for index: 547
+[INFO]:[Hkmp.Game.Client.Save.SaveManager] Received save update (547, journalEntriesCompleted)
+[INFO]:[Hkmp.Game.Client.Entity.EntityManager] Scene changed, clearing registered entities
+[INFO]:[Hkmp.Game.Client.Entity.EntityProcessor] Registering entity (BattleGate) 'Battle Gate 2' with ID '0'
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Battle Gate 2' was original active: True, last active: True
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Processing host FSM: BG Control
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.GetOwner, 0, Opened, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Opened, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetCollider, 0, Opened, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlayerOneShotSingle, 0, Close 1, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimationWithEvents, 0, Close 1, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetCollider, 0, Close 1, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayFrame, 0, Close 2, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetMeshRenderer, 0, Close 2, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Close 2, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendEventByName, 0, Close 2, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.PlayParticleEmitter, 0, Close 2, 4
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlayerOneShotSingle, 0, Open, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Open, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.PlayParticleEmitter, 0, Open, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetCollider, 0, Open, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetCollider, 0, Quick Close, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Quick Close, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Double Close, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Quick Open, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetCollider, 0, Quick Open, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Processing client FSM: BG Control
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Adding collider component to entity: Battle Gate 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Adding MeshRenderer component to entity: Battle Gate 2
+[INFO]:[Hkmp.Game.Client.Entity.EntityProcessor] Registering entity (BattleGate) 'Battle Gate 2 (1)' with ID '1'
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Battle Gate 2 (1)' was original active: True, last active: True
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Processing host FSM: BG Control
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.GetOwner, 0, Opened, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Opened, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetCollider, 0, Opened, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlayerOneShotSingle, 0, Close 1, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimationWithEvents, 0, Close 1, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetCollider, 0, Close 1, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayFrame, 0, Close 2, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetMeshRenderer, 0, Close 2, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Close 2, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendEventByName, 0, Close 2, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.PlayParticleEmitter, 0, Close 2, 4
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlayerOneShotSingle, 0, Open, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Open, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.PlayParticleEmitter, 0, Open, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetCollider, 0, Open, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetCollider, 0, Quick Close, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Quick Close, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Double Close, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Quick Open, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetCollider, 0, Quick Open, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Processing client FSM: BG Control
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Adding collider component to entity: Battle Gate 2 (1)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Adding MeshRenderer component to entity: Battle Gate 2 (1)
+[INFO]:[Hkmp.Game.Client.Entity.EntityProcessor] Registering entity (BattleGate) 'Battle Gate 3' with ID '2'
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Battle Gate 3' was original active: True, last active: True
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Processing host FSM: BG Control
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.GetOwner, 0, Opened, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Opened, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetCollider, 0, Opened, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlayerOneShotSingle, 0, Close 1, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimationWithEvents, 0, Close 1, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetCollider, 0, Close 1, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayFrame, 0, Close 2, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetMeshRenderer, 0, Close 2, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Close 2, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendEventByName, 0, Close 2, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.PlayParticleEmitter, 0, Close 2, 4
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlayerOneShotSingle, 0, Open, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Open, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.PlayParticleEmitter, 0, Open, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetCollider, 0, Open, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetCollider, 0, Quick Close, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Quick Close, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Double Close, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Quick Open, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetCollider, 0, Quick Open, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Processing client FSM: BG Control
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Adding collider component to entity: Battle Gate 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Adding MeshRenderer component to entity: Battle Gate 3
+[INFO]:[Hkmp.Game.Client.Entity.EntityProcessor] Registering entity (BattleGate) 'Battle Gate' with ID '3'
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Battle Gate' was original active: True, last active: True
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Processing host FSM: BG Control
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.GetOwner, 0, Opened, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Opened, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetCollider, 0, Opened, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlayerOneShotSingle, 0, Close 1, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimationWithEvents, 0, Close 1, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetCollider, 0, Close 1, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayFrame, 0, Close 2, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetMeshRenderer, 0, Close 2, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Close 2, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendEventByName, 0, Close 2, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.PlayParticleEmitter, 0, Close 2, 4
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlayerOneShotSingle, 0, Open, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Open, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.PlayParticleEmitter, 0, Open, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetCollider, 0, Open, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetCollider, 0, Quick Close, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Quick Close, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Double Close, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Quick Open, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetCollider, 0, Quick Open, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Processing client FSM: BG Control
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Adding collider component to entity: Battle Gate
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Adding MeshRenderer component to entity: Battle Gate
+[INFO]:[Hkmp.Game.Client.Entity.EntityProcessor] Registering entity (BattleGate) 'Battle Gate 1' with ID '4'
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Battle Gate 1' was original active: True, last active: True
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Processing host FSM: BG Control
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.GetOwner, 0, Opened, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Opened, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetCollider, 0, Opened, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlayerOneShotSingle, 0, Close 1, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimationWithEvents, 0, Close 1, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetCollider, 0, Close 1, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayFrame, 0, Close 2, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetMeshRenderer, 0, Close 2, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Close 2, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendEventByName, 0, Close 2, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.PlayParticleEmitter, 0, Close 2, 4
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlayerOneShotSingle, 0, Open, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Open, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.PlayParticleEmitter, 0, Open, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetCollider, 0, Open, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetCollider, 0, Quick Close, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Quick Close, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Double Close, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Quick Open, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetCollider, 0, Quick Open, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Processing client FSM: BG Control
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Adding collider component to entity: Battle Gate 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Adding MeshRenderer component to entity: Battle Gate 1
+[INFO]:[Hkmp.Game.Client.Entity.EntityProcessor] Registering entity (BattleGate) 'Dream Gate Set Lock (1)' with ID '5'
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Dream Gate Set Lock (1)' was original active: True, last active: True
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Processing host FSM: Control
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetFsmBool, 0, In, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetFsmBool, 0, Out, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Processing client FSM: Control
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Adding collider component to entity: Dream Gate Set Lock (1)
+[INFO]:[Hkmp.Game.Client.Entity.EntityProcessor] Registering entity (BattleGate) 'Dream Gate Set Lock' with ID '6'
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Dream Gate Set Lock' was original active: True, last active: True
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Processing host FSM: Control
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetFsmBool, 0, In, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetFsmBool, 0, Out, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Processing client FSM: Control
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Adding collider component to entity: Dream Gate Set Lock
+[INFO]:[Hkmp.Game.Client.Entity.EntityProcessor] Registering entity (CameraLockArea) 'CameraLockArea' with ID '7'
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'CameraLockArea' was original active: True, last active: True
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Adding collider component to entity: CameraLockArea
+[INFO]:[Hkmp.Game.Client.Save.SaveManager] Found Geo Rock in scene: (Geo Rock 1, Crossroads_10)
+[INFO]:[Hkmp.Game.Client.Save.SaveManager] Found persistent bool in scene: (Chest, Crossroads_10)
+[INFO]:[Hkmp.Game.Client.Save.SaveManager] Found persistent bool in scene: (Breakable Wall, Crossroads_10)
+[INFO]:[Hkmp.Game.Client.ClientManager] Scene changed from Ruins1_29 to Crossroads_10
+[INFO]:[Hkmp.Game.Server.ServerManager] Handling player leave scene (dc: False) for ID 0, left scene: Ruins1_29
+[INFO]:[Hkmp.Game.Client.Save.SaveManager] Value for (Geo Rock 1, Crossroads_10) changed to: 0
+[INFO]:[Hkmp.Game.Client.Save.SaveManager] Sending geo rock (Geo Rock 1, Crossroads_10) as save update
+[INFO]:[Hkmp.Game.Client.Save.SaveManager] Value for (Chest, Crossroads_10) changed to: True
+[INFO]:[Hkmp.Game.Client.Save.SaveManager] Sending persistent bool (Chest, Crossroads_10) as save update
+[INFO]:[Hkmp.Game.Client.Save.SaveManager] Value for (Breakable Wall, Crossroads_10) changed to: True
+[INFO]:[Hkmp.Game.Client.Save.SaveManager] Sending persistent bool (Breakable Wall, Crossroads_10) as save update
+[INFO]:[Hkmp.Game.Server.ServerManager] Save update from (0, Gog), index: 1421
+[INFO]:[Hkmp.Game.Server.ServerManager] Save update from (0, Gog), index: 1702
+[INFO]:[Hkmp.Game.Server.ServerManager] Save update from (0, Gog), index: 1703
+[INFO]:[Sincroniza.Protocol.HkmpLog] [Sincroniza] [Client] Fight false-knight: holding START from Detect on Battle Scene.
+[INFO]:[Hkmp.Game.Client.Entity.EntityManager] Additional scene loaded (Crossroads_10_boss), looking for entities
+[INFO]:[Hkmp.Game.Client.Entity.EntityProcessor] Registering entity (HuskBully) 'Zombie Barger' with ID '8'
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Zombie Barger' was original active: True, last active: True
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Processing host FSM: Zombie Swipe
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.FindChild, 0, Initialise, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: FindAlertRange, 0, Initialise, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.GetOwner, 0, Initialise, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetAudioPitch, 0, Anticipate, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlayRandom, 0, Anticipate, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetVelocity2d, 0, Anticipate, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Anticipate, 4
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.GetPosition, 0, Left or Right?, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.GetPosition, 0, Left or Right?, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetScale, 0, Face Left, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetScale, 0, Face Right, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.PlayParticleEmitter, 0, Lunge, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Lunge, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetVelocity2d, 0, Lunge, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.StopParticleEmitter, 0, Cooldown, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Cooldown, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetVelocity2d, 0, Cooldown, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Idle, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Processing client FSM: Zombie Swipe
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Adding collider component to entity: Zombie Barger
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Adding DamageHero component to entity: Zombie Barger
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Adding MeshRenderer component to entity: Zombie Barger
+[INFO]:[Hkmp.Game.Client.Entity.EntityProcessor] Registering entity (HuskHornhead) 'Zombie Hornhead' with ID '9'
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Zombie Hornhead' was original active: True, last active: True
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Processing host FSM: Zombie Swipe
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.FindChild, 0, Initialise, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: FindAlertRange, 0, Initialise, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.GetOwner, 0, Initialise, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetAudioPitch, 0, Anticipate, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlayRandom, 0, Anticipate, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetVelocity2d, 0, Anticipate, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Anticipate, 4
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.GetPosition, 0, Left or Right?, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.GetPosition, 0, Left or Right?, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetScale, 0, Face Left, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetScale, 0, Face Right, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.PlayParticleEmitter, 0, Lunge, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Lunge, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetVelocity2d, 0, Lunge, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.StopParticleEmitter, 0, Cooldown, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Cooldown, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetVelocity2d, 0, Cooldown, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Idle, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Processing client FSM: Zombie Swipe
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Adding collider component to entity: Zombie Hornhead
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Adding DamageHero component to entity: Zombie Hornhead
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Adding MeshRenderer component to entity: Zombie Hornhead
+[INFO]:[Hkmp.Game.Client.Entity.EntityProcessor] Registering entity (WanderingHusk) 'Zombie Runner' with ID '10'
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Zombie Runner' was original active: True, last active: True
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Processing host FSM: Zombie Swipe
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.FindChild, 0, Initialise, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: FindAlertRange, 0, Initialise, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.GetOwner, 0, Initialise, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetAudioPitch, 0, Anticipate, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlayRandom, 0, Anticipate, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetVelocity2d, 0, Anticipate, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Anticipate, 4
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.GetPosition, 0, Left or Right?, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.GetPosition, 0, Left or Right?, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetScale, 0, Face Left, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetScale, 0, Face Right, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.PlayParticleEmitter, 0, Lunge, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Lunge, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetVelocity2d, 0, Lunge, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.StopParticleEmitter, 0, Cooldown, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Cooldown, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetVelocity2d, 0, Cooldown, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Idle, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Processing client FSM: Zombie Swipe
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Adding collider component to entity: Zombie Runner
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Adding DamageHero component to entity: Zombie Runner
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Adding MeshRenderer component to entity: Zombie Runner
+[INFO]:[Hkmp.Game.Client.Entity.EntityProcessor] Registering entity (FalseKnight) 'False Knight New' with ID '11'
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'False Knight New' was original active: True, last active: True
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Processing host FSM: FalseyControl
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.GetParent, 0, Init, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetGameObject, 0, Init, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.FindChild, 0, Init, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.FindChild, 0, Init, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.FindChild, 0, Init, 4
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.FindChild, 0, Init, 5
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.FindChild, 0, Init, 6
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.FindChild, 0, Init, 7
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.FindChild, 0, Init, 8
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.FindChild, 0, Init, 9
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.FindChild, 0, Init, 10
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.FindChild, 0, Init, 12
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.FindChild, 0, Init, 13
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.FindChild, 0, Init, 14
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: GetHero, 0, Init, 15
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.GetOwner, 0, Init, 16
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.FindChild, 0, Init, 17
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.FindChild, 0, Init, 18
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.FindChild, 0, Init, 19
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.FindChild, 0, Init, 20
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.FindChild, 0, Init, 21
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.FindChild, 0, Init, 22
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.FindChild, 0, Init, 23
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetGravity2dScale, 0, Idle, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Idle, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetCollider, 0, Idle, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Turn R, 4
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetScale, 0, Turn R, 5
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Turn L, 4
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetScale, 0, Turn L, 5
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Jump Antic, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlaySimple, 0, Jump, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.PlayParticleEmitter, 0, Jump, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetGravity2dScale, 0, Jump, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Jump, 4
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetVelocity2d, 0, Jump, 5
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendEventByName, 0, Jump, 6
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SpawnObjectFromGlobalPool, 0, Jump, 7
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetVelocity2d, 0, Fall, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetVelocity2d, 0, Land, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Land, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.GetPosition, 0, Towards, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.GetPosition, 0, Towards, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetVelocity2d, 0, JA Antic, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, JA Antic, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioStop, 0, JA Check Hero Pos, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendEventByName, 0, JA Check Hero Pos, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetFsmBool, 0, JA Check Hero Pos, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.GetPosition, 0, JA Right, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.GetPosition, 0, JA Right, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.GetPosition, 0, JA Left, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.GetPosition, 0, JA Left, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlaySimple, 0, JA Jump, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.PlayParticleEmitter, 0, JA Jump, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetGravity2dScale, 0, JA Jump, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, JA Jump, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetVelocity2d, 0, JA Jump, 4
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendEventByName, 0, JA Jump, 5
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SpawnObjectFromGlobalPool, 0, JA Jump, 6
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.ActivateGameObject, 0, JA Hit, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, JA Hit, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, JA Hit, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlayerOneShotSingle, 0, JA Hit, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.ActivateGameObject, 0, JA Recoil, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, JA Recoil, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetVelocity2d, 0, JA Recoil, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendEventByName, 0, JA Recoil, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, JA Recoil 2, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetVelocity2d, 0, JA Recoil 2, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetGravity2dScale, 0, JA End, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetVelocity2d, 0, JA End, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetVelocity2d, 0, Rise, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetVelocity2d, 0, JA Rise, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetVelocity2d, 0, JA Fall, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.GetPosition, 0, S Right, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.GetPosition, 0, S Right, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.GetPosition, 0, S Left, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.GetPosition, 0, S Left, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, S Antic, 4
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlaySimple, 0, S Jump, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendEventByName, 0, S Jump, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.PlayParticleEmitter, 0, S Jump, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, S Jump, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetVelocity2d, 0, S Jump, 4
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SpawnObjectFromGlobalPool, 0, S Jump, 6
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetVelocity2d, 0, S Rise, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetVelocity2d, 0, S Fall, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendEventByName, 0, S Land, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlaySimple, 0, S Land, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.PlayParticleEmitter, 0, S Land, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetVelocity2d, 0, S Land, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, S Land, 4
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, S Attack Antic, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlaySimple, 0, S Attack, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.ActivateGameObject, 0, S Attack, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetCollider, 0, S Attack, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, S Attack, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, S Attack, 4
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetFsmInt, 0, S Attack Recover, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendEventByName, 0, S Attack Recover, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SpawnObjectFromGlobalPool, 0, S Attack Recover, 4
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetScale, 0, S Attack Recover, 5
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetFsmBool, 0, S Attack Recover, 6
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetFsmFloat, 0, S Attack Recover, 7
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, S Attack Recover, 8
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, S Attack Recover, 9
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.ActivateGameObject, 0, S Attack Recover, 10
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Run Antic, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetAudioClip, 0, Run, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlay, 0, Run, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendEventByName, 0, Run, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetFsmBool, 0, Run, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Run, 4
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetVelocity2d, 0, Run, 5
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetVelocity2d, 0, State 1, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.PlayParticleEmitter, 0, State 1, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, State 1, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendEventByName, 0, State 1, 4
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SpawnObjectFromGlobalPool, 0, Stun Start, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlaySimple, 0, Stun Start, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.ActivateGameObject, 0, Stun Start, 4
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.PlayParticleEmitter, 0, Stun Start, 5
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetGravity2dScale, 0, Stun Start, 6
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.PlayParticleEmitter, 0, Stun Start, 7
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Stun Start, 8
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Stun Start, 9
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetVelocity2d, 0, Stun Start, 10
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendEventByName, 0, Stun Start, 11
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetFsmBool, 0, Stun Start, 12
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.ActivateGameObject, 0, Check Direction, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioStop, 0, Check Direction, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetParticleEmissionRate, 0, Check Direction, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetParticleEmissionRate, 0, Check Direction, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.StopParticleEmitter, 0, Check Direction, 4
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetScale, 0, Stun Turn L, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetScale, 0, Stun Turn R, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.PlayParticleEmitter, 0, Stun Land, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlayerOneShotSingle, 0, Stun Land, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlaySimple, 0, Stun Land, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SpawnObjectFromGlobalPool, 0, Stun Land, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetIsKinematic2d, 0, Roll End, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetParent, 0, Roll End, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.ActivateGameObject, 0, Roll End, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.StopParticleEmitter, 0, Roll End, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Roll End, 4
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetVelocity2d, 0, Roll End, 5
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Open Uuup, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlayerOneShotSingle, 0, Open Uuup, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlayerOneShotSingle, 0, Open Uuup, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlayerOneShot, 0, Open Uuup, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioStop, 0, Recover, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendEventByName, 0, Recover, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlayerOneShotSingle, 0, Recover, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlayerOneShotSingle, 0, Recover, 4
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendEventByName, 0, Recover, 5
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SpawnObjectFromGlobalPool, 0, Recover, 6
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetScale, 0, Recover, 7
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: SpawnBlood, 0, Recover, 8
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SpawnObjectFromGlobalPool, 0, Recover, 9
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetPosition, 0, Recover, 10
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetIsKinematic2d, 0, Recover, 11
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetScale, 0, Recover, 12
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetParent, 0, Recover, 13
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetPosition, 0, Recover, 14
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.ActivateGameObject, 0, Recover, 15
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Recover, 16
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Idle Pause, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.GetPosition, 0, Rage Jump Antic, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Rage Jump Antic, 4
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetGravity2dScale, 0, Jump 2, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlaySimple, 0, Jump 2, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlayerOneShotSingle, 0, Jump 2, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.PlayParticleEmitter, 0, Jump 2, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SpawnObjectFromGlobalPool, 0, Jump 2, 4
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Jump 2, 5
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendEventByName, 0, Jump 2, 6
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetVelocity2d, 0, Jump 2, 7
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetVelocity2d, 0, Rise 2, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetVelocity2d, 0, Fall 2, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetVelocity2d, 0, State 2, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlaySimple, 0, State 2, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SpawnObjectFromGlobalPool, 0, State 2, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, State 2, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendEventByName, 0, State 2, 4
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetFsmInt, 0, R Attack Antic, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, R Attack Antic, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayFrame, 0, Rage, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Rage, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendEventByName, 0, Turn, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetScale, 0, Turn, 4
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetPosition, 0, Dormant, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Opened, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetPosition, 0, Opened, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioStop, 0, Hit, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlayerOneShot, 0, Hit, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimationWithEvents, 0, Hit, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayFrame, 0, Hit, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimationWithEvents, 0, Hit, 4
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendEventByName, 0, Rage End, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.ActivateGameObject, 0, Rage End, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Rage End, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Rage End, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.PlayParticleEmitter, 0, Rage Begin, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetParticleEmissionRate, 0, Rage Begin, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.ActivateGameObject, 0, Rage Begin, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.PlayParticleEmitter, 0, Rage Begin, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Rage Begin, 4
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Rage Begin, 5
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.ActivateGameObject, 0, Slam, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlaySimple, 0, Slam, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SpawnObjectFromGlobalPool, 0, Slam, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendEventByName, 0, Slam, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.PlayParticleEmitter, 0, Slam, 4
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetParticleEmissionRate, 0, Rage Slam, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SpawnObjectFromGlobalPool, 0, Rage Slam, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlaySimple, 0, Rage Slam, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SpawnObjectFromGlobalPool, 0, Rage Slam, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendEventByName, 0, Rage Slam, 4
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetParticleEmissionRate, 0, Rage Check, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.StopParticleEmitter, 0, Rage Check, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.StopParticleEmitter, 0, Rage Check, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.PlayParticleEmitter, 0, Floor Crack, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendEventByName, 0, Floor Crack, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetPosition, 0, Stun Fail, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetIsKinematic2d, 0, Stun Fail, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.ActivateGameObject, 0, Stun Fail, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetScale, 0, Stun Fail, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetParent, 0, Stun Fail, 4
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetPosition, 0, Stun Fail, 5
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Stun Fail, 6
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.PlayParticleEmitter, 0, JA Jump 2, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlaySimple, 0, JA Jump 2, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetGravity2dScale, 0, JA Jump 2, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, JA Jump 2, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetVelocity2d, 0, JA Jump 2, 4
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SpawnObjectFromGlobalPool, 0, JA Jump 2, 5
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SpawnObjectFromGlobalPool, 0, JA Jump 2, 6
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.ActivateGameObject, 0, JA Hit 2, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, JA Hit 2, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, JA Hit 2, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlaySimple, 0, JA Hit 2, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetVelocity2d, 0, JA Rise 2, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendEventByName, 0, JA Fall 2, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetVelocity2d, 0, JA Fall 2, 4
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, JA Antic 2, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.ActivateGameObject, 0, JA Antic 2, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.GetPosition, 0, JA Antic 2, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, JA Antic 2, 7
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetScale, 0, JA Antic 2, 10
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.ActivateGameObject, 0, Floor Break, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlaySimple, 0, Floor Break, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlayerOneShotSingle, 0, Floor Break, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlayerOneShotSingle, 0, Floor Break, 4
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlayerOneShotSingle, 0, Floor Break, 5
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.PlayParticleEmitter, 0, Floor Break, 6
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendEventByName, 0, Floor Break, 7
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetGravity2dScale, 0, Floor Break, 8
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Floor Break, 9
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetVelocity2d, 0, Floor Break, 10
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SpawnObjectFromGlobalPool, 0, Floor Break, 11
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetScale, 0, Floor Break, 12
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.FlingObjectsFromGlobalPool, 0, Floor Break, 13
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendEventByName, 0, Floor Break, 16
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Death Land, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlaySimple, 0, Death Land, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetIsKinematic2d, 0, Death Land, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.ActivateGameObject, 0, Death Land, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetParent, 0, Death Land, 4
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.StopParticleEmitter, 0, Death Land, 5
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SpawnObjectFromGlobalPool, 0, Death Land, 6
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SpawnObjectFromGlobalPool, 0, JA Slam, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlaySimple, 0, JA Slam, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SpawnObjectFromGlobalPool, 0, JA Slam, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SpawnObjectFromGlobalPool, 0, JA Slam, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.PlayParticleEmitter, 0, JA Slam, 4
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetVelocity2d, 0, JA Slam, 6
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendEventByName, 0, JA Slam, 7
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlayerOneShotSingle, 0, Death Open, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlayerOneShotSingle, 0, Death Open, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlayerOneShot, 0, Death Open, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Death Open, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Opened 2, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.ActivateGameObject, 0, Opened 2, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetPosition, 0, Opened 2, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.ActivateGameObject, 0, Opened 2, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlayerOneShot, 0, Hit 2, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimationWithEvents, 0, Hit 2, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayFrame, 0, Hit 2, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimationWithEvents, 0, Hit 2, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetIsKinematic2d, 0, Death Anim Start, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlayerOneShotSingle, 0, Death Anim Start, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendEventByName, 0, Death Anim Start, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SpawnObjectFromGlobalPool, 0, Death Anim Start, 4
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetScale, 0, Death Anim Start, 5
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: SpawnBlood, 0, Death Anim Start, 6
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SpawnObjectFromGlobalPool, 0, Death Anim Start, 7
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Death Anim Start, 8
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetCollider, 0, Death Anim Start, 9
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetIsKinematic2d, 0, Death Anim Start, 10
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.ActivateGameObject, 0, Death Anim Start, 11
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Death Anim Start, 12
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetCollider, 0, Steam, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlayerOneShotSingle, 0, Steam, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlayerOneShotSingle, 0, Steam, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: SpawnBloodTime, 0, Steam, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.CreateObject, 0, Steam, 4
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendEventByName, 0, Steam, 5
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetFsmBool, 0, Steam, 6
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetParticleEmissionRate, 0, Steam, 10
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetParticleEmissionSpeed, 0, Steam, 11
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendEventByName, 0, Blow, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.CallMethodProper, 0, Blow, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.ActivateGameObject, 0, Blow, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetParent, 0, Blow, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlayerOneShotSingle, 0, Blow, 4
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetFsmBool, 0, Blow, 5
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendEventByName, 0, Blow, 6
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.CreateObject, 0, Blow, 7
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendEventByName, 0, Blow, 8
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Blow, 9
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetParticleEmission, 0, Blow, 10
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.ActivateGameObject, 0, Blow, 11
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetVelocity2d, 0, Blow, 12
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.ActivateGameObject, 0, Blow, 14
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetVelocityAsAngle, 0, Blow, 15
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetParticleEmissionRate, 0, Ready, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetParticleEmissionSpeed, 0, Ready, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetVelocity2d, 0, Death Head Land, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Death Head Land, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.CreateObject, 0, Cough, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: SendHealthManagerDeathEvent, 0, Cough, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetMeshRenderer, 0, Start Fall, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlayerOneShotSingle, 0, Start Fall, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.PlayParticleEmitter, 0, Start Fall, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.PlayParticleEmitter, 0, Start Fall, 4
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendEventByName, 0, Start Fall, 5
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetIsKinematic2d, 0, Start Fall, 6
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetGravity2dScale, 0, Start Fall, 9
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.PlayParticleEmitter, 0, Start Fall, 10
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendEventByName, 0, Start Fall, 11
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetFsmInt, 0, Start Fall, 13
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendEventByName, 0, Rubble End, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendEventByName, 0, Rubble End, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlayerOneShotSingle, 0, Rubble End, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.StopParticleEmitter, 0, Rubble End, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetGravity2dScale, 0, First Idle, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, First Idle, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetCollider, 0, First Idle, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetFsmInt, 0, Decrement Battle Enemies, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlaySimple, 0, Land Noise, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetGameObject, 0, Music, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendEventByName, 0, Music, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.ActivateGameObject, 0, Music, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetFsmBool, 0, Music, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetFsmBool, 0, Music, 4
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetFsmString, 0, Music, 5
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlayerOneShot, 0, Voice?, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlayerOneShot, 0, Voice? 2, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetParticleEmissionRate, 0, Particle End, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendEventByName, 0, Walls Check, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendEventByName, 0, Walls Check 2, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.CreateObject, 0, Open Map Shop and Journal, 7
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.GetPosition, 0, Esc Jump Antic, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetFsmBool, 0, Esc Jump Antic, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Esc Jump Antic, 5
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetGravity2dScale, 0, Esc Jump, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlayerOneShotSingle, 0, Esc Jump, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlayerOneShotSingle, 0, Esc Jump, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.PlayParticleEmitter, 0, Esc Jump, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.CreateObject, 0, Esc Jump, 4
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Esc Jump, 5
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendEventByName, 0, Esc Jump, 6
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetVelocity2d, 0, Esc Jump, 7
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetVelocity2d, 0, Esc Rise, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetVelocity2d, 0, Esc Fall, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetVelocity2d, 0, Esc Land, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlayerOneShotSingle, 0, Esc Land, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.CreateObject, 0, Esc Land, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Esc Land, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendEventByName, 0, Esc Land, 4
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Escaped Idle, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendEventByName, 0, Beta End Event, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetFsmInt, 0, Barrels?, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayFrame, 0, Head Reset, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayFrame, 0, Head Frame, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.AudioPlayerOneShotSingle, 0, Boss Death Sting, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SetVelocity2d, 0, Death Head Land Chinese, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, Death Head Land Chinese, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Processing host FSM: Check Health
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendEventByName, 1, Stun, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Processing client FSM: FalseyControl
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Processing client FSM: Check Health
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Adding collider component to entity: False Knight New
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Adding DamageHero component to entity: False Knight New
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Adding MeshRenderer component to entity: False Knight New
+[INFO]:[Hkmp.Game.Client.Entity.EntityProcessor] Registering entity (FalseKnightHead) 'Head' with ID '12' with parent: False Knight New(Clone)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Head' was original active: True, last active: True
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Processing host FSM: Health Check
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.GetOwner, 0, Check 1, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendMessage, 0, Check 1, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: SpawnBlood, 0, State 1, 0
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendMessage, 0, State 1, 2
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.Tk2dPlayAnimation, 0, State 1, 3
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SendEventByName, 0, State 1, 5
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Processing client FSM: Health Check
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Adding collider component to entity: Head
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Adding MeshRenderer component to entity: Head
+[INFO]:[Hkmp.Game.Client.Entity.EntityProcessor] Registering entity (FalseKnightBarrels) 'FK Barrel Summon' with ID '13'
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'FK Barrel Summon' was original active: True, last active: True
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Processing host FSM: summon
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.GetPosition, 0, Spawn, 1
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Created hooked action: HutongGames.PlayMaker.Actions.SpawnObjectFromGlobalPool, 0, Spawn, 4
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Processing client FSM: summon
+[INFO]:[Hkmp.Game.Client.Entity.EntityProcessor] Registering entity (CameraLockArea) 'CameraLockArea B' with ID '14'
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'CameraLockArea B' was original active: True, last active: True
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Adding collider component to entity: CameraLockArea B
+[INFO]:[Hkmp.Game.Client.Entity.EntityProcessor] Registering entity (CameraLockArea) 'CameraLockArea B2' with ID '15'
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'CameraLockArea B2' was original active: True, last active: True
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Adding collider component to entity: CameraLockArea B2
+[INFO]:[Hkmp.Game.Client.Entity.EntityProcessor] Registering entity (FalseKnightFloor) 'Normal 1' with ID '16'
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Normal 1' was original active: True, last active: True
+[INFO]:[Hkmp.Game.Client.Entity.EntityProcessor] Registering entity (FalseKnightFloor) 'Normal 2' with ID '17'
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Normal 2' was original active: True, last active: True
+[INFO]:[Hkmp.Game.Client.Entity.EntityProcessor] Registering entity (FalseKnightFloor) 'Cracked 1' with ID '18'
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Cracked 1' was original active: False, last active: False
+[INFO]:[Hkmp.Game.Client.Entity.EntityProcessor] Registering entity (FalseKnightFloor) 'Cracked 2' with ID '19'
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Cracked 2' was original active: False, last active: False
+[INFO]:[Hkmp.Game.Client.Entity.EntityProcessor] Registering entity (FalseKnightFloor) 'Broken' with ID '20'
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Broken' was original active: False, last active: False
+[INFO]:[Hkmp.Game.Client.Entity.EntityProcessor] Registering entity (FalseKnightFloor) 'Break Floor' with ID '21'
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Break Floor' was original active: True, last active: True
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Adding collider component to entity: Break Floor
+[INFO]:[Hkmp.Game.Server.ServerManager] Received EnterScene data from (0, Gog), new scene: Crossroads_10
+[INFO]:[Hkmp.Game.Client.ClientManager] Received AlreadyInScene packet
+[INFO]:[Hkmp.Game.Client.Entity.EntityManager] We are scene host, releasing control of all registered entities
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Initializing entity 'Battle Gate 2' with active: True, sending active: True
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Initializing entity 'Battle Gate 2 (1)' with active: True, sending active: True
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Initializing entity 'Battle Gate 3' with active: True, sending active: True
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Initializing entity 'Battle Gate' with active: True, sending active: True
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Initializing entity 'Battle Gate 1' with active: True, sending active: True
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Initializing entity 'Dream Gate Set Lock (1)' with active: True, sending active: True
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Initializing entity 'Dream Gate Set Lock' with active: True, sending active: True
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Initializing entity 'CameraLockArea' with active: True, sending active: True
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Initializing entity 'Zombie Barger' with active: True, sending active: True
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Initializing entity 'Zombie Hornhead' with active: True, sending active: True
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Initializing entity 'Zombie Runner' with active: True, sending active: True
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Initializing entity 'False Knight New' with active: True, sending active: True
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Initializing entity 'Head' with active: True, sending active: True
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Initializing entity 'FK Barrel Summon' with active: True, sending active: True
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Initializing entity 'CameraLockArea B' with active: False, sending active: False
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Initializing entity 'CameraLockArea B2' with active: True, sending active: True
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Initializing entity 'Normal 1' with active: True, sending active: True
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Initializing entity 'Normal 2' with active: True, sending active: True
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Initializing entity 'Cracked 1' with active: False, sending active: False
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Initializing entity 'Cracked 2' with active: False, sending active: False
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Initializing entity 'Broken' with active: False, sending active: False
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Initializing entity 'Break Floor' with active: True, sending active: True
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Battle Gate 2' sends animation: BG Opened, 11, Single
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (0, BattleGate) hooked action: BG Control, Opened, HutongGames.PlayMaker.Actions.GetOwner (0, 0, 0)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (0, BattleGate) hooked action: BG Control, Quick Close, HutongGames.PlayMaker.Actions.SetCollider (0, 4, 0)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Battle Gate 2' sends animation: BG Closed, 14, Once
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (0, BattleGate) hooked action: BG Control, Quick Close, HutongGames.PlayMaker.Actions.Tk2dPlayAnimation (0, 4, 1)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Battle Gate 2 (1)' sends animation: BG Opened, 11, Single
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (1, BattleGate) hooked action: BG Control, Opened, HutongGames.PlayMaker.Actions.GetOwner (0, 0, 0)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (1, BattleGate) hooked action: BG Control, Quick Close, HutongGames.PlayMaker.Actions.SetCollider (0, 4, 0)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Battle Gate 2 (1)' sends animation: BG Closed, 14, Once
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (1, BattleGate) hooked action: BG Control, Quick Close, HutongGames.PlayMaker.Actions.Tk2dPlayAnimation (0, 4, 1)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Battle Gate 3' sends animation: BG Opened, 11, Single
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (2, BattleGate) hooked action: BG Control, Opened, HutongGames.PlayMaker.Actions.GetOwner (0, 0, 0)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Battle Gate 3' sends animation: BG Opened, 11, Single
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (2, BattleGate) hooked action: BG Control, Opened, HutongGames.PlayMaker.Actions.Tk2dPlayAnimation (0, 0, 2)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (2, BattleGate) hooked action: BG Control, Opened, HutongGames.PlayMaker.Actions.SetCollider (0, 0, 3)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Battle Gate' sends animation: BG Opened, 11, Single
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (3, BattleGate) hooked action: BG Control, Opened, HutongGames.PlayMaker.Actions.GetOwner (0, 0, 0)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Battle Gate' sends animation: BG Opened, 11, Single
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (3, BattleGate) hooked action: BG Control, Opened, HutongGames.PlayMaker.Actions.Tk2dPlayAnimation (0, 0, 2)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (3, BattleGate) hooked action: BG Control, Opened, HutongGames.PlayMaker.Actions.SetCollider (0, 0, 3)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Battle Gate 1' sends animation: BG Opened, 11, Single
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (4, BattleGate) hooked action: BG Control, Opened, HutongGames.PlayMaker.Actions.GetOwner (0, 0, 0)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Battle Gate 1' sends animation: BG Opened, 11, Single
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (4, BattleGate) hooked action: BG Control, Opened, HutongGames.PlayMaker.Actions.Tk2dPlayAnimation (0, 0, 2)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (4, BattleGate) hooked action: BG Control, Opened, HutongGames.PlayMaker.Actions.SetCollider (0, 0, 3)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Zombie Barger' sends animation: Idle, 2, Loop
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (8, HuskBully) hooked action: Zombie Swipe, Initialise, HutongGames.PlayMaker.Actions.FindChild (0, 0, 0)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (8, HuskBully) hooked action: Zombie Swipe, Initialise, FindAlertRange (0, 0, 2)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (8, HuskBully) hooked action: Zombie Swipe, Initialise, HutongGames.PlayMaker.Actions.GetOwner (0, 0, 3)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Zombie Hornhead' sends animation: Idle, 2, Loop
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Zombie Hornhead' sends animation: Idle, 2, Loop
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Zombie Hornhead' sends animation: Walk, 1, Loop
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (9, HuskHornhead) hooked action: Zombie Swipe, Initialise, HutongGames.PlayMaker.Actions.FindChild (0, 0, 0)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (9, HuskHornhead) hooked action: Zombie Swipe, Initialise, FindAlertRange (0, 0, 2)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (9, HuskHornhead) hooked action: Zombie Swipe, Initialise, HutongGames.PlayMaker.Actions.GetOwner (0, 0, 3)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Zombie Runner' sends animation: Idle, 1, Loop
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Zombie Runner' sends animation: Idle, 1, Loop
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Zombie Runner' sends animation: Walk, 2, Loop
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (10, WanderingHusk) hooked action: Zombie Swipe, Initialise, HutongGames.PlayMaker.Actions.FindChild (0, 0, 0)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (10, WanderingHusk) hooked action: Zombie Swipe, Initialise, FindAlertRange (0, 0, 2)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (10, WanderingHusk) hooked action: Zombie Swipe, Initialise, HutongGames.PlayMaker.Actions.GetOwner (0, 0, 3)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'False Knight New' sends animation: Jump, 3, Loop
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (11, FalseKnight) hooked action: FalseyControl, Init, HutongGames.PlayMaker.Actions.GetParent (0, 0, 0)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (11, FalseKnight) hooked action: FalseyControl, Init, HutongGames.PlayMaker.Actions.SetGameObject (0, 0, 1)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (11, FalseKnight) hooked action: FalseyControl, Init, HutongGames.PlayMaker.Actions.FindChild (0, 0, 2)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (11, FalseKnight) hooked action: FalseyControl, Init, HutongGames.PlayMaker.Actions.FindChild (0, 0, 3)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (11, FalseKnight) hooked action: FalseyControl, Init, HutongGames.PlayMaker.Actions.FindChild (0, 0, 4)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (11, FalseKnight) hooked action: FalseyControl, Init, HutongGames.PlayMaker.Actions.FindChild (0, 0, 5)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (11, FalseKnight) hooked action: FalseyControl, Init, HutongGames.PlayMaker.Actions.FindChild (0, 0, 6)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (11, FalseKnight) hooked action: FalseyControl, Init, HutongGames.PlayMaker.Actions.FindChild (0, 0, 7)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (11, FalseKnight) hooked action: FalseyControl, Init, HutongGames.PlayMaker.Actions.FindChild (0, 0, 8)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (11, FalseKnight) hooked action: FalseyControl, Init, HutongGames.PlayMaker.Actions.FindChild (0, 0, 9)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (11, FalseKnight) hooked action: FalseyControl, Init, HutongGames.PlayMaker.Actions.FindChild (0, 0, 10)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (11, FalseKnight) hooked action: FalseyControl, Init, HutongGames.PlayMaker.Actions.FindChild (0, 0, 12)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (11, FalseKnight) hooked action: FalseyControl, Init, HutongGames.PlayMaker.Actions.FindChild (0, 0, 13)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (11, FalseKnight) hooked action: FalseyControl, Init, HutongGames.PlayMaker.Actions.FindChild (0, 0, 14)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (11, FalseKnight) hooked action: FalseyControl, Init, GetHero (0, 0, 15)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (11, FalseKnight) hooked action: FalseyControl, Init, HutongGames.PlayMaker.Actions.GetOwner (0, 0, 16)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (11, FalseKnight) hooked action: FalseyControl, Init, HutongGames.PlayMaker.Actions.FindChild (0, 0, 17)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (11, FalseKnight) hooked action: FalseyControl, Init, HutongGames.PlayMaker.Actions.FindChild (0, 0, 18)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (11, FalseKnight) hooked action: FalseyControl, Init, HutongGames.PlayMaker.Actions.FindChild (0, 0, 19)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (11, FalseKnight) hooked action: FalseyControl, Init, HutongGames.PlayMaker.Actions.FindChild (0, 0, 20)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (11, FalseKnight) hooked action: FalseyControl, Init, HutongGames.PlayMaker.Actions.FindChild (0, 0, 21)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (11, FalseKnight) hooked action: FalseyControl, Init, HutongGames.PlayMaker.Actions.FindChild (0, 0, 22)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (11, FalseKnight) hooked action: FalseyControl, Init, HutongGames.PlayMaker.Actions.FindChild (0, 0, 23)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (11, FalseKnight) hooked action: FalseyControl, Dormant, HutongGames.PlayMaker.Actions.SetPosition (0, 58, 0)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Head' sends animation: Head Idle, 23, Loop
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (12, FalseKnightHead) hooked action: Health Check, Check 1, HutongGames.PlayMaker.Actions.GetOwner (0, 0, 0)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (12, FalseKnightHead) hooked action: Health Check, Check 1, HutongGames.PlayMaker.Actions.SendMessage (0, 0, 2)
+[INFO]:[Hkmp.Game.Client.Entity.Component.ColliderComponent] Collider of Battle Gate 2 enabled changed to: True
+[INFO]:[Hkmp.Game.Client.Entity.Component.ColliderComponent] Collider of Battle Gate 2 (1) enabled changed to: True
+[INFO]:[Hkmp.Game.Client.Entity.Component.ColliderComponent] Collider of Battle Gate 3 enabled changed to: False
+[INFO]:[Hkmp.Game.Client.Entity.Component.ColliderComponent] Collider of Battle Gate enabled changed to: False
+[INFO]:[Hkmp.Game.Client.Entity.Component.ColliderComponent] Collider of Battle Gate 1 enabled changed to: False
+[INFO]:[Hkmp.Game.Client.Entity.Component.ColliderComponent] Collider of Dream Gate Set Lock (1) enabled changed to: True
+[INFO]:[Hkmp.Game.Client.Entity.Component.ColliderComponent] Collider of Dream Gate Set Lock enabled changed to: True
+[INFO]:[Hkmp.Game.Client.Entity.Component.ColliderComponent] Collider of CameraLockArea enabled changed to: True
+[INFO]:[Hkmp.Game.Client.Entity.Component.ColliderComponent] Collider of Zombie Barger enabled changed to: True
+[INFO]:[Hkmp.Game.Client.Entity.Component.ColliderComponent] Collider of Zombie Hornhead enabled changed to: True
+[INFO]:[Hkmp.Game.Client.Entity.Component.ColliderComponent] Collider of Zombie Runner enabled changed to: True
+[INFO]:[Hkmp.Game.Client.Entity.Component.ColliderComponent] Collider of False Knight New enabled changed to: True
+[INFO]:[Hkmp.Game.Client.Entity.Component.ColliderComponent] Collider of Head enabled changed to: True
+[INFO]:[Hkmp.Game.Client.Entity.Component.ColliderComponent] Collider of CameraLockArea B enabled changed to: True
+[INFO]:[Hkmp.Game.Client.Entity.Component.ColliderComponent] Collider of CameraLockArea B2 enabled changed to: True
+[INFO]:[Hkmp.Game.Client.Entity.Component.ColliderComponent] Collider of Break Floor enabled changed to: True
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Battle Gate 2' sends animation: BG Closed, 14, Once
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (0, BattleGate) hooked action: BG Control, Double Close, HutongGames.PlayMaker.Actions.Tk2dPlayAnimation (0, 5, 0)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Battle Gate 2 (1)' sends animation: BG Closed, 14, Once
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity (1, BattleGate) hooked action: BG Control, Double Close, HutongGames.PlayMaker.Actions.Tk2dPlayAnimation (0, 5, 0)
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Zombie Hornhead' sends animation: Idle, 2, Loop
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Zombie Runner' sends animation: Idle, 1, Loop
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Zombie Runner' sends animation: Walk, 2, Loop
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Zombie Hornhead' sends animation: Walk, 1, Loop
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Zombie Runner' sends animation: Idle, 1, Loop
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Zombie Hornhead' sends animation: Turn, 3, Once
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Zombie Hornhead' sends animation: Walk, 1, Loop
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Zombie Runner' sends animation: Walk, 2, Loop
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Zombie Hornhead' sends animation: Idle, 2, Loop
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Zombie Runner' sends animation: Idle, 1, Loop
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Zombie Hornhead' sends animation: Walk, 1, Loop
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Zombie Runner' sends animation: Walk, 2, Loop
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Zombie Runner' sends animation: Idle, 1, Loop
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Zombie Hornhead' sends animation: Idle, 2, Loop
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Zombie Barger' sends animation: Idle, 2, Loop
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Zombie Barger' sends animation: Walk, 1, Loop
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Zombie Hornhead' sends animation: Walk, 1, Loop
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Zombie Runner' sends animation: Walk, 2, Loop
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Zombie Runner' sends animation: Idle, 1, Loop
+[INFO]:[Hkmp.Game.Client.Entity.Entity] Entity 'Zombie Barger' sends animation: Idle, 2, Loop

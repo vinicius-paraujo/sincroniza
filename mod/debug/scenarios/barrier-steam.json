@@ -1,19 +1,18 @@
 {
-  "name": "barrier-two-players",
+  "name": "barrier-join",
   "steps": [
     {
       "action": "waitForMenu",
       "timeoutSeconds": 120
     },
     {
-      "action": "armNextLoad",
-      "args": {
-        "falseFields": "falseKnightDefeated, killedFalseKnight",
-        "scene": "Crossroads_10",
-        "forget": "Battle Scene, Zombie Hornhead, Zombie Barger, Zombie Runner",
-        "gate": "right1",
-        "slot": "4"
-      }
+      "action": "joinServer",
+      "args": { "address": "127.0.0.1", "username": "Steam" },
+      "timeoutSeconds": 180
+    },
+    {
+      "action": "goToScene",
+      "args": { "scene": "Crossroads_10", "gate": "right1" }
     },
     {
       "action": "handOver"

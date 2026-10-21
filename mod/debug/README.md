@@ -43,5 +43,12 @@ A scenario is a JSON file with a name and a list of steps. Each step has an `act
 | `moveHeroTo` | `target` | Places the knight at the centre of a named object in the room. |
 | `driveCameraLocks` | | From now on, applies camera lock areas from the knight's position instead of from collisions. |
 | `observeCamera` | `label` | Records the camera mode, the active lock areas, the camera and knight positions and the knight's layer. |
+| `armNextLoad` | `slot`, `scene`, `gate`, `falseFields`, `intFields`, `forget` (all lists optional) | Prepares the next load of the slot, however it is started: saving is switched off, the listed boolean fields become false, `intFields` pairs such as `nailDamage=5` are set, the listed objects of the scene are forgotten, and the knight is taken to the scene through the gate. |
+| `hostServer` | `slot`, `username` | Presses "Host" in HKMP's menu with the port from HKMP's settings, loads the save slot and waits until the knight is in the room with the server running. Saving and damage between players are switched off. |
+| `joinServer` | `username`, `address` (optional, `127.0.0.1` by default) | Waits until a `hostServer` step on the same machine is ready, presses "Connect" in HKMP's menu and waits until the host's save has loaded the knight into the room. |
+
+Both test copies share HKMP's settings, so each one needs its own `username`; HKMP refuses a second player with a name already in use. `barrier-gog.json` and `barrier-steam.json` use these steps to start a two-player session without touching the menus.
+
+To check the loading screen, which ends before any scenario can run, start the game with `--sincroniza-capture-loading=<folder>`: the development mod saves a screenshot every 1.5 s for the first 24 s.
 
 New actions are added as one class in `src/Sincroniza.Debug/Steps` and one line in `GameSteps.cs`, only when a scenario needs them.

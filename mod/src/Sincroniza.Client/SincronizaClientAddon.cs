@@ -44,6 +44,8 @@ namespace Sincroniza.Client {
 
             new SaveBackupService(log).Register();
 
+            new BossDamage(Bosses, () => PlayerCount.Count, log).Register();
+
             new BarrierClient(new FightStarts(Bosses, log), WaitingIndicator.Create(Texts), sender,
                 clientApi.ClientManager, clientApi.NetClient, () => PlayerCount.Count, log).Register(receiver);
 

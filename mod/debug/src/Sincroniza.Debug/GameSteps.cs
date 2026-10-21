@@ -25,9 +25,12 @@ namespace Sincroniza.Debug {
                 .Add("indicatorShow", spec => new DriveIndicatorStep("Show", Int(spec, "waiting"), Int(spec, "required")))
                 .Add("indicatorStart", _ => new DriveIndicatorStep("FightStarting"))
                 .Add("indicatorHide", _ => new DriveIndicatorStep("Hide"))
+                .Add("hostServer", spec => new HostServerStep(Int(spec, "slot"), spec.Arg("username")))
+                .Add("joinServer", spec => new JoinServerStep(Optional(spec, "address"), spec.Arg("username")))
                 .Add("handOver", _ => new HandOverStep())
                 .Add("armNextLoad", spec => new ArmNextLoadStep(Int(spec, "slot"),
                     List(spec, "falseFields").ToDictionary(field => field, _ => false),
+                    Numbers(spec, "intFields"),
                     spec.Arg("scene"), List(spec, "forget"), spec.Arg("gate")))
                 .Add("observeFsm", spec => new ObserveFsmStep(spec.Arg("object"), spec.Arg("fsm")));
         }
@@ -40,6 +43,9 @@ namespace Sincroniza.Debug {
             return value;
         }
 
+        private static string Optional(StepSpec spec, string name) =>
+            spec.Args != null && spec.Args.TryGetValue(name, out var value) ? value : null;
+
         private static bool Flag(StepSpec spec, string name) =>
             spec.Args != null && spec.Args.TryGetValue(name, out var value)
                 && string.Equals(value, "true", StringComparison.OrdinalIgnoreCase);
@@ -48,6 +54,17 @@ namespace Sincroniza.Debug {
             spec.Args != null && spec.Args.TryGetValue(name, out var value) && !string.IsNullOrEmpty(value)
                 ? value.Split(',').Select(item => item.Trim()).ToArray()
                 : new string[0];
+
+        // "name=value, name=value", for save fields that hold whole numbers.
+        private static System.Collections.Generic.Dictionary<string, int> Numbers(StepSpec spec, string name) =>
+            List(spec, name).ToDictionary(pair => pair.Split('=')[0].Trim(), pair => {
+                var parts = pair.Split('=');
+                if (parts.Length != 2 || !int.TryParse(parts[1].Trim(), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var value)) {
+                    throw new ScenarioException($"Step '{spec.Action}' needs '{name}' as name=number pairs, got '{pair}'.");
+                }
+
+                return value;
+            });
 
         private static double Number(StepSpec spec, string name) {
             if (!double.TryParse(spec.Arg(name), NumberStyles.Float, CultureInfo.InvariantCulture, out var value)) {

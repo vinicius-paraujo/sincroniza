@@ -1,5 +1,5 @@
 {
-  "name": "barrier-two-players",
+  "name": "barrier-host",
   "steps": [
     {
       "action": "waitForMenu",
@@ -9,11 +9,17 @@
       "action": "armNextLoad",
       "args": {
         "falseFields": "falseKnightDefeated, killedFalseKnight",
+        "intFields": "nailDamage=5",
         "scene": "Crossroads_10",
         "forget": "Battle Scene, Zombie Hornhead, Zombie Barger, Zombie Runner",
         "gate": "right1",
         "slot": "4"
       }
+    },
+    {
+      "action": "hostServer",
+      "args": { "slot": "4", "username": "Gog" },
+      "timeoutSeconds": 120
     },
     {
       "action": "handOver"

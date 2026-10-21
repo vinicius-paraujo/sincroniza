@@ -1,0 +1,46 @@
+using Sincroniza.Debug.Core;
+
+namespace Sincroniza.Debug.Steps {
+    /// <summary>
+    /// Hosts a server from HKMP's menu on the port in its settings and loads a save slot, which is what
+    /// starts the server. Succeeds once the host is connected to its own server and in the room. Saving and
+    /// damage between players are switched off first, so a scenario never changes the test save and a test
+    /// fight does not depend on the last host's choice.
+    /// </summary>
+    public sealed class HostServerStep : IStep {
+        private readonly int _slot;
+        private readonly string _username;
+        private HkmpMenu _menu;
+        private bool _loading;
+
+        public HostServerStep(int slot, string username) {
+            _slot = slot;
+            _username = username;
+        }
+
+        public string Description => $"host a server as {_username} with save slot {_slot}";
+
+        public void Start() {
+            _menu = HkmpMenu.Find();
+            HostReadySignal.Clear();
+            _menu.DisablePvp();
+            GameManager.instance.gameConfig.disableSaveGame = true;
+            _menu.PressHost(_username);
+        }
+
+        public StepResult Poll() {
+            // HKMP only starts the server when a slot is loaded from the save selection it opens.
+            if (!_loading && UIManager.instance.menuState == GlobalEnums.MainMenuState.SAVE_PROFILES) {
+                _loading = true;
+                GameManager.instance.LoadGameFromUI(_slot);
+            }
+
+            if (!Game.InGame || !_menu.Connected) {
+                return StepResult.Waiting($"{Game.Describe()}, client {_menu.Status}");
+            }
+
+            HostReadySignal.Raise();
+            return StepResult.Succeeded($"hosting in {Game.Scene}");
+        }
+    }
+}

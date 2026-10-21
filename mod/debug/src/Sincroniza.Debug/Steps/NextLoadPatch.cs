@@ -11,18 +11,21 @@ namespace Sincroniza.Debug.Steps {
     /// </summary>
     public sealed class NextLoadPatch : MonoBehaviour {
         private Dictionary<string, bool> _fields;
+        private Dictionary<string, int> _numbers;
         private string _scene;
         private string[] _forget;
         private string _gate;
         private bool _travelPending;
         private int _slot;
 
-        public static void Arm(int slot, Dictionary<string, bool> fields, string scene, string[] forget, string gate) {
+        public static void Arm(int slot, Dictionary<string, bool> fields, Dictionary<string, int> numbers,
+            string scene, string[] forget, string gate) {
             var host = new GameObject("Sincroniza Debug Next Load");
             DontDestroyOnLoad(host);
             var patch = host.AddComponent<NextLoadPatch>();
             patch._slot = slot;
             patch._fields = fields;
+            patch._numbers = numbers;
             patch._scene = scene;
             patch._forget = forget;
             patch._gate = gate;
@@ -41,6 +44,12 @@ namespace Sincroniza.Debug.Steps {
 
             foreach (var field in _fields) {
                 PlayerData.instance.SetBool(field.Key, field.Value);
+            }
+
+            foreach (var field in _numbers) {
+                var before = PlayerData.instance.GetInt(field.Key);
+                PlayerData.instance.SetInt(field.Key, field.Value);
+                Modding.Logger.Log($"[Sincroniza Debug] {field.Key}: {before} -> {PlayerData.instance.GetInt(field.Key)}.");
             }
 
             var data = SceneData.instance;
