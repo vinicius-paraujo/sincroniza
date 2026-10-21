@@ -1,0 +1,74 @@
+{
+  "name": "seats-two-gog",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "hostServer",
+      "args": {
+        "username": "Gog",
+        "slot": "4"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "expectSeat",
+      "args": {
+        "seat": "0"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "steam-joined-seat"
+      },
+      "timeoutSeconds": 300
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.5"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "joined"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "steam-sat-again"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.5"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "sat-again"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "gog-done"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      }
+    }
+  ]
+}

@@ -26,6 +26,12 @@ namespace Sincroniza.Protocol {
                     return new FightEndPacket();
                 case PacketId.BenchRest:
                     return new BenchRestPacket();
+                case PacketId.SeatRequest:
+                    return new SeatRequestPacket();
+                case PacketId.SeatAssigned:
+                    return new SeatAssignedPacket();
+                case PacketId.SeatRelease:
+                    return new SeatReleasePacket();
                 default:
                     throw new ArgumentOutOfRangeException(nameof(id), id, "Unknown packet identifier.");
             }

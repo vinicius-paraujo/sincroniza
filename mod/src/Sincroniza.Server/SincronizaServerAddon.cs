@@ -37,6 +37,7 @@ namespace Sincroniza.Server {
             combat.StateChanged += fights.Report;
 
             new BenchRestService(serverApi.ServerManager, sender, log).Register(receiver);
+            new SeatService(sender).Register(serverApi.ServerManager, receiver);
 
             var hello = new HelloReceiver(log);
             hello.ClientReady += playerCount.SendTo;

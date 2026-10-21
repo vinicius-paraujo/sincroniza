@@ -105,4 +105,8 @@ The extra boss cases check room return and end-signal interoperability. Their re
 | `setRoomObject`, `expectRoomObject` | `object`, `value` | Changes, or waits for, the `Activated` variable of a room object in the current scene, such as a lever or a breakable wall. HKMP watches this variable. |
 | `setSceneState`, `expectSceneState` | `scene`, `id`, `value` | Writes, or waits for, a room object's state in the game's scene memory, for rooms nobody is in. A missing entry counts as `false`. |
 | `rest` | | Rests the way a bench does, through the game's reset of semi-persistent room objects. |
+| `sitOnBench` | `offset` | Stands the knight at an offset from the room's bench and starts the game's own sitting flow. |
+| `getUp` | | Gets up from the bench. |
+| `expectSeat` | `seat` | Waits until the knight rests in the given seat: 0 is the centre, negative seats are to the left. |
+| `poseAtBench` | `clip`, `offset`, `faceRight` | Holds the knight in an animation clip at an offset from the bench, for captures. |
 | `listAudioClips` | `contains` | Lists the loaded audio clips whose names contain the text, to find a game sound to reuse. |

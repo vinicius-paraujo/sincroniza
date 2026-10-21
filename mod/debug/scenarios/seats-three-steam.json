@@ -1,0 +1,43 @@
+{
+  "name": "seats-three-steam",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "address": "127.0.0.1",
+        "username": "Steam"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "expectSeat",
+      "args": {
+        "seat": "1"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "steam-joined-seat"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "gog-done"
+      },
+      "timeoutSeconds": 400
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      }
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "name": "seats-three-gog",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "hostServer",
+      "args": {
+        "username": "Gog",
+        "slot": "4"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "expectSeat",
+      "args": {
+        "seat": "0"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "third-joined-seat"
+      },
+      "timeoutSeconds": 400
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.5"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "three-seated"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "third-sat-again"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.5"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "three-sat-again"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "gog-done"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      }
+    }
+  ]
+}

@@ -13,5 +13,8 @@ namespace Sincroniza.Protocol {
         FightState = 6,
         FightEnd = 7,
         BenchRest = 8,
+        SeatRequest = 9,
+        SeatAssigned = 10,
+        SeatRelease = 11,
     }
 }

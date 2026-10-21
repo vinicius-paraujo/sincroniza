@@ -1,5 +1,6 @@
 using Hkmp.Api.Client;
 using Sincroniza.Client.Barrier;
+using Sincroniza.Client.Benches;
 using Sincroniza.Client.Bosses;
 using Sincroniza.Client.Handshake;
 using Sincroniza.Client.Localization;
@@ -50,6 +51,9 @@ namespace Sincroniza.Client {
             new SaveBackupService(log).Register();
             SharedInventoryRefresh.Attach(log);
             new BenchRestSync(sender, clientApi.NetClient, log).Register(receiver);
+            var seats = new SeatRequester(sender, clientApi.NetClient);
+            seats.Register(receiver);
+            BenchSeating.Attach(seats, log);
 
             new BossDamage(Bosses, () => PlayerCount.Count, log).Register();
             new BossTargeting(Bosses, new TargetPlayers(clientApi.ClientManager, CombatPlayers), clientApi.NetClient, log).Register();
