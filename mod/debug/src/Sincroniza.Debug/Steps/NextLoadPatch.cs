@@ -53,8 +53,12 @@ namespace Sincroniza.Debug.Steps {
             }
 
             var data = SceneData.instance;
-            data.persistentBoolItems.RemoveAll(item => item.sceneName == _scene && _forget.Contains(item.id));
-            data.persistentIntItems.RemoveAll(item => item.sceneName == _scene && _forget.Contains(item.id));
+            var wholeArena = _forget.Contains("*");
+            bool Forget(string scene, string id) => wholeArena
+                ? scene == _scene || scene == _scene + "_boss"
+                : scene == _scene && _forget.Contains(id);
+            data.persistentBoolItems.RemoveAll(item => Forget(item.sceneName, item.id));
+            data.persistentIntItems.RemoveAll(item => Forget(item.sceneName, item.id));
             _travelPending = true;
         }
 

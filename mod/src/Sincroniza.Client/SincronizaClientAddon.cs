@@ -5,6 +5,7 @@ using Sincroniza.Client.Handshake;
 using Sincroniza.Client.Localization;
 using Sincroniza.Client.Saves;
 using Sincroniza.Client.Session;
+using Sincroniza.Client.Spectating;
 using Sincroniza.Core.Localization;
 using Sincroniza.Core.Versioning;
 using Sincroniza.Protocol;
@@ -52,7 +53,13 @@ namespace Sincroniza.Client {
             new BossTargeting(Bosses, new TargetPlayers(clientApi.ClientManager, CombatPlayers), clientApi.NetClient, log).Register();
 
             new BarrierClient(new FightStarts(Bosses, log), WaitingIndicator.Create(Texts), sender,
-                clientApi.ClientManager, clientApi.NetClient, () => PlayerCount.Count, log).Register(receiver);
+                clientApi.ClientManager, clientApi.NetClient, () => PlayerCount.Count, log,
+                () => CombatPlayers.Spectating).Register(receiver);
+
+            var fight = new FightClient(Bosses, sender);
+            fight.Register(clientApi.ClientManager, receiver);
+            new FightEndObserver(fight, log).Register();
+            SpectatorClient.Attach(clientApi.ClientManager, CombatPlayers, fight, log);
 
             log.Info($"Client addon {ModVersion.Current} initialized.");
         }

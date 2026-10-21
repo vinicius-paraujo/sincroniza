@@ -4,6 +4,7 @@ using Sincroniza.Protocol;
 using Sincroniza.Server.Barrier;
 using Sincroniza.Server.Handshake;
 using Sincroniza.Server.Session;
+using Sincroniza.Server.Bosses;
 
 namespace Sincroniza.Server {
     /// <summary>
@@ -24,14 +25,21 @@ namespace Sincroniza.Server {
             var playerCount = new PlayerCountService(sender, log);
             playerCount.Register(serverApi.ServerManager);
 
-            new BarrierService(sender, playerCount, log).Register(receiver);
+            var barrier = new BarrierService(sender, playerCount, log);
+            barrier.Register(receiver);
 
             var combat = new CombatStateService(sender);
             combat.Register(serverApi.ServerManager, receiver);
 
+            var fights = new FightService(serverApi.ServerManager, sender, log);
+            fights.Register(receiver);
+            barrier.FightStarted += fights.Start;
+            combat.StateChanged += fights.Report;
+
             var hello = new HelloReceiver(log);
             hello.ClientReady += playerCount.SendTo;
             hello.ClientReady += combat.SendTo;
+            hello.ClientReady += fights.SendTo;
             hello.Register(receiver);
 
             log.Info($"Server addon {ModVersion.Current} initialized.");

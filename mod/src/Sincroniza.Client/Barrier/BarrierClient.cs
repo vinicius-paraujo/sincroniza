@@ -20,10 +20,12 @@ namespace Sincroniza.Client.Barrier {
         private readonly INetClient _netClient;
         private readonly System.Func<int> _playerCount;
         private readonly ILog _log;
+        private readonly System.Func<bool> _spectating;
         private bool _indicatorShown;
 
         public BarrierClient(FightStarts starts, IWaitingIndicator indicator, IClientAddonNetworkSender<PacketId> sender,
-            IClientManager clientManager, INetClient netClient, System.Func<int> playerCount, ILog log) {
+            IClientManager clientManager, INetClient netClient, System.Func<int> playerCount, ILog log,
+            System.Func<bool> spectating = null) {
             _starts = starts;
             _indicator = indicator;
             _sender = sender;
@@ -31,6 +33,7 @@ namespace Sincroniza.Client.Barrier {
             _netClient = netClient;
             _playerCount = playerCount;
             _log = log;
+            _spectating = spectating;
         }
 
         private bool Connected => _netClient.IsConnected;
@@ -47,7 +50,9 @@ namespace Sincroniza.Client.Barrier {
                 _freeze.Unfreeze();
                 HideIndicator();
             };
-            UnitySceneManager.sceneLoaded += (scene, _) => _starts.InstallIn(scene, StartReached);
+            UnitySceneManager.sceneLoaded += (scene, _) => {
+                if (_spectating?.Invoke() != true) _starts.InstallIn(scene, StartReached);
+            };
 
             BarrierInput.Attach(this);
         }

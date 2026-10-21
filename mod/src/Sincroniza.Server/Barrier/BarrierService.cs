@@ -13,6 +13,7 @@ namespace Sincroniza.Server.Barrier {
         private readonly PlayerCountService _playerCount;
         private readonly ILog _log;
         private readonly WaitingRoom _room;
+        public event System.Action<string> FightStarted;
 
         public BarrierService(IServerAddonNetworkSender<PacketId> sender, PlayerCountService playerCount, ILog log) {
             _sender = sender;
@@ -48,6 +49,7 @@ namespace Sincroniza.Server.Barrier {
         }
 
         private void Release(string fightId) {
+            FightStarted?.Invoke(fightId);
             _log.Info($"Fight {fightId}: everyone is here, releasing.");
             _sender.BroadcastSingleData(PacketId.BarrierRelease, new BarrierReleasePacket { FightId = fightId });
         }

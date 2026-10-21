@@ -15,3 +15,4 @@ mod/debug/scenarios/*.report.txt
 mod/debug/scenarios/*.output/
 mod/debug/scenarios/targeting.signals/
 mod/debug/logs/targeting-*-player.log
+mod/debug/logs/spectator-*-player.log

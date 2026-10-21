@@ -1,0 +1,242 @@
+{
+  "name": "spectator-bosses-steam",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120,
+      "args": {}
+    },
+    {
+      "action": "joinServer",
+      "timeoutSeconds": 180,
+      "args": {
+        "address": "127.0.0.1",
+        "username": "Steam"
+      }
+    },
+    {
+      "action": "goToScene",
+      "timeoutSeconds": 40,
+      "args": {
+        "scene": "Fungus1_04",
+        "gate": "left1"
+      }
+    },
+    {
+      "action": "placeForTargeting",
+      "timeoutSeconds": 40,
+      "args": {
+        "offset": "0.25",
+        "boss": "Hornet Boss 1"
+      }
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 40,
+      "args": {
+        "name": "steam-placed"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 40,
+      "args": {
+        "name": "gog-placed"
+      }
+    },
+    {
+      "action": "fightFsm",
+      "timeoutSeconds": 40,
+      "args": {
+        "object": "Hornet Infected Knight Encounter",
+        "fsm": "Encounter",
+        "state": "Idle",
+        "event": "ATTACKED"
+      }
+    },
+    {
+      "action": "assertSpectator",
+      "timeoutSeconds": 40,
+      "args": {
+        "expected": "activeFight"
+      }
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 40,
+      "args": {
+        "name": "steam-active"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 120,
+      "args": {
+        "name": "gog-watching"
+      }
+    },
+    {
+      "action": "assertSpectator",
+      "timeoutSeconds": 40,
+      "args": {
+        "expected": "remoteHidden"
+      }
+    },
+    {
+      "action": "wait",
+      "timeoutSeconds": 40,
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 40,
+      "args": {
+        "name": "steam-observed"
+      }
+    },
+    {
+      "action": "defeatBoss",
+      "timeoutSeconds": 40,
+      "args": {
+        "boss": "Hornet Boss 1"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 90,
+      "args": {
+        "name": "gog-bench"
+      }
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 40,
+      "args": {
+        "name": "steam-done"
+      }
+    },
+    {
+      "action": "resetSceneState",
+      "timeoutSeconds": 40,
+      "args": {
+        "scene": "Fungus2_15",
+        "ids": ""
+      }
+    },
+    {
+      "action": "goToScene",
+      "timeoutSeconds": 60,
+      "args": {
+        "scene": "Fungus2_15",
+        "gate": "top1"
+      }
+    },
+    {
+      "action": "placeForTargeting",
+      "timeoutSeconds": 40,
+      "args": {
+        "boss": "Mantis Lord",
+        "offset": "0.25"
+      }
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 40,
+      "args": {
+        "name": "mantis-steam-placed"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 40,
+      "args": {
+        "name": "mantis-gog-placed"
+      }
+    },
+    {
+      "action": "fightFsm",
+      "timeoutSeconds": 40,
+      "args": {
+        "fsm": "Challenge Start",
+        "object": "Challenge Prompt",
+        "state": "In Range",
+        "event": "UP PRESSED"
+      }
+    },
+    {
+      "action": "assertSpectator",
+      "timeoutSeconds": 40,
+      "args": {
+        "expected": "activeFight"
+      }
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 40,
+      "args": {
+        "name": "mantis-steam-active"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 120,
+      "args": {
+        "name": "mantis-gog-watching"
+      }
+    },
+    {
+      "action": "assertSpectator",
+      "timeoutSeconds": 40,
+      "args": {
+        "expected": "remoteHidden"
+      }
+    },
+    {
+      "action": "observeFsm",
+      "timeoutSeconds": 40,
+      "args": {
+        "object": "Mantis Lord",
+        "fsm": "Mantis Lord"
+      }
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 40,
+      "args": {
+        "name": "mantis-steam-observed"
+      }
+    },
+    {
+      "action": "fightFsm",
+      "timeoutSeconds": 40,
+      "args": {
+        "fsm": "Battle Control",
+        "object": "Mantis Battle",
+        "state": "Journal"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 90,
+      "args": {
+        "name": "mantis-gog-bench"
+      }
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 40,
+      "args": {
+        "name": "mantis-steam-done"
+      }
+    },
+    {
+      "action": "wait",
+      "timeoutSeconds": 40,
+      "args": {
+        "seconds": "2"
+      }
+    }
+  ]
+}

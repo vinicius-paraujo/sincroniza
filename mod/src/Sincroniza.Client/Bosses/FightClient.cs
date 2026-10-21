@@ -1,0 +1,43 @@
+using System;
+using System.Linq;
+using Hkmp.Api.Client;
+using Hkmp.Api.Client.Networking;
+using Sincroniza.Core.Bosses;
+using Sincroniza.Protocol;
+
+namespace Sincroniza.Client.Bosses {
+    public sealed class FightClient {
+        private readonly BossCatalog _catalog;
+        private readonly IClientAddonNetworkSender<PacketId> _sender;
+        private uint _sequence;
+        private bool _endReported;
+
+        public FightClient(BossCatalog catalog, IClientAddonNetworkSender<PacketId> sender) {
+            _catalog = catalog;
+            _sender = sender;
+        }
+
+        public FightStatePacket State { get; private set; }
+        public BossFight Description => _catalog.All.FirstOrDefault(fight => fight.Id == State?.FightId);
+        public event Action<FightStatePacket> Changed;
+
+        public void Register(IClientManager manager, IClientAddonNetworkReceiver<PacketId> receiver) {
+            receiver.RegisterPacketHandler<FightStatePacket>(PacketId.FightState, packet => {
+                if (packet.Sequence <= _sequence || !_catalog.All.Any(fight => fight.Id == packet.FightId)) return;
+                _sequence = packet.Sequence;
+                if (State?.Instance != packet.Instance) _endReported = false;
+                State = packet;
+                Changed?.Invoke(packet);
+            });
+            manager.DisconnectEvent += () => { State = null; _sequence = 0; _endReported = false; };
+        }
+
+        public bool ActiveIn(string scene) => State != null && State.Active && State.Scene == scene;
+
+        public void ReportEnd() {
+            if (State == null || !State.Active || _endReported) return;
+            _endReported = true;
+            _sender.SendSingleData(PacketId.FightEnd, new FightEndPacket { FightId = State.FightId, Instance = State.Instance });
+        }
+    }
+}

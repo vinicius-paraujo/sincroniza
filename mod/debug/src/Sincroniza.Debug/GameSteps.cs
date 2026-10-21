@@ -35,6 +35,12 @@ namespace Sincroniza.Debug {
                 .Add("observeFsm", spec => new ObserveFsmStep(spec.Arg("object"), spec.Arg("fsm")))
                 .Add("placeForTargeting", spec => new TargetingPlacementStep(spec.Arg("boss"), (float) Number(spec, "offset")))
                 .Add("combatStatus", spec => new CombatStatusStep(spec.Arg("status")))
+                .Add("fightFsm", spec => new FightFsmStep(spec.Arg("object"), spec.Arg("fsm"), Optional(spec, "event"), Optional(spec, "state")))
+                .Add("die", _ => new DieStep())
+                .Add("disconnect", _ => new DisconnectStep())
+                .Add("placeInCameraLock", _ => new PlaceInCameraLockStep())
+                .Add("defeatBoss", spec => new DefeatBossStep(spec.Arg("boss")))
+                .Add("assertSpectator", spec => new AssertSpectatorStep(spec.Arg("expected")))
                 .Add("assertBossTarget", spec => new AssertBossTargetStep(spec.Arg("object"), spec.Arg("fsm"),
                     spec.Arg("state"), spec.Arg("expected"), Optional(spec, "remoteStatus")))
                 .Add("signal", spec => new SignalStep(SignalPath(outputFolder, spec.Arg("name")), false))

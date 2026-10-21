@@ -1,0 +1,120 @@
+{
+  "name": "spectator-delayed-target-gog",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120,
+      "args": {}
+    },
+    {
+      "action": "armNextLoad",
+      "timeoutSeconds": 40,
+      "args": {
+        "falseFields": "falseKnightDefeated, killedFalseKnight",
+        "scene": "Crossroads_10",
+        "slot": "4",
+        "forget": "Battle Scene, Zombie Hornhead, Zombie Barger, Zombie Runner",
+        "gate": "right1",
+        "intFields": "nailDamage=5"
+      }
+    },
+    {
+      "action": "hostServer",
+      "timeoutSeconds": 120,
+      "args": {
+        "username": "Gog",
+        "slot": "4"
+      }
+    },
+    {
+      "action": "placeForTargeting",
+      "timeoutSeconds": 40,
+      "args": {
+        "offset": "-4",
+        "boss": "False Knight New"
+      }
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 40,
+      "args": {
+        "name": "gog-placed"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 120,
+      "args": {
+        "name": "steam-placed"
+      }
+    },
+    {
+      "action": "fightFsm",
+      "timeoutSeconds": 40,
+      "args": {
+        "object": "Battle Scene",
+        "fsm": "Battle Control",
+        "event": "START"
+      }
+    },
+    {
+      "action": "assertSpectator",
+      "timeoutSeconds": 40,
+      "args": {
+        "expected": "activeFight"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 40,
+      "args": {
+        "name": "steam-active"
+      }
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 40,
+      "args": {
+        "name": "before-death"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 40,
+      "args": {
+        "name": "steam-away"
+      }
+    },
+    {
+      "action": "die",
+      "timeoutSeconds": 40,
+      "args": {}
+    },
+    {
+      "action": "assertSpectator",
+      "args": {
+        "expected": "bench"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "gog-bench"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "steam-done"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      }
+    }
+  ]
+}

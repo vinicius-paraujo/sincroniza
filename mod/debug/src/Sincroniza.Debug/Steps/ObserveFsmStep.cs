@@ -21,11 +21,12 @@ namespace Sincroniza.Debug.Steps {
         }
 
         public StepResult Poll() {
-            var machine = Object.FindObjectsOfType<PlayMakerFSM>()
-                .FirstOrDefault(f => f.gameObject.name == _object && f.FsmName == _fsm);
+            var machine = Object.FindObjectsOfType<PlayMakerFSM>(true)
+                .Where(f => (f.gameObject.name == _object || f.gameObject.name == _object + "(Clone)") && f.FsmName == _fsm)
+                .OrderByDescending(f => f.gameObject.activeInHierarchy).FirstOrDefault();
             return machine == null
                 ? StepResult.Failed($"not found in {Game.Scene}")
-                : StepResult.Succeeded($"state {machine.ActiveStateName}");
+                : StepResult.Succeeded($"state {machine.ActiveStateName}, active {machine.gameObject.activeInHierarchy}, enabled {machine.enabled}");
         }
     }
 }

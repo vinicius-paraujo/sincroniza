@@ -67,3 +67,30 @@ The pair checks target changes by distance, reported death and spectator status,
 | `combatStatus` | `status`: `Alive`, `Dead` or `Spectating` | Changes Sincroniza's explicit spectator flag and the in-memory health used to report combat status. |
 | `assertBossTarget` | `object`, `fsm`, `state`, `expected`: `local`, `remote` or `none`; optional `remoteStatus` | Exercises the production state-entry hook with attack side effects suppressed, then checks the private target references and that global `Hero` is unchanged. |
 | `signal`, `waitForSignal` | `name` | Coordinates the two local test copies through files in `targeting.signals/`. |
+
+## Death and spectator checks
+
+Run `run-spectator.ps1 -GogGame "<GOG executable>" -SteamGame "<Steam executable>"` with both copies closed. The runner opens two visible windows, uses separate Unity logs and closes both processes on completion, failure or timeout. Saving is disabled for the prepared save.
+
+The default case returns the host to the active False Knight fight after a complete native death, checks its isolated body and remote visibility, then drives the configured end state and checks the native bench respawn. The boss's original attack actions remain enabled. Driving the end state checks the spectator's response to that signal; it does not reproduce a complete boss victory.
+
+The host scenario captures `returning.png` while the camera reveal is held and `watching.png` after positioning, in its local `.output` directory. These captures and reports are excluded from version control.
+
+Use `-Case delayed-target` to keep the living player outside the room when the host dies. With nobody alive in the arena, the host must respawn at the bench instead of returning as a spectator, and the fight must stay active for the player who comes back.
+
+Use `-Case all-dead` to kill the last living participant instead. Use `-Case disconnect` to disconnect the spectator while the survivor remains in the arena. These cases also move the survivor into a camera lock and check that the spectator applies it. The death trace fails if the bench was loaded before the spectator arrived.
+
+Use `-Case bosses` for Hornet and Mantis Lords in one session. Hornet receives lethal native extra damage to exercise the boss-death observation; the Mantis Lords case drives the configured end state. Both check the complete native death, return to the arena, remote visibility and bench respawn.
+
+Hornet's fixture resets `hornetGreenpath` as well as its defeated flag. In `armNextLoad`, `forget: "*"` clears all remembered objects of the prepared room and its `_boss` scene. These changes are in memory with saving disabled. `defeatBoss` addresses the original health manager so HKMP can relay its death; the report includes whether the object was active and whether native death completed.
+
+The extra boss cases check room return and end-signal interoperability. Their reports record inactive boss objects; they do not establish complete, actively played Hornet or Mantis Lords fights. Cycling among several survivors is covered by Core tests; the paired game scenarios have one survivor.
+
+| Action | Arguments | Purpose |
+|---|---|---|
+| `fightFsm` | `object`, `fsm`, `event` or `state` (both allowed) | Drives a real fight FSM without suppressing its actions. When both are supplied, enters the state before sending the event. |
+| `defeatBoss` | `boss` | Applies lethal extra damage through the game's own health manager. |
+| `die` | | Sets health to zero and starts the game's own `Die` coroutine, including its animation, shade and respawn sequence. |
+| `assertSpectator` | `expected`: `activeFight`, `returning`, `waitingForTarget`, `watching`, `locked`, `remoteHidden`, `liveBoss` or `bench` | Checks authoritative start, held camera reveal, spectator isolation and follow position, camera locks, remote visibility, the living False Knight, or restored bench state. |
+| `placeInCameraLock` | | Holds the survivor inside the nearest active camera lock for a repeatable camera check. |
+| `disconnect` | | Disconnects the local client through HKMP's public API. |
