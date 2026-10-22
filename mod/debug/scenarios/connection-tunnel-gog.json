@@ -1,0 +1,90 @@
+{
+  "name": "connection-tunnel-gog",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "armNextLoad",
+      "args": {
+        "slot": "4",
+        "scene": "Fungus3_35",
+        "gate": "right1",
+        "intFields": "geo=1000"
+      }
+    },
+    {
+      "action": "hostServer",
+      "args": {
+        "slot": "4",
+        "username": "Gog"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Fungus3_35",
+        "gate": "right1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "1000"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "connection-steam-ready"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "expectConnected",
+      "args": {
+        "others": "1"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "tunnel-restored"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "expectConnected",
+      "args": {
+        "others": "1"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "connection-steam-changed"
+      },
+      "timeoutSeconds": 150
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "1100"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "connection-gog-finished"
+      }
+    }
+  ]
+}

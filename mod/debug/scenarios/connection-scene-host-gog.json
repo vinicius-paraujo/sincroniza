@@ -1,0 +1,87 @@
+﻿{
+    "name":  "connection-scene-host-gog",
+    "steps":  [
+                  {
+                      "action":  "waitForMenu",
+                      "timeoutSeconds":  120
+                  },
+                  {
+                      "action":  "hostServer",
+                      "args":  {
+                                   "slot":  "4",
+                                   "username":  "Gog"
+                               },
+                      "timeoutSeconds":  120
+                  },
+                  {
+                      "action":  "waitForSignal",
+                      "args":  {
+                                   "name":  "steam-hosting"
+                               },
+                      "timeoutSeconds":  240
+                  },
+                  {
+                      "action":  "goToScene",
+                      "args":  {
+                                   "scene":  "Fungus3_35",
+                                   "gate":  "right1"
+                               },
+                      "timeoutSeconds":  60
+                  },
+                  {
+                      "action":  "expectConnected",
+                      "args":  {
+                                   "others":  "1"
+                               },
+                      "timeoutSeconds":  30
+                  },
+                  {
+                      "action":  "expectSceneHost",
+                      "args":  {
+                                   "value":  "false"
+                               },
+                      "timeoutSeconds":  20
+                  },
+                  {
+                      "action":  "signal",
+                      "args":  {
+                                   "name":  "gog-in-room"
+                               }
+                  },
+                  {
+                      "action":  "silenceConnection",
+                      "args":  {
+                                   "seconds":  "8",
+                                   "host":  "Gog"
+                               },
+                      "timeoutSeconds":  30
+                  },
+                  {
+                      "action":  "expectSceneHost",
+                      "args":  {
+                                   "value":  "true"
+                               },
+                      "timeoutSeconds":  20
+                  },
+                  {
+                      "action":  "waitForSignal",
+                      "args":  {
+                                   "name":  "steam-back"
+                               },
+                      "timeoutSeconds":  150
+                  },
+                  {
+                      "action":  "expectSceneHost",
+                      "args":  {
+                                   "value":  "true"
+                               },
+                      "timeoutSeconds":  20
+                  },
+                  {
+                      "action":  "signal",
+                      "args":  {
+                                   "name":  "connection-gog-finished"
+                               }
+                  }
+              ]
+}

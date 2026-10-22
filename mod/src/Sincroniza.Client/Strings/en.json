@@ -4,5 +4,15 @@
   "barrier.waiting": "Waiting for players",
   "barrier.starting": "The fight begins",
   "barrier.leave.before": "Press",
-  "barrier.leave.after": "to stop waiting"
+  "barrier.leave.after": "to stop waiting",
+  "reconnect.title": "Reconnecting",
+  "reconnect.attempt": "Attempt {0} · {1}",
+  "reconnect.paused": "The game stays paused until the connection comes back. Nothing done now is saved.",
+  "reconnect.leave": "Leave to menu",
+  "reconnect.restored": "Connection restored",
+  "reconnect.resuming": "The game resumes in a moment.",
+  "reconnect.failed": "The connection was lost",
+  "reconnect.failed.detail": "No answer for 2 minutes",
+  "reconnect.failed.text": "You're back at the menu. Progress stays saved on the server.",
+  "reconnect.back": "Back to menu"
 }

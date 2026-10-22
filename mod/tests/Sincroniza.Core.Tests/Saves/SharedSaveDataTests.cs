@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using Newtonsoft.Json.Linq;
 using Xunit;
 
@@ -66,18 +65,10 @@ namespace Sincroniza.Core.Tests.Saves {
         }
 
         private static JObject Load() {
-            var assembly = Assembly.ReflectionOnlyLoadFrom(Payload());
-            using (var stream = assembly.GetManifestResourceStream(Resource))
+            using (var stream = HkmpPayload.Assembly.GetManifestResourceStream(Resource))
             using (var reader = new StreamReader(stream)) {
                 return JObject.Parse(reader.ReadToEnd());
             }
-        }
-
-        private static string Payload() {
-            var folder = new DirectoryInfo(AppDomain.CurrentDomain.BaseDirectory);
-            while (folder != null && !Directory.Exists(Path.Combine(folder.FullName, "installer"))) folder = folder.Parent;
-            if (folder == null) throw new InvalidOperationException("The installer folder with the HKMP payload was not found.");
-            return Path.Combine(folder.FullName, "installer", "src", "Sincroniza.Installer.Core", "Payload", "HKMP.dll");
         }
     }
 }

@@ -1,0 +1,15 @@
+{
+  "name": "connection-steam",
+  "steps": [
+    { "action": "waitForMenu", "timeoutSeconds": 120 },
+    { "action": "joinServer", "args": { "username": "Steam" }, "timeoutSeconds": 120 },
+    { "action": "goToScene", "args": { "scene": "Fungus3_35", "gate": "right1" }, "timeoutSeconds": 60 },
+    { "action": "expectPlayerInt", "args": { "field": "geo", "value": "1000" } },
+    { "action": "signal", "args": { "name": "connection-steam-ready" } },
+    { "action": "silenceConnection", "args": { "seconds": "12" }, "timeoutSeconds": 30 },
+    { "action": "changeCurrency", "args": { "field": "geo", "amount": "100" } },
+    { "action": "expectPlayerInt", "args": { "field": "geo", "value": "1100" }, "timeoutSeconds": 20 },
+    { "action": "signal", "args": { "name": "connection-steam-changed" } },
+    { "action": "waitForSignal", "args": { "name": "connection-gog-finished" }, "timeoutSeconds": 60 }
+  ]
+}

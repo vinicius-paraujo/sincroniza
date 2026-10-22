@@ -4,5 +4,15 @@
   "barrier.waiting": "Aguardando jogadores",
   "barrier.starting": "A luta começa",
   "barrier.leave.before": "Pressione",
-  "barrier.leave.after": "para sair da espera"
+  "barrier.leave.after": "para sair da espera",
+  "reconnect.title": "Reconectando",
+  "reconnect.attempt": "Tentativa {0} · {1}",
+  "reconnect.paused": "O jogo fica pausado até a conexão voltar. Nada feito agora é salvo.",
+  "reconnect.leave": "Sair para o menu",
+  "reconnect.restored": "Conexão restabelecida",
+  "reconnect.resuming": "O jogo continua em instantes.",
+  "reconnect.failed": "A conexão caiu",
+  "reconnect.failed.detail": "Sem resposta por 2 minutos",
+  "reconnect.failed.text": "Você voltou ao menu. O progresso continua salvo no servidor.",
+  "reconnect.back": "Voltar ao menu"
 }

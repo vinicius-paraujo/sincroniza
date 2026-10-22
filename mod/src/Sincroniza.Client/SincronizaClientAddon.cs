@@ -2,6 +2,7 @@ using Hkmp.Api.Client;
 using Sincroniza.Client.Barrier;
 using Sincroniza.Client.Benches;
 using Sincroniza.Client.Bosses;
+using Sincroniza.Client.Connection;
 using Sincroniza.Client.Currency;
 using Sincroniza.Client.Handshake;
 using Sincroniza.Client.Localization;
@@ -70,6 +71,7 @@ namespace Sincroniza.Client {
             fight.Register(clientApi.ClientManager, receiver);
             new FightEndObserver(fight, log).Register();
             SpectatorClient.Attach(clientApi.ClientManager, CombatPlayers, fight, Texts, log);
+            ReconnectionClient.Attach(clientApi.ClientManager, Texts, log);
 
             log.Info($"Client addon {ModVersion.Current} initialized.");
         }

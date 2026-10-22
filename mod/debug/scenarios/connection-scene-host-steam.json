@@ -1,0 +1,78 @@
+{
+  "name": "connection-scene-host-steam",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "username": "Steam"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Fungus3_35",
+        "gate": "right1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectSceneHost",
+      "args": {
+        "value": "true"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "steam-hosting"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "gog-in-room"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "silenceConnection",
+      "args": {
+        "seconds": "8"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectConnected",
+      "args": {
+        "others": "1"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "expectSceneHost",
+      "args": {
+        "value": "false"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "steam-back"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "connection-gog-finished"
+      },
+      "timeoutSeconds": 90
+    }
+  ]
+}

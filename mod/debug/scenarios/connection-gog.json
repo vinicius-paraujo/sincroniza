@@ -1,0 +1,15 @@
+{
+  "name": "connection-gog",
+  "steps": [
+    { "action": "waitForMenu", "timeoutSeconds": 120 },
+    { "action": "armNextLoad", "args": { "slot": "4", "scene": "Fungus3_35", "gate": "right1", "intFields": "geo=1000" } },
+    { "action": "hostServer", "args": { "slot": "4", "username": "Gog" }, "timeoutSeconds": 120 },
+    { "action": "goToScene", "args": { "scene": "Fungus3_35", "gate": "right1" }, "timeoutSeconds": 60 },
+    { "action": "expectPlayerInt", "args": { "field": "geo", "value": "1000" } },
+    { "action": "waitForSignal", "args": { "name": "connection-steam-ready" }, "timeoutSeconds": 240 },
+    { "action": "silenceConnection", "args": { "seconds": "12", "host": "Gog" }, "timeoutSeconds": 30 },
+    { "action": "waitForSignal", "args": { "name": "connection-steam-changed" }, "timeoutSeconds": 60 },
+    { "action": "expectPlayerInt", "args": { "field": "geo", "value": "1100" }, "timeoutSeconds": 20 },
+    { "action": "signal", "args": { "name": "connection-gog-finished" } }
+  ]
+}

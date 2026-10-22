@@ -126,3 +126,11 @@ The extra boss cases check room return and end-signal interoperability. Their re
 | `expectSeat` | `seat` | Waits until the knight rests in the given seat: 0 is the centre, negative seats are to the left. |
 | `poseAtBench` | `clip`, `offset`, `faceRight` | Holds the knight in an animation clip at an offset from the bench, for captures. |
 | `listAudioClips` | `contains` | Lists the loaded audio clips whose names contain the text, to find a game sound to reuse. |
+
+## Connection drop checks
+
+Run `run-connection.ps1 -GogGame "<GOG executable>" -SteamGame "<Steam executable>" -Case <case>` with both copies closed. The GOG copy hosts and the Steam copy joins.
+
+- `stall`: both copies talk over 127.0.0.1. Each side stops HKMP's periodic sends for 12 s, so neither hears the other while both disconnect timers keep running. Both must stay in the session and a Geo change made afterwards must reach the host.
+- `tunnel`: the Steam copy joins through the public address, and the runner stops the `frpc` service in WSL for `-OutageSeconds` (12 by default) once the player is in the room. The tunnel comes back on a new port, so the player must pause, reconnect on its own and synchronise again. The runner leaves `frpc` in the state it found it, and it reads none of its configuration. A screenshot of the reconnection screen is saved in `scenarios/connection-tunnel-steam.output`.
+- `scene-host`: the Steam copy enters the room first and hosts it. When both copies go silent for 8 s, the host copy must take the room over, and the Steam copy must come back as a client.
