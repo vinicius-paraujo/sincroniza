@@ -1,0 +1,179 @@
+{
+  "name": "seats-rejoin-delayed-gog",
+  "steps": [
+    {
+      "action": "traceBenchSeats",
+      "timeoutSeconds": 30,
+      "args": {
+        "ignoreInput": "true"
+      }
+    },
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "hostServer",
+      "timeoutSeconds": 120,
+      "args": {
+        "username": "Gog",
+        "slot": "4"
+      }
+    },
+    {
+      "action": "assertSeatStable",
+      "timeoutSeconds": 30,
+      "args": {
+        "seat": "0"
+      }
+    },
+    {
+      "action": "expectBenchCapacity",
+      "args": {
+        "count": "3"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 180,
+      "args": {
+        "name": "rejoin-both-seated"
+      }
+    },
+    {
+      "action": "expectRemoteSeat",
+      "timeoutSeconds": 30,
+      "args": {
+        "username": "Steam",
+        "seat": "-1"
+      }
+    },
+    {
+      "action": "expectRemoteSeat",
+      "timeoutSeconds": 30,
+      "args": {
+        "username": "Lia",
+        "seat": "1"
+      }
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 30,
+      "args": {
+        "name": "rejoin-initial-observed"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 180,
+      "args": {
+        "name": "rejoin-third-back-0"
+      }
+    },
+    {
+      "action": "expectRemoteSeat",
+      "timeoutSeconds": 30,
+      "args": {
+        "username": "Steam",
+        "seat": "1"
+      }
+    },
+    {
+      "action": "expectRemoteSeat",
+      "timeoutSeconds": 30,
+      "args": {
+        "username": "Lia",
+        "seat": "-1"
+      }
+    },
+    {
+      "action": "screenshot",
+      "timeoutSeconds": 30,
+      "args": {
+        "name": "rejoined-0"
+      }
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 30,
+      "args": {
+        "name": "rejoin-host-observed-0"
+      }
+    },
+    {
+      "action": "silenceConnection",
+      "timeoutSeconds": 40,
+      "args": {
+        "host": "Gog",
+        "target": "Lia",
+        "seconds": "20",
+        "allowDrop": "true"
+      }
+    },
+    {
+      "action": "expectConnected",
+      "timeoutSeconds": 90,
+      "args": {
+        "others": "2"
+      }
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 30,
+      "args": {
+        "name": "rejoin-network-resumed"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 120,
+      "args": {
+        "name": "rejoin-third-reconnected"
+      }
+    },
+    {
+      "action": "expectRemoteSeat",
+      "timeoutSeconds": 60,
+      "args": {
+        "username": "Lia",
+        "seat": "-1"
+      }
+    },
+    {
+      "action": "expectRemoteSeat",
+      "timeoutSeconds": 30,
+      "args": {
+        "username": "Steam",
+        "seat": "1"
+      }
+    },
+    {
+      "action": "screenshot",
+      "timeoutSeconds": 30,
+      "args": {
+        "name": "reconnected"
+      }
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 30,
+      "args": {
+        "name": "rejoin-host-finished"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 180,
+      "args": {
+        "name": "rejoin-third-finished"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 180,
+      "args": {
+        "name": "rejoin-steam-finished"
+      }
+    }
+  ]
+}

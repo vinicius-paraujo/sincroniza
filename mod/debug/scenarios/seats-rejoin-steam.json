@@ -1,0 +1,104 @@
+{
+  "name": "seats-rejoin-steam",
+  "steps": [
+    {
+      "action": "traceBenchSeats",
+      "timeoutSeconds": 30,
+      "args": {
+        "ignoreInput": "true"
+      }
+    },
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 180,
+      "args": {
+        "name": "rejoin-third-right"
+      }
+    },
+    {
+      "action": "joinServer",
+      "timeoutSeconds": 180,
+      "args": {
+        "username": "Steam"
+      }
+    },
+    {
+      "action": "assertSeatStable",
+      "timeoutSeconds": 30,
+      "args": {
+        "seat": "-1"
+      }
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 30,
+      "args": {
+        "name": "rejoin-both-seated"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 180,
+      "args": {
+        "name": "rejoin-initial-observed"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 180,
+      "args": {
+        "name": "rejoin-third-left"
+      }
+    },
+    {
+      "action": "getUp",
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "wait",
+      "timeoutSeconds": 30,
+      "args": {
+        "seconds": "1"
+      }
+    },
+    {
+      "action": "sitOnBench",
+      "timeoutSeconds": 30,
+      "args": {
+        "offset": "2.6"
+      }
+    },
+    {
+      "action": "assertSeatStable",
+      "timeoutSeconds": 30,
+      "args": {
+        "seat": "1"
+      }
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 30,
+      "args": {
+        "name": "rejoin-steam-right"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 180,
+      "args": {
+        "name": "rejoin-host-finished"
+      }
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 30,
+      "args": {
+        "name": "rejoin-steam-finished"
+      }
+    }
+  ]
+}

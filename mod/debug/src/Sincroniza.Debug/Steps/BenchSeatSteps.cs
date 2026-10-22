@@ -9,6 +9,43 @@ namespace Sincroniza.Debug.Steps {
             .FirstOrDefault(fsm => fsm.FsmName == "Bench Control" && fsm.Fsm.GetState("Start Rest") != null);
     }
 
+    public sealed class ExpectBenchCapacityStep : IStep {
+        private readonly int _count;
+        public ExpectBenchCapacityStep(int count) => _count = count;
+        public string Description => $"expect the bench to fit {_count} seats";
+        public void Start() { }
+        public StepResult Poll() {
+            var bench = Bench.Fsm();
+            if (bench == null) return StepResult.Waiting("waiting for the bench");
+            var width = Sincroniza.Client.Benches.BenchGeometry.Width(bench.gameObject);
+            var count = BenchSeats.Count(width);
+            var detail = $"width {width:0.00}, seats {count}, expected {_count}";
+            return count == _count ? StepResult.Succeeded(detail) : StepResult.Failed(detail);
+        }
+    }
+
+    public sealed class ExpectRemoteSeatStep : IStep {
+        private readonly string _username;
+        private readonly int _seat;
+        private float _stableSince = -1f;
+        public ExpectRemoteSeatStep(string username, int seat) { _username = username; _seat = seat; }
+        public string Description => $"expect {_username} visible in seat {_seat} for two seconds";
+        public void Start() { }
+        public StepResult Poll() {
+            var bench = Bench.Fsm();
+            var player = HkmpMenu.Find().ClientManager.Players.FirstOrDefault(p => p.Username == _username);
+            if (bench == null || player?.PlayerObject == null || !player.IsInLocalScene)
+                return StepResult.Waiting("waiting for the remote player at the bench");
+            var offset = player.PlayerObject.transform.position.x - bench.transform.position.x;
+            var matches = Mathf.Abs(offset - BenchSeats.Offset(_seat)) <= 0.1f;
+            if (!matches) _stableSince = -1f;
+            else if (_stableSince < 0f) _stableSince = Time.unscaledTime;
+            return matches && Time.unscaledTime - _stableSince >= 2f
+                ? StepResult.Succeeded($"{_username} offset {offset:0.00}")
+                : StepResult.Waiting($"{_username} offset {offset:0.00}, expected {BenchSeats.Offset(_seat):0.00}");
+        }
+    }
+
     // Stands the knight beside the bench and starts the game's own "sit" flow, as pressing up there would.
     public sealed class SitOnBenchStep : IStep {
         private readonly float _offset;
@@ -63,9 +100,12 @@ namespace Sincroniza.Debug.Steps {
     public sealed class ExpectSeatStep : IStep {
         private const float Tolerance = 0.2f;
         private readonly int _seat;
+        private readonly bool _strict;
+        private float _stableSince = -1f;
 
-        public ExpectSeatStep(int seat) {
+        public ExpectSeatStep(int seat, bool strict = false) {
             _seat = seat;
+            _strict = strict;
         }
 
         public string Description => $"expect to sit in seat {_seat}";
@@ -80,9 +120,13 @@ namespace Sincroniza.Debug.Steps {
             var offset = hero.transform.position.x - bench.transform.position.x;
             var expected = BenchSeats.Offset(_seat);
             var state = $"offset {offset:0.00}, expected {expected:0.00}, at bench {PlayerData.instance.atBench}, bench state {bench.ActiveStateName}";
-            return PlayerData.instance.atBench && bench.ActiveStateName == "Resting" && Mathf.Abs(offset - expected) <= Tolerance
-                ? StepResult.Succeeded(state)
-                : StepResult.Waiting(state);
+            var resting = PlayerData.instance.atBench && bench.ActiveStateName == "Resting";
+            var matches = Mathf.Abs(offset - expected) <= Tolerance;
+            if (_strict && resting && !matches) return StepResult.Failed(state);
+            if (!resting || !matches) _stableSince = -1f;
+            else if (_stableSince < 0f) _stableSince = Time.unscaledTime;
+            return resting && matches && (!_strict || Time.unscaledTime - _stableSince >= 2f)
+                ? StepResult.Succeeded(state) : StepResult.Waiting(state);
         }
     }
 }

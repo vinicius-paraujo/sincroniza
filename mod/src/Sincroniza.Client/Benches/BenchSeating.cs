@@ -18,13 +18,7 @@ namespace Sincroniza.Client.Benches {
 
         private SeatRequester _seats;
         private ILog _log;
-        private const float PlacementTolerance = 0.05f;
-        private const float PlacementSeconds = 1f;
-
         private bool _seated;
-        // A loaded scene checks twice whether the knight starts seated; only the first check takes a seat.
-        private string _loadedSeatBench;
-        private int _loadedSeat;
 
         public static void Attach(SeatRequester seats, ILog log) {
             var host = new GameObject("Sincroniza Bench Seating");
@@ -33,7 +27,7 @@ namespace Sincroniza.Client.Benches {
             seating._seats = seats;
             seating._log = log;
             UnityEngine.SceneManagement.SceneManager.sceneLoaded += (scene, _) => {
-                seating._loadedSeatBench = null;
+                seating._seated = false;
                 seating.InstallIn(scene);
             };
             ModHooks.SetPlayerBoolHook += seating.BenchChanged;
@@ -66,10 +60,9 @@ namespace Sincroniza.Client.Benches {
             var original = adjust.Value;
             FsmHold sit = null;
             sit = FsmHold.Install(fsm, "Can Rest?", "FINISHED", () => StartCoroutine(Sit(fsm, sit, adjust, original)));
-            foreach (var check in new[] { "Check Start State", "Check Start State 2" }) {
-                FsmHold load = null;
-                load = FsmHold.Install(fsm, check, "START SITTING", () => StartCoroutine(Load(fsm, load, adjust, original)));
-            }
+            // Both loaded-seat routes converge here after the game's own translation of the knight.
+            FsmHold load = null;
+            load = FsmHold.Install(fsm, "Kinemetise", "FINISHED", () => StartCoroutine(Load(fsm, load, adjust, original)));
         }
 
         // The player pressed up at the bench: walk to the free seat, then let the game seat the knight there.
@@ -79,9 +72,11 @@ namespace Sincroniza.Client.Benches {
             var side = hero.transform.position.x < bench ? -1 : 1;
             var seat = 0;
             yield return _seats.Request(Key(fsm), SeatCount(fsm), side, assigned => seat = assigned);
+            if (fsm == null || !hold.IsHeld) yield break;
 
             var offset = BenchSeats.Offset(seat);
-            if (seat != 0) yield return SeatWalk.To(hero, bench + offset);
+            if (seat != 0) yield return SeatWalk.To(hero, bench + original.x + offset);
+            if (fsm == null || !hold.IsHeld) yield break;
             // The game moves the knight to the bench's centre plus this vector, so the seat is added to it.
             adjust.Value = original + new Vector3(offset, 0f, 0f);
             _seated = true;
@@ -90,30 +85,17 @@ namespace Sincroniza.Client.Benches {
 
         // The save was loaded, or the session joined, with the knight already sitting: it appears in its own seat.
         private IEnumerator Load(PlayMakerFSM fsm, FsmHold hold, FsmVector3 adjust, Vector3 original) {
-            if (_loadedSeatBench != Key(fsm)) {
-                var seat = 0;
-                yield return _seats.Request(Key(fsm), SeatCount(fsm), 1, assigned => seat = assigned);
-                _loadedSeatBench = Key(fsm);
-                _loadedSeat = seat;
-            }
-
-            // The game moves the seated knight by this vector, as when sitting down.
-            var offset = BenchSeats.Offset(_loadedSeat);
+            var seat = 0;
+            yield return _seats.Request(Key(fsm), SeatCount(fsm), 1, assigned => seat = assigned);
+            if (fsm == null || !hold.IsHeld) yield break;
+            var hero = HeroController.instance;
+            var offset = BenchSeats.Offset(seat);
+            // Set the final X after native placement so the saved offset is never added a second time.
+            var position = hero.transform.position;
+            hero.transform.position = new Vector3(fsm.transform.position.x + original.x + offset, position.y, position.z);
             adjust.Value = original + new Vector3(offset, 0f, 0f);
             _seated = true;
             hold.Release();
-            yield return Settle(fsm.transform.position.x + offset);
-        }
-
-        // One of the start routes seats the knight without that vector; the seat is then set directly.
-        private static IEnumerator Settle(float targetX) {
-            for (var waited = 0f; waited < PlacementSeconds; waited += Time.deltaTime) yield return null;
-            var hero = HeroController.instance;
-            if (hero == null || !PlayerData.instance.atBench) yield break;
-            var position = hero.transform.position;
-            if (Mathf.Abs(position.x - targetX) > PlacementTolerance) {
-                hero.transform.position = new Vector3(targetX, position.y, position.z);
-            }
         }
 
         private static int SeatCount(PlayMakerFSM fsm) => BenchSeats.Count(BenchGeometry.Width(fsm.gameObject));

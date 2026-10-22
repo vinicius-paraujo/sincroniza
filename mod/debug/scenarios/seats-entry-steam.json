@@ -1,0 +1,172 @@
+{
+  "name": "seats-entry-steam",
+  "steps": [
+    {
+      "action": "traceBenchSeats",
+      "timeoutSeconds": 30,
+      "args": {
+        "ignoreInput": "true"
+      }
+    },
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "joinServer",
+      "timeoutSeconds": 180,
+      "args": {
+        "username": "Steam"
+      }
+    },
+    {
+      "action": "assertSeatStable",
+      "timeoutSeconds": 30,
+      "args": {
+        "seat": "1"
+      }
+    },
+    {
+      "action": "getUp",
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "wait",
+      "timeoutSeconds": 30,
+      "args": {
+        "seconds": "1"
+      }
+    },
+    {
+      "action": "sitOnBench",
+      "timeoutSeconds": 30,
+      "args": {
+        "offset": "2.6"
+      }
+    },
+    {
+      "action": "assertSeatStable",
+      "timeoutSeconds": 30,
+      "args": {
+        "seat": "1"
+      }
+    },
+    {
+      "action": "screenshot",
+      "timeoutSeconds": 30,
+      "args": {
+        "name": "entry-0"
+      }
+    },
+    {
+      "action": "getUp",
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "wait",
+      "timeoutSeconds": 30,
+      "args": {
+        "seconds": "1"
+      }
+    },
+    {
+      "action": "sitOnBench",
+      "timeoutSeconds": 30,
+      "args": {
+        "offset": "-2.6"
+      }
+    },
+    {
+      "action": "assertSeatStable",
+      "timeoutSeconds": 30,
+      "args": {
+        "seat": "-1"
+      }
+    },
+    {
+      "action": "screenshot",
+      "timeoutSeconds": 30,
+      "args": {
+        "name": "entry-1"
+      }
+    },
+    {
+      "action": "getUp",
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "wait",
+      "timeoutSeconds": 30,
+      "args": {
+        "seconds": "1"
+      }
+    },
+    {
+      "action": "sitOnBench",
+      "timeoutSeconds": 30,
+      "args": {
+        "offset": "2.6"
+      }
+    },
+    {
+      "action": "assertSeatStable",
+      "timeoutSeconds": 30,
+      "args": {
+        "seat": "1"
+      }
+    },
+    {
+      "action": "screenshot",
+      "timeoutSeconds": 30,
+      "args": {
+        "name": "entry-2"
+      }
+    },
+    {
+      "action": "getUp",
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "wait",
+      "timeoutSeconds": 30,
+      "args": {
+        "seconds": "1"
+      }
+    },
+    {
+      "action": "sitOnBench",
+      "timeoutSeconds": 30,
+      "args": {
+        "offset": "-2.6"
+      }
+    },
+    {
+      "action": "assertSeatStable",
+      "timeoutSeconds": 30,
+      "args": {
+        "seat": "-1"
+      }
+    },
+    {
+      "action": "screenshot",
+      "timeoutSeconds": 30,
+      "args": {
+        "name": "entry-3"
+      }
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 30,
+      "args": {
+        "name": "entry-steam-finished"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 60,
+      "args": {
+        "name": "entry-gog-finished"
+      }
+    }
+  ]
+}

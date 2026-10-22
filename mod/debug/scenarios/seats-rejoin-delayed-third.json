@@ -1,0 +1,138 @@
+{
+  "name": "seats-rejoin-delayed-third",
+  "steps": [
+    {
+      "action": "traceBenchSeats",
+      "timeoutSeconds": 30,
+      "args": {
+        "ignoreInput": "true"
+      }
+    },
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "joinServer",
+      "timeoutSeconds": 180,
+      "args": {
+        "username": "Lia"
+      }
+    },
+    {
+      "action": "assertSeatStable",
+      "timeoutSeconds": 30,
+      "args": {
+        "seat": "1"
+      }
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 30,
+      "args": {
+        "name": "rejoin-third-right"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 180,
+      "args": {
+        "name": "rejoin-initial-observed"
+      }
+    },
+    {
+      "action": "leaveWorld",
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 30,
+      "args": {
+        "name": "rejoin-third-left"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 180,
+      "args": {
+        "name": "rejoin-steam-right"
+      }
+    },
+    {
+      "action": "delaySeatReplies",
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "joinServer",
+      "timeoutSeconds": 180,
+      "args": {
+        "username": "Lia"
+      }
+    },
+    {
+      "action": "assertSeatStable",
+      "timeoutSeconds": 30,
+      "args": {
+        "seat": "-1"
+      }
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 30,
+      "args": {
+        "name": "rejoin-third-back-0"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 180,
+      "args": {
+        "name": "rejoin-host-observed-0"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 120,
+      "args": {
+        "name": "rejoin-network-resumed"
+      }
+    },
+    {
+      "action": "expectConnected",
+      "timeoutSeconds": 90,
+      "args": {
+        "others": "2"
+      }
+    },
+    {
+      "action": "assertSeatStable",
+      "timeoutSeconds": 60,
+      "args": {
+        "seat": "-1"
+      }
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 30,
+      "args": {
+        "name": "rejoin-third-reconnected"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 180,
+      "args": {
+        "name": "rejoin-host-finished"
+      }
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 30,
+      "args": {
+        "name": "rejoin-third-finished"
+      }
+    }
+  ]
+}

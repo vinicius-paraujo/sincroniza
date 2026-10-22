@@ -21,6 +21,7 @@ namespace Sincroniza.Debug.Steps {
         private readonly bool _server;
         private readonly string _host;
         private readonly bool _allowDrop;
+        private readonly string _target;
         private List<Timer> _timers;
         private float _since;
         private int _players;
@@ -28,11 +29,12 @@ namespace Sincroniza.Debug.Steps {
         /// <param name="host">On the server, the host's own username, whose client is left alone; null on a client.</param>
         /// <param name="allowDrop">Whether a disconnect during the silence is expected rather than a failure: a player
         /// leaving, or a scene host that reconnects to come back as a client.</param>
-        public ConnectionSilenceStep(float seconds, string host, bool allowDrop) {
+        public ConnectionSilenceStep(float seconds, string host, bool allowDrop, string target = null) {
             _seconds = seconds;
             _server = host != null;
             _host = host;
             _allowDrop = allowDrop;
+            _target = target;
         }
 
         public string Description => $"silence the {(_server ? "server" : "client")} for {_seconds} s";
@@ -54,19 +56,21 @@ namespace Sincroniza.Debug.Steps {
         private float Elapsed => Time.unscaledTime - _since;
 
         private StepResult Resume(StepResult result) {
-            foreach (var timer in _timers) timer.Start();
+            // Reconnection replaces the update manager; restarting its old timer would send on a dead session.
+            var timers = _server && _allowDrop ? _timers.Intersect(ServerTimers(false)) : _timers;
+            foreach (var timer in timers) timer.Start();
             return result;
         }
 
         private int PlayerCount() => _server ? Server().Players.Count : 0;
 
         // The host's own client is also a server client; it stays audible so only the others go silent.
-        private List<Timer> ServerTimers() {
+        private List<Timer> ServerTimers(bool requirePlayers = true) {
             var netServer = Field(Field(Game(), "ServerManager"), "_netServer");
             var lookup = netServer.GetType().GetMethod("GetUpdateManagerForClient", Instance)
                          ?? throw new ScenarioException("HKMP's server has no GetUpdateManagerForClient.");
-            var others = Server().Players.Where(player => player.Username != _host).ToList();
-            if (others.Count == 0) throw new ScenarioException("No other player is connected to silence.");
+            var others = Server().Players.Where(player => player.Username != _host && (_target == null || player.Username == _target)).ToList();
+            if (requirePlayers && others.Count == 0) throw new ScenarioException("No other player is connected to silence.");
             return others.Select(player => SendTimer(lookup.Invoke(netServer, new object[] { player.Id }))).ToList();
         }
 

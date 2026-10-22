@@ -26,6 +26,7 @@ namespace Sincroniza.Debug.Steps {
         public string Description => $"join the server at {_address} as {_username}";
 
         public void Start() {
+            GameManager.instance.gameConfig.disableSaveGame = true;
             _menu = HkmpMenu.Find();
             // A file from an earlier run is older than this game; a host that becomes ready during this run is not.
             _started = System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime();

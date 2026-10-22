@@ -2,13 +2,10 @@ using System;
 using System.Collections;
 using Hkmp.Api.Client.Networking;
 using Sincroniza.Protocol;
-using UnityEngine;
 
 namespace Sincroniza.Client.Benches {
-    // Asks the server for a seat. Without a connection, or without an answer in time, the player takes the centre.
+    // The server owns occupancy, so a delayed assignment must not be replaced with a local centre seat.
     public sealed class SeatRequester {
-        private const float AnswerSeconds = 1.5f;
-
         private readonly IClientAddonNetworkSender<PacketId> _sender;
         private readonly INetClient _network;
         private string _pendingBench;
@@ -36,7 +33,7 @@ namespace Sincroniza.Client.Benches {
             _sender.SendSingleData(PacketId.SeatRequest, new SeatRequestPacket {
                 Bench = bench, SeatCount = (byte) seatCount, ArrivalSide = (sbyte) arrivalSide,
             });
-            for (var waited = 0f; _pending != null && waited < AnswerSeconds; waited += Time.unscaledDeltaTime) yield return null;
+            while (_pending != null && _network.IsConnected) yield return null;
             Answer(0);
         }
 

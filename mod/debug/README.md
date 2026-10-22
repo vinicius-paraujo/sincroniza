@@ -79,6 +79,25 @@ Use `-Case reply-disconnect` to check a pending purchase when the session actual
 | `delayWalletReplies` | `seconds`, optional `disconnect` (`false`) | Temporarily buffers the client's wallet replies, then delivers them in order. With `disconnect: "true"`, disconnects at the end and discards those replies. The following scenario steps keep running while replies are held. |
 | `shopPayment` | `amount`, `stock`, `accepted` | Runs the original shop stock flag and debit actions together. Its next transition skips later window animations; the purchase actions remain enabled. |
 
+## Bench seat checks
+
+Run `run-seats.ps1 -GogGame "<GOG executable>" -SteamGame "<Steam executable>" -Case entry` with both copies closed. The runner opens visible windows, keeps separate Unity logs, disables saving and closes its processes when finished. The case checks entry while seated and repeated native sitting from both sides.
+
+Use `-Case rejoin -ThirdGame "<third executable>"` for a seated player leaving and returning after another player takes the previous seat. Use `-Case rejoin-delayed` with the same three copies to delay the next seat reply by two seconds and then interrupt only that player's incoming connection long enough to trigger automatic reconnection. Both the returning player and the host check the resulting seats.
+
+Position checks compare the actual X with the bench centre plus the expected seat offset. These fixtures use benches whose native horizontal adjustment is zero. `assertSeatStable` fails immediately on a wrong position in `Resting` and requires the correct position to remain stable for two seconds. `traceBenchSeats` writes local and remote coordinates to `bench-seats.csv`; its optional `ignoreInput` keeps physical keyboard input from interrupting the automated bench events.
+
+| Action | Arguments | Purpose |
+|---|---|---|
+| `assertSeatStable` | `seat` | Checks the resting position against `0.85 × seat`, relative to the bench centre. |
+| `expectRemoteSeat` | `username`, `seat` | Checks the remote player's position for two seconds. |
+| `expectBenchCapacity` | `count` | Checks the seat count calculated from the bench body. |
+| `traceBenchSeats` | optional `ignoreInput` (`false`) | Records positions, animation and the native adjustment throughout the scenario. |
+| `delaySeatReplies` | `seconds` | Delays the next seat assignment while other traffic continues. |
+| `leaveWorld` | | Disconnects and returns to the menu without saving. |
+
+`silenceConnection` accepts an optional `target` username when running on the server, so a reconnection fixture can leave the other players connected.
+
 ## Boss target checks
 
 Run `run-targeting.ps1 -GogGame "<GOG executable>" -SteamGame "<Steam executable>"` to start both scenarios with visible windows and separate Unity logs. The script clears the local coordination signals and closes both copies on completion, failure or timeout. Both scenarios disable saving. If startup pauses before the development mod loads, bring each window to the foreground until its main menu appears.

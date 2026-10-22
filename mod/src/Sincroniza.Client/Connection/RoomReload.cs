@@ -2,9 +2,8 @@ using UnityEngine;
 
 namespace Sincroniza.Client.Connection {
     /// <summary>
-    /// Enters the current room again through its nearest entrance. HKMP only tells the server which room a player
-    /// is in when the player enters it, and decides then who simulates the room; a connection made from inside the
-    /// game skips both, so the room is entered again to go through them like any player walking in.
+    /// Re-enters the room so HKMP registers it again after connecting from inside the game. A seated knight uses
+    /// the native bench spawn; other players use the nearest entrance.
     /// </summary>
     public static class RoomReload {
         /// <returns>The entrance used, or null when the room has none.</returns>
@@ -12,6 +11,13 @@ namespace Sincroniza.Client.Connection {
             var hero = HeroController.instance;
             var game = GameManager.instance;
             if (hero == null || game == null) return null;
+
+            var data = PlayerData.instance;
+            if (data.atBench && data.respawnScene == game.sceneName) {
+                // An entrance would leave the seated knight away from the bench and skip its seat assignment.
+                game.ReadyForRespawn(false);
+                return $"{game.sceneName} at {data.respawnMarkerName}";
+            }
 
             var gate = Nearest(hero.transform.position);
             if (gate == null) return null;

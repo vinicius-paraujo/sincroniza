@@ -1,0 +1,52 @@
+{
+  "name": "seats-entry-gog",
+  "steps": [
+    {
+      "action": "traceBenchSeats",
+      "timeoutSeconds": 30,
+      "args": {
+        "ignoreInput": "true"
+      }
+    },
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "hostServer",
+      "timeoutSeconds": 120,
+      "args": {
+        "username": "Gog",
+        "slot": "4"
+      }
+    },
+    {
+      "action": "assertSeatStable",
+      "timeoutSeconds": 30,
+      "args": {
+        "seat": "0"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 180,
+      "args": {
+        "name": "entry-steam-finished"
+      }
+    },
+    {
+      "action": "screenshot",
+      "timeoutSeconds": 30,
+      "args": {
+        "name": "entry-finished"
+      }
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 30,
+      "args": {
+        "name": "entry-gog-finished"
+      }
+    }
+  ]
+}
