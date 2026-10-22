@@ -44,12 +44,14 @@ namespace Sincroniza.Client.Barrier {
             _clientManager.DisconnectEvent += () => Apply(_session.Disconnected(), null);
 
             // The game has its own SceneManager class, so Unity's is named explicitly.
-            UnitySceneManager.activeSceneChanged += (_, __) => {
+            UnitySceneManager.activeSceneChanged += (previous, _) => {
                 _session.SceneChanged();
-                _starts.Clear();
+                // A room without an additive boss scene can load its starts before becoming active.
+                _starts.RemoveScene(previous);
                 _freeze.Unfreeze();
                 HideIndicator();
             };
+            UnitySceneManager.sceneUnloaded += _starts.RemoveScene;
             UnitySceneManager.sceneLoaded += (scene, _) => {
                 if (_spectating?.Invoke() != true) _starts.InstallIn(scene, StartReached);
             };
@@ -115,7 +117,7 @@ namespace Sincroniza.Client.Barrier {
                     }
 
                     foreach (var start in _starts.Held) {
-                        start.Hold.Release();
+                        if (fightId == null || start.FightId == fightId) start.Hold.Release();
                     }
                     break;
 

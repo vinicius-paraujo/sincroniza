@@ -1,0 +1,39 @@
+{
+  "id": "gruz-mother",
+  "name": "Gruz Mother",
+  "scenes": [
+    "Crossroads_04"
+  ],
+  "starts": [
+    {
+      "object": "Battle Scene",
+      "fsm": "Battle Control",
+      "fromState": "Detect",
+      "event": "START"
+    }
+  ],
+  "end": {
+    "kind": "FsmState",
+    "object": "Battle Scene",
+    "fsm": "Battle Control",
+    "state": "End"
+  },
+  "bosses": [
+    "Giant Fly"
+  ],
+  "targets": [
+    {
+      "object": "Giant Fly",
+      "fsm": "Big Fly Control",
+      "variables": [
+        "Hero"
+      ],
+      "selectStates": [
+        "Super Choose",
+        "Charge Antic",
+        "Slam Antic"
+      ]
+    }
+  ],
+  "displacement": "None"
+}

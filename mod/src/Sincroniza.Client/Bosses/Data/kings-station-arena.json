@@ -1,0 +1,24 @@
+{
+  "id": "kings-station-arena",
+  "name": "King's Station arena",
+  "scenes": [
+    "Ruins2_09"
+  ],
+  "starts": [
+    {
+      "object": "Battle Scene",
+      "fsm": "Battle Control",
+      "fromState": "Init",
+      "event": "HIT"
+    }
+  ],
+  "end": {
+    "kind": "FsmState",
+    "object": "Battle Scene",
+    "fsm": "Battle Control",
+    "state": "End"
+  },
+  "bosses": [],
+  "targets": [],
+  "displacement": "None"
+}

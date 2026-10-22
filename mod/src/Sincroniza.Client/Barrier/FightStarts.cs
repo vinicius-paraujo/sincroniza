@@ -29,30 +29,31 @@ namespace Sincroniza.Client.Barrier {
         public void InstallIn(Scene scene, Action<string> reached) {
             foreach (var fight in _catalog.InScene(scene.name)) {
                 foreach (var start in fight.Starts) {
-                    var fsm = FindFsm(scene, start.Object, start.Fsm);
-                    if (fsm == null) {
-                        continue;
+                    foreach (var fsm in FindFsms(scene, start.Object, start.Fsm)) {
+                        try {
+                            if (!fsm.Fsm.Preprocessed) fsm.Preprocess();
+                            var hold = FsmHold.Install(fsm, start.FromState, start.Event, () => reached(fight.Id));
+                            if (hold == null) {
+                                _log.Warn($"Fight {fight.Id}: {start.Object} / {start.Fsm} has no {start.Event} from {start.FromState}.");
+                                continue;
+                            }
+                            _held.Add(new HeldStart(fight.Id, hold, fsm.gameObject));
+                            _log.Info($"Fight {fight.Id}: holding {start.Event} from {start.FromState} on {fsm.name}.");
+                        } catch (Exception error) {
+                            // A changed or unavailable encounter must not prevent installing the other starts in this room.
+                            _log.Error($"Fight {fight.Id}: could not hold {start.Object} / {start.Fsm}: {error}");
+                        }
                     }
-
-                    var hold = FsmHold.Install(fsm, start.FromState, start.Event, () => reached(fight.Id));
-                    if (hold == null) {
-                        _log.Warn($"Fight {fight.Id}: {start.Object} / {start.Fsm} has no {start.Event} from {start.FromState}.");
-                        continue;
-                    }
-
-                    _held.Add(new HeldStart(fight.Id, hold, fsm.gameObject));
-                    _log.Info($"Fight {fight.Id}: holding {start.Event} from {start.FromState} on {start.Object}.");
                 }
             }
         }
 
-        /// <summary>The previous room's objects are gone.</summary>
-        public void Clear() => _held.Clear();
+        public void RemoveScene(Scene scene) => _held.RemoveAll(start => start.Scene == scene);
 
-        private static PlayMakerFSM FindFsm(Scene scene, string objectName, string fsmName) =>
+        private static IEnumerable<PlayMakerFSM> FindFsms(Scene scene, string objectName, string fsmName) =>
             scene.GetRootGameObjects()
                 .SelectMany(root => root.GetComponentsInChildren<PlayMakerFSM>(true))
-                .FirstOrDefault(fsm => fsm.gameObject.name == objectName && fsm.FsmName == fsmName);
+                .Where(fsm => (fsm.gameObject.name == objectName || fsm.gameObject.name == objectName + "(Clone)") && fsm.FsmName == fsmName);
     }
 
     /// <summary>
@@ -68,10 +69,12 @@ namespace Sincroniza.Client.Barrier {
             FightId = fightId;
             Hold = hold;
             _marker = marker;
+            Scene = marker.scene;
         }
 
         public string FightId { get; }
         public FsmHold Hold { get; }
+        public Scene Scene { get; }
 
         public bool IsAway(Vector2 knight) {
             if (_marker == null) {

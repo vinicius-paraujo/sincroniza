@@ -1,0 +1,40 @@
+{
+  "id": "massive-moss-charger",
+  "name": "Massive Moss Charger",
+  "scenes": [
+    "Fungus1_29"
+  ],
+  "starts": [
+    {
+      "object": "Mega Moss Charger",
+      "fsm": "Mossy Control",
+      "fromState": "Sleep",
+      "event": "WAKE"
+    },
+    {
+      "object": "Mega Moss Charger",
+      "fsm": "Mossy Control",
+      "fromState": "Hidden",
+      "event": "IN RANGE"
+    }
+  ],
+  "end": {
+    "kind": "BossesDefeated"
+  },
+  "bosses": [
+    "Mega Moss Charger"
+  ],
+  "targets": [
+    {
+      "object": "Mega Moss Charger",
+      "fsm": "Mossy Control",
+      "variables": [
+        "Hero"
+      ],
+      "selectStates": [
+        "Hero Beyond?"
+      ]
+    }
+  ],
+  "displacement": "None"
+}

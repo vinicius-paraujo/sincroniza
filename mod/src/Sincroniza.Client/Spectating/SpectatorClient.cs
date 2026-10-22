@@ -87,6 +87,8 @@ namespace Sincroniza.Client.Spectating {
             var game = GameManager.instance;
             var scene = UnitySceneManager.GetActiveScene().name;
             if (game == null || !_fight.ActiveIn(scene) || PlayerData.instance.permadeathMode != 0) return;
+            // Ordinary encounters use the barrier but preserve native death and bench respawn.
+            if (_fight.Description?.Bosses.Count == 0) return;
             if (!_session.Die(_fight.State.FightId, _fight.State.Instance)) return;
             _arena = scene;
             _gate = game.entryGateName;

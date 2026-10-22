@@ -16,6 +16,7 @@ namespace Sincroniza.Debug {
         private string _reportPath;
         private string _name;
         private int _stepCount;
+        private int _reported;
 
         public static void Start(string scenarioPath, Action<string> log) {
             // Scenarios run unattended, often with the window in the background.
@@ -51,6 +52,11 @@ namespace Sincroniza.Debug {
             }
 
             _runner.Tick();
+            if (_runner.Records.Count != _reported) {
+                _reported = _runner.Records.Count;
+                // Preserve the other client's evidence if the paired runner has to stop both games on failure.
+                File.WriteAllLines(Path.ChangeExtension(_reportPath, ".progress.txt"), ReportFormatter.Format(_name, _runner, _stepCount));
+            }
             if (!_runner.IsFinished) {
                 return;
             }

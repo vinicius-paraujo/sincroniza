@@ -1,0 +1,57 @@
+{
+  "id": "markoth",
+  "name": "Markoth",
+  "scenes": [
+    "Deepnest_East_10"
+  ],
+  "starts": [
+    {
+      "object": "Ghost Warrior NPC",
+      "fsm": "Conversation Control",
+      "fromState": "Box Down Yes",
+      "event": "FINISHED"
+    },
+    {
+      "object": "Ghost Warrior NPC",
+      "fsm": "Conversation Control",
+      "fromState": "Box Down 3",
+      "event": "FINISHED"
+    },
+    {
+      "object": "Ghost Warrior NPC",
+      "fsm": "Conversation Control",
+      "fromState": "To Fight",
+      "event": "FINISHED"
+    }
+  ],
+  "end": {
+    "kind": "BossesDefeated"
+  },
+  "bosses": [
+    "Ghost Warrior Markoth"
+  ],
+  "targets": [
+    {
+      "object": "Ghost Warrior Markoth",
+      "fsm": "Movement",
+      "variables": [
+        "Hero"
+      ],
+      "selectStates": [
+        "Choose Target",
+        "Set Warp"
+      ]
+    },
+    {
+      "object": "Shot Markoth Nail",
+      "fsm": "Control",
+      "variables": [
+        "Hero"
+      ],
+      "selectStates": [
+        "Init"
+      ]
+    }
+  ],
+  "displacement": "None"
+}

@@ -1,0 +1,98 @@
+{
+  "id": "xero",
+  "name": "Xero",
+  "scenes": [
+    "RestingGrounds_02",
+    "RestingGrounds_02_boss"
+  ],
+  "starts": [
+    {
+      "object": "Ghost Warrior NPC",
+      "fsm": "Conversation Control",
+      "fromState": "Box Down Yes",
+      "event": "FINISHED"
+    },
+    {
+      "object": "Ghost Warrior NPC",
+      "fsm": "Conversation Control",
+      "fromState": "Box Down 3",
+      "event": "FINISHED"
+    },
+    {
+      "object": "Ghost Warrior NPC",
+      "fsm": "Conversation Control",
+      "fromState": "To Fight",
+      "event": "FINISHED"
+    }
+  ],
+  "end": {
+    "kind": "BossesDefeated"
+  },
+  "bosses": [
+    "Ghost Warrior Xero"
+  ],
+  "targets": [
+    {
+      "object": "Ghost Warrior Xero",
+      "fsm": "Attacking",
+      "variables": [
+        "Hero"
+      ],
+      "selectStates": [
+        "Check Hero Pos"
+      ]
+    },
+    {
+      "object": "Ghost Warrior Xero",
+      "fsm": "Movement",
+      "variables": [
+        "Hero"
+      ],
+      "selectStates": [
+        "Choose Target",
+        "Set Warp"
+      ]
+    },
+    {
+      "object": "Sword 1",
+      "fsm": "xero_nail",
+      "variables": [
+        "Hero"
+      ],
+      "selectStates": [
+        "Antic Spin"
+      ]
+    },
+    {
+      "object": "Sword 2",
+      "fsm": "xero_nail",
+      "variables": [
+        "Hero"
+      ],
+      "selectStates": [
+        "Antic Spin"
+      ]
+    },
+    {
+      "object": "Sword 3",
+      "fsm": "xero_nail",
+      "variables": [
+        "Hero"
+      ],
+      "selectStates": [
+        "Antic Spin"
+      ]
+    },
+    {
+      "object": "Sword 4",
+      "fsm": "xero_nail",
+      "variables": [
+        "Hero"
+      ],
+      "selectStates": [
+        "Antic Spin"
+      ]
+    }
+  ],
+  "displacement": "None"
+}

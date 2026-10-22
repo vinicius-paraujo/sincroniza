@@ -47,7 +47,7 @@ namespace Sincroniza.Client.Bosses {
 
             var machines = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<PlayMakerFSM>(true)).ToArray();
             foreach (var target in targets) {
-                foreach (var fsm in machines.Where(machine => machine.gameObject.name == target.Object && machine.FsmName == target.Fsm)) {
+                foreach (var fsm in machines.Where(machine => Matches(machine.gameObject.name, target.Object) && machine.FsmName == target.Fsm)) {
                     Install(fsm, target);
                 }
             }
@@ -57,7 +57,7 @@ namespace Sincroniza.Client.Bosses {
             if (_prepared.Contains(fsm.Fsm)) return;
             // HKMP can instantiate a fresh template after scene loading, replacing the previously bound FSM.
             var target = _catalog.InScene(fsm.gameObject.scene.name).SelectMany(fight => fight.Targets)
-                .FirstOrDefault(entry => entry.Object == fsm.gameObject.name && entry.Fsm == fsm.FsmName);
+                .FirstOrDefault(entry => Matches(fsm.gameObject.name, entry.Object) && entry.Fsm == fsm.FsmName);
             if (target != null) Install(fsm, target);
             _prepared.Add(fsm.Fsm);
         }
@@ -78,5 +78,8 @@ namespace Sincroniza.Client.Bosses {
             _log.Debug($"{fsm.gameObject.name} / {fsm.ActiveStateName}: selected {target?.name ?? "none"}.");
             return target;
         }
+
+        // Projectiles and HKMP replicas are instantiated from scene objects or shared prefabs.
+        private static bool Matches(string actual, string expected) => actual == expected || actual == expected + "(Clone)";
     }
 }

@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <Content Include="..\..\src\Sincroniza.Client\Bosses\Data\*.json" Link="Bosses\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\src\Sincroniza.Client\Difficulty\Data\*.json" Link="Difficulty\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!-- The index path comes from LocalBuildProperties.props and travels inside the test assembly. -->
@@ -32,6 +33,10 @@
     <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
       <_Parameter1>CurrencyIndex</_Parameter1>
       <_Parameter2>$(SincronizaCurrencyIndex)</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>HealthIndex</_Parameter1>
+      <_Parameter2>$(SincronizaHealthIndex)</_Parameter2>
     </AssemblyAttribute>
   </ItemGroup>
 

@@ -61,12 +61,30 @@ namespace Sincroniza.GameFiles.Tests {
 
         [GameIndexTheory]
         [MemberData(nameof(Fights))]
+        public void Every_damage_object_has_a_health_manager(string id) {
+            var fight = Load(id);
+            Assert.All(fight.Bosses, boss => Assert.True(GameIndex.Current.HasHealth(fight.Scenes, boss), $"health manager {boss}"));
+        }
+
+        [GameIndexTheory]
+        [MemberData(nameof(Fights))]
         public void Every_target_preparation_state_exists(string id) {
             var fight = Load(id);
             foreach (var target in fight.Targets) {
                 var states = GameIndex.Current.Fsm(fight.Scenes, target.Object, target.Fsm);
                 Assert.True(states != null, $"target FSM {target.Object} / {target.Fsm}");
                 Assert.All(target.SelectStates, state => Assert.True(states.ContainsKey(state), $"target state {target.Object} / {state}"));
+            }
+        }
+
+        [GameIndexTheory]
+        [MemberData(nameof(Fights))]
+        public void Every_target_reference_is_used_by_the_fsm(string id) {
+            var fight = Load(id);
+            foreach (var target in fight.Targets) {
+                Assert.All(target.Variables, variable => Assert.True(
+                    GameIndex.Current.HasTargetReference(fight.Scenes, target.Object, target.Fsm, variable),
+                    $"target reference {target.Object} / {target.Fsm} / {variable}"));
             }
         }
     }

@@ -16,6 +16,12 @@ namespace Sincroniza.GameFiles.Tests {
         [JsonProperty("scenes")]
         public Dictionary<string, Dictionary<string, Dictionary<string, Dictionary<string, List<string>>>>> Scenes { get; set; }
 
+        [JsonProperty("targetReferences")]
+        public Dictionary<string, Dictionary<string, Dictionary<string, List<string>>>> TargetReferences { get; set; }
+
+        [JsonProperty("healthObjects")]
+        public Dictionary<string, List<string>> HealthObjects { get; set; }
+
         public static string Path =>
             typeof(GameIndex).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
                 .FirstOrDefault(a => a.Key == "GameIndex")?.Value;
@@ -41,5 +47,13 @@ namespace Sincroniza.GameFiles.Tests {
 
         public bool HasObject(IEnumerable<string> scenes, string obj) =>
             scenes.Any(scene => Scenes.TryGetValue(scene, out var objects) && objects.ContainsKey(obj));
+
+        public bool HasTargetReference(IEnumerable<string> scenes, string obj, string fsm, string variable) =>
+            TargetReferences != null && scenes.Any(scene => TargetReferences.TryGetValue(scene, out var objects)
+                && objects.TryGetValue(obj, out var machines) && machines.TryGetValue(fsm, out var references)
+                && references.Contains(variable));
+
+        public bool HasHealth(IEnumerable<string> scenes, string obj) => HealthObjects != null
+            && scenes.Any(scene => HealthObjects.TryGetValue(scene, out var objects) && objects.Contains(obj));
     }
 }

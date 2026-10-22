@@ -1,0 +1,40 @@
+{
+  "id": "broken-vessel",
+  "name": "Broken Vessel",
+  "scenes": [
+    "Abyss_19"
+  ],
+  "starts": [
+    {
+      "object": "Battle Start",
+      "fsm": "Battle Start",
+      "fromState": "Detect",
+      "event": "HIT"
+    }
+  ],
+  "end": {
+    "kind": "BossesDefeated"
+  },
+  "bosses": [
+    "Infected Knight"
+  ],
+  "targets": [
+    {
+      "object": "Infected Knight",
+      "fsm": "IK Control",
+      "variables": [
+        "Hero"
+      ],
+      "selectStates": [
+        "Idle",
+        "Attack Choice",
+        "Jump Antic",
+        "Dash Antic",
+        "Evade Antic",
+        "Jump Antic 2",
+        "Stun Start"
+      ]
+    }
+  ],
+  "displacement": "None"
+}

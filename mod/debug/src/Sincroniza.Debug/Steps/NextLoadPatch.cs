@@ -54,9 +54,9 @@ namespace Sincroniza.Debug.Steps {
 
             var data = SceneData.instance;
             var wholeArena = _forget.Contains("*");
-            bool Forget(string scene, string id) => wholeArena
+            bool Forget(string scene, string id) => _forget.Contains(scene + "/*") || (wholeArena
                 ? scene == _scene || scene == _scene + "_boss"
-                : scene == _scene && _forget.Contains(id);
+                : scene == _scene && _forget.Contains(id));
             data.persistentBoolItems.RemoveAll(item => Forget(item.sceneName, item.id));
             data.persistentIntItems.RemoveAll(item => Forget(item.sceneName, item.id));
             _travelPending = true;

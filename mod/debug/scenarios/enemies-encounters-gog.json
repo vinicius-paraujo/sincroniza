@@ -1,0 +1,283 @@
+{
+  "name": "enemies-encounters-gog",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "armNextLoad",
+      "args": {
+        "slot": "4",
+        "scene": "Town",
+        "gate": "left1",
+        "forget": "Fungus1_32/*,Crossroads_08/*",
+        "intFields": "geo=1000,nailDamage=8,nailSmithUpgrades=1",
+        "falseFields": "equippedCharm_25,equippedCharm_6"
+      }
+    },
+    {
+      "action": "hostServer",
+      "args": {
+        "slot": "4",
+        "username": "Gog"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Town",
+        "gate": "left1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "encounter-0-client-ready"
+      },
+      "timeoutSeconds": 180
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Fungus1_32",
+        "gate": "left1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "enterEncounter",
+      "args": {
+        "object": "Battle Scene v2",
+        "fsm": "Battle Control"
+      }
+    },
+    {
+      "action": "expectEncounter",
+      "args": {
+        "object": "Battle Scene v2",
+        "fsm": "Battle Control",
+        "state": "waiting"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "expectBattleGates",
+      "args": {
+        "closed": "false"
+      }
+    },
+    {
+      "action": "leaveEncounterWait"
+    },
+    {
+      "action": "expectBattleGates",
+      "args": {
+        "closed": "false"
+      }
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Town",
+        "gate": "left1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Fungus1_32",
+        "gate": "left1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "enterEncounter",
+      "args": {
+        "object": "Battle Scene v2",
+        "fsm": "Battle Control"
+      }
+    },
+    {
+      "action": "expectEncounter",
+      "args": {
+        "object": "Battle Scene v2",
+        "fsm": "Battle Control",
+        "state": "waiting"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "encounter-0-waiting"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "encounter-0-client-entered"
+      },
+      "timeoutSeconds": 180
+    },
+    {
+      "action": "expectBattleGates",
+      "args": {
+        "closed": "true"
+      }
+    },
+    {
+      "action": "defeatEncounter",
+      "args": {
+        "object": "Battle Scene v2",
+        "fsm": "Battle Control",
+        "end": "End"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "expectBattleGates",
+      "args": {
+        "closed": "false"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "encounter-0-ended"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "encounter-0-client-checked"
+      },
+      "timeoutSeconds": 180
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Town",
+        "gate": "left1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "encounter-1-client-ready"
+      },
+      "timeoutSeconds": 180
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Crossroads_08",
+        "gate": "left1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "enterEncounter",
+      "args": {
+        "object": "Battle Scene",
+        "fsm": "Battle Control"
+      }
+    },
+    {
+      "action": "expectEncounter",
+      "args": {
+        "object": "Battle Scene",
+        "fsm": "Battle Control",
+        "state": "waiting"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "expectBattleGates",
+      "args": {
+        "closed": "false"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "encounter-1-waiting"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "encounter-1-client-entered"
+      },
+      "timeoutSeconds": 180
+    },
+    {
+      "action": "expectBattleGates",
+      "args": {
+        "closed": "true"
+      }
+    },
+    {
+      "action": "defeatEncounter",
+      "args": {
+        "object": "Battle Scene",
+        "fsm": "Battle Control",
+        "end": "End"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "expectBattleGates",
+      "args": {
+        "closed": "false"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "encounter-1-ended"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "encounter-1-client-checked"
+      },
+      "timeoutSeconds": 180
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Town",
+        "gate": "left1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "encounter-client-finished"
+      },
+      "timeoutSeconds": 180
+    }
+  ]
+}

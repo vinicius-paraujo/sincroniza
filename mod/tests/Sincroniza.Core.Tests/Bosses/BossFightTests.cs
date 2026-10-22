@@ -31,6 +31,32 @@ namespace Sincroniza.Core.Tests.Bosses {
             Assert.Empty(BossFightValidator.Problems(fight));
         }
 
+        [Fact]
+        public void An_ordinary_encounter_can_wait_without_changing_enemy_damage_or_targets() {
+            var fight = Valid();
+            fight.Bosses.Clear();
+            Assert.Empty(BossFightValidator.Problems(fight));
+        }
+
+        [Fact]
+        public void An_ordinary_encounter_cannot_end_by_an_empty_list_of_defeats() {
+            var fight = Valid();
+            fight.Bosses.Clear();
+            fight.End = new FightEnd { Kind = FightEndKind.BossesDefeated };
+            Assert.Contains(BossFightValidator.Problems(fight), problem => problem.Contains("fsmState"));
+        }
+
+        [Fact]
+        public void An_ordinary_encounter_cannot_override_enemy_targeting() {
+            var fight = Valid();
+            fight.Bosses.Clear();
+            fight.Targets.Add(new BossTarget {
+                Object = "Moss Knight B", Fsm = "Moss Knight Control",
+                Variables = new List<string> { "Hero" }, SelectStates = new List<string> { "Idle" },
+            });
+            Assert.Contains(BossFightValidator.Problems(fight), problem => problem.Contains("cannot change targets"));
+        }
+
         [Theory]
         [InlineData("False Knight")]
         [InlineData("false_knight")]
@@ -120,6 +146,53 @@ namespace Sincroniza.Core.Tests.Bosses {
         [InlineData("mantis-lords.json")]
         public void The_representative_fights_define_target_bindings(string file) {
             Assert.NotEmpty(Load(file).Targets);
+        }
+
+        [Theory]
+        [InlineData("gruz-mother")]
+        [InlineData("brooding-mawlek")]
+        [InlineData("vengefly-king")]
+        [InlineData("massive-moss-charger")]
+        [InlineData("soul-warrior")]
+        [InlineData("soul-warrior-rematch")]
+        [InlineData("traitor-lord")]
+        [InlineData("collector")]
+        [InlineData("broken-vessel")]
+        [InlineData("nosk")]
+        [InlineData("dung-defender")]
+        [InlineData("flukemarm")]
+        [InlineData("hive-knight")]
+        [InlineData("hornet-2")]
+        [InlineData("xero")]
+        [InlineData("gorb")]
+        [InlineData("elder-hu")]
+        [InlineData("no-eyes")]
+        [InlineData("marmu")]
+        [InlineData("galien")]
+        [InlineData("markoth")]
+        public void Every_additional_world_boss_has_a_shipped_fight(string id) {
+            Assert.NotEmpty(Load(id + ".json").Bosses);
+        }
+
+        [Theory]
+        [InlineData("greenpath-moss-knight")]
+        [InlineData("shaman-trial")]
+        [InlineData("crossroads-aspid-arena")]
+        [InlineData("crossroads-charm-arena")]
+        [InlineData("city-house-encounter")]
+        [InlineData("city-sentry-arena")]
+        [InlineData("soul-sanctum-twister")]
+        [InlineData("kings-station-arena")]
+        [InlineData("fungal-ogre-arena")]
+        [InlineData("fog-canyon-arena")]
+        [InlineData("queens-gardens-arena")]
+        [InlineData("deepnest-arena")]
+        [InlineData("waterways-arena")]
+        public void Ordinary_encounters_wait_without_enabling_boss_rules(string id) {
+            var fight = Load(id + ".json");
+            Assert.Empty(fight.Bosses);
+            Assert.Empty(fight.Targets);
+            Assert.Equal(FightEndKind.FsmState, fight.End.Kind);
         }
 
         [Theory]

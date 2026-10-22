@@ -40,6 +40,16 @@ namespace Sincroniza.Debug.Steps {
 
         public bool Connected => (bool) Property(_netClient, "IsConnected");
 
+        public string Synchronization {
+            get {
+                var mod = ModHooks.GetMod("HKMP");
+                var game = Field(mod, "_gameManager");
+                var manager = Field(game, "ClientManager");
+                var entities = Field(manager, "_entityManager");
+                return $"full sync {Field(manager, "_fullSynchronisation")}, scene host {Property(entities, "IsSceneHost")}, determined {Property(entities, "IsSceneHostDetermined")}";
+            }
+        }
+
         /// <summary>
         /// Turns off damage between players on the server about to be hosted. HKMP keeps the last host's
         /// choice in its settings, and a test fight must not depend on it.

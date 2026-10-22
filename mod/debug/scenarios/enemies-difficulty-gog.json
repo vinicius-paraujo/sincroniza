@@ -1,0 +1,63 @@
+{
+  "name": "enemies-difficulty-gog",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "armNextLoad",
+      "args": {
+        "slot": "4",
+        "scene": "Crossroads_21",
+        "gate": "left1",
+        "intFields": "nailDamage=8,nailSmithUpgrades=1"
+      }
+    },
+    {
+      "action": "hostServer",
+      "args": {
+        "slot": "4",
+        "username": "Gog"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "difficulty-steam-joined"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Crossroads_21",
+        "gate": "left1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "strikeDamage",
+      "args": {
+        "enemy": "Zombie Runner",
+        "damage": "12"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "strikeDamage",
+      "args": {
+        "enemy": "Zombie Guard",
+        "damage": "6"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "difficulty-finished"
+      }
+    }
+  ]
+}

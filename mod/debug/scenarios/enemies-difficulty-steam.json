@@ -1,0 +1,29 @@
+{
+  "name": "enemies-difficulty-steam",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "username": "Steam"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "difficulty-steam-joined"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "difficulty-finished"
+      },
+      "timeoutSeconds": 240
+    }
+  ]
+}

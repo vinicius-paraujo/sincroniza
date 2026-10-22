@@ -23,7 +23,9 @@ namespace Sincroniza.Core.Bosses {
 
             if (string.IsNullOrEmpty(fight.Name)) problems.Add("the name is missing");
             if (fight.Scenes == null || fight.Scenes.Count == 0) problems.Add("no scene is listed");
-            if (fight.Bosses == null || fight.Bosses.Count == 0) problems.Add("no boss object is listed");
+            if (fight.Bosses == null || (fight.Bosses.Count == 0 && fight.End?.Kind != FightEndKind.FsmState)) {
+                problems.Add("a fight without boss objects needs an fsmState end");
+            }
 
             if (fight.Starts == null || fight.Starts.Count == 0) {
                 problems.Add("no way to start the fight is listed");
@@ -45,6 +47,7 @@ namespace Sincroniza.Core.Bosses {
             if (fight.Targets == null) {
                 problems.Add("targets must be a list");
             } else {
+                if (fight.Bosses?.Count == 0 && fight.Targets.Count > 0) problems.Add("an encounter without bosses cannot change targets");
                 for (var i = 0; i < fight.Targets.Count; i++) {
                     var target = fight.Targets[i];
                     if (target == null || Missing(target.Object, target.Fsm)

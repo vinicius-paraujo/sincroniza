@@ -98,5 +98,15 @@ namespace Sincroniza.Server.Session {
                 SpentEssence = balances[CurrencyKind.SpentEssence], Bank = balances[CurrencyKind.Bank],
             }, id);
         }
+
+        internal bool AddEnemyGeo(int amount) {
+            if (_ledger == null) return false;
+            _ledger.Balances.Change(CurrencyKind.Geo, amount);
+            _revision++;
+            foreach (var player in _hellos.Keys) SendTo(player);
+            return true;
+        }
+
+        internal bool Ready => _ledger != null;
     }
 }

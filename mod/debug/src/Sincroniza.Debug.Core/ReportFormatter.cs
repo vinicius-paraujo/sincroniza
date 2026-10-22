@@ -10,7 +10,7 @@ namespace Sincroniza.Debug.Core {
         public static IReadOnlyList<string> Format(string scenarioName, ScenarioRunner runner, int totalSteps) {
             var lines = new List<string> {
                 $"Scenario: {scenarioName}",
-                $"Result: {(runner.Failed ? "FAILED" : "PASSED")}",
+                $"Result: {(runner.Failed ? "FAILED" : runner.IsFinished ? "PASSED" : "RUNNING")}",
                 $"Steps: {runner.Records.Count} of {totalSteps} run",
                 string.Empty,
             };

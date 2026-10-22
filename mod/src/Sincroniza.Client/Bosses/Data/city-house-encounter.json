@@ -1,0 +1,24 @@
+{
+  "id": "city-house-encounter",
+  "name": "City house encounter",
+  "scenes": [
+    "Ruins_House_01"
+  ],
+  "starts": [
+    {
+      "object": "Battle Scene",
+      "fsm": "Control",
+      "fromState": "Idle",
+      "event": "HIT"
+    }
+  ],
+  "end": {
+    "kind": "FsmState",
+    "object": "Battle Scene",
+    "fsm": "Control",
+    "state": "Open"
+  },
+  "bosses": [],
+  "targets": [],
+  "displacement": "None"
+}

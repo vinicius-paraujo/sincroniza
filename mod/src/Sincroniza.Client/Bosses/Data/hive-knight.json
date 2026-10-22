@@ -1,0 +1,43 @@
+{
+  "id": "hive-knight",
+  "name": "Hive Knight",
+  "scenes": [
+    "Hive_05"
+  ],
+  "starts": [
+    {
+      "object": "Battle Scene",
+      "fsm": "Control",
+      "fromState": "Idle",
+      "event": "WAKE"
+    }
+  ],
+  "end": {
+    "kind": "FsmState",
+    "object": "Battle Scene",
+    "fsm": "Control",
+    "state": "End"
+  },
+  "bosses": [
+    "Hive Knight"
+  ],
+  "targets": [
+    {
+      "object": "Hive Knight",
+      "fsm": "Control",
+      "variables": [
+        "Hero"
+      ],
+      "selectStates": [
+        "Idle",
+        "Dash Antic",
+        "Jump Antic",
+        "TeleOut 1",
+        "Glob Antic 1",
+        "Bee Roar Antic",
+        "Stun Start"
+      ]
+    }
+  ],
+  "displacement": "None"
+}

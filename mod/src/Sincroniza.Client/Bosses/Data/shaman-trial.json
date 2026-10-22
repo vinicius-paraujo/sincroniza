@@ -1,0 +1,24 @@
+{
+  "id": "shaman-trial",
+  "name": "Ancestral Mound trial",
+  "scenes": [
+    "Room_Fungus_Shaman"
+  ],
+  "starts": [
+    {
+      "object": "Battle Scene",
+      "fsm": "Battle Control",
+      "fromState": "Init",
+      "event": "HIT"
+    }
+  ],
+  "end": {
+    "kind": "FsmState",
+    "object": "Battle Scene",
+    "fsm": "Battle Control",
+    "state": "End"
+  },
+  "bosses": [],
+  "targets": [],
+  "displacement": "None"
+}

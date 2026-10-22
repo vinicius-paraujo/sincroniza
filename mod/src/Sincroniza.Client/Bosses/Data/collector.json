@@ -1,0 +1,40 @@
+{
+  "id": "collector",
+  "name": "The Collector",
+  "scenes": [
+    "Ruins2_11",
+    "Ruins2_11_boss"
+  ],
+  "starts": [
+    {
+      "object": "Battle Scene",
+      "fsm": "Control",
+      "fromState": "Init",
+      "event": "HIT"
+    }
+  ],
+  "end": {
+    "kind": "FsmState",
+    "object": "Battle Scene",
+    "fsm": "Control",
+    "state": "End"
+  },
+  "bosses": [
+    "Jar Collector"
+  ],
+  "targets": [
+    {
+      "object": "Jar Collector",
+      "fsm": "Control",
+      "variables": [
+        "Hero"
+      ],
+      "selectStates": [
+        "Hop Start Antic",
+        "Lunge Antic",
+        "Stun Start"
+      ]
+    }
+  ],
+  "displacement": "None"
+}

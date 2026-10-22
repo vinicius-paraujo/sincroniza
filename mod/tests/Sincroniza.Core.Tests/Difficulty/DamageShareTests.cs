@@ -1,8 +1,8 @@
 using System.Linq;
-using Sincroniza.Core.Bosses;
+using Sincroniza.Core.Difficulty;
 using Xunit;
 
-namespace Sincroniza.Core.Tests.Bosses {
+namespace Sincroniza.Core.Tests.Difficulty {
     public class DamageShareTests {
         [Fact]
         public void A_single_player_deals_full_damage() {

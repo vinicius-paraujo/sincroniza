@@ -4,6 +4,7 @@ using Sincroniza.Client.Benches;
 using Sincroniza.Client.Bosses;
 using Sincroniza.Client.Connection;
 using Sincroniza.Client.Currency;
+using Sincroniza.Client.Difficulty;
 using Sincroniza.Client.Handshake;
 using Sincroniza.Client.Localization;
 using Sincroniza.Client.Saves;
@@ -59,8 +60,9 @@ namespace Sincroniza.Client {
             var wallet = new WalletClient(sender, clientApi.NetClient, log);
             wallet.Register(clientApi.ClientManager, receiver);
             new WalletPayments(wallet, log).Register();
+            EnemyCoinClient.Attach(clientApi.ClientManager, clientApi.NetClient, sender, receiver, wallet, log);
 
-            new BossDamage(Bosses, () => PlayerCount.Count, log).Register();
+            new DifficultyScaler(Bosses, () => PlayerCount.Count, log).Register();
             new BossTargeting(Bosses, new TargetPlayers(clientApi.ClientManager, CombatPlayers), clientApi.NetClient, log).Register();
 
             new BarrierClient(new FightStarts(Bosses, log), WaitingIndicator.Create(Texts), sender,

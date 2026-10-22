@@ -1,0 +1,24 @@
+{
+  "id": "soul-sanctum-twister",
+  "name": "Soul Sanctum Twister encounter",
+  "scenes": [
+    "Ruins1_09"
+  ],
+  "starts": [
+    {
+      "object": "Battle Scene",
+      "fsm": "Battle Control",
+      "fromState": "Detect",
+      "event": "HIT"
+    }
+  ],
+  "end": {
+    "kind": "FsmState",
+    "object": "Battle Scene",
+    "fsm": "Battle Control",
+    "state": "Open"
+  },
+  "bosses": [],
+  "targets": [],
+  "displacement": "None"
+}

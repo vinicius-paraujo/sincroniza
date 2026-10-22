@@ -1,0 +1,35 @@
+{
+  "minimumHealth": 60,
+  "enemies": [
+    "Gorgeous Husk",
+    "Great Shield Zombie",
+    "Great Shield Zombie bottom",
+    "Mawlek Turret",
+    "Mawlek Turret Ceiling",
+    "Giant Hopper",
+    "Big Bee",
+    "Slash Spider",
+    "Cap Hit",
+    "Mushroom Brawler",
+    "Mushroom Brawler 1",
+    "Mushroom Brawler 2",
+    "Mantis Heavy",
+    "Mantis Heavy Spawn",
+    "Zombie Guard",
+    "Bee Stinger",
+    "Blocker",
+    "Blocker 1",
+    "Blocker 2",
+    "Lesser Mawlek",
+    "Lesser Mawlek 1",
+    "Lesser Mawlek 2",
+    "Zombie Hive"
+  ],
+  "notEnemies": [
+    "Shell"
+  ],
+  "bossesWithoutFight": [
+    "Hollow Knight Boss",
+    "Zombie Beam Miner Rematch"
+  ]
+}

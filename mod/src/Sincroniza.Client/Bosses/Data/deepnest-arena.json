@@ -1,0 +1,24 @@
+{
+  "id": "deepnest-arena",
+  "name": "Deepnest arena",
+  "scenes": [
+    "Deepnest_33"
+  ],
+  "starts": [
+    {
+      "object": "Battle Scene v2",
+      "fsm": "Battle Control",
+      "fromState": "Detect",
+      "event": "START"
+    }
+  ],
+  "end": {
+    "kind": "FsmState",
+    "object": "Battle Scene v2",
+    "fsm": "Battle Control",
+    "state": "End"
+  },
+  "bosses": [],
+  "targets": [],
+  "displacement": "None"
+}

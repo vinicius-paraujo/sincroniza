@@ -36,6 +36,25 @@ namespace Sincroniza.Core.Tests.Barrier {
         }
 
         [Fact]
+        public void A_recurring_attack_or_another_entrance_does_not_restart_the_wait() {
+            var session = new BarrierSession();
+            session.StartReached("massive-moss-charger", true);
+            session.ReleaseReceived("massive-moss-charger");
+            Assert.Equal(BarrierDecision.Release, session.StartReached("massive-moss-charger", true));
+            Assert.False(session.IsWaiting);
+            Assert.Equal(BarrierDecision.Wait, session.StartReached("hornet-1", true));
+        }
+
+        [Fact]
+        public void Returning_to_the_room_requires_waiting_for_a_new_encounter() {
+            var session = new BarrierSession();
+            session.StartReached("nosk", true);
+            session.ReleaseReceived("nosk");
+            session.SceneChanged();
+            Assert.Equal(BarrierDecision.Wait, session.StartReached("nosk", true));
+        }
+
+        [Fact]
         public void Leaving_frees_the_knight_but_keeps_the_start_held() {
             var session = new BarrierSession();
             session.StartReached("false-knight", true);

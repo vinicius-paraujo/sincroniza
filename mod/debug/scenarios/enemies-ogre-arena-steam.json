@@ -1,0 +1,101 @@
+{
+  "name": "enemies-ogre-arena-steam",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "armNextLoad",
+      "args": {
+        "slot": "4",
+        "scene": "Town",
+        "gate": "left1",
+        "forget": "Fungus2_05/*",
+        "intFields": "geo=1000,nailDamage=8,nailSmithUpgrades=1",
+        "falseFields": "equippedCharm_25,equippedCharm_6"
+      }
+    },
+    {
+      "action": "loadSave",
+      "args": {
+        "slot": "4"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "username": "Steam"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "ogre-client-ready"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "ogre-waiting"
+      },
+      "timeoutSeconds": 180
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Fungus2_05",
+        "gate": "right1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "enterEncounter",
+      "args": {
+        "object": "Battle Scene v2",
+        "fsm": "Battle Control"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "ogre-client-entered"
+      }
+    },
+    {
+      "action": "expectBattleGates",
+      "args": {
+        "closed": "true"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "ogre-ended"
+      },
+      "timeoutSeconds": 180
+    },
+    {
+      "action": "expectEncounter",
+      "args": {
+        "object": "Battle Scene v2",
+        "fsm": "Battle Control",
+        "state": "End"
+      }
+    },
+    {
+      "action": "expectBattleGates",
+      "args": {
+        "closed": "false"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "ogre-client-checked"
+      }
+    }
+  ]
+}

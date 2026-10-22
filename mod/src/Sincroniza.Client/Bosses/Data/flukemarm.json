@@ -1,0 +1,42 @@
+{
+  "id": "flukemarm",
+  "name": "Flukemarm",
+  "scenes": [
+    "Waterways_12",
+    "Waterways_12_boss"
+  ],
+  "starts": [
+    {
+      "object": "Fluke Mother",
+      "fsm": "Fluke Mother",
+      "fromState": "Idle",
+      "event": "TOOK DAMAGE"
+    },
+    {
+      "object": "Fluke Mother",
+      "fsm": "Fluke Mother",
+      "fromState": "Idle",
+      "event": "ALERT"
+    },
+    {
+      "object": "Fluke Mother",
+      "fsm": "Fluke Mother",
+      "fromState": "Play Idle",
+      "event": "TOOK DAMAGE"
+    },
+    {
+      "object": "Fluke Mother",
+      "fsm": "Fluke Mother",
+      "fromState": "Play Idle",
+      "event": "ALERT"
+    }
+  ],
+  "end": {
+    "kind": "BossesDefeated"
+  },
+  "bosses": [
+    "Fluke Mother"
+  ],
+  "targets": [],
+  "displacement": "None"
+}

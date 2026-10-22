@@ -1,0 +1,46 @@
+{
+  "id": "no-eyes",
+  "name": "No Eyes",
+  "scenes": [
+    "Fungus1_35"
+  ],
+  "starts": [
+    {
+      "object": "Ghost Warrior NPC",
+      "fsm": "Conversation Control",
+      "fromState": "Box Down Yes",
+      "event": "FINISHED"
+    },
+    {
+      "object": "Ghost Warrior NPC",
+      "fsm": "Conversation Control",
+      "fromState": "Box Down 3",
+      "event": "FINISHED"
+    },
+    {
+      "object": "Ghost Warrior NPC",
+      "fsm": "Conversation Control",
+      "fromState": "To Fight",
+      "event": "FINISHED"
+    }
+  ],
+  "end": {
+    "kind": "BossesDefeated"
+  },
+  "bosses": [
+    "Ghost Warrior No Eyes"
+  ],
+  "targets": [
+    {
+      "object": "Ghost Warrior No Eyes",
+      "fsm": "Movement",
+      "variables": [
+        "Hero"
+      ],
+      "selectStates": [
+        "Set Warp"
+      ]
+    }
+  ],
+  "displacement": "None"
+}

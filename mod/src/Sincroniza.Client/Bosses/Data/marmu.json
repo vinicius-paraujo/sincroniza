@@ -1,0 +1,49 @@
+{
+  "id": "marmu",
+  "name": "Marmu",
+  "scenes": [
+    "Fungus3_40",
+    "Fungus3_40_boss"
+  ],
+  "starts": [
+    {
+      "object": "Ghost Warrior NPC",
+      "fsm": "Conversation Control",
+      "fromState": "Box Down Yes",
+      "event": "FINISHED"
+    },
+    {
+      "object": "Ghost Warrior NPC",
+      "fsm": "Conversation Control",
+      "fromState": "Box Down 3",
+      "event": "FINISHED"
+    },
+    {
+      "object": "Ghost Warrior NPC",
+      "fsm": "Conversation Control",
+      "fromState": "To Fight",
+      "event": "FINISHED"
+    }
+  ],
+  "end": {
+    "kind": "BossesDefeated"
+  },
+  "bosses": [
+    "Ghost Warrior Marmu"
+  ],
+  "targets": [
+    {
+      "object": "Ghost Warrior Marmu",
+      "fsm": "Control",
+      "variables": [
+        "Hero"
+      ],
+      "selectStates": [
+        "Antic",
+        "Set Pos",
+        "Set Pos 2"
+      ]
+    }
+  ],
+  "displacement": "None"
+}

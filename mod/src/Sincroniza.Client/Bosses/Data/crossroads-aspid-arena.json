@@ -1,0 +1,24 @@
+{
+  "id": "crossroads-aspid-arena",
+  "name": "Crossroads Aspid arena",
+  "scenes": [
+    "Crossroads_08"
+  ],
+  "starts": [
+    {
+      "object": "Battle Scene",
+      "fsm": "Battle Control",
+      "fromState": "Detect",
+      "event": "START"
+    }
+  ],
+  "end": {
+    "kind": "FsmState",
+    "object": "Battle Scene",
+    "fsm": "Battle Control",
+    "state": "End"
+  },
+  "bosses": [],
+  "targets": [],
+  "displacement": "None"
+}

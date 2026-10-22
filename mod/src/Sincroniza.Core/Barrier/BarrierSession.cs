@@ -25,6 +25,7 @@ namespace Sincroniza.Core.Barrier {
     /// </summary>
     public sealed class BarrierSession {
         private readonly HashSet<string> _left = new HashSet<string>();
+        private readonly HashSet<string> _released = new HashSet<string>();
 
         /// <summary>The fight the local knight is waiting at, or null.</summary>
         public string WaitingAt { get; private set; }
@@ -34,7 +35,8 @@ namespace Sincroniza.Core.Barrier {
         /// <summary>The game tried to start a fight and the start is now held.</summary>
         /// <param name="connected">Without a server there is nobody to wait for.</param>
         public BarrierDecision StartReached(string fightId, bool connected) {
-            if (!connected) {
+            // Several entrances or a recurring preparation state can reach the same encounter again.
+            if (!connected || _released.Contains(fightId)) {
                 return BarrierDecision.Release;
             }
 
@@ -65,6 +67,7 @@ namespace Sincroniza.Core.Barrier {
             }
 
             WaitingAt = null;
+            _released.Add(fightId);
             return BarrierDecision.Release;
         }
 
@@ -88,6 +91,7 @@ namespace Sincroniza.Core.Barrier {
         public void SceneChanged() {
             WaitingAt = null;
             _left.Clear();
+            _released.Clear();
         }
     }
 }

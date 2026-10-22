@@ -73,6 +73,7 @@
   <ItemGroup>
     <EmbeddedResource Include="Strings\*.json" LogicalName="Sincroniza.Strings.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Bosses\Data\*.json" LogicalName="Sincroniza.Bosses.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Difficulty\Data\*.json" LogicalName="Sincroniza.Difficulty.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Loading\Art\*.png" LogicalName="Sincroniza.Art.%(Filename)%(Extension)" />
   </ItemGroup>
 

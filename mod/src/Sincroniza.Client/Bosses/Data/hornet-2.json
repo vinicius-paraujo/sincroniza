@@ -1,0 +1,54 @@
+{
+  "id": "hornet-2",
+  "name": "Hornet Sentinel",
+  "scenes": [
+    "Deepnest_East_Hornet",
+    "Deepnest_East_Hornet_boss"
+  ],
+  "starts": [
+    {
+      "object": "Hornet Outskirts Battle Encounter",
+      "fsm": "Encounter",
+      "fromState": "Idle",
+      "event": "START"
+    },
+    {
+      "object": "Hornet Boss 2",
+      "fsm": "Control",
+      "fromState": "Refight Ready",
+      "event": "WAKE"
+    }
+  ],
+  "end": {
+    "kind": "BossesDefeated"
+  },
+  "bosses": [
+    "Hornet Boss 2"
+  ],
+  "targets": [
+    {
+      "object": "Hornet Boss 2",
+      "fsm": "Control",
+      "variables": [
+        "Hero",
+        "Hero Obj"
+      ],
+      "selectStates": [
+        "Idle",
+        "Can Throw?",
+        "GDash Antic",
+        "Jump Antic",
+        "ADash Antic",
+        "Sphere Antic G",
+        "Sphere Antic A",
+        "Throw Antic",
+        "Evade Antic",
+        "Run Away?",
+        "Stun Start",
+        "Counter Antic",
+        "Barb Antic"
+      ]
+    }
+  ],
+  "displacement": "None"
+}

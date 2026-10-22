@@ -1,0 +1,58 @@
+{
+  "id": "gorb",
+  "name": "Gorb",
+  "scenes": [
+    "Cliffs_02",
+    "Cliffs_02_boss"
+  ],
+  "starts": [
+    {
+      "object": "Ghost Warrior NPC",
+      "fsm": "Conversation Control",
+      "fromState": "Box Down Yes",
+      "event": "FINISHED"
+    },
+    {
+      "object": "Ghost Warrior NPC",
+      "fsm": "Conversation Control",
+      "fromState": "Box Down 3",
+      "event": "FINISHED"
+    },
+    {
+      "object": "Ghost Warrior NPC",
+      "fsm": "Conversation Control",
+      "fromState": "To Fight",
+      "event": "FINISHED"
+    }
+  ],
+  "end": {
+    "kind": "BossesDefeated"
+  },
+  "bosses": [
+    "Ghost Warrior Slug"
+  ],
+  "targets": [
+    {
+      "object": "Ghost Warrior Slug",
+      "fsm": "Distance Attack",
+      "variables": [
+        "Hero"
+      ],
+      "selectStates": [
+        "Attack"
+      ]
+    },
+    {
+      "object": "Ghost Warrior Slug",
+      "fsm": "Movement",
+      "variables": [
+        "Hero"
+      ],
+      "selectStates": [
+        "Choose Target",
+        "Set Warp"
+      ]
+    }
+  ],
+  "displacement": "None"
+}

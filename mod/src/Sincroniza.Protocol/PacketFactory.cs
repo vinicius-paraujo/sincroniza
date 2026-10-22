@@ -38,6 +38,11 @@ namespace Sincroniza.Protocol {
                     return new WalletRequestPacket();
                 case PacketId.WalletState:
                     return new WalletStatePacket();
+                case PacketId.EnemyCoinSpawn:
+                    return new EnemyCoinPacket();
+                case PacketId.EnemyCoinCollect:
+                case PacketId.EnemyCoinCollected:
+                    return new EnemyCoinIdPacket();
                 default:
                     throw new ArgumentOutOfRangeException(nameof(id), id, "Unknown packet identifier.");
             }

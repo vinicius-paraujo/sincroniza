@@ -1,0 +1,42 @@
+{
+  "id": "traitor-lord",
+  "name": "Traitor Lord",
+  "scenes": [
+    "Fungus3_23",
+    "Fungus3_23_boss"
+  ],
+  "starts": [
+    {
+      "object": "Battle Scene",
+      "fsm": "Battle Control",
+      "fromState": "Init",
+      "event": "HIT"
+    }
+  ],
+  "end": {
+    "kind": "FsmState",
+    "object": "Battle Scene",
+    "fsm": "Battle Control",
+    "state": "End"
+  },
+  "bosses": [
+    "Mantis Traitor Lord"
+  ],
+  "targets": [
+    {
+      "object": "Mantis Traitor Lord",
+      "fsm": "Mantis",
+      "variables": [
+        "Hero"
+      ],
+      "selectStates": [
+        "Idle",
+        "Attack Choice",
+        "Jump Antic",
+        "Sickle Antic",
+        "Slam Antic"
+      ]
+    }
+  ],
+  "displacement": "None"
+}

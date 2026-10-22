@@ -1,0 +1,58 @@
+{
+  "id": "galien",
+  "name": "Galien",
+  "scenes": [
+    "Deepnest_40"
+  ],
+  "starts": [
+    {
+      "object": "Ghost Warrior NPC",
+      "fsm": "Conversation Control",
+      "fromState": "Box Down Yes",
+      "event": "FINISHED"
+    },
+    {
+      "object": "Ghost Warrior NPC",
+      "fsm": "Conversation Control",
+      "fromState": "Box Down 3",
+      "event": "FINISHED"
+    },
+    {
+      "object": "Ghost Warrior NPC",
+      "fsm": "Conversation Control",
+      "fromState": "To Fight",
+      "event": "FINISHED"
+    }
+  ],
+  "end": {
+    "kind": "BossesDefeated"
+  },
+  "bosses": [
+    "Ghost Warrior Galien"
+  ],
+  "targets": [
+    {
+      "object": "Ghost Warrior Galien",
+      "fsm": "Movement",
+      "variables": [
+        "Hero"
+      ],
+      "selectStates": [
+        "Choose Target",
+        "Set Warp"
+      ]
+    },
+    {
+      "object": "Galien Hammer",
+      "fsm": "Attack",
+      "variables": [
+        "Hero"
+      ],
+      "selectStates": [
+        "Antic",
+        "Recel"
+      ]
+    }
+  ],
+  "displacement": "None"
+}

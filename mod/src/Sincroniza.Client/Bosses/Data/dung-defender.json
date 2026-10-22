@@ -1,0 +1,44 @@
+{
+  "id": "dung-defender",
+  "name": "Dung Defender",
+  "scenes": [
+    "Waterways_05",
+    "Waterways_05_boss"
+  ],
+  "starts": [
+    {
+      "object": "Battle Scene",
+      "fsm": "Battle Scene",
+      "fromState": "Idle",
+      "event": "ENTER"
+    }
+  ],
+  "end": {
+    "kind": "FsmState",
+    "object": "Battle Scene",
+    "fsm": "Battle Scene",
+    "state": "End"
+  },
+  "bosses": [
+    "Dung Defender"
+  ],
+  "targets": [
+    {
+      "object": "Dung Defender",
+      "fsm": "Dung Defender",
+      "variables": [
+        "Hero"
+      ],
+      "selectStates": [
+        "Idle",
+        "Dive In 1",
+        "Throw Antic 1",
+        "RJ Antic",
+        "Dolph Dir",
+        "Evade Check",
+        "Stun Set"
+      ]
+    }
+  ],
+  "displacement": "None"
+}

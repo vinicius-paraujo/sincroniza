@@ -19,5 +19,8 @@ namespace Sincroniza.Protocol {
         WalletHello = 12,
         WalletRequest = 13,
         WalletState = 14,
+        EnemyCoinSpawn = 15,
+        EnemyCoinCollect = 16,
+        EnemyCoinCollected = 17,
     }
 }

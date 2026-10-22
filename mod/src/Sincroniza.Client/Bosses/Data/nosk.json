@@ -1,0 +1,75 @@
+{
+  "id": "nosk",
+  "name": "Nosk",
+  "scenes": [
+    "Deepnest_32"
+  ],
+  "starts": [
+    {
+      "object": "Gate Closer (1)",
+      "fsm": "Close",
+      "fromState": "Detect",
+      "event": "HIT"
+    },
+    {
+      "object": "Gate Closer",
+      "fsm": "Close",
+      "fromState": "Detect",
+      "event": "HIT"
+    },
+    {
+      "object": "Gate Closer (2)",
+      "fsm": "Close",
+      "fromState": "Detect",
+      "event": "HIT"
+    },
+    {
+      "object": "Gate Closer (4)",
+      "fsm": "Close",
+      "fromState": "Detect",
+      "event": "HIT"
+    },
+    {
+      "object": "Gate Closer (3)",
+      "fsm": "Close",
+      "fromState": "Detect",
+      "event": "HIT"
+    },
+    {
+      "object": "Mimic Spider",
+      "fsm": "Mimic Spider",
+      "fromState": "Hollow Idle",
+      "event": "TRANSFORM"
+    },
+    {
+      "object": "Mimic Spider",
+      "fsm": "Mimic Spider",
+      "fromState": "Encountered",
+      "event": "WAKE"
+    }
+  ],
+  "end": {
+    "kind": "BossesDefeated"
+  },
+  "bosses": [
+    "Mimic Spider"
+  ],
+  "targets": [
+    {
+      "object": "Mimic Spider",
+      "fsm": "Mimic Spider",
+      "variables": [
+        "Hero"
+      ],
+      "selectStates": [
+        "Idle",
+        "Charge Init",
+        "Aim Jump",
+        "Jump Init",
+        "Spit Antic",
+        "RS Jump Antic"
+      ]
+    }
+  ],
+  "displacement": "None"
+}

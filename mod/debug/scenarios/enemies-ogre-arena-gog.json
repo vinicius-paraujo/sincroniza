@@ -1,0 +1,149 @@
+{
+  "name": "enemies-ogre-arena-gog",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "armNextLoad",
+      "args": {
+        "slot": "4",
+        "scene": "Town",
+        "gate": "left1",
+        "forget": "Fungus2_05/*",
+        "intFields": "geo=1000,nailDamage=8,nailSmithUpgrades=1",
+        "falseFields": "equippedCharm_25,equippedCharm_6"
+      }
+    },
+    {
+      "action": "hostServer",
+      "args": {
+        "slot": "4",
+        "username": "Gog"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Town",
+        "gate": "left1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "ogre-client-ready"
+      },
+      "timeoutSeconds": 180
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Fungus2_05",
+        "gate": "right1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "enterEncounter",
+      "args": {
+        "object": "Battle Scene v2",
+        "fsm": "Battle Control"
+      }
+    },
+    {
+      "action": "expectEncounter",
+      "args": {
+        "object": "Battle Scene v2",
+        "fsm": "Battle Control",
+        "state": "waiting"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "3"
+      }
+    },
+    {
+      "action": "expectBattleGates",
+      "args": {
+        "closed": "false"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "esperando"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "ogre-waiting"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "ogre-client-entered"
+      },
+      "timeoutSeconds": 180
+    },
+    {
+      "action": "expectBattleGates",
+      "args": {
+        "closed": "true"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "luta"
+      }
+    },
+    {
+      "action": "defeatEncounter",
+      "args": {
+        "object": "Battle Scene v2",
+        "fsm": "Battle Control",
+        "end": "End"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "expectBattleGates",
+      "args": {
+        "closed": "false"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "ogre-ended"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "ogre-client-checked"
+      },
+      "timeoutSeconds": 180
+    }
+  ]
+}

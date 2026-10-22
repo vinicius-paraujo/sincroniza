@@ -1,0 +1,199 @@
+{
+  "name": "enemies-combat-steam",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "armNextLoad",
+      "args": {
+        "slot": "4",
+        "scene": "Town",
+        "gate": "left1",
+        "intFields": "geo=1000,MPCharge=0,nailDamage=8,nailSmithUpgrades=1",
+        "falseFields": "equippedCharm_24,equippedCharm_26,equippedCharm_2,equippedCharm_25,equippedCharm_6"
+      }
+    },
+    {
+      "action": "loadSave",
+      "args": {
+        "slot": "4"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "username": "Steam"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "enemy-host-ready"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Crossroads_01",
+        "gate": "top1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "recordEnemy",
+      "args": {
+        "enemy": "Zombie Runner"
+      }
+    },
+    {
+      "action": "recordPlayerData",
+      "args": {
+        "fields": "MPCharge,geo"
+      }
+    },
+    {
+      "action": "nailStrike",
+      "args": {
+        "enemy": "Zombie Runner"
+      }
+    },
+    {
+      "action": "expectPlayerDataDelta",
+      "args": {
+        "field": "MPCharge",
+        "delta": "11"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "enemy-client-struck"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "enemy-host-hit"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "enemy-host-left"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      }
+    },
+    {
+      "action": "expectEnemy",
+      "args": {
+        "enemy": "Zombie Runner",
+        "kind": "damage",
+        "value": "8"
+      }
+    },
+    {
+      "action": "recordEnemy",
+      "args": {
+        "enemy": "Zombie Runner"
+      }
+    },
+    {
+      "action": "expectEnemy",
+      "args": {
+        "enemy": "Zombie Runner",
+        "kind": "moving"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "enemy-transfer-checked"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "3"
+      }
+    },
+    {
+      "action": "defeatBoss",
+      "args": {
+        "boss": "Zombie Runner"
+      }
+    },
+    {
+      "action": "expectEnemy",
+      "args": {
+        "enemy": "Zombie Runner",
+        "kind": "dead"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "enemy-dead"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      }
+    },
+    {
+      "action": "collectGeo"
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "enemy-client-collected"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "enemy-host-collected"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      }
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "1003"
+      }
+    },
+    {
+      "action": "recordPlayerData",
+      "args": {
+        "fields": "geo"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "enemy-finished"
+      },
+      "timeoutSeconds": 120
+    }
+  ]
+}
