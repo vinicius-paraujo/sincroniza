@@ -1,0 +1,74 @@
+﻿{
+    "name":  "connection-give-up-steam",
+    "steps":  [
+                  {
+                      "action":  "waitForMenu",
+                      "timeoutSeconds":  120
+                  },
+                  {
+                      "action":  "joinServer",
+                      "args":  {
+                                   "address":  "mc.markineo.com.br",
+                                   "username":  "Steam"
+                               },
+                      "timeoutSeconds":  120
+                  },
+                  {
+                      "action":  "goToScene",
+                      "args":  {
+                                   "scene":  "Fungus3_35",
+                                   "gate":  "right1"
+                               },
+                      "timeoutSeconds":  60
+                  },
+                  {
+                      "action":  "expectConnected",
+                      "args":  {
+                                   "others":  "1"
+                               },
+                      "timeoutSeconds":  30
+                  },
+                  {
+                      "action":  "signal",
+                      "args":  {
+                                   "name":  "connection-steam-ready"
+                               }
+                  },
+                  {
+                      "action":  "wait",
+                      "args":  {
+                                   "seconds":  "40"
+                               },
+                      "timeoutSeconds":  60
+                  },
+                  {
+                      "action":  "screenshot",
+                      "args":  {
+                                   "name":  "tentativas"
+                               }
+                  },
+                  {
+                      "action":  "waitForMenu",
+                      "timeoutSeconds":  150
+                  },
+                  {
+                      "action":  "wait",
+                      "args":  {
+                                   "seconds":  "2"
+                               },
+                      "timeoutSeconds":  60
+                  },
+                  {
+                      "action":  "screenshot",
+                      "args":  {
+                                   "name":  "desistiu"
+                               }
+                  },
+                  {
+                      "action":  "signal",
+                      "args":  {
+                                   "name":  "steam-at-menu"
+                               }
+                  }
+              ]
+}

@@ -1,0 +1,104 @@
+{
+  "name": "connection-three-players-steam",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "username": "Steam"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Fungus3_35",
+        "gate": "right1"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "expectSceneHost",
+      "args": {
+        "value": "true"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "steam-hosting"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "gog-in-room"
+      },
+      "timeoutSeconds": 300
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "silenceConnection",
+      "args": {
+        "seconds": "8",
+        "allowDrop": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectConnected",
+      "args": {
+        "others": "2"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "expectConnected",
+      "args": {
+        "others": "2"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "clientRoom"
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "5"
+      }
+    },
+    {
+      "action": "clientRoom"
+    },
+    {
+      "action": "expectSceneHost",
+      "args": {
+        "value": "false"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "steam-back"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "connection-gog-finished"
+      },
+      "timeoutSeconds": 150
+    }
+  ]
+}

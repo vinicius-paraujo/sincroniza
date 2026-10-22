@@ -103,7 +103,9 @@ namespace Sincroniza.Client.Connection {
                     _screen.ShowRestored();
                     if (_reloadRoom) {
                         _reloadRoom = false;
-                        if (!RoomReload.Reload()) _log.Warn("No entrance found to enter the room again after reconnecting.");
+                        var entrance = RoomReload.Reload();
+                        if (entrance == null) _log.Warn("No entrance found to enter the room again after reconnecting.");
+                        else _log.Info($"Entering {entrance} again after reconnecting.");
                     }
                 } else if (state == ReconnectionState.Failed) {
                     _log.Warn("The server did not come back; returning to the menu.");

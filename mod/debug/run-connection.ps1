@@ -4,17 +4,27 @@
 #   -OutageSeconds, which is the stall players actually hit. The service is left as it was found.
 # -Case scene-host: the second copy hosts the room when both go silent for 8 s; the room moves to the first and
 #   the second comes back as a client.
+# -Case give-up: like tunnel, but frpc stays off for 140 s; the second copy must give up after two minutes and
+#   return to the menu.
+# -Case leave: the server goes silent towards the second copy, which presses Enter on the reconnection screen
+#   and must reach the menu, leaving the session.
+# -Case manual: like give-up, but frpc stays off for 115 s and a person clicks the button on the reconnection
+#   screen before the two minutes are up; the copy must reach the menu.
+# -Case three-players: needs -ThirdGame. The second copy hosts the room and the third is in it too; both go
+#   silent, and the room must move to the first copy, the only one still answering.
 # Usage: ./run-connection.ps1 -GogGame "<GOG executable>" -SteamGame "<Steam executable>" [-Case tunnel]
 param(
     [Parameter(Mandatory = $true)] [string] $GogGame,
     [Parameter(Mandatory = $true)] [string] $SteamGame,
-    [ValidateSet('stall', 'tunnel', 'scene-host')]
+    [string] $ThirdGame,
+    [ValidateSet('stall', 'tunnel', 'scene-host', 'give-up', 'leave', 'manual', 'three-players')]
     [string] $Case = 'stall',
-    [int] $OutageSeconds = 12,
+    [int] $OutageSeconds = 0,
     [int] $TimeoutSeconds = 600
 )
 $ErrorActionPreference = 'Stop'
-$Tunnel = $Case -eq 'tunnel'
+$Tunnel = $Case -eq 'tunnel' -or $Case -eq 'give-up' -or $Case -eq 'manual'
+if ($OutageSeconds -eq 0) { $OutageSeconds = if ($Case -eq 'give-up') { 140 } elseif ($Case -eq 'manual') { 115 } else { 12 } }
 
 function Set-Frpc([string] $command) {
     wsl -u root -e systemctl $command frpc | Out-Null
@@ -22,6 +32,10 @@ function Set-Frpc([string] $command) {
 }
 
 $copies = @(@{ Name = 'gog'; Game = $GogGame }, @{ Name = 'steam'; Game = $SteamGame })
+if ($Case -eq 'three-players') {
+    if (-not $ThirdGame) { throw 'The three-players case needs -ThirdGame.' }
+    $copies += @{ Name = 'third'; Game = $ThirdGame }
+}
 $scenarios = Join-Path $PSScriptRoot 'scenarios'
 $signals = Join-Path $scenarios 'targeting.signals'
 if (Test-Path -LiteralPath $signals) {

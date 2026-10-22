@@ -20,15 +20,19 @@ namespace Sincroniza.Debug.Steps {
         private readonly float _seconds;
         private readonly bool _server;
         private readonly string _host;
+        private readonly bool _allowDrop;
         private List<Timer> _timers;
         private float _since;
         private int _players;
 
         /// <param name="host">On the server, the host's own username, whose client is left alone; null on a client.</param>
-        public ConnectionSilenceStep(float seconds, string host) {
+        /// <param name="allowDrop">Whether a disconnect during the silence is expected rather than a failure: a player
+        /// leaving, or a scene host that reconnects to come back as a client.</param>
+        public ConnectionSilenceStep(float seconds, string host, bool allowDrop) {
             _seconds = seconds;
             _server = host != null;
             _host = host;
+            _allowDrop = allowDrop;
         }
 
         public string Description => $"silence the {(_server ? "server" : "client")} for {_seconds} s";
@@ -41,8 +45,8 @@ namespace Sincroniza.Debug.Steps {
         }
 
         public StepResult Poll() {
-            if (!HkmpMenu.Find().Connected) return Resume(StepResult.Failed($"disconnected after {Elapsed:0.0} s of silence"));
-            if (_server && PlayerCount() < _players) return Resume(StepResult.Failed($"a player dropped after {Elapsed:0.0} s of silence"));
+            if (!_allowDrop && !HkmpMenu.Find().Connected) return Resume(StepResult.Failed($"disconnected after {Elapsed:0.0} s of silence"));
+            if (_server && !_allowDrop && PlayerCount() < _players) return Resume(StepResult.Failed($"a player dropped after {Elapsed:0.0} s of silence"));
             if (Elapsed < _seconds) return StepResult.Waiting($"silent for {Elapsed:0.0} s");
             return Resume(StepResult.Succeeded($"still connected after {_seconds} s of silence, {_players} players"));
         }
