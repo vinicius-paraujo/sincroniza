@@ -18,9 +18,12 @@ namespace Sincroniza.Debug.Steps {
 
         public StepResult Poll() {
             if (!Game.InGame) return StepResult.Waiting(Game.Describe());
+            // HKMP keeps an inactive copy of synchronised objects; the active one is the machine that runs.
             var fsm = Object.FindObjectsOfType<PlayMakerFSM>(true)
-                .FirstOrDefault(machine => (machine.gameObject.name == _object || machine.gameObject.name == _object + "(Clone)")
-                    && machine.FsmName == _fsm);
+                .Where(machine => (machine.gameObject.name == _object || machine.gameObject.name == _object + "(Clone)")
+                    && machine.FsmName == _fsm)
+                .OrderByDescending(machine => machine.gameObject.activeInHierarchy)
+                .FirstOrDefault();
             if (fsm == null) return StepResult.Waiting("waiting for fight FSM; available: " + string.Join(", ",
                 Object.FindObjectsOfType<PlayMakerFSM>(true).Where(machine => machine.gameObject.name.Contains(_object)
                     || machine.FsmName == _fsm).Select(machine => machine.gameObject.name + " / " + machine.FsmName)));

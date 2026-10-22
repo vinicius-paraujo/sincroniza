@@ -1,0 +1,88 @@
+{
+  "name": "world-stag-lift-steam",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "username": "Steam"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "lift-host-in-room"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Room_Town_Stag_Station",
+        "gate": "left1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "lift-client-in-room"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "moveHeroTo",
+      "args": {
+        "target": "Station Bell"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      }
+    },
+    {
+      "action": "recordObject",
+      "args": {
+        "object": "Stag Lift"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "lift-client-recorded"
+      }
+    },
+    {
+      "action": "observeFsm",
+      "args": {
+        "object": "Stag Lift",
+        "fsm": "Lift Control"
+      }
+    },
+    {
+      "action": "expectObjectAtShared",
+      "args": {
+        "object": "Stag Lift",
+        "name": "lift-host-position"
+      },
+      "timeoutSeconds": 40
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "lift-client-checked"
+      }
+    }
+  ]
+}

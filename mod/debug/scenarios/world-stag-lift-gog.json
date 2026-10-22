@@ -1,0 +1,95 @@
+{
+  "name": "world-stag-lift-gog",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "hostServer",
+      "args": {
+        "slot": "4",
+        "username": "Gog"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Room_Town_Stag_Station",
+        "gate": "left1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "moveHeroTo",
+      "args": {
+        "target": "Station Bell"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "lift-host-in-room"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "lift-client-in-room"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "recordObject",
+      "args": {
+        "object": "Stag Lift"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "lift-client-recorded"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "fightFsm",
+      "args": {
+        "object": "Stag Lift",
+        "fsm": "Lift Control",
+        "event": "TOUCHED"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "expectObjectMoved",
+      "args": {
+        "object": "Stag Lift",
+        "distance": "10"
+      },
+      "timeoutSeconds": 40
+    },
+    {
+      "action": "shareObject",
+      "args": {
+        "object": "Stag Lift",
+        "name": "lift-host-position"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "lift-client-checked"
+      },
+      "timeoutSeconds": 60
+    }
+  ]
+}
