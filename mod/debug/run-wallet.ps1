@@ -3,7 +3,7 @@ param(
     [Parameter(Mandatory = $true)] [string] $SteamGame,
     [string] $ThirdGame,
     [int] $TimeoutSeconds = 600,
-    [ValidateSet('shared', 'bank', 'join-death', 'shop')]
+    [ValidateSet('shared', 'bank', 'join-death', 'shop', 'death', 'death-spikes', 'death-delay', 'reply-disconnect')]
     [string] $Case = 'shared'
 )
 $ErrorActionPreference = 'Stop'

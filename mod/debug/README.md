@@ -59,6 +59,12 @@ Run `run-wallet.ps1 -GogGame "<GOG executable>" -SteamGame "<Steam executable>" 
 
 Use `-Case bank` for native deposits, withdrawals and insufficient-balance refusals. Use `-Case shop` for the standard shop confirmation: an approved purchase sets the stock flag and takes Geo; a refused purchase does neither. Use `-Case join-death -ThirdGame "<third executable>"` for a third player joining after a death: a 10,000 Geo wallet becomes 5,000, the shade holds 5,000, and recovering it restores 10,000 even though three players are now connected.
 
+Use `-Case death` for lethal native damage, bench respawn and shade recovery, first on the host and then on the client. Both copies check the saved Geo and the HUD counter. Use `-Case death-spikes` for lethal collision with the Queen's Station spikes (`Fungus2_01`), while the other player stays in Dirtmouth. These cases start with 10,000 Geo, expect 5,000 after each death, and recover the original balance from the shade before the next death. They do not add network delay.
+
+Use `-Case death-delay` to reproduce a delayed wallet reply followed by a death in a different room. Only wallet replies are buffered for 12 seconds; transport traffic and connection monitoring continue normally. A native dialogue purchase takes 1,000 from the initial 10,000 Geo. After replies resume, lethal Queen's Station spikes must leave both wallets at 4,500, with 4,500 in the dead player's shade. Recovering it must restore 9,000 on both copies. Before the fix, the six-second wallet timeout left the survivor at 9,000 and the dead player at zero with 9,000 in the shade.
+
+Use `-Case reply-disconnect` to check a pending purchase when the session actually disconnects. Wallet replies are held for eight seconds and then the client disconnects before their delivery. The native purchase must finish locally, while the server refunds its unconfirmed reservation to the remaining player.
+
 `nativePayment` drives the production hold in a real dialogue or bank FSM and leaves all original payment actions enabled. It initializes hidden menus and ticks them when inactive, so their native waits and subsequent balance writes still run. These fixtures check payment interoperability, not an interactively played shop conversation.
 
 | Action | Arguments | Purpose |
@@ -67,6 +73,10 @@ Use `-Case bank` for native deposits, withdrawals and insufficient-balance refus
 | `expectPlayerInt` | `field`, `value` | Requires the exact value to remain stable for one second. |
 | `nativePayment` | `kind`: `dialogue`, `deposit` or `withdraw`; `amount`; `expected`: `accepted`, `declined`, `either` or `cancelled` | Drives a real payment and observes its native Geo write. `cancelled` closes the confirmation before its response arrives. |
 | `recoverShade` | | Applies lethal native extra damage to an active shade and waits for its Geo to be released. |
+| `fatalHit` | | Applies lethal damage through the knight's native damage method. |
+| `fatalSpike` | `target` | Places the knight with one health and no blue health inside an active spike collider; native physics must deliver the lethal hit. |
+| `expectGeoDisplay` | `value` | Requires the HUD Geo counter to match for one second and reports the saved balance and shade value. |
+| `delayWalletReplies` | `seconds`, optional `disconnect` (`false`) | Temporarily buffers the client's wallet replies, then delivers them in order. With `disconnect: "true"`, disconnects at the end and discards those replies. The following scenario steps keep running while replies are held. |
 | `shopPayment` | `amount`, `stock`, `accepted` | Runs the original shop stock flag and debit actions together. Its next transition skips later window animations; the purchase actions remain enabled. |
 
 ## Boss target checks

@@ -1,0 +1,239 @@
+{
+  "name": "wallet-death-steam",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "username": "Steam"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "gate": "left1",
+        "scene": "Town"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "recordPlayerData",
+      "args": {
+        "fields": "geo,geoPool"
+      }
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "10000"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "expectGeoDisplay",
+      "args": {
+        "value": "10000"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "death-steam-ready"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "death-gog-died"
+      },
+      "timeoutSeconds": 180
+    },
+    {
+      "action": "recordPlayerData",
+      "args": {
+        "fields": "geo,geoPool"
+      }
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "5000"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "expectGeoDisplay",
+      "args": {
+        "value": "5000"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "death-steam-saw-host"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "death-gog-recovered"
+      },
+      "timeoutSeconds": 180
+    },
+    {
+      "action": "recordPlayerData",
+      "args": {
+        "fields": "geo,geoPool"
+      }
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "10000"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "expectGeoDisplay",
+      "args": {
+        "value": "10000"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "death-steam-ready-to-die"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "death-steam-may-die"
+      },
+      "timeoutSeconds": 180
+    },
+    {
+      "action": "fatalHit",
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "assertSpectator",
+      "args": {
+        "expected": "bench"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "recordPlayerData",
+      "args": {
+        "fields": "geo,geoPool"
+      }
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "5000"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "expectGeoDisplay",
+      "args": {
+        "value": "5000"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geoPool",
+        "value": "5000"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "death-steam-died"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "death-gog-saw-client"
+      },
+      "timeoutSeconds": 180
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Town",
+        "gate": "left1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "recoverShade",
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "recordPlayerData",
+      "args": {
+        "fields": "geo,geoPool"
+      }
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "10000"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "expectGeoDisplay",
+      "args": {
+        "value": "10000"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geoPool",
+        "value": "0"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "death-steam-recovered"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "death-gog-finished"
+      },
+      "timeoutSeconds": 180
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "death-steam-finished"
+      }
+    }
+  ]
+}

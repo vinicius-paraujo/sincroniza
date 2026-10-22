@@ -1,0 +1,269 @@
+{
+  "name": "wallet-death-spikes-gog",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "armNextLoad",
+      "args": {
+        "slot": "4",
+        "scene": "Fungus2_01",
+        "gate": "left1",
+        "intFields": "geo=10000,dreamOrbs=20,dreamOrbsSpent=0,bankerBalance=0,geoPool=0"
+      }
+    },
+    {
+      "action": "hostServer",
+      "args": {
+        "slot": "4",
+        "username": "Gog"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Fungus2_01",
+        "gate": "left1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "recordPlayerData",
+      "args": {
+        "fields": "geo,geoPool"
+      }
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "10000"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "expectGeoDisplay",
+      "args": {
+        "value": "10000"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geoPool",
+        "value": "0"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "death-spikes-steam-ready"
+      },
+      "timeoutSeconds": 180
+    },
+    {
+      "action": "fatalSpike",
+      "timeoutSeconds": 20,
+      "args": {
+        "target": "Thorn Collider (7)"
+      }
+    },
+    {
+      "action": "assertSpectator",
+      "args": {
+        "expected": "bench"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "recordPlayerData",
+      "args": {
+        "fields": "geo,geoPool"
+      }
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "5000"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "expectGeoDisplay",
+      "args": {
+        "value": "5000"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geoPool",
+        "value": "5000"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "death-spikes-gog-died"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "death-spikes-steam-saw-host"
+      },
+      "timeoutSeconds": 180
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Fungus2_01",
+        "gate": "left1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "recoverShade",
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "recordPlayerData",
+      "args": {
+        "fields": "geo,geoPool"
+      }
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "10000"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "expectGeoDisplay",
+      "args": {
+        "value": "10000"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geoPool",
+        "value": "0"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Town",
+        "gate": "left1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "death-spikes-gog-recovered"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "death-spikes-steam-ready-to-die"
+      },
+      "timeoutSeconds": 180
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "death-spikes-steam-may-die"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "death-spikes-steam-died"
+      },
+      "timeoutSeconds": 180
+    },
+    {
+      "action": "recordPlayerData",
+      "args": {
+        "fields": "geo,geoPool"
+      }
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "5000"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "expectGeoDisplay",
+      "args": {
+        "value": "5000"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "death-spikes-gog-saw-client"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "death-spikes-steam-recovered"
+      },
+      "timeoutSeconds": 180
+    },
+    {
+      "action": "recordPlayerData",
+      "args": {
+        "fields": "geo,geoPool"
+      }
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "10000"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "expectGeoDisplay",
+      "args": {
+        "value": "10000"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "death-spikes-gog-finished"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "death-spikes-steam-finished"
+      },
+      "timeoutSeconds": 180
+    }
+  ]
+}

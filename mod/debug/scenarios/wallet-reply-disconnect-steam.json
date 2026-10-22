@@ -1,0 +1,98 @@
+{
+  "name": "wallet-reply-disconnect-steam",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "username": "Steam"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "gate": "left1",
+        "scene": "Fungus2_01"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "recordPlayerData",
+      "args": {
+        "fields": "geo,geoPool"
+      }
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "10000"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "expectGeoDisplay",
+      "args": {
+        "value": "10000"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 20,
+      "args": {
+        "name": "reply-disconnect-ready"
+      }
+    },
+    {
+      "action": "delayWalletReplies",
+      "timeoutSeconds": 20,
+      "args": {
+        "seconds": "8",
+        "disconnect": "true"
+      }
+    },
+    {
+      "action": "nativePayment",
+      "timeoutSeconds": 30,
+      "args": {
+        "kind": "dialogue",
+        "amount": "1000",
+        "expected": "accepted"
+      }
+    },
+    {
+      "action": "expectPlayerInt",
+      "timeoutSeconds": 20,
+      "args": {
+        "field": "geo",
+        "value": "9000"
+      }
+    },
+    {
+      "action": "expectGeoDisplay",
+      "timeoutSeconds": 20,
+      "args": {
+        "value": "9000"
+      }
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 20,
+      "args": {
+        "name": "reply-disconnect-released"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 120,
+      "args": {
+        "name": "reply-disconnect-finished"
+      }
+    }
+  ]
+}

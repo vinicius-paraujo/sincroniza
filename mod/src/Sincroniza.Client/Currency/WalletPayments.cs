@@ -127,7 +127,7 @@ namespace Sincroniza.Client.Currency {
                     if (accepted && operation != WalletOperation.Death && _wallet.Connected) _wallet.Request(WalletOperation.CancelPayment, 0);
                     return;
                 }
-                // Without a server answer the game's own flow runs locally, as it does without a connection.
+                // After disconnection the original death or purchase must still finish locally.
                 if (reply == WalletReply.Unavailable || !_wallet.Connected) { hold.Release(); return; }
                 if (!accepted) {
                     _log.Info($"Payment declined: {fsm.name}/{target.Name}, {amount} Geo.");

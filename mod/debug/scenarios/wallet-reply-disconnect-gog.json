@@ -1,0 +1,114 @@
+{
+  "name": "wallet-reply-disconnect-gog",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "armNextLoad",
+      "args": {
+        "slot": "4",
+        "scene": "Town",
+        "gate": "left1",
+        "intFields": "geo=10000,dreamOrbs=20,dreamOrbsSpent=0,bankerBalance=0,geoPool=0"
+      }
+    },
+    {
+      "action": "hostServer",
+      "args": {
+        "slot": "4",
+        "username": "Gog"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Town",
+        "gate": "left1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "recordPlayerData",
+      "args": {
+        "fields": "geo,geoPool"
+      }
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "10000"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "expectGeoDisplay",
+      "args": {
+        "value": "10000"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geoPool",
+        "value": "0"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 120,
+      "args": {
+        "name": "reply-disconnect-ready"
+      }
+    },
+    {
+      "action": "expectPlayerInt",
+      "timeoutSeconds": 20,
+      "args": {
+        "field": "geo",
+        "value": "9000"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 120,
+      "args": {
+        "name": "reply-disconnect-released"
+      }
+    },
+    {
+      "action": "expectConnected",
+      "timeoutSeconds": 20,
+      "args": {
+        "others": "0"
+      }
+    },
+    {
+      "action": "expectPlayerInt",
+      "timeoutSeconds": 20,
+      "args": {
+        "field": "geo",
+        "value": "10000"
+      }
+    },
+    {
+      "action": "expectGeoDisplay",
+      "timeoutSeconds": 20,
+      "args": {
+        "value": "10000"
+      }
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 20,
+      "args": {
+        "name": "reply-disconnect-finished"
+      }
+    }
+  ]
+}

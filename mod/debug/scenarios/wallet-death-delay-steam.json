@@ -1,0 +1,188 @@
+{
+  "name": "wallet-death-delay-steam",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "username": "Steam"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "gate": "left1",
+        "scene": "Fungus2_01"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "recordPlayerData",
+      "args": {
+        "fields": "geo,geoPool"
+      }
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "10000"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "expectGeoDisplay",
+      "args": {
+        "value": "10000"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "delayWalletReplies",
+      "timeoutSeconds": 20,
+      "args": {
+        "seconds": "12"
+      }
+    },
+    {
+      "action": "nativePayment",
+      "timeoutSeconds": 30,
+      "args": {
+        "kind": "dialogue",
+        "amount": "1000",
+        "expected": "accepted"
+      }
+    },
+    {
+      "action": "wait",
+      "timeoutSeconds": 20,
+      "args": {
+        "seconds": "13"
+      }
+    },
+    {
+      "action": "expectConnected",
+      "timeoutSeconds": 20,
+      "args": {
+        "others": "1"
+      }
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 20,
+      "args": {
+        "name": "death-delay-resumed"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 120,
+      "args": {
+        "name": "death-delay-observed-purchase"
+      }
+    },
+    {
+      "action": "fatalSpike",
+      "timeoutSeconds": 20,
+      "args": {
+        "target": "Thorn Collider (7)"
+      }
+    },
+    {
+      "action": "assertSpectator",
+      "timeoutSeconds": 90,
+      "args": {
+        "expected": "bench"
+      }
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 20,
+      "args": {
+        "name": "death-delay-died"
+      }
+    },
+    {
+      "action": "recordPlayerData",
+      "timeoutSeconds": 20,
+      "args": {
+        "fields": "geo,geoPool"
+      }
+    },
+    {
+      "action": "expectPlayerInt",
+      "timeoutSeconds": 20,
+      "args": {
+        "field": "geo",
+        "value": "4500"
+      }
+    },
+    {
+      "action": "expectGeoDisplay",
+      "timeoutSeconds": 20,
+      "args": {
+        "value": "4500"
+      }
+    },
+    {
+      "action": "expectPlayerInt",
+      "timeoutSeconds": 20,
+      "args": {
+        "field": "geoPool",
+        "value": "4500"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 120,
+      "args": {
+        "name": "death-delay-observed-death"
+      }
+    },
+    {
+      "action": "goToScene",
+      "timeoutSeconds": 60,
+      "args": {
+        "scene": "Fungus2_01",
+        "gate": "left1"
+      }
+    },
+    {
+      "action": "recoverShade",
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectPlayerInt",
+      "timeoutSeconds": 20,
+      "args": {
+        "field": "geo",
+        "value": "9000"
+      }
+    },
+    {
+      "action": "expectGeoDisplay",
+      "timeoutSeconds": 20,
+      "args": {
+        "value": "9000"
+      }
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 20,
+      "args": {
+        "name": "death-delay-recovered"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 120,
+      "args": {
+        "name": "death-delay-finished"
+      }
+    }
+  ]
+}
