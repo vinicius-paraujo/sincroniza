@@ -15,6 +15,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Sincroniza.Core\Sincroniza.Core.csproj" />
+    <!-- Menu geometry has no Unity dependency, so bounds can be checked before launching the game. -->
+    <Compile Include="..\..\src\Sincroniza.Client\Visuals\VisualMenuLayout.cs" Link="Visuals\VisualMenuLayout.cs" />
   </ItemGroup>
 
   <!-- The client's text files are checked here, so a missing translation fails the build's tests. -->

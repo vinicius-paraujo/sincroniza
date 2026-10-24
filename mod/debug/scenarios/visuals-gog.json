@@ -1,0 +1,162 @@
+{
+  "name": "visuals-gog",
+  "steps": [
+    {
+      "action": "traceBenchSeats",
+      "args": {
+        "ignoreInput": "true"
+      }
+    },
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "hostServer",
+      "args": {
+        "slot": "4",
+        "username": "Gog"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "visual-client-ready"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "open",
+        "visual": "0"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "preview",
+        "visual": "1"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "bobao-preview"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "apply",
+        "visual": "1"
+      }
+    },
+    {
+      "action": "expectVisual",
+      "args": {
+        "visual": "1"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "visual-host-bobao"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "visual-client-patriot"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "expectVisual",
+      "args": {
+        "visual": "2",
+        "username": "Steam"
+      }
+    },
+    {
+      "action": "expectVisual",
+      "args": {
+        "visual": "1"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "close",
+        "visual": "0"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "both-looks"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "visual-host-world"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "visual-client-default"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "expectVisual",
+      "args": {
+        "visual": "0",
+        "username": "Steam"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "open",
+        "visual": "0"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "apply",
+        "visual": "0"
+      }
+    },
+    {
+      "action": "expectVisual",
+      "args": {
+        "visual": "0"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "close",
+        "visual": "0"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "visual-host-default"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "visual-client-done"
+      },
+      "timeoutSeconds": 120
+    }
+  ]
+}

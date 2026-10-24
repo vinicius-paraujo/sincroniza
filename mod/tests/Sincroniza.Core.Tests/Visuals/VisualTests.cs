@@ -1,0 +1,101 @@
+using System;
+using Sincroniza.Core.Visuals;
+using Xunit;
+
+namespace Sincroniza.Core.Tests.Visuals {
+    public class VisualTests {
+        [Theory]
+        [InlineData(4096, 4096)]
+        [InlineData(512, 1024)]
+        public void Native_atlas_sizes_accept_eight_bit_rgba(int width, int height) {
+            Assert.True(AtlasHeader.Matches(Header(width, height), width, height));
+        }
+
+        [Fact]
+        public void Resized_or_swapped_sheets_cannot_be_used_with_native_uvs() {
+            Assert.False(AtlasHeader.Matches(Header(2048, 2048), 4096, 4096));
+            Assert.False(AtlasHeader.Matches(Header(512, 1024), 4096, 4096));
+            Assert.False(AtlasHeader.Matches(Header(1024, 512), 512, 1024));
+        }
+
+        [Theory]
+        [InlineData(8, 2)]
+        [InlineData(8, 3)]
+        [InlineData(16, 6)]
+        public void Unsupported_pixel_formats_are_rejected(byte depth, byte color) {
+            var header = Header(4096, 4096);
+            header[24] = depth; header[25] = color;
+            Assert.False(AtlasHeader.Matches(header, 4096, 4096));
+        }
+
+        [Fact]
+        public void Missing_truncated_or_non_png_art_is_rejected_before_decoding() {
+            Assert.False(AtlasHeader.Matches(null, 4096, 4096));
+            Assert.False(AtlasHeader.Matches(new byte[32], 4096, 4096));
+            var header = Header(4096, 4096);
+            header[0] = 0;
+            Assert.False(AtlasHeader.Matches(header, 4096, 4096));
+        }
+
+        [Fact]
+        public void A_late_join_snapshot_keeps_both_players_choices_and_excludes_departed_players() {
+            var roster = new VisualRoster();
+            roster.Set(1, VisualCatalog.Bobao, 1);
+            roster.Set(2, VisualCatalog.Patriot, 2);
+            Assert.Equal(VisualCatalog.Bobao, roster.Players[1].Visual);
+            Assert.Equal(VisualCatalog.Patriot, roster.Players[2].Visual);
+            roster.Remove(1);
+            Assert.Single(roster.Players);
+            Assert.Equal(VisualCatalog.Default, roster.Get(1));
+        }
+
+        [Fact]
+        public void An_unknown_network_choice_does_not_replace_the_previous_visual() {
+            var roster = new VisualRoster();
+            roster.Set(1, VisualCatalog.Bobao, 1);
+            Assert.False(roster.Set(1, 255, 2));
+            Assert.Equal(VisualCatalog.Bobao, roster.Get(1));
+        }
+
+        [Fact]
+        public void Reconnecting_does_not_reuse_the_previous_sessions_player_ids() {
+            var roster = new VisualRoster();
+            roster.Set(1, VisualCatalog.Patriot, 1);
+            roster.Clear();
+            Assert.Empty(roster.Players);
+            Assert.Equal(VisualCatalog.Default, roster.Get(1));
+            Assert.True(roster.Set(1, VisualCatalog.Default, 0));
+            Assert.Equal(VisualCatalog.Default, roster.Get(1));
+        }
+
+        [Fact]
+        public void A_late_snapshot_cannot_undo_a_more_recent_choice() {
+            var roster = new VisualRoster();
+            roster.Set(1, VisualCatalog.Patriot, 20);
+            Assert.False(roster.Set(1, VisualCatalog.Bobao, 19));
+            Assert.False(roster.Set(1, VisualCatalog.Default, 20));
+            Assert.Equal(VisualCatalog.Patriot, roster.Get(1));
+            Assert.True(roster.Set(1, VisualCatalog.Default, 21));
+        }
+
+        [Fact]
+        public void Choice_order_survives_the_sequence_counter_wrapping() {
+            var roster = new VisualRoster();
+            roster.Set(1, VisualCatalog.Bobao, uint.MaxValue);
+            Assert.True(roster.Set(1, VisualCatalog.Patriot, 0));
+            Assert.False(roster.Set(1, VisualCatalog.Bobao, uint.MaxValue));
+            Assert.Equal(VisualCatalog.Patriot, roster.Get(1));
+        }
+
+        private static byte[] Header(int width, int height) {
+            var bytes = new byte[33];
+            Array.Copy(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82 }, bytes, 16);
+            for (var i = 0; i < 4; i++) {
+                bytes[16 + i] = (byte) (width >> ((3 - i) * 8));
+                bytes[20 + i] = (byte) (height >> ((3 - i) * 8));
+            }
+            bytes[24] = 8; bytes[25] = 6;
+            return bytes;
+        }
+    }
+}

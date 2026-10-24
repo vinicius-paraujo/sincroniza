@@ -1,0 +1,154 @@
+{
+  "name": "visuals-steam",
+  "steps": [
+    {
+      "action": "traceBenchSeats",
+      "args": {
+        "ignoreInput": "true"
+      }
+    },
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "username": "Steam"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "visual-client-ready"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "visual-host-bobao"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "expectVisual",
+      "args": {
+        "visual": "1",
+        "username": "Gog"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "open",
+        "visual": "0"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "preview",
+        "visual": "2"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "patriot-preview"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "apply",
+        "visual": "2"
+      }
+    },
+    {
+      "action": "expectVisual",
+      "args": {
+        "visual": "2"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "visual-client-patriot"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "visual-host-world"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "close",
+        "visual": "0"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "both-looks"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "open",
+        "visual": "0"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "apply",
+        "visual": "0"
+      }
+    },
+    {
+      "action": "expectVisual",
+      "args": {
+        "visual": "0"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "visual-client-default"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "visual-host-default"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "expectVisual",
+      "args": {
+        "visual": "0",
+        "username": "Gog"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "close",
+        "visual": "0"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "visual-client-done"
+      }
+    }
+  ]
+}

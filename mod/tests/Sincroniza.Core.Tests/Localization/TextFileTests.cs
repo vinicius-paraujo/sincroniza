@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using Newtonsoft.Json;
 using Sincroniza.Core.Localization;
+using Sincroniza.Core.Visuals;
 using Xunit;
 
 namespace Sincroniza.Core.Tests.Localization {
@@ -40,6 +41,16 @@ namespace Sincroniza.Core.Tests.Localization {
                 var expected = Placeholder.Matches(english[pair.Key]).Cast<Match>().Select(m => m.Value).OrderBy(v => v);
                 var actual = Placeholder.Matches(pair.Value).Cast<Match>().Select(m => m.Value).OrderBy(v => v);
                 Assert.Equal(expected, actual);
+            }
+        }
+
+        [Theory]
+        [MemberData(nameof(Languages))]
+        public void Every_visual_has_a_name_and_description(string languageCode) {
+            var texts = Load(languageCode);
+            foreach (var id in VisualCatalog.All) {
+                Assert.True(texts.ContainsKey("visuals." + VisualCatalog.Key(id) + ".name"));
+                Assert.True(texts.ContainsKey("visuals." + VisualCatalog.Key(id) + ".description"));
             }
         }
 

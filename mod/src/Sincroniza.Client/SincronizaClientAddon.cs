@@ -10,6 +10,7 @@ using Sincroniza.Client.Localization;
 using Sincroniza.Client.Saves;
 using Sincroniza.Client.Session;
 using Sincroniza.Client.Spectating;
+using Sincroniza.Client.Visuals;
 using Sincroniza.Core.Localization;
 using Sincroniza.Core.Versioning;
 using Sincroniza.Protocol;
@@ -45,6 +46,7 @@ namespace Sincroniza.Client {
             var receiver = clientApi.NetClient.GetNetworkReceiver<PacketId>(this, PacketFactory.Create);
 
             new HelloSender(sender, log).Register(clientApi.ClientManager);
+            VisualClient.Attach(clientApi, sender, receiver, SincronizaMod.Visuals, Texts, log);
 
             PlayerCount = new PlayerCountReceiver(log);
             PlayerCount.Register(receiver, clientApi.ClientManager);

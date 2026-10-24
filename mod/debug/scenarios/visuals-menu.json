@@ -1,0 +1,161 @@
+{
+  "name": "visuals-menu",
+  "steps": [
+    {
+      "action": "traceBenchSeats",
+      "args": {
+        "ignoreInput": "true"
+      }
+    },
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "loadSave",
+      "args": {
+        "slot": "4"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "4"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "inspect",
+        "visual": "0"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "open",
+        "visual": "0"
+      },
+      "timeoutSeconds": 15
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "looks-default"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "preview",
+        "visual": "1"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.5"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "bobao-preview"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "apply",
+        "visual": "1"
+      }
+    },
+    {
+      "action": "expectVisual",
+      "args": {
+        "visual": "1"
+      },
+      "timeoutSeconds": 10
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "preview",
+        "visual": "2"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.5"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "patriot-preview"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "apply",
+        "visual": "2"
+      }
+    },
+    {
+      "action": "expectVisual",
+      "args": {
+        "visual": "2"
+      },
+      "timeoutSeconds": 10
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "preview",
+        "visual": "0"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.5"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "default-preview"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "apply",
+        "visual": "0"
+      }
+    },
+    {
+      "action": "expectVisual",
+      "args": {
+        "visual": "0"
+      },
+      "timeoutSeconds": 10
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "close",
+        "visual": "0"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "resumed"
+      }
+    }
+  ]
+}

@@ -38,6 +38,8 @@ namespace Sincroniza.Server {
 
             new BenchRestService(serverApi.ServerManager, sender, log).Register(receiver);
             new SeatService(sender).Register(serverApi.ServerManager, receiver);
+            var visuals = new VisualService(sender);
+            visuals.Register(serverApi.ServerManager, receiver);
             var wallet = new WalletService(serverApi.ServerManager, sender, log);
             wallet.Register(receiver);
             new EnemyCoinService(serverApi.ServerManager, sender, wallet).Register(receiver);
@@ -46,6 +48,7 @@ namespace Sincroniza.Server {
             hello.ClientReady += playerCount.SendTo;
             hello.ClientReady += combat.SendTo;
             hello.ClientReady += fights.SendTo;
+            hello.ClientReady += visuals.SendTo;
             hello.Register(receiver);
 
             log.Info($"Server addon {ModVersion.Current} initialized.");

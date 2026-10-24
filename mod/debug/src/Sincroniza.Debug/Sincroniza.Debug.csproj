@@ -6,6 +6,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Reference Include="UnityEngine.AnimationModule">
+      <HintPath>$(HollowKnightManaged)\UnityEngine.AnimationModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
     <ProjectReference Include="..\Sincroniza.Debug.Core\Sincroniza.Debug.Core.csproj" />
     <ProjectReference Include="..\..\..\src\Sincroniza.Client\Sincroniza.Client.csproj" />
     <ProjectReference Include="..\..\..\src\Sincroniza.Core\Sincroniza.Core.csproj" />

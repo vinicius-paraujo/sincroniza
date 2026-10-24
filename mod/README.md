@@ -45,6 +45,14 @@ The `targets` entries name each boss FSM, its target variables and the states th
 
 Player positions and room presence come from HKMP. Sincroniza reports combat status only when it changes and relays it through the server, including a snapshot for a newly connected client. An unreported player is ineligible until its status arrives. Spectating is an explicit Sincroniza state, independent of visibility; it does not implement the spectator camera or respawn flow.
 
+## Knight looks
+
+The pause menu's Looks screen follows the game's menu navigation and lists the installed looks. Browsing shows a static frontal portrait; confirming applies the choice, which is kept in global settings between sessions. Keyboard and controller use the native menu actions and binding icons. The server relays each player's choice and supplies existing choices to late joiners. No images travel over the network.
+
+The default Knight uses the game assets already installed. The bundled Silly Knight and Patriot Knight replace only the Knight and Sprint textures, preserving native animation and collision geometry. Their sheets follow [the art delivery contract](src/Sincroniza.Client/Visuals/Art/README.md), are embedded in the client library and are delivered by the installer's existing mod package. Without a complete valid pair, that custom look is unavailable and remote references to it use the default Knight.
+
+Each body owns its skin materials. The tk2d material-selection hook supplies the chosen atlas before a frame's material is assigned, so native flash blocks can be replaced or cleared without removing the look. Other sprite collections retain their native materials. Remote bodies are bound on room entry and on receipt of a newer choice. Server states use HKMP collections so multiple players' choices survive the same pending network update.
+
 ## Save backups
 
 The first time a save slot is loaded in a session, before the game or the mod writes to it, the slot's files are copied to `Sincroniza Backups/slot<n>/<date and time>` in the game's save folder. The five newest backups of each slot are kept. To restore one, close the game and copy its files back to the save folder.

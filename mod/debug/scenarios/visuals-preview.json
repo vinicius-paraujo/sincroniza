@@ -1,0 +1,58 @@
+{
+  "steps": [
+    {
+      "action": "handOver"
+    },
+    {
+      "timeoutSeconds": 120,
+      "action": "waitForMenu"
+    },
+    {
+      "args": {
+        "slot": "4"
+      },
+      "timeoutSeconds": 90,
+      "action": "loadSave"
+    },
+    {
+      "args": {
+        "seconds": "3"
+      },
+      "action": "wait"
+    },
+    {
+      "args": {
+        "kind": "open",
+        "visual": "0"
+      },
+      "timeoutSeconds": 15,
+      "action": "visualMenu"
+    },
+    {
+      "args": {
+        "kind": "preview",
+        "visual": "1"
+      },
+      "action": "visualMenu"
+    },
+    {
+      "args": {
+        "seconds": "0.5"
+      },
+      "action": "wait"
+    },
+    {
+      "action": "assertVisualLayout"
+    },
+    {
+      "args": {
+        "name": "bobao-lollipop"
+      },
+      "action": "screenshot"
+    },
+    {
+      "action": "handOver"
+    }
+  ],
+  "name": "visuals-preview"
+}

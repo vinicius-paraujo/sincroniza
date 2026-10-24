@@ -1,0 +1,74 @@
+{
+  "name": "visuals-handover",
+  "steps": [
+    {
+      "action": "handOver"
+    },
+    {
+      "timeoutSeconds": 120,
+      "action": "waitForMenu"
+    },
+    {
+      "args": {
+        "slot": "4"
+      },
+      "timeoutSeconds": 90,
+      "action": "loadSave"
+    },
+    {
+      "args": {
+        "seconds": "4"
+      },
+      "action": "wait"
+    },
+    {
+      "args": {
+        "kind": "pause",
+        "visual": "0"
+      },
+      "action": "visualMenu"
+    },
+    {
+      "args": {
+        "seconds": "3"
+      },
+      "action": "wait"
+    },
+    {
+      "args": {
+        "kind": "inspect",
+        "visual": "0"
+      },
+      "action": "visualMenu"
+    },
+    {
+      "args": {
+        "name": "pause-entry"
+      },
+      "action": "screenshot"
+    },
+    {
+      "timeoutSeconds": 15,
+      "args": {
+        "kind": "open",
+        "visual": "0"
+      },
+      "action": "visualMenu"
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "looks-screen"
+      }
+    },
+    {
+      "action": "handOver"
+    }
+  ]
+}

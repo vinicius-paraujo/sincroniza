@@ -1,0 +1,137 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using System.Runtime.Remoting.Messaging;
+using System.Runtime.Remoting.Proxies;
+using Hkmp.Api.Server;
+using Hkmp.Api.Server.Networking;
+using Hkmp.Networking.Packet;
+using Hkmp.Networking.Packet.Data;
+using Sincroniza.Core.Visuals;
+using Sincroniza.Protocol;
+using Sincroniza.Server.Session;
+using Xunit;
+
+namespace Sincroniza.Visuals.Tests {
+    public sealed class VisualDeliveryTests {
+        [Fact]
+        public void A_join_snapshot_and_a_live_choice_in_one_hkmp_tick_preserve_every_player() {
+            var fixture = new Session();
+            fixture.Choose(1, 1, 1);
+            fixture.Choose(2, 2, 1);
+            fixture.Flush();
+            fixture.Service.SendTo(3);
+            fixture.Choose(2, 0, 2);
+            var received = new VisualRoster();
+            foreach (var state in fixture.Flush()) received.Set(state.Player, state.Visual, state.Sequence);
+            Assert.Equal((byte) 1, received.Get(1));
+            Assert.Equal((byte) 0, received.Get(2));
+            Assert.Equal(2, received.Players.Count);
+        }
+
+        [Fact]
+        public void Unknown_senders_invalid_choices_and_stale_requests_do_not_change_another_player() {
+            var fixture = new Session();
+            fixture.Choose(1, 1, 10);
+            fixture.Choose(2, 2, 1);
+            fixture.Flush();
+            fixture.Choose(99, 2, 1);
+            fixture.Choose(1, 255, 11);
+            fixture.Choose(1, 0, 9);
+            Assert.Empty(fixture.Flush());
+            fixture.Service.SendTo(3);
+            var states = fixture.Flush();
+            Assert.Equal((byte) 1, states.Single(p => p.Player == 1).Visual);
+            Assert.Equal((byte) 2, states.Single(p => p.Player == 2).Visual);
+        }
+
+        [Fact]
+        public void A_departed_player_is_excluded_and_a_reused_id_accepts_a_new_sequence() {
+            var fixture = new Session();
+            fixture.Choose(1, 1, 20);
+            fixture.Choose(2, 2, 1);
+            fixture.Flush();
+            fixture.Leave(1);
+            fixture.Service.SendTo(3);
+            Assert.DoesNotContain(fixture.Flush(), p => p.Player == 1);
+            fixture.Choose(1, 2, 1);
+            Assert.Equal((byte) 2, Assert.Single(fixture.Flush()).Visual);
+        }
+
+        [Fact]
+        public void Visual_state_factory_reads_a_complete_hkmp_collection_from_bytes() {
+            var outgoing = new PacketDataCollection<VisualStatePacket>();
+            outgoing.DataInstances.Add(new VisualStatePacket { Player = 1, Visual = 1, Sequence = 7 });
+            outgoing.DataInstances.Add(new VisualStatePacket { Player = 2, Visual = 2, Sequence = 8 });
+            var packetType = typeof(IPacket).Assembly.GetType("Hkmp.Networking.Packet.Packet", true);
+            var writer = (IPacket) Activator.CreateInstance(packetType, true);
+            outgoing.WriteData(writer);
+            var bytes = (byte[]) packetType.GetMethod("ToArray").Invoke(writer, null);
+            Assert.Equal(16, bytes.Length); // Count plus two (player, visual, sequence) entries; no image data.
+            var reader = (IPacket) Activator.CreateInstance(packetType, new object[] { bytes });
+            var incoming = PacketFactory.Create(PacketId.VisualState);
+            incoming.ReadData(reader);
+            var states = Assert.IsType<PacketDataCollection<VisualStatePacket>>(incoming).DataInstances.Cast<VisualStatePacket>().ToArray();
+            Assert.Equal(new ushort[] { 1, 2 }, states.Select(p => p.Player));
+            Assert.Equal(new byte[] { 1, 2 }, states.Select(p => p.Visual));
+            Assert.Equal(new uint[] { 7, 8 }, states.Select(p => p.Sequence));
+        }
+
+        private sealed class Session {
+            private readonly Type _bufferType = typeof(IPacket).Assembly.GetType("Hkmp.Networking.Server.ServerUpdateManager", true);
+            private object _buffer;
+            private Delegate _choice;
+            private Action<IServerPlayer> _leave;
+            public VisualService Service { get; }
+            public Session() {
+                _buffer = Activator.CreateInstance(_bufferType, true);
+                var manager = Proxy<IServerManager>.Create(call => {
+                    if (call.MethodName == "TryGetPlayer") return (ushort) call.Args[0] < 10;
+                    if (call.MethodName == "add_PlayerDisconnectEvent") _leave += (Action<IServerPlayer>) call.Args[0];
+                    return null;
+                });
+                var receiver = Proxy<IServerAddonNetworkReceiver<PacketId>>.Create(call => { _choice = (Delegate) call.Args[1]; return null; });
+                var sender = Proxy<IServerAddonNetworkSender<PacketId>>.Create(call => {
+                    var packet = (IPacketData) call.Args[1];
+                    // Use HKMP's real pending-update buffer, including SingleData replacement semantics.
+                    if (call.MethodName.Contains("Collection"))
+                        _bufferType.GetMethod("SetAddonDataAsCollection").MakeGenericMethod(packet.GetType())
+                            .Invoke(_buffer, new object[] { (byte) 1, (byte) PacketId.VisualState, (byte) 20, packet });
+                    else _bufferType.GetMethod("SetAddonData").Invoke(_buffer, new object[] { (byte) 1, (byte) PacketId.VisualState, (byte) 20, packet });
+                    return null;
+                });
+                Service = new VisualService(sender);
+                Service.Register(manager, receiver);
+            }
+            public void Choose(ushort player, byte visual, uint sequence) =>
+                _choice.DynamicInvoke(player, new VisualChoicePacket { Visual = visual, Sequence = sequence });
+            public void Leave(ushort player) => _leave(Proxy<IServerPlayer>.Create(call => call.MethodName == "get_Id" ? (object) player : null));
+            public VisualStatePacket[] Flush() {
+                var current = _bufferType.BaseType.GetField("CurrentUpdatePacket", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(_buffer);
+                var args = new object[] { (byte) 1, null };
+                var found = (bool) current.GetType().GetMethod("TryGetSendingAddonPacketData").Invoke(current, args);
+                if (!found) return new VisualStatePacket[0];
+                var data = (IDictionary) args[1].GetType().GetProperty("PacketData").GetValue(args[1]);
+                if (!data.Contains((byte) PacketId.VisualState)) return new VisualStatePacket[0];
+                var packet = data[(byte) PacketId.VisualState];
+                var result = packet is RawPacketDataCollection collection
+                    ? collection.DataInstances.Cast<VisualStatePacket>().ToArray() : new[] { (VisualStatePacket) packet };
+                data.Clear();
+                return result;
+            }
+        }
+
+        private sealed class Proxy<T> : RealProxy {
+            private readonly Func<IMethodCallMessage, object> _handle;
+            private Proxy(Func<IMethodCallMessage, object> handle) : base(typeof(T)) { _handle = handle; }
+            public static T Create(Func<IMethodCallMessage, object> handle) => (T) new Proxy<T>(handle).GetTransparentProxy();
+            public override IMessage Invoke(IMessage message) {
+                var call = (IMethodCallMessage) message;
+                try { return new ReturnMessage(_handle(call), call.Args, call.ArgCount, call.LogicalCallContext, call); }
+                catch (Exception error) { return new ReturnMessage(error, call); }
+            }
+        }
+    }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "visuals-continuity",
+  "steps": [
+    { "action": "waitForMenu", "timeoutSeconds": 120 },
+    { "action": "loadSave", "args": { "slot": "4" }, "timeoutSeconds": 90 },
+    { "action": "getUp" },
+    { "action": "wait", "args": { "seconds": "1" } },
+    { "action": "visualContinuity", "args": { "verify": "true" }, "timeoutSeconds": 45 }
+  ]
+}

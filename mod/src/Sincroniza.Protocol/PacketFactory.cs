@@ -1,5 +1,6 @@
 using System;
 using Hkmp.Networking.Packet;
+using Hkmp.Networking.Packet.Data;
 
 namespace Sincroniza.Protocol {
     /// <summary>
@@ -43,6 +44,10 @@ namespace Sincroniza.Protocol {
                 case PacketId.EnemyCoinCollect:
                 case PacketId.EnemyCoinCollected:
                     return new EnemyCoinIdPacket();
+                case PacketId.VisualChoice:
+                    return new VisualChoicePacket();
+                case PacketId.VisualState:
+                    return new PacketDataCollection<VisualStatePacket>();
                 default:
                     throw new ArgumentOutOfRangeException(nameof(id), id, "Unknown packet identifier.");
             }

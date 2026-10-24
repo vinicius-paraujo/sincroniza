@@ -22,5 +22,7 @@ namespace Sincroniza.Protocol {
         EnemyCoinSpawn = 15,
         EnemyCoinCollect = 16,
         EnemyCoinCollected = 17,
+        VisualChoice = 18,
+        VisualState = 19,
     }
 }

@@ -1,0 +1,244 @@
+{
+  "name": "visuals-layout",
+  "steps": [
+    {
+      "action": "handOver"
+    },
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "loadSave",
+      "timeoutSeconds": 90,
+      "args": {
+        "slot": "4"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "3"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "visual": "0",
+        "kind": "pause"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "pause-layout"
+      }
+    },
+    {
+      "action": "menuEvent",
+      "args": {
+        "expected": "SincronizaVisuals",
+        "kind": "Down"
+      }
+    },
+    {
+      "args": {
+        "seconds": "0.3"
+      },
+      "action": "wait"
+    },
+    {
+      "action": "visualMenu",
+      "timeoutSeconds": 2,
+      "args": {
+        "visual": "0",
+        "kind": "cursor"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "pause-visuals-selected"
+      }
+    },
+    {
+      "action": "menuEvent",
+      "timeoutSeconds": 15,
+      "args": {
+        "expected": "Visual0",
+        "kind": "submit"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      }
+    },
+    {
+      "action": "assertVisualLayout"
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "looks-default"
+      }
+    },
+    {
+      "action": "menuEvent",
+      "args": {
+        "expected": "Visual1",
+        "kind": "Down"
+      }
+    },
+    {
+      "action": "assertVisualLayout"
+    },
+    {
+      "action": "menuEvent",
+      "args": {
+        "expected": "Visual1",
+        "kind": "submit"
+      }
+    },
+    {
+      "action": "expectVisual",
+      "timeoutSeconds": 10,
+      "args": {
+        "visual": "1"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "looks-bobao"
+      }
+    },
+    {
+      "action": "menuEvent",
+      "args": {
+        "expected": "Visual2",
+        "kind": "Down"
+      }
+    },
+    {
+      "action": "assertVisualLayout"
+    },
+    {
+      "action": "menuEvent",
+      "args": {
+        "expected": "Confirm",
+        "kind": "Right"
+      }
+    },
+    {
+      "action": "menuEvent",
+      "args": {
+        "expected": "Confirm",
+        "kind": "submit"
+      }
+    },
+    {
+      "action": "expectVisual",
+      "timeoutSeconds": 10,
+      "args": {
+        "visual": "2"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.5"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "looks-patriot"
+      }
+    },
+    {
+      "action": "menuEvent",
+      "args": {
+        "expected": "Back",
+        "kind": "Right"
+      }
+    },
+    {
+      "action": "menuEvent",
+      "timeoutSeconds": 15,
+      "args": {
+        "expected": "ContinueButton",
+        "kind": "cancel"
+      }
+    },
+    {
+      "action": "menuEvent",
+      "args": {
+        "expected": "SincronizaVisuals",
+        "kind": "Down"
+      }
+    },
+    {
+      "args": {
+        "seconds": "0.3"
+      },
+      "action": "wait"
+    },
+    {
+      "action": "menuEvent",
+      "timeoutSeconds": 15,
+      "args": {
+        "expected": "Visual2",
+        "kind": "submit"
+      }
+    },
+    {
+      "action": "menuEvent",
+      "args": {
+        "expected": "Visual0",
+        "kind": "Down"
+      }
+    },
+    {
+      "action": "menuEvent",
+      "args": {
+        "expected": "Visual2",
+        "kind": "Up"
+      }
+    },
+    {
+      "action": "menuEvent",
+      "args": {
+        "expected": "Visual0",
+        "kind": "Down"
+      }
+    },
+    {
+      "action": "menuEvent",
+      "args": {
+        "expected": "Visual0",
+        "kind": "submit"
+      }
+    },
+    {
+      "action": "expectVisual",
+      "timeoutSeconds": 10,
+      "args": {
+        "visual": "0"
+      }
+    },
+    {
+      "action": "assertVisualLayout"
+    },
+    {
+      "action": "handOver"
+    }
+  ]
+}

@@ -98,6 +98,53 @@ Position checks compare the actual X with the bench centre plus the expected sea
 
 `silenceConnection` accepts an optional `target` username when running on the server, so a reconnection fixture can leave the other players connected.
 
+## Knight looks checks
+
+`visuals-gog.json` and `visuals-steam.json` run as a pair, with separate Unity logs. Build the client and development mod with a `SincronizaVisualArt` folder containing the two test pairs. The host checks that Looks is present in the native pause menu, opens the screen, previews and applies Silly Knight, and checks that browsing alone does not apply it. The other player previews and applies Patriot Knight. Both check each other's renderer texture and then return to the default Knight. Screenshots capture each preview and both characters in the world. The scenarios disable saving and physical input and close on completion.
+
+`visualMenu` takes `kind` (`open`, `preview`, `apply`, `close`, `pause`, `inspect` or `cursor`) and `visual` (0, 1 or 2). `cursor` checks both native cursor sprites on the current selection. `expectVisual` takes `visual` and an optional remote `username`; it requires the expected renderer texture to remain stable for one second. These checks cover menu entry, confirmation and network application; they do not approve unfinished artwork or replace visual inspection of the captures.
+
+For a visual inspection without closing the game, launch the GOG copy with
+`--sincroniza-scenario="<absolute path to scenarios/visuals-handover.json>"`.
+This scenario loads save 4 with saving disabled, captures the pause entry and the
+looks screen, and hands control over with the game still open. It checks screen
+access and the available looks; it does not verify remote rendering or layout quality.
+
+`visuals-layout.json` also checks the menu's rendered region bounds and text line
+counts, then drives native move, submit and cancel events through the EventSystem.
+It covers list wrapping, footer navigation, both custom choices, return to pause,
+reopening with the applied choice highlighted, and restoration of the default look.
+It keeps the game open for inspection. These event checks exercise the same menu
+handlers used by keyboard and controller; they do not simulate a physical controller.
+The layout geometry is checked without Unity by the Core test project's linked
+layout source before this rendering check is run.
+
+`visuals-preview.json` is a shorter hand-over scenario for the static Silly Knight
+portrait with the lollipop. It loads save 4 without saving, opens Looks, browses
+Silly Knight, checks the text and region bounds, captures the screen, and keeps
+the game open without applying the browsed choice.
+
+`visuals-pause-cursors.json` requires exactly one pause entry to have visible native cursors: the selected one. It checks initial pause, entering and leaving Looks, all four pause rows and wrapping back to Continue. The check accounts for the native empty sprite used by the hidden state, after each hide/reveal transition has settled. It captures the selected entries and closes the game when finished.
+
+`visuals-renderer.json` checks the rendered state rather than a particular player
+action. For both custom looks, `assertVisualRenderer` replaces and clears the
+property block, replaces the sprite definition's source material and rebuilds it through tk2d, runs the native `SpriteFlash` effect and
+its disable cleanup, and switches between Knight and Sprint atlases. It also
+checks returning to the default look. End-of-frame samples require the chosen
+texture and preserve the foreign flash amount and color. `renderer.csv` records
+each sample; screenshots capture both looks, the native effect and the first
+failure. Saving is disabled. A failure closes the game; success restores player
+control and keeps it open for inspection. This local check exercises the renderer
+component shared by local and remote bodies; it does not test network delivery.
+
+Run the cheaper [visual algorithm and HKMP buffer tests](../tests/Sincroniza.Visuals.Tests/README.md) before starting a game. `visuals-continuity.json` then traverses every frame of thirteen body clips for both custom choices and the default, including Focus and Double Jump. It checks the material immediately after each sprite change and block clear, then checks the effective texture after native flashes at the rendered frame. A changed frame also fails the check. `continuity.csv` keeps the two phases separate. Turn, Focus and Double Jump captures can expose unfinished pixels even when every texture assertion passes.
+
+For the final integration check, run `run-visuals.ps1 -GogGame "<GOG executable>" -SteamGame "<Steam executable>"` with both games closed and matching test builds installed. The pair includes the local continuity check, complete networked animation clips in both directions, different choices, room departure and reentry, disconnect and reconnect, a skin swap, and return to default. `network-rendering.csv` records body identity, known choice, animation and material isolation at room-entry callbacks and rendered frames. Each observer must see Dash and Sprint and at least two body entries. Captures show remote dashes and the world with both looks. Choice information not yet received is reported separately. Steam quits on completion; GOG remains open with saving disabled. A failure closes only the runner's own processes. No UI automation is used.
+
+The runner uses 640 × 360 windows; the trace limits the game to 30 FPS with vertical sync and antialiasing disabled. The explicit traversal still checks every sprite frame independently of that frame rate.
+
+These checks establish asset selection and renderer integration, not complete artwork: an atlas may contain native pixels in unfinished positions. They also do not exercise a physically played dash input; complete clips are sent through the native animation controller and native flash methods.
+
 ## Boss target checks
 
 Run `run-targeting.ps1 -GogGame "<GOG executable>" -SteamGame "<Steam executable>"` to start both scenarios with visible windows and separate Unity logs. The script clears the local coordination signals and closes both copies on completion, failure or timeout. Both scenarios disable saving. If startup pauses before the development mod loads, bring each window to the foreground until its main menu appears.

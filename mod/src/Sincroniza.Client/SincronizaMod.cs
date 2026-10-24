@@ -4,6 +4,7 @@ using System.IO;
 using Modding;
 using Sincroniza.Client.Loading;
 using Sincroniza.Client.Localization;
+using Sincroniza.Client.Visuals;
 using Sincroniza.Core.Localization;
 using Sincroniza.Core.Logging;
 using Sincroniza.Core.Versioning;
@@ -14,7 +15,14 @@ namespace Sincroniza.Client {
     /// The Modding API entry point. Sincroniza is a mod of its own that depends on HKMP and uses HKMP's addon
     /// interface only as its network channel.
     /// </summary>
-    public sealed class SincronizaMod : Mod {
+    public sealed class SincronizaMod : Mod, IGlobalSettings<VisualSettings> {
+        internal static VisualSettings Visuals { get; } = new VisualSettings();
+        public void OnLoadGlobal(VisualSettings settings) {
+            Visuals.Selected = settings?.Selected ?? 0;
+            if (!Sincroniza.Core.Visuals.VisualCatalog.Contains(Visuals.Selected)) Visuals.Selected = 0;
+        }
+        public VisualSettings OnSaveGlobal() => Visuals;
+
         public SincronizaMod() : base("Sincroniza") {
             // HKMP loads registered addons during its own initialization, so registering in the constructor
             // guarantees they are in place before any mod is initialized.

@@ -1,0 +1,159 @@
+{
+  "name": "visuals-pause-cursors",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "visualNetwork",
+      "args": {
+        "kind": "trace"
+      }
+    },
+    {
+      "action": "loadSave",
+      "args": {
+        "slot": "4"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "menuEvent",
+      "args": {
+        "kind": "isolate",
+        "expected": "ContinueButton"
+      }
+    },
+    {
+      "action": "visualNetwork",
+      "args": {
+        "kind": "choose",
+        "visual": "0"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "pause",
+        "visual": "0"
+      }
+    },
+    {
+      "action": "assertPauseCursors"
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "continue-selected"
+      }
+    },
+    {
+      "action": "menuEvent",
+      "args": {
+        "kind": "Down",
+        "expected": "SincronizaVisuals"
+      }
+    },
+    {
+      "action": "assertPauseCursors"
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "looks-selected"
+      }
+    },
+    {
+      "action": "menuEvent",
+      "args": {
+        "kind": "Up",
+        "expected": "ContinueButton"
+      }
+    },
+    {
+      "action": "assertPauseCursors"
+    },
+    {
+      "action": "menuEvent",
+      "args": {
+        "kind": "Down",
+        "expected": "SincronizaVisuals"
+      }
+    },
+    {
+      "action": "menuEvent",
+      "args": {
+        "kind": "Down",
+        "expected": "OptionsButton"
+      }
+    },
+    {
+      "action": "assertPauseCursors"
+    },
+    {
+      "action": "menuEvent",
+      "args": {
+        "kind": "Down",
+        "expected": "ExitButton"
+      }
+    },
+    {
+      "action": "assertPauseCursors"
+    },
+    {
+      "action": "menuEvent",
+      "args": {
+        "kind": "Down",
+        "expected": "ContinueButton"
+      }
+    },
+    {
+      "action": "assertPauseCursors"
+    },
+    {
+      "action": "menuEvent",
+      "args": {
+        "kind": "Down",
+        "expected": "SincronizaVisuals"
+      }
+    },
+    {
+      "action": "menuEvent",
+      "args": {
+        "kind": "submit",
+        "expected": "Visual0"
+      },
+      "timeoutSeconds": 15
+    },
+    {
+      "action": "menuEvent",
+      "args": {
+        "kind": "cancel",
+        "expected": "ContinueButton"
+      },
+      "timeoutSeconds": 15
+    },
+    {
+      "action": "assertPauseCursors"
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "returned-to-pause"
+      }
+    },
+    {
+      "action": "visualNetwork",
+      "args": {
+        "kind": "stop"
+      }
+    }
+  ]
+}
