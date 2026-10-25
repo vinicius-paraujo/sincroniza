@@ -8,7 +8,7 @@ using Sincroniza.Installer.Core.Localization;
 namespace Sincroniza.Installer.Core.Packages
 {
     /// <summary>
-    /// The HKMP build shipped next to the installer. HKMP 3.0.0 has no official release, so it cannot be downloaded.
+    /// Pins the HKMP fork prepared for Sincroniza, rather than accepting any assembly labelled 3.0.0.
     /// </summary>
     /// <remarks>
     /// The files stay loose in a folder instead of inside the executable: an exe that carries and unpacks other
@@ -21,8 +21,20 @@ namespace Sincroniza.Installer.Core.Packages
 
         private static readonly IReadOnlyDictionary<string, string> Pinned = new Dictionary<string, string>
         {
-            ["HKMP.dll"] = "954eabc7ad5fe3130e83b59111df0193c30706dc1fb692bfb127c1e5dfe45a8f",
+            ["HKMP.dll"] = "46d9cd3e763ae94f1f803480a4b65b10a5afb05af19f75072fd26436d4075d03",
             ["BouncyCastle.Cryptography.dll"] = "3d7ced058d7264036323f8cfd87d3203761b5fe45dfddf1ebce069c1e36b81b8",
+        };
+
+        private static readonly HashSet<string> PreviousBuilds = new HashSet<string>
+        {
+            "0dfe98576d6eea7f73a4ecdb284073cfb1fbc22ad8aecc408d1659d5f719c840",
+            "ad1fa7a29387835fa1e136d8228d3f85e5622e6997a36210c5735db9ffc24677",
+            "954eabc7ad5fe3130e83b59111df0193c30706dc1fb692bfb127c1e5dfe45a8f",
+            "36f0c051fb6c59f044ec00e511204639e10619773dc2678f074554027a9ba7e8",
+            "240ca376dd7a5799068ce7dac4cf2a8e898b7d2c67c810436d25eb5619ab63ea",
+            "99c764addcddfca551d0fd204907322ed9c8b3d8eba5588f4db3ec506d30ebc7",
+            "616a50595e2560eef7b627079499023a79b2cf38598e5c52290c4205947e8ea3",
+            "74461a6ed01b634de896303cc8a379836a883c4607e29481663f19a7c9f34dc3"
         };
 
         public static IReadOnlyList<string> Files { get; } = Pinned.Keys.ToArray();
@@ -47,6 +59,15 @@ namespace Sincroniza.Installer.Core.Packages
         }
 
         public string Sha256(string fileName) => Pinned[fileName];
+
+        public bool IsPreviousBuild(string folder)
+        {
+            var hkmp = Path.Combine(folder, "HKMP.dll");
+            var dependency = Path.Combine(folder, "BouncyCastle.Cryptography.dll");
+            return File.Exists(hkmp) && File.Exists(dependency) &&
+                PreviousBuilds.Contains(Hashing.Sha256(hkmp)) &&
+                Hashing.Sha256(dependency) == Sha256("BouncyCastle.Cryptography.dll");
+        }
 
         public bool IsInstalledIn(string hkmpFolder) =>
             Files.All(name =>

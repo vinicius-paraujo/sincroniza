@@ -35,7 +35,7 @@ namespace Sincroniza.Installer.Core.Inspection
             }
 
             // Any 2.x release shares the addon API with 3.0.0, so it can be upgraded without asking.
-            var isOld = version != null && version.StartsWith("2.");
+            var isOld = version != null && version.StartsWith("2.") || _package.IsPreviousBuild(game.Hkmp);
             return (isOld ? HkmpStatus.Old : HkmpStatus.Unknown, version);
         }
     }

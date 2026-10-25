@@ -1543,6 +1543,28 @@
             Disconnect the local client from the server.
             </summary>
         </member>
+        <member name="P:Hkmp.Api.Client.IClientManager.StayInGameOnTimeout">
+            <summary>
+            Whether a connection timeout keeps the player in the game instead of returning to the main menu, so the
+            caller can reconnect with <see cref="M:Hkmp.Api.Client.IClientManager.Reconnect"/>.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Api.Client.IClientManager.IsHostingServer">
+            <summary>
+            Whether the local player hosts the server it is connected to.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Api.Client.IClientManager.IsSceneHost">
+            <summary>
+            Whether the local player simulates the entities of its current scene for the other players in it.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Api.Client.IClientManager.Reconnect">
+            <summary>
+            Connect again to the last server with the same username while staying in the game. The current save is
+            replaced by the server's when the connection is accepted.
+            </summary>
+        </member>
         <member name="M:Hkmp.Api.Client.IClientManager.GetPlayer(System.UInt16)">
             <summary>
             Get a specific player by their ID.
@@ -1578,6 +1600,16 @@
         <member name="E:Hkmp.Api.Client.IClientManager.DisconnectEvent">
             <summary>
             Event that is called when the local user disconnects from the server.
+            </summary>
+        </member>
+        <member name="E:Hkmp.Api.Client.IClientManager.ConnectionStalledEvent">
+            <summary>
+            Event that is called when no update has arrived from the server for a few seconds while connected.
+            </summary>
+        </member>
+        <member name="E:Hkmp.Api.Client.IClientManager.ConnectionResumedEvent">
+            <summary>
+            Event that is called when updates arrive again after <see cref="E:Hkmp.Api.Client.IClientManager.ConnectionStalledEvent"/>.
             </summary>
         </member>
         <member name="E:Hkmp.Api.Client.IClientManager.PlayerConnectEvent">
@@ -3405,6 +3437,16 @@
             The username that was last used to connect with.
             </summary>
         </member>
+        <member name="F:Hkmp.Game.Client.ClientManager._lastAddress">
+            <summary>
+            The address and port of the last server connected to, for reconnecting.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.ClientManager._resyncOnConnect">
+            <summary>
+            Whether the next accepted connection is a reconnect that must take over the server's save.
+            </summary>
+        </member>
         <member name="F:Hkmp.Game.Client.ClientManager._lastPosition">
             <summary>
             Keeps track of the last updated location of the local player object.
@@ -3462,6 +3504,21 @@
             <inheritdoc />
         </member>
         <member name="E:Hkmp.Game.Client.ClientManager.DisconnectEvent">
+            <inheritdoc />
+        </member>
+        <member name="E:Hkmp.Game.Client.ClientManager.ConnectionStalledEvent">
+            <inheritdoc />
+        </member>
+        <member name="E:Hkmp.Game.Client.ClientManager.ConnectionResumedEvent">
+            <inheritdoc />
+        </member>
+        <member name="P:Hkmp.Game.Client.ClientManager.StayInGameOnTimeout">
+            <inheritdoc />
+        </member>
+        <member name="P:Hkmp.Game.Client.ClientManager.IsHostingServer">
+            <inheritdoc />
+        </member>
+        <member name="P:Hkmp.Game.Client.ClientManager.IsSceneHost">
             <inheritdoc />
         </member>
         <member name="E:Hkmp.Game.Client.ClientManager.PlayerConnectEvent">
@@ -3673,6 +3730,9 @@
             <summary>
             Callback method for when the net client is timed out.
             </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.ClientManager.Reconnect">
+            <inheritdoc />
         </member>
         <member name="M:Hkmp.Game.Client.ClientManager.OnApplicationQuit">
             <summary>
@@ -4960,6 +5020,21 @@
             The last position of the entity.
             </summary>
         </member>
+        <member name="F:Hkmp.Game.Client.Entity.Entity._receivedPosition">
+            <summary>
+            The last position received from the previous scene host, in the space the client object uses.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.Entity._hasReceivedPosition">
+            <summary>
+            Whether a position was received since this client last stopped being the scene host.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.Entity._initialPosition">
+            <summary>
+            Where the room placed the original object when the entity was created.
+            </summary>
+        </member>
         <member name="F:Hkmp.Game.Client.Entity.Entity._lastScale">
             <summary>
             The last scale of the entity.
@@ -5124,6 +5199,9 @@
             Get the list of client FSMs.
             </summary>
             <returns>A list containing the client FSM instances.</returns>
+        </member>
+        <member name="T:Hkmp.Game.Client.Entity.EntityChildState">
+            <summary>Preserves independently activated child objects when their owner changes scene host.</summary>
         </member>
         <member name="T:Hkmp.Game.Client.Entity.EntityInitializer">
             <summary>
@@ -5546,6 +5624,20 @@
         <member name="P:Hkmp.Game.Client.Entity.FsmSnapshot.Vector3s">
             <summary>
             Dictionary of names of vector3 variables and corresponding (current/last) value.
+            </summary>
+        </member>
+        <member name="T:Hkmp.Game.Client.Entity.HandoverPosition">
+            <summary>
+            Chooses where the original object of an entity is placed when this client becomes its scene host.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.HandoverPosition.Choose``1(System.Boolean,``0,``0)">
+            <summary>
+            The client object is a dynamic body with gravity that the previous host only corrects when its own
+            object moves. A boss that waits hidden and still, as in an introduction, sends no position at all, so
+            its client copy falls out of the room meanwhile. The last position the previous host sent is the
+            authoritative one; without any, the previous host never moved the object from where the room placed it.
+            The original object here cannot be trusted either: it may also have been simulated while inactive for AI.
             </summary>
         </member>
         <member name="T:Hkmp.Game.Client.Entity.HostClientPair`1">
@@ -7789,6 +7881,11 @@
             Dictionary mapping player IDs to their server player data instances.
             </summary>
         </member>
+        <member name="F:Hkmp.Game.Server.ServerManager._silentPlayers">
+            <summary>
+            IDs of the players that stopped sending updates and have not resumed yet.
+            </summary>
+        </member>
         <member name="F:Hkmp.Game.Server.ServerManager._whiteList">
             <summary>
             The white-list for managing player logins.
@@ -8081,6 +8178,21 @@
             <param name="clientInfo">The information from the client.</param>
             <param name="serverInfo">The server info instance to modify based on whether the client should be accepted
             or not.</param>
+        </member>
+        <member name="M:Hkmp.Game.Server.ServerManager.OnClientSilence(System.UInt16)">
+            <summary>
+            Callback method for when a client stops sending updates. A stalled scene host would freeze its room for
+            everyone else until the connection times out, so the role moves to another player in the room right away.
+            The stalled player does not get it back when it resumes.
+            </summary>
+            <param name="id">The ID of the client.</param>
+        </member>
+        <member name="M:Hkmp.Game.Server.ServerManager.TransferSceneHost(System.UInt16)">
+            <summary>
+            Move the scene host role of the given player to another player in the same scene, preferring one that is
+            still sending updates. Nothing changes when no one else is in the scene.
+            </summary>
+            <param name="id">The ID of the current scene host.</param>
         </member>
         <member name="M:Hkmp.Game.Server.ServerManager.OnClientTimeout(System.UInt16)">
             <summary>
@@ -8647,6 +8759,18 @@
             </summary>
             <param name="logger">The instance of ILogger.</param>
         </member>
+        <member name="T:Hkmp.Logging.LogSinks">
+            <summary>
+            Lets an addon receive HKMP's own messages, for example to keep them in a file per game copy;
+            the Modding API log is shared by every copy installed on the same machine.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Logging.LogSinks.Add(Hkmp.Logging.ILogger)">
+            <summary>
+            Adds a logger that receives every message HKMP writes from now on.
+            </summary>
+            <param name="logger">The logger to add.</param>
+        </member>
         <member name="T:Hkmp.Logging.ModLogger">
             <summary>
             Logger class for logging to the ModLog.txt file.
@@ -9128,6 +9252,11 @@
         <member name="F:Hkmp.Networking.Chunk.ChunkSender._sliceWaitHandle">
             <summary>
             Manual reset event that is used for its wait handle to time when to send the next slice.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Networking.Chunk.ChunkSender._sendThread">
+            <summary>
+            The thread that currently sends chunks, so a restart can wait for it.
             </summary>
         </member>
         <member name="F:Hkmp.Networking.Chunk.ChunkSender._isSending">
@@ -9712,7 +9841,8 @@
         </member>
         <member name="F:Hkmp.Networking.Client.DtlsClient.DtlsHandshakeTimeoutMillis">
             <summary>
-            The maximum time the DTLS handshake can take in milliseconds before timing out.
+            The maximum time the DTLS handshake can take in milliseconds before timing out. A tunnel adds round
+            trips and occasional stalls to every handshake flight.
             </summary>
         </member>
         <member name="F:Hkmp.Networking.Client.DtlsClient._socket">
@@ -9806,6 +9936,16 @@
         <member name="E:Hkmp.Networking.Client.NetClient.TimeoutEvent">
             <summary>
             Event that is called when the client times out from a connection.
+            </summary>
+        </member>
+        <member name="E:Hkmp.Networking.Client.NetClient.StalledEvent">
+            <summary>
+            Event that is called on the main thread when a connected client stops receiving updates for a few seconds.
+            </summary>
+        </member>
+        <member name="E:Hkmp.Networking.Client.NetClient.ResumedEvent">
+            <summary>
+            Event that is called on the main thread when updates arrive again after <see cref="E:Hkmp.Networking.Client.NetClient.StalledEvent"/>.
             </summary>
         </member>
         <member name="P:Hkmp.Networking.Client.NetClient.ConnectionStatus">
@@ -10349,6 +10489,74 @@
         <member name="M:Hkmp.Networking.Packet.Data.ReliableEmptyData.ReadData(Hkmp.Networking.Packet.IPacket)">
             <inheritdoc />
         </member>
+        <member name="T:Hkmp.Networking.Packet.Data.EntityHostFsmData">
+            <summary>
+            Class containing data for host FSMs including state and FSM variables.
+            Used to make host transfer easier since all clients receive updates on host FSM details.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Networking.Packet.Data.EntityHostFsmData.Types">
+            <summary>
+            The types of content that is in this data class.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Networking.Packet.Data.EntityHostFsmData.CurrentState">
+            <summary>
+            The index of the current (or last) state of the FSM.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Networking.Packet.Data.EntityHostFsmData.Floats">
+            <summary>
+            Dictionary containing indices of float variables to their respective values.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Networking.Packet.Data.EntityHostFsmData.Ints">
+            <summary>
+            Dictionary containing indices of int variables to their respective values.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Networking.Packet.Data.EntityHostFsmData.Bools">
+            <summary>
+            Dictionary containing indices of bool variables to their respective values.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Networking.Packet.Data.EntityHostFsmData.Strings">
+            <summary>
+            Dictionary containing indices of string variables to their respective values.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Networking.Packet.Data.EntityHostFsmData.Vec2s">
+            <summary>
+            Dictionary containing indices of vector2 variables to their respective values.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Networking.Packet.Data.EntityHostFsmData.Vec3s">
+            <summary>
+            Dictionary containing indices of vector3 variables to their respective values.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Networking.Packet.Data.EntityHostFsmData.Snapshot">
+            <summary>
+            Merges the data from the given data class into the current one.
+            </summary>
+            <param name="otherData">The other <see cref="T:Hkmp.Networking.Packet.Data.EntityHostFsmData"/> instance.</param>
+            <summary>
+            Copies this data, holding its lock so a concurrent <see cref="M:Hkmp.Networking.Packet.Data.EntityHostFsmData.MergeData(Hkmp.Networking.Packet.Data.EntityHostFsmData)"/> under the same lock cannot
+            change it halfway.
+            </summary>
+            <returns>An independent copy.</returns>
+        </member>
+        <member name="M:Hkmp.Networking.Packet.Data.EntityHostFsmData.WriteData(Hkmp.Networking.Packet.IPacket)">
+            <inheritdoc cref="M:Hkmp.Networking.Packet.IPacketData.WriteData(Hkmp.Networking.Packet.IPacket)" />
+        </member>
+        <member name="M:Hkmp.Networking.Packet.Data.EntityHostFsmData.ReadData(Hkmp.Networking.Packet.IPacket)">
+            <inheritdoc cref="M:Hkmp.Networking.Packet.IPacketData.ReadData(Hkmp.Networking.Packet.IPacket)" />
+        </member>
+        <member name="T:Hkmp.Networking.Packet.Data.EntityHostFsmData.Type">
+            <summary>
+            Enum for update types of this class.
+            </summary>
+        </member>
         <member name="T:Hkmp.Networking.Packet.Data.EntitySpawn">
             <summary>
             Packet data for an entity spawn. Either from entering a scene or from spawning while in a scene.
@@ -10602,69 +10810,6 @@
         </member>
         <member name="M:Hkmp.Networking.Packet.Data.EntityNetworkData.ReadData(Hkmp.Networking.Packet.IPacket)">
             <inheritdoc cref="M:Hkmp.Networking.Packet.IPacketData.ReadData(Hkmp.Networking.Packet.IPacket)" />
-        </member>
-        <member name="T:Hkmp.Networking.Packet.Data.EntityHostFsmData">
-            <summary>
-            Class containing data for host FSMs including state and FSM variables.
-            Used to make host transfer easier since all clients receive updates on host FSM details.
-            </summary>
-        </member>
-        <member name="P:Hkmp.Networking.Packet.Data.EntityHostFsmData.Types">
-            <summary>
-            The types of content that is in this data class.
-            </summary>
-        </member>
-        <member name="P:Hkmp.Networking.Packet.Data.EntityHostFsmData.CurrentState">
-            <summary>
-            The index of the current (or last) state of the FSM.
-            </summary>
-        </member>
-        <member name="P:Hkmp.Networking.Packet.Data.EntityHostFsmData.Floats">
-            <summary>
-            Dictionary containing indices of float variables to their respective values.
-            </summary>
-        </member>
-        <member name="P:Hkmp.Networking.Packet.Data.EntityHostFsmData.Ints">
-            <summary>
-            Dictionary containing indices of int variables to their respective values.
-            </summary>
-        </member>
-        <member name="P:Hkmp.Networking.Packet.Data.EntityHostFsmData.Bools">
-            <summary>
-            Dictionary containing indices of bool variables to their respective values.
-            </summary>
-        </member>
-        <member name="P:Hkmp.Networking.Packet.Data.EntityHostFsmData.Strings">
-            <summary>
-            Dictionary containing indices of string variables to their respective values.
-            </summary>
-        </member>
-        <member name="P:Hkmp.Networking.Packet.Data.EntityHostFsmData.Vec2s">
-            <summary>
-            Dictionary containing indices of vector2 variables to their respective values.
-            </summary>
-        </member>
-        <member name="P:Hkmp.Networking.Packet.Data.EntityHostFsmData.Vec3s">
-            <summary>
-            Dictionary containing indices of vector3 variables to their respective values.
-            </summary>
-        </member>
-        <member name="M:Hkmp.Networking.Packet.Data.EntityHostFsmData.MergeData(Hkmp.Networking.Packet.Data.EntityHostFsmData)">
-            <summary>
-            Merges the data from the given data class into the current one.
-            </summary>
-            <param name="otherData">The other <see cref="T:Hkmp.Networking.Packet.Data.EntityHostFsmData"/> instance.</param>
-        </member>
-        <member name="M:Hkmp.Networking.Packet.Data.EntityHostFsmData.WriteData(Hkmp.Networking.Packet.IPacket)">
-            <inheritdoc cref="M:Hkmp.Networking.Packet.IPacketData.WriteData(Hkmp.Networking.Packet.IPacket)" />
-        </member>
-        <member name="M:Hkmp.Networking.Packet.Data.EntityHostFsmData.ReadData(Hkmp.Networking.Packet.IPacket)">
-            <inheritdoc cref="M:Hkmp.Networking.Packet.IPacketData.ReadData(Hkmp.Networking.Packet.IPacket)" />
-        </member>
-        <member name="T:Hkmp.Networking.Packet.Data.EntityHostFsmData.Type">
-            <summary>
-            Enum for update types of this class.
-            </summary>
         </member>
         <member name="T:Hkmp.Networking.Packet.Data.EntityUpdateType">
             <summary>
@@ -12726,6 +12871,16 @@
             Event that is called when a client times out.
             </summary>
         </member>
+        <member name="E:Hkmp.Networking.Server.NetServer.ClientSilenceEvent">
+            <summary>
+            Event that is called when a registered client stops sending updates for a few seconds.
+            </summary>
+        </member>
+        <member name="E:Hkmp.Networking.Server.NetServer.ClientResumeEvent">
+            <summary>
+            Event that is called when a client that went silent sends updates again.
+            </summary>
+        </member>
         <member name="E:Hkmp.Networking.Server.NetServer.ShutdownEvent">
             <summary>
             Event that is called when the server shuts down.
@@ -13603,7 +13758,15 @@
         </member>
         <member name="F:Hkmp.Networking.UdpUpdateManager`2.ConnectionTimeout">
             <summary>
-            The time in milliseconds to disconnect after not receiving any updates.
+            The time in milliseconds to disconnect after not receiving any updates. Players often connect through
+            tunnels that stall for several seconds and then recover, so a short pause must not end the session.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Networking.UdpUpdateManager`2.SilenceTimeout">
+            <summary>
+            The time in milliseconds without updates after which the other side counts as stalled. It is the old
+            disconnect limit: long enough to ignore ordinary jitter, short enough that a stalled scene host is replaced
+            before the room visibly freezes for the other players.
             </summary>
         </member>
         <member name="F:Hkmp.Networking.UdpUpdateManager`2.PacketMtu">
@@ -13660,6 +13823,16 @@
             Timer for keeping track of the connection timing out.
             </summary>
         </member>
+        <member name="F:Hkmp.Networking.UdpUpdateManager`2._silenceTimer">
+            <summary>
+            Timer for noticing that the other side went silent, well before the connection times out.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Networking.UdpUpdateManager`2._silent">
+            <summary>
+            Whether the silence event was raised and no packet has arrived since.
+            </summary>
+        </member>
         <member name="F:Hkmp.Networking.UdpUpdateManager`2._lastSendRate">
             <summary>
             The last used send rate for the send timer. Used to check whether the interval of the timers needs to be
@@ -13689,6 +13862,16 @@
         <member name="E:Hkmp.Networking.UdpUpdateManager`2.TimeoutEvent">
             <summary>
             Event that is called when the client times out.
+            </summary>
+        </member>
+        <member name="E:Hkmp.Networking.UdpUpdateManager`2.SilenceEvent">
+            <summary>
+            Event that is called when no update has arrived for <see cref="F:Hkmp.Networking.UdpUpdateManager`2.SilenceTimeout"/> milliseconds.
+            </summary>
+        </member>
+        <member name="E:Hkmp.Networking.UdpUpdateManager`2.ResumeEvent">
+            <summary>
+            Event that is called when an update arrives after <see cref="E:Hkmp.Networking.UdpUpdateManager`2.SilenceEvent"/> was raised.
             </summary>
         </member>
         <member name="M:Hkmp.Networking.UdpUpdateManager`2.#ctor">
@@ -13729,6 +13912,11 @@
         <member name="M:Hkmp.Networking.UdpUpdateManager`2.OnHeartBeatTimerElapsed(System.Object,System.Timers.ElapsedEventArgs)">
             <summary>
             Callback method for when the heart beat timer elapses. Will invoke the timeout event.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Networking.UdpUpdateManager`2.OnSilenceTimerElapsed(System.Object,System.Timers.ElapsedEventArgs)">
+            <summary>
+            Callback method for when the silence timer elapses. Will invoke the silence event once per silence.
             </summary>
         </member>
         <member name="M:Hkmp.Networking.UdpUpdateManager`2.IsSequenceGreaterThan(System.UInt16,System.UInt16)">

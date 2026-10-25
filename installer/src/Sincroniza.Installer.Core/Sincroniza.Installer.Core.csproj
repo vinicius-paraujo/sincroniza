@@ -5,11 +5,13 @@
     <LangVersion>latest</LangVersion>
     <RootNamespace>Sincroniza.Installer.Core</RootNamespace>
     <AssemblyName>Sincroniza.Installer.Core</AssemblyName>
-    <Version>0.3.0</Version>
+    <Version>1.0.2</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Company>Sincroniza</Company>
     <Product>Sincroniza</Product>
     <Copyright>Sincroniza, projeto de fã sem relação com a Team Cherry. Hollow Knight é uma marca da Team Cherry.</Copyright>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <ShouldUnsetParentConfigurationAndPlatform>false</ShouldUnsetParentConfigurationAndPlatform>
   </PropertyGroup>
 
   <ItemGroup>
@@ -21,6 +23,31 @@
   <ItemGroup>
     <PackageReference Include="Mono.Cecil" Version="0.11.6" />
   </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\mod\src\Sincroniza.Client\Sincroniza.Client.csproj"
+                      ReferenceOutputAssembly="false" Private="false"
+                      AdditionalProperties="Configuration=$(Configuration);ShouldUnsetParentConfigurationAndPlatform=false;SincronizaGameDirs=;SincronizaServerDirs=;SincronizaDebugGameDirs=" />
+    <_ModPayloadFile Include="Sincroniza.Client.dll;Sincroniza.Core.dll;Sincroniza.Protocol.dll;Sincroniza.Server.dll" />
+    <None Include="@(_ModPayloadFile->'..\..\..\mod\src\Sincroniza.Client\bin\$(Configuration)\net472\%(Identity)')"
+          Link="payload\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Pin the mod produced by this build; a stale or replaced payload must fail verification. -->
+  <Target Name="PinSincronizaPayload" BeforeTargets="CoreCompile" DependsOnTargets="ResolveProjectReferences">
+    <ItemGroup>
+      <_ModBinary Include="@(_ModPayloadFile->'..\..\..\mod\src\Sincroniza.Client\bin\$(Configuration)\net472\%(Identity)')" />
+    </ItemGroup>
+    <GetFileHash Files="@(_ModBinary)" Algorithm="SHA256">
+      <Output TaskParameter="Items" ItemName="_HashedModBinary" />
+    </GetFileHash>
+    <WriteLinesToFile File="$(IntermediateOutputPath)ModPayloadHashes.g.cs"
+                      Lines="@(_HashedModBinary->'[assembly: System.Reflection.AssemblyMetadata(&quot;Payload.%(Filename)%(Extension)&quot;, &quot;%(FileHash)&quot;)]')"
+                      Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <Compile Include="$(IntermediateOutputPath)ModPayloadHashes.g.cs" />
+    </ItemGroup>
+  </Target>
 
   <ItemGroup>
     <None Include="Payload\HKMP.dll" Link="payload\HKMP.dll" CopyToOutputDirectory="PreserveNewest" />

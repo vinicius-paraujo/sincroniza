@@ -11,11 +11,12 @@
     <ApplicationIcon>Assets\sincroniza.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <Product>Sincroniza</Product>
-    <AssemblyTitle>Sincroniza — Instalador do HKMP 3.0.0</AssemblyTitle>
-    <Version>0.3.0</Version>
+    <AssemblyTitle>Sincroniza</AssemblyTitle>
+    <Version>1.0.2</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Company>Sincroniza</Company>
     <Authors>Sincroniza</Authors>
-    <Description>Instalador do HKMP 3.0.0 para o Sincroniza, um mod cooperativo de fã para Hollow Knight.</Description>
+    <Description>Sincroniza</Description>
     <Copyright>Sincroniza, projeto de fã sem relação com a Team Cherry. Hollow Knight é uma marca da Team Cherry.</Copyright>
     <NeutralLanguage>en</NeutralLanguage>
     <DebugType>none</DebugType>

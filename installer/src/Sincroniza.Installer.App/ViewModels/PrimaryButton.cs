@@ -74,9 +74,10 @@ namespace Sincroniza.Installer.App.ViewModels
                 return Make(PrimaryIntent.Reinstall, "ui.button.reinstall", ButtonLook.Neutral);
             }
 
+            var label = diagnosis.Facts.Mod == ModStatus.Missing ? "ui.button.install" : "ui.button.update";
             return diagnosis.RequiresConfirmation && !confirmed
-                ? Make(PrimaryIntent.None, "ui.button.install", ButtonLook.Disabled)
-                : Make(PrimaryIntent.Install, "ui.button.install", ButtonLook.Accent);
+                ? Make(PrimaryIntent.None, label, ButtonLook.Disabled)
+                : Make(PrimaryIntent.Install, label, ButtonLook.Accent);
         }
 
         private static PrimaryButton Make(PrimaryIntent intent, string key, ButtonLook look) =>

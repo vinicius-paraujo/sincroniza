@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Sincroniza.Installer.Core.Domain;
 using Sincroniza.Installer.Core.Localization;
 using Sincroniza.Installer.Core.Reading;
+using Sincroniza.Installer.Core.Settings;
 using Sincroniza.Installer.Core.Tests.Support;
 using Xunit;
 
@@ -31,6 +32,9 @@ namespace Sincroniza.Installer.Core.Tests.Installation
                 var after = services.Diagnostician.Diagnose(game.Paths.Root);
                 Assert.Equal(InstallState.E8UpToDate, after.State);
                 Assert.True(after.Facts.FullSyncEnabled);
+                Assert.True(after.IsInstalled);
+                Assert.Equal(ModStatus.UpToDate, after.Facts.Mod);
+                Assert.False(services.Settings.Read().IsPvpEnabled);
                 Assert.Empty(after.Actions);
             }
         }
@@ -46,6 +50,26 @@ namespace Sincroniza.Installer.Core.Tests.Installation
 
                 Assert.Equal(originalAssembly, Hashing.Sha256(game.Paths.GameAssembly + ".v"));
                 Assert.Equal("original mscorlib", File.ReadAllText(Path.Combine(game.Paths.Managed, "mscorlib.dll.v")));
+            }
+        }
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public async Task Reinstall_preserves_the_existing_pvp_choice(bool enabled)
+        {
+            var settings = "{\"FullSynchronisation\":true,\"ServerSettings\":{\"IsPvpEnabled\":" +
+                enabled.ToString().ToLowerInvariant() + ",\"IsBodyDamageEnabled\":true}}";
+            using (var game = new FakeGame().WithApiInstalled().WithEmbeddedHkmp().WithSettings(settings))
+            {
+                var services = TestServices.For(game);
+                var diagnosis = services.Diagnostician.Diagnose(game.Paths.Root, reinstall: true);
+
+                await services.Installer.RunAsync(diagnosis, true, _ => { });
+
+                Assert.Equal(enabled, services.Settings.Read().IsPvpEnabled);
+                Assert.Contains("\"IsBodyDamageEnabled\":true", File.ReadAllText(game.SettingsPath));
+                Assert.Equal(settings, File.ReadAllText(game.SettingsPath + HkmpSettingsFile.BackupSuffix));
             }
         }
 
@@ -132,6 +156,7 @@ namespace Sincroniza.Installer.Core.Tests.Installation
 
                 Assert.Equal(hkmpBefore, Hashing.Sha256(game.Paths.HkmpAssembly));
                 Assert.False(File.Exists(Path.Combine(game.Paths.Hkmp, "BouncyCastle.Cryptography.dll")));
+                Assert.False(File.Exists(Path.Combine(game.Paths.Sincroniza, "Sincroniza.Client.dll")));
             }
         }
 

@@ -1,29 +1,62 @@
-# Builds the installer and assembles the local distribution package in dist/.
-# The package is for local testing; it is never committed.
+# Builds the installer and assembles the distribution package in dist/.
+# -Stage Assemble builds and writes dist/Sincroniza/. -Stage Archive zips that folder and writes SHA256SUMS.txt.
+# The default runs both. The release workflow signs the assembled files between the two stages.
+# Local packages are for testing only and are never committed or distributed.
+param(
+    [ValidateSet('All', 'Assemble', 'Archive')]
+    [string] $Stage = 'All'
+)
 $ErrorActionPreference = 'Stop'
 
-$root = $PSScriptRoot
+$root = [IO.Path]::GetFullPath($PSScriptRoot)
 $output = Join-Path $root 'src\Sincroniza.Installer.App\bin\Release\net472'
 $dist = Join-Path $root 'dist'
 $package = Join-Path $dist 'Sincroniza'
-$zip = Join-Path $dist 'Sincroniza-HKMP-3.0.0.zip'
+$zip = Join-Path $dist 'Sincroniza.zip'
+$sums = Join-Path $dist 'SHA256SUMS.txt'
 
-dotnet build (Join-Path $root 'src\Sincroniza.Installer.App') -c Release
-if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
+function Assemble {
+    dotnet build (Join-Path $root 'src\Sincroniza.Installer.App') -c Release
+    if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
 
-if (Test-Path $dist) { Remove-Item $dist -Recurse -Force }
-New-Item -ItemType Directory -Force (Join-Path $package 'payload') | Out-Null
+    $payload = Join-Path $output 'payload'
+    [void][Reflection.Assembly]::LoadFrom((Join-Path $output 'Sincroniza.Installer.Core.dll'))
+    $hkmp = [Sincroniza.Installer.Core.Packages.HkmpPackage]::new($payload)
+    $mod = [Sincroniza.Installer.Core.Packages.ModPackage]::new($payload)
+    foreach ($file in [Sincroniza.Installer.Core.Packages.HkmpPackage]::Files) { $hkmp.Open($file).Dispose() }
+    foreach ($file in [Sincroniza.Installer.Core.Packages.ModPackage]::Files) { $mod.Open($file).Dispose() }
 
-# Only the files the executable needs; the extra Mono.Cecil assemblies and debug symbols are left out.
-foreach ($file in 'Sincroniza.exe', 'Sincroniza.exe.config', 'Sincroniza.Installer.Core.dll', 'Mono.Cecil.dll') {
-    Copy-Item (Join-Path $output $file) $package
+    $resolvedDist = [IO.Path]::GetFullPath($dist)
+    if ($resolvedDist -ne [IO.Path]::Combine($root, 'dist')) { throw 'Unexpected distribution folder.' }
+    if ((Test-Path -LiteralPath $resolvedDist) -and ((Get-Item -LiteralPath $resolvedDist).Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+        throw 'The distribution folder must not be a link.'
+    }
+    if (Test-Path -LiteralPath $resolvedDist) { Remove-Item -LiteralPath $resolvedDist -Recurse -Force }
+    New-Item -ItemType Directory -Force (Join-Path $package 'payload') | Out-Null
+
+    # Only the files the executable needs; the extra Mono.Cecil assemblies and debug symbols are left out.
+    foreach ($file in 'Sincroniza.exe', 'Sincroniza.exe.config', 'Sincroniza.Installer.Core.dll', 'Mono.Cecil.dll') {
+        Copy-Item (Join-Path $output $file) $package
+    }
+    # Keep the package restricted to the declared binaries; game assemblies and development mods never belong here.
+    foreach ($file in @([Sincroniza.Installer.Core.Packages.HkmpPackage]::Files) + @([Sincroniza.Installer.Core.Packages.ModPackage]::Files)) {
+        Copy-Item (Join-Path $payload $file) (Join-Path $package 'payload')
+    }
+    Copy-Item (Join-Path $root 'packaging\*') $package -Recurse
 }
-Copy-Item (Join-Path $output 'payload\*') (Join-Path $package 'payload')
-Copy-Item (Join-Path $root 'packaging\*') $package -Recurse
 
-Compress-Archive -Path $package -DestinationPath $zip
+function Archive {
+    if (-not (Test-Path -LiteralPath $package)) { throw 'Run the Assemble stage first.' }
+    if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip }
+    Compress-Archive -Path $package -DestinationPath $zip
 
-Get-ChildItem $package -Recurse -File | ForEach-Object {
-    '{0}  {1}' -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.FullName.Substring($package.Length + 1)
+    $lines = @(Get-ChildItem $package -Recurse -File | Sort-Object FullName | ForEach-Object {
+        '{0}  Sincroniza/{1}' -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.FullName.Substring($package.Length + 1).Replace('\', '/')
+    })
+    $lines += '{0}  {1}' -f (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower(), (Split-Path $zip -Leaf)
+    [IO.File]::WriteAllLines($sums, $lines)
+    $lines
 }
-'{0}  {1}' -f (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower(), (Split-Path $zip -Leaf)
+
+if ($Stage -ne 'Archive') { Assemble }
+if ($Stage -ne 'Assemble') { Archive }

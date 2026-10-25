@@ -18,7 +18,7 @@ namespace Sincroniza.Installer.Core.Tests.Inspection
                 Assert.Equal(new[]
                 {
                     ActionKind.DownloadApi, ActionKind.SaveOriginals, ActionKind.InstallApi,
-                    ActionKind.InstallHkmp, ActionKind.EnableFullSync
+                    ActionKind.InstallHkmp, ActionKind.InstallMod, ActionKind.EnableFullSync
                 }, KindsFor(game));
             }
         }
@@ -41,14 +41,14 @@ namespace Sincroniza.Installer.Core.Tests.Inspection
         {
             using (var game = new FakeGame().WithApiInstalled().WithHkmp("2.4.3"))
             {
-                Assert.Equal(new[] { ActionKind.BackupHkmp, ActionKind.InstallHkmp, ActionKind.EnableFullSync }, KindsFor(game));
+                Assert.Equal(new[] { ActionKind.BackupHkmp, ActionKind.InstallHkmp, ActionKind.InstallMod, ActionKind.EnableFullSync }, KindsFor(game));
             }
         }
 
         [Fact]
         public void Up_to_date_with_full_sync_plans_nothing()
         {
-            using (var game = new FakeGame().WithApiInstalled().WithEmbeddedHkmp().WithSettings("{\"FullSynchronisation\": true}"))
+            using (var game = new FakeGame().WithApiInstalled().WithEmbeddedHkmp().WithEmbeddedMod().WithSettings("{\"FullSynchronisation\": true}"))
             {
                 Assert.Empty(KindsFor(game));
             }
@@ -57,7 +57,7 @@ namespace Sincroniza.Installer.Core.Tests.Inspection
         [Fact]
         public void Up_to_date_without_full_sync_only_enables_it()
         {
-            using (var game = new FakeGame().WithApiInstalled().WithEmbeddedHkmp())
+            using (var game = new FakeGame().WithApiInstalled().WithEmbeddedHkmp().WithEmbeddedMod())
             {
                 Assert.Equal(new[] { ActionKind.EnableFullSync }, KindsFor(game));
             }

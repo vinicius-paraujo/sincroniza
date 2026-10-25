@@ -105,6 +105,20 @@ namespace Sincroniza.Installer.Core.Tests.Support
             return this;
         }
 
+        public FakeGame WithEmbeddedMod()
+        {
+            Directory.CreateDirectory(Paths.Sincroniza);
+            var package = new ModPackage();
+            foreach (var name in ModPackage.Files)
+            {
+                using (var source = package.Open(name))
+                using (var target = File.Create(Path.Combine(Paths.Sincroniza, name)))
+                    source.CopyTo(target);
+            }
+
+            return this;
+        }
+
         public void Dispose()
         {
             foreach (var file in Directory.GetFiles(_sandbox, "*", SearchOption.AllDirectories))

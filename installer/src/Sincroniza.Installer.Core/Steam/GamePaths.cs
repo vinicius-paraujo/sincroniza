@@ -27,6 +27,7 @@ namespace Sincroniza.Installer.Core.Steam
         public string Mods => Path.Combine(Managed, "Mods");
         public string Hkmp => Path.Combine(Mods, "HKMP");
         public string HkmpAssembly => Path.Combine(Hkmp, "HKMP.dll");
+        public string Sincroniza => Path.Combine(Mods, "Sincroniza");
 
         public bool HasExecutable => Root.Length > 0 && File.Exists(Executable);
 

@@ -8,6 +8,7 @@ namespace Sincroniza.Installer.Core.Domain
         InstallApi,
         BackupHkmp,
         InstallHkmp,
-        EnableFullSync
+        EnableFullSync,
+        InstallMod
     }
 }

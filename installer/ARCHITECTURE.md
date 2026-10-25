@@ -4,7 +4,7 @@ This document describes how the installer code is organized, what each part is r
 
 ## Overview
 
-The installer prepares a Hollow Knight installation for Sincroniza. It accepts any copy whose files can be changed, such as the Steam and GOG versions, and only refuses folders protected by Windows (Microsoft Store and Xbox). It installs the Modding API, installs or updates HKMP 3.0.0 and enables HKMP's Full Synchronisation option. When Sincroniza is already installed, it opens a management screen for the options.
+The installer prepares a Hollow Knight installation for Sincroniza. It accepts any copy whose files can be changed, such as the Steam and GOG versions, and only refuses folders protected by Windows (Microsoft Store and Xbox). It installs the Modding API, the HKMP 3.0.0 fork prepared for Sincroniza, and the four Sincroniza mod libraries, then enables HKMP's Full Synchronisation option. Management is available only when the expected HKMP and mod files are installed.
 
 The code is split into three projects:
 
@@ -34,7 +34,7 @@ Data types without input or output behavior.
 | File | Contents |
 |---|---|
 | `InstallState.cs` | States E0 to E11. The number defines the order in which they are checked. |
-| `ComponentStatus.cs` | The state of the Modding API (`ApiStatus`) and of HKMP (`HkmpStatus`). |
+| `ComponentStatus.cs` | The state of the Modding API (`ApiStatus`), HKMP (`HkmpStatus`) and Sincroniza (`ModStatus`). |
 | `InstallationFacts.cs` | The facts read from disk. |
 | `PlannedAction.cs`, `ActionKind.cs` | An action declared to the user and its kind. |
 | `Diagnosis.cs` | The diagnosis result: facts, state, text, blocking steps and actions. |
@@ -83,6 +83,7 @@ To add a language, add a file to `Strings/`, register it as an embedded resource
 | File | Responsibility |
 |---|---|
 | `HkmpPackage.cs` | Gives access to the HKMP 3.0.0 files in the `payload/` folder next to the executable. Rejects files whose SHA-256 does not match the one pinned in code and checks whether HKMP is installed. |
+| `ModPackage.cs` | Verifies the four mod libraries against hashes embedded during the installer build, reads the version from metadata and checks whether the complete mod is installed. |
 | `ApiDownload.cs` | Downloads the Modding API and checks the archive hash. |
 | `ApiArchive.cs` | Extracts only the files declared in the release, checking the hash of each one. Rejects unexpected entries, including paths that try to escape the destination folder. |
 
@@ -90,7 +91,7 @@ To add a language, add a file to `Strings/`, register it as an embedded resource
 
 | File | Responsibility |
 |---|---|
-| `HkmpOptions.cs` | The two HKMP options the installer manages: `FullSynchronisation` and `DisplayPing`. |
+| `HkmpOptions.cs` | The three HKMP options the installer manages: `FullSynchronisation`, `DisplayPing` and `ServerSettings.IsPvpEnabled`. |
 | `JsonBooleanEditor.cs` | Changes boolean keys in the JSON text without rewriting the rest, and checks that no other key changed. |
 | `HkmpSettingsFile.cs` | Reads and writes `HkmpMod.GlobalSettings.json`, keeping a copy before writing. It never logs the value of `AuthKey`. |
 
@@ -100,6 +101,7 @@ To add a language, add a file to `Strings/`, register it as an embedded resource
 |---|---|
 | `ApiInspector.cs` | Determines the state of the installed Modding API. |
 | `HkmpInspector.cs` | Determines the state of the installed HKMP. |
+| `ModInspector.cs` | Requires all four expected mod libraries before management is available, and offers repair for missing or different files. |
 | `FactsCollector.cs` | Gathers all facts. Stops reading at the first fact that blocks the installation. |
 | `StateResolver.cs` | Turns the facts into a state, user-facing text and blocking steps. It is a pure function. |
 | `ActionPlanner.cs` | Turns the facts into the list of actions. It only plans what is outdated, unless the user asks for a reinstall. It is a pure function. |
@@ -140,7 +142,7 @@ The application follows the MVVM pattern: ViewModels hold screen state and Views
 
 1. The application looks for the game in Steam (other installations are chosen by the user), or uses the folder passed through the `--pasta` argument after a restart as administrator, and starts the diagnosis in the background.
 2. Without a saved language preference, the application opens the welcome screen, which shows only the project name and the language selector. Choosing a language saves the preference and shows the next button in that language. With a saved preference, this screen is skipped.
-3. The diagnosis defines the next screen. In state E8 the application opens the management screen; otherwise it opens the installation screen.
+3. The diagnosis defines the next screen. State E8 means the dependencies are up to date; the management screen additionally requires the expected Sincroniza libraries. Otherwise the application opens the installation screen with an installation or repair plan.
 4. On the installation screen, the user sees the status and the list of what will be done. Changing the folder runs the diagnosis again.
 5. The main button carries out the intent defined by `PrimaryButton`: install, check again, restart as administrator, reinstall or move on.
 6. During the installation, `Installer` writes the log to `Sincroniza.log`, runs each step and marks the matching row as done. A failure restores every changed file.
@@ -166,7 +168,7 @@ Tests create fake installations in temporary folders. The fake assemblies are ge
 | `Inspection/ActionPlanTests.cs` | The actions planned for each situation, reinstallation and that only the HKMP backup is optional. |
 | `Installation/InstallerTests.cs` | A full installation from the base game, preservation of the original and user files, the log, rejection of a tampered download and restoration after a failure. |
 | `Packages/ApiArchiveTests.cs` | Extraction limited to the declared files and rejection of different hashes, unexpected entries and incomplete files. |
-| `Settings/HkmpSettingsTests.cs` | That only managed keys change, the copy of the original, file creation, default values and the absence of `AuthKey` from the log. |
+| `Settings/HkmpSettingsTests.cs` | That only managed keys change, including nested PvP settings; preservation of formatting and unknown settings; backup, rollback, file creation, default values and the absence of `AuthKey` from the log. |
 | `Steam/VdfReaderTests.cs` | Reading the libraries and the beta branch. |
 | `Localization/LocalizationTests.cs` | The same keys and placeholders in every language, translation into the active language, the English fallback and mapping of the Windows language. |
 | `Localization/LanguagePreferenceTests.cs` | No writes before a choice, reading a saved choice, the `%APPDATA%` fallback and rejection of invalid content. |

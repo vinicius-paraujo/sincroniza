@@ -26,16 +26,18 @@ namespace Sincroniza.Installer.Core.Inspection
         private readonly IProcessProbe _processes;
         private readonly ApiInspector _api;
         private readonly HkmpInspector _hkmp;
+        private readonly ModInspector _mod;
         private readonly HkmpSettingsFile _settings;
         private readonly SteamLocator _steam;
         private readonly InstallLog _log;
 
-        public FactsCollector(IProcessProbe processes, ApiInspector api, HkmpInspector hkmp,
+        public FactsCollector(IProcessProbe processes, ApiInspector api, HkmpInspector hkmp, ModInspector mod,
             HkmpSettingsFile settings, SteamLocator steam, InstallLog log)
         {
             _processes = processes;
             _api = api;
             _hkmp = hkmp;
+            _mod = mod;
             _settings = settings;
             _steam = steam;
             _log = log;
@@ -64,6 +66,7 @@ namespace Sincroniza.Installer.Core.Inspection
 
             (facts.Api, facts.ApiVersion) = _api.Inspect(game);
             (facts.Hkmp, facts.HkmpVersion) = _hkmp.Inspect(game);
+            (facts.Mod, facts.ModVersion) = _mod.Inspect(game);
             facts.FullSyncEnabled = _settings.Read().FullSynchronisation;
             return facts;
         }

@@ -21,6 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="..\..\src\Sincroniza.Installer.App\ViewModels\PrimaryButton.cs" Link="App\PrimaryButton.cs" />
     <ProjectReference Include="..\..\src\Sincroniza.Installer.Core\Sincroniza.Installer.Core.csproj" />
   </ItemGroup>
 

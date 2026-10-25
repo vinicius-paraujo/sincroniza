@@ -41,12 +41,13 @@ namespace Sincroniza.Installer.Core
         {
             var log = new InstallLog();
             var package = new HkmpPackage();
+            var mod = new ModPackage();
             var steam = new SteamLocator(log);
             var settings = new HkmpSettingsFile(settingsPath, log);
 
-            var collector = new FactsCollector(processes, new ApiInspector(release, log), new HkmpInspector(package, log),
+            var collector = new FactsCollector(processes, new ApiInspector(release, log), new HkmpInspector(package, log), new ModInspector(mod),
                 settings, steam, log);
-            var diagnostician = new Diagnostician(collector, new StateResolver(release), new ActionPlanner(release));
+            var diagnostician = new Diagnostician(collector, new StateResolver(release), new ActionPlanner(release, mod.Version));
 
             var installer = new Installation.Installer(new IInstallStep[]
             {
@@ -56,6 +57,7 @@ namespace Sincroniza.Installer.Core
                 new InstallApiStep(),
                 new BackupHkmpStep(),
                 new InstallHkmpStep(package),
+                new InstallModStep(mod),
                 new EnableFullSyncStep(settings)
             }, log);
 

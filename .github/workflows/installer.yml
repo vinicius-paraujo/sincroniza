@@ -1,0 +1,112 @@
+name: Installer
+
+# Builds the installer from this public repository, tests it, signs it when signing is configured, attests its
+# origin and, for a version tag, publishes it as a release with the SHA-256 of every file.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  GAME_VERSION: 1.5.78.11833
+  DOTNET_NOLOGO: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # The game's own assemblies cannot be public; a private repository holds them for the build only.
+      - name: Check out game references
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.GAME_REFERENCES_REPOSITORY }}
+          ssh-key: ${{ secrets.GAME_REFERENCES_DEPLOY_KEY }}
+          sparse-checkout: ${{ env.GAME_VERSION }}/managed.tar.gz
+          sparse-checkout-cone-mode: false
+          path: game-references
+          persist-credentials: false
+
+      - name: Unpack game references
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\Managed" | Out-Null
+          tar -xzf "game-references\$env:GAME_VERSION\managed.tar.gz" -C "$env:RUNNER_TEMP\Managed"
+          ./installer/ci/configure-references.ps1 -Managed "$env:RUNNER_TEMP\Managed"
+          Remove-Item -Recurse -Force game-references
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Test the mod
+        run: dotnet test mod/tests/Sincroniza.Core.Tests -c Release
+
+      - name: Test the installer
+        run: dotnet test installer/tests/Sincroniza.Installer.Core.Tests -c Release
+
+      - name: Assemble the package
+        shell: pwsh
+        run: ./installer/pack.ps1 -Stage Assemble
+
+      # Signing runs only once the SignPath project is configured; until then the package ships unsigned.
+      - name: Upload files to sign
+        id: unsigned
+        if: vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned
+          path: installer/dist/Sincroniza
+          if-no-files-found: error
+
+      - name: Sign with SignPath
+        if: vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ startsWith(github.ref, 'refs/tags/v') && 'release-signing' || 'test-signing' }}
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: installer/dist/Sincroniza
+
+      - name: Archive the package
+        shell: pwsh
+        run: ./installer/pack.ps1 -Stage Archive
+
+      - name: Attest the origin
+        if: github.event_name != 'pull_request'
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            installer/dist/Sincroniza.zip
+            installer/dist/Sincroniza/Sincroniza.exe
+            installer/dist/Sincroniza/Sincroniza.Installer.Core.dll
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Sincroniza
+          path: |
+            installer/dist/Sincroniza.zip
+            installer/dist/SHA256SUMS.txt
+          if-no-files-found: error
+
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: gh release create $env:GITHUB_REF_NAME installer/dist/Sincroniza.zip installer/dist/SHA256SUMS.txt --title $env:GITHUB_REF_NAME --generate-notes --verify-tag

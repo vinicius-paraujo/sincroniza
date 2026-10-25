@@ -81,7 +81,10 @@ namespace Sincroniza.Installer.Core.Inspection
                         : M("state.e4.situation", Unknown(f.ApiVersion?.ToString()), _release.Version);
                 case InstallState.E5ApiRestoredBySteam: return M("state.e5.situation");
                 case InstallState.E6NoHkmp: return M("state.e6.situation", f.ApiVersion);
-                case InstallState.E8UpToDate: return M("state.e8.situation", f.ApiVersion, f.HkmpVersion);
+                case InstallState.E8UpToDate:
+                    if (f.Mod == ModStatus.Missing) return M("state.mod.missing", f.ApiVersion, f.HkmpVersion);
+                    if (f.Mod == ModStatus.OtherBuild) return M("state.mod.other");
+                    return M("state.e8.situation", f.ApiVersion, f.HkmpVersion, f.ModVersion);
                 case InstallState.E7OldHkmp: return M("state.e7.situation", f.ApiVersion, f.HkmpVersion);
                 default: return M("state.e9.situation", f.ApiVersion, Unknown(f.HkmpVersion));
             }

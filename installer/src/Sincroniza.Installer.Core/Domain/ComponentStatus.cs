@@ -16,4 +16,11 @@ namespace Sincroniza.Installer.Core.Domain
         Unknown,
         UpToDate
     }
+
+    public enum ModStatus
+    {
+        Missing,
+        OtherBuild,
+        UpToDate
+    }
 }

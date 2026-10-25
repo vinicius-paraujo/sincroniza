@@ -14,10 +14,12 @@ namespace Sincroniza.Installer.Core.Inspection
     public sealed class ActionPlanner
     {
         private readonly ApiRelease _release;
+        private readonly string _modVersion;
 
-        public ActionPlanner(ApiRelease release)
+        public ActionPlanner(ApiRelease release, string modVersion)
         {
             _release = release;
+            _modVersion = modVersion;
         }
 
         public IReadOnlyList<PlannedAction> Plan(InstallationFacts f, bool reinstall)
@@ -31,6 +33,12 @@ namespace Sincroniza.Installer.Core.Inspection
             if (reinstall || f.Hkmp != HkmpStatus.UpToDate)
             {
                 PlanHkmp(f, actions);
+            }
+
+            if (reinstall || f.Mod != ModStatus.UpToDate)
+            {
+                actions.Add(Action(ActionKind.InstallMod,
+                    M(f.Mod == ModStatus.Missing ? "action.mod.install" : "action.mod.update", _modVersion ?? (object)M("common.unknown")), M("action.mod.files")));
             }
 
             if (reinstall || !f.FullSyncEnabled)

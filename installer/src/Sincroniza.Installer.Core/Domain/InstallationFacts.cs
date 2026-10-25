@@ -17,6 +17,8 @@ namespace Sincroniza.Installer.Core.Domain
         public int? ApiVersion { get; set; }
         public HkmpStatus Hkmp { get; set; }
         public string HkmpVersion { get; set; }
+        public ModStatus Mod { get; set; }
+        public string ModVersion { get; set; }
         public bool FullSyncEnabled { get; set; }
     }
 }
