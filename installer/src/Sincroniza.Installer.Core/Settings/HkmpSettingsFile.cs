@@ -54,6 +54,12 @@ namespace Sincroniza.Installer.Core.Settings
 
             options.FullSynchronisation = values.TryGetValue(HkmpOptions.FullSynchronisationKey, out var sync) && sync is true;
             options.DisplayPing = values.TryGetValue(HkmpOptions.DisplayPingKey, out var ping) && ping is true;
+            if (values.TryGetValue(HkmpOptions.ServerSettingsKey, out var server) &&
+                server is Dictionary<string, object> settings)
+            {
+                options.IsPvpEnabled = settings.TryGetValue(HkmpOptions.IsPvpEnabledKey, out var pvp) && pvp is true;
+            }
+
             _log.Read(Path, Describe(options));
             return options;
         }
@@ -66,7 +72,10 @@ namespace Sincroniza.Installer.Core.Settings
 
             var original = File.Exists(Path) ? File.ReadAllText(Path) : "{}";
             var updated = HkmpOptions.Keys.Aggregate(original, (json, key) => JsonBooleanEditor.Set(json, key, options.Get(key)));
-            JsonBooleanEditor.EnsureOnlyKeysChanged(original, updated, HkmpOptions.Keys);
+            updated = JsonBooleanEditor.SetNested(updated, HkmpOptions.ServerSettingsKey,
+                HkmpOptions.IsPvpEnabledKey, options.IsPvpEnabled);
+            JsonBooleanEditor.EnsureOnlyKeysChanged(original, updated,
+                HkmpOptions.Keys.Concat(new[] { HkmpOptions.ServerSettingsKey }));
 
             transaction.Track(Path);
             if (File.Exists(Path))
@@ -81,7 +90,8 @@ namespace Sincroniza.Installer.Core.Settings
 
         private static string Describe(HkmpOptions options) =>
             $"{HkmpOptions.FullSynchronisationKey}={Lower(options.FullSynchronisation)}, " +
-            $"{HkmpOptions.DisplayPingKey}={Lower(options.DisplayPing)}";
+            $"{HkmpOptions.DisplayPingKey}={Lower(options.DisplayPing)}, " +
+            $"{HkmpOptions.ServerSettingsKey}.{HkmpOptions.IsPvpEnabledKey}={Lower(options.IsPvpEnabled)}";
 
         private static string Lower(bool value) => value ? "true" : "false";
     }

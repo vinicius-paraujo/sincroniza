@@ -37,6 +37,7 @@ namespace Sincroniza.Installer.App.ViewModels
         public string GameVersion => _facts.GameVersion;
         public string ApiVersion => _facts.ApiVersion?.ToString();
         public string HkmpVersion => _facts.HkmpVersion;
+        public string ModVersion => _facts.ModVersion;
 
         public bool FullSynchronisation
         {
@@ -48,6 +49,12 @@ namespace Sincroniza.Installer.App.ViewModels
         {
             get => _current.DisplayPing;
             set { _current.DisplayPing = value; Changed(); }
+        }
+
+        public bool IsPvpEnabled
+        {
+            get => _current.IsPvpEnabled;
+            set { _current.IsPvpEnabled = value; Changed(); }
         }
 
         public bool ShowSyncWarning => !_current.FullSynchronisation;
@@ -66,7 +73,7 @@ namespace Sincroniza.Installer.App.ViewModels
         private void Save()
         {
             // HKMP rewrites its settings when the game closes, which would discard this change.
-            if (_services.Processes.IsRunning("hollow_knight"))
+            if (_services.Processes.IsRunning("hollow_knight") || _services.Processes.IsRunning("Hollow Knight"))
             {
                 MessageBox.Show(Localizer.Get("ui.manage.close.game"), "Sincroniza",
                     MessageBoxButton.OK, MessageBoxImage.Information);
