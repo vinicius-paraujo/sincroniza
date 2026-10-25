@@ -97,8 +97,9 @@ jobs:
         shell: pwsh
         run: ./installer/pack.ps1 -Stage Archive
 
+      # GitHub only stores attestations for public repositories on personal accounts.
       - name: Attest the origin
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && !github.event.repository.private
         uses: actions/attest-build-provenance@v2
         with:
           subject-path: |
