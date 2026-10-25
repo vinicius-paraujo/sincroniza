@@ -1,0 +1,149 @@
+{
+  "name": "s67-first-reference-gog",
+  "steps": [
+    {
+      "action": "resetSession",
+      "args": {
+        "host": "true"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForMenu",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "3"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "armNextLoad",
+      "args": {
+        "slot": "4",
+        "scene": "Town",
+        "gate": "bot1",
+        "falseFields": "killedInfectedKnight, infectedKnightEncountered",
+        "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+        "forget": "Abyss_19/*"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "hostServer",
+      "args": {
+        "slot": "4",
+        "username": "Gog"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "getUp",
+      "args": {},
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "s67-first-reference-hosted"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "s67-first-reference-joined"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "expectConnected",
+      "args": {
+        "others": "1"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "prepareBossWorld",
+      "args": {
+        "scenes": "Abyss_19",
+        "falseFields": "killedInfectedKnight, infectedKnightEncountered",
+        "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+        "server": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightActive",
+      "args": {
+        "fight": "broken-vessel",
+        "active": "false"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "s67-first-reference-clean"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Abyss_19",
+        "gate": "left1"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "expectSceneHost",
+      "args": {
+        "value": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "enterEncounter",
+      "args": {
+        "object": "Battle Start",
+        "fsm": "Battle Start"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "s67-ref-held"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightActive",
+      "args": {
+        "fight": "broken-vessel",
+        "active": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "traceBoss",
+      "args": {
+        "boss": "Infected Knight",
+        "fsm": "IK Control",
+        "seconds": "20"
+      },
+      "timeoutSeconds": 30
+    }
+  ]
+}

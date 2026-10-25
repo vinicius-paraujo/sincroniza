@@ -1,0 +1,202 @@
+{
+  "name": "s67-first-encounter-steam",
+  "steps": [
+    {
+      "action": "resetSession",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForMenu",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "s67-first-encounter-hosted"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "username": "Steam"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "getUp",
+      "args": {},
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectConnected",
+      "args": {
+        "others": "1"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "s67-first-encounter-joined"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightActive",
+      "args": {
+        "fight": "broken-vessel",
+        "active": "false"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "s67-first-encounter-clean"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "s67-first-held"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Abyss_19",
+        "gate": "left1"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "expectNoEnemies",
+      "args": {
+        "record": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "enterEncounter",
+      "args": {
+        "object": "Battle Start",
+        "fsm": "Battle Start"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightActive",
+      "args": {
+        "fight": "broken-vessel",
+        "active": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "s67-first-trace-start"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "traceBoss",
+      "args": {
+        "boss": "Infected Knight",
+        "fsm": "IK Control",
+        "seconds": "14"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "s67-first-watching"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "expectSceneHost",
+      "args": {
+        "value": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "traceBoss",
+      "args": {
+        "boss": "Infected Knight",
+        "fsm": "IK Control",
+        "seconds": "8"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "recordEnemy",
+      "args": {
+        "enemy": "Infected Knight"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "hitBoss",
+      "args": {
+        "boss": "Infected Knight",
+        "fsm": "IK Control",
+        "readyState": "*"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "hitBoss",
+      "args": {
+        "boss": "Infected Knight",
+        "fsm": "IK Control",
+        "readyState": "*"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectEnemy",
+      "args": {
+        "enemy": "Infected Knight",
+        "kind": "lower"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "defeatBoss",
+      "args": {
+        "boss": "Infected Knight"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightActive",
+      "args": {
+        "fight": "broken-vessel",
+        "active": "false"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectNoEnemies",
+      "args": {
+        "seconds": "15"
+      },
+      "timeoutSeconds": 30
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "name": "s67-broken-vessel-steam",
+  "steps": [
+    {
+      "action": "resetSession",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForMenu",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "s67-broken-vessel-hosted"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "username": "Steam"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "getUp",
+      "args": {},
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectConnected",
+      "args": {
+        "others": "1"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "s67-broken-vessel-joined"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightActive",
+      "args": {
+        "fight": "broken-vessel",
+        "active": "false"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "s67-broken-vessel-clean"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "setPlayerBool",
+      "args": {
+        "field": "infectedKnightEncountered",
+        "value": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "s67-broken-vessel-held"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Abyss_19",
+        "gate": "left1"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "moveHeroTo",
+      "args": {
+        "target": "Infected Knight",
+        "offsetX": "-2"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightActive",
+      "args": {
+        "fight": "broken-vessel",
+        "active": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightActive",
+      "args": {
+        "fight": "broken-vessel",
+        "active": "false"
+      },
+      "timeoutSeconds": 30
+    }
+  ]
+}

@@ -1,0 +1,186 @@
+{
+  "name": "s67-broken-vessel-gog",
+  "steps": [
+    {
+      "action": "resetSession",
+      "args": {
+        "host": "true"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForMenu",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "3"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "armNextLoad",
+      "args": {
+        "slot": "4",
+        "scene": "Town",
+        "gate": "bot1",
+        "falseFields": "killedInfectedKnight",
+        "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+        "forget": "Abyss_19/*"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "hostServer",
+      "args": {
+        "slot": "4",
+        "username": "Gog"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "getUp",
+      "args": {},
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "s67-broken-vessel-hosted"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "s67-broken-vessel-joined"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "expectConnected",
+      "args": {
+        "others": "1"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "prepareBossWorld",
+      "args": {
+        "scenes": "Abyss_19",
+        "falseFields": "killedInfectedKnight",
+        "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+        "server": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightActive",
+      "args": {
+        "fight": "broken-vessel",
+        "active": "false"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "s67-broken-vessel-clean"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "setPlayerBool",
+      "args": {
+        "field": "infectedKnightEncountered",
+        "value": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Abyss_19",
+        "gate": "left1"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "expectSceneHost",
+      "args": {
+        "value": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "moveHeroTo",
+      "args": {
+        "target": "Infected Knight",
+        "offsetX": "-2"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightWait",
+      "args": {
+        "kind": "waiting",
+        "restState": "Waiting",
+        "fight": "broken-vessel",
+        "boss": "Infected Knight",
+        "fsm": "IK Control"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectWaitPoint",
+      "args": {},
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "s67-broken-vessel-waiting"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "s67-broken-vessel-held"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightActive",
+      "args": {
+        "fight": "broken-vessel",
+        "active": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "defeatBoss",
+      "args": {
+        "boss": "Infected Knight"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightActive",
+      "args": {
+        "fight": "broken-vessel",
+        "active": "false"
+      },
+      "timeoutSeconds": 30
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+ "card": "SIN-067",
+ "cases": [
+  {
+   "id": "s67-first-reference",
+   "purpose": "Fresh session per case; clean state checked before acting.",
+   "gog": "s67-first-reference-gog.json",
+   "steam": "s67-first-reference-steam.json"
+  },
+  {
+   "id": "s67-first-encounter",
+   "purpose": "Fresh session per case; clean state checked before acting.",
+   "gog": "s67-first-encounter-gog.json",
+   "steam": "s67-first-encounter-steam.json"
+  },
+  {
+   "id": "s67-broken-vessel",
+   "purpose": "Fresh session per case; clean state checked before acting.",
+   "gog": "s67-broken-vessel-gog.json",
+   "steam": "s67-broken-vessel-steam.json"
+  }
+ ]
+}
