@@ -40,5 +40,6 @@
       ]
     }
   ],
-  "displacement": "None"
+  "displacement": "None",
+  "areaArrival": true
 }

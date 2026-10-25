@@ -1,21 +1,59 @@
 {
   "id": "hornet-1",
   "name": "Hornet (Greenpath)",
-  "scenes": ["Fungus1_04", "Fungus1_04_boss"],
-  "starts": [
-    { "object": "Hornet Infected Knight Encounter", "fsm": "Encounter", "fromState": "Idle", "event": "START" },
-    { "object": "Hornet Infected Knight Encounter", "fsm": "Encounter", "fromState": "Idle", "event": "ATTACKED" },
-    { "object": "Hornet Boss 1", "fsm": "Control", "fromState": "Refight Ready", "event": "WAKE" }
+  "scenes": [
+    "Fungus1_04",
+    "Fungus1_04_boss"
   ],
-  "end": { "kind": "BossesDefeated" },
-  "bosses": ["Hornet Boss 1"],
+  "starts": [
+    {
+      "object": "Hornet Infected Knight Encounter",
+      "fsm": "Encounter",
+      "fromState": "Idle",
+      "event": "START"
+    },
+    {
+      "object": "Hornet Infected Knight Encounter",
+      "fsm": "Encounter",
+      "fromState": "Idle",
+      "event": "ATTACKED"
+    },
+    {
+      "object": "Hornet Boss 1",
+      "fsm": "Control",
+      "fromState": "Refight Ready",
+      "event": "WAKE"
+    }
+  ],
+  "end": {
+    "kind": "BossesDefeated"
+  },
+  "bosses": [
+    "Hornet Boss 1"
+  ],
   "targets": [
     {
       "object": "Hornet Boss 1",
       "fsm": "Control",
-      "variables": ["Hero", "Hero Obj"],
-      "selectStates": ["Idle", "Can Throw?", "GDash Antic", "Jump Antic", "ADash Antic", "Sphere Antic G", "Sphere Antic A", "Throw Antic", "Evade Antic", "Run Away?", "Stun Start"]
+      "variables": [
+        "Hero",
+        "Hero Obj"
+      ],
+      "selectStates": [
+        "Idle",
+        "Can Throw?",
+        "GDash Antic",
+        "Jump Antic",
+        "ADash Antic",
+        "Sphere Antic G",
+        "Sphere Antic A",
+        "Throw Antic",
+        "Evade Antic",
+        "Run Away?",
+        "Stun Start"
+      ]
     }
   ],
-  "displacement": "None"
+  "displacement": "None",
+  "areaArrival": true
 }

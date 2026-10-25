@@ -18,6 +18,15 @@ namespace Sincroniza.Core.Bosses {
         /// <summary>The ways the fight can begin. The barrier holds whichever happens first.</summary>
         public List<FightStart> Starts { get; set; } = new List<FightStart>();
 
+        /// <summary>
+        /// Once someone waits, the others arrive by walking into the area around them. False when each player
+        /// must act on their own: hit the boss, accept a challenge or use the dream nail.
+        /// </summary>
+        public bool AreaArrival { get; set; }
+
+        /// <summary>Each player must hit the boss locally before its waking event is released.</summary>
+        public bool RequiresHit { get; set; }
+
         public FightEnd End { get; set; }
 
         /// <summary>The objects whose damage is divided by N.</summary>
@@ -44,6 +53,10 @@ namespace Sincroniza.Core.Bosses {
         public string Fsm { get; set; }
         public string FromState { get; set; }
         public string Event { get; set; }
+        /// <summary>Native cleanup or idle state used after cancellation; defaults to FromState.</summary>
+        public string RearmState { get; set; }
+        /// <summary>False for a native route that must be cleaned up without confirming this player's arrival.</summary>
+        public bool CountsArrival { get; set; } = true;
     }
 
     public enum FightEndKind {

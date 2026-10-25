@@ -20,6 +20,54 @@ namespace Sincroniza.Core.Tests.Bosses {
         };
 
         [Fact]
+        public void A_route_that_does_not_confirm_arrival_requires_native_cleanup() {
+            var fight = Valid(); fight.Starts[0].CountsArrival = false;
+            Assert.Contains(BossFightValidator.Problems(fight), problem => problem.Contains("cleanup"));
+            fight.Starts[0].RearmState = "End"; Assert.Empty(BossFightValidator.Problems(fight));
+        }
+
+        [Theory]
+        [InlineData("xero")]
+        [InlineData("gorb")]
+        [InlineData("elder-hu")]
+        [InlineData("no-eyes")]
+        [InlineData("marmu")]
+        [InlineData("galien")]
+        [InlineData("markoth")]
+        public void Each_dream_warrior_requires_the_dream_nail_route(string id) {
+            var path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Bosses", id + ".json");
+            var fight = JsonConvert.DeserializeObject<BossFight>(File.ReadAllText(path));
+            Assert.False(fight.AreaArrival);
+            var confirmation = Assert.Single(fight.Starts, start => start.CountsArrival);
+            Assert.Equal("To Fight", confirmation.FromState); Assert.Equal("FINISHED", confirmation.Event);
+            Assert.All(fight.Starts.Where(start => !start.CountsArrival), start => Assert.Equal("End", start.RearmState));
+        }
+
+        [Fact]
+        public void A_required_hit_cannot_be_confirmed_by_presence() {
+            var fight = Valid(); fight.RequiresHit = true; fight.AreaArrival = true;
+            Assert.Contains(BossFightValidator.Problems(fight), problem => problem.Contains("area arrival"));
+        }
+
+        [Theory]
+        [InlineData("gruz-mother")]
+        [InlineData("vengefly-king")]
+        [InlineData("flukemarm")]
+        public void Sleeping_hit_bosses_require_an_individual_hit(string id) {
+            var fight = JsonConvert.DeserializeObject<BossFight>(File.ReadAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Bosses", id + ".json")));
+            Assert.True(fight.RequiresHit); Assert.False(fight.AreaArrival);
+        }
+
+        [Fact]
+        public void Mantis_challenge_counts_only_after_native_eligibility_and_rearms_to_interaction() {
+            var fight = JsonConvert.DeserializeObject<BossFight>(File.ReadAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Bosses", "mantis-lords.json")));
+            Assert.False(fight.AreaArrival);
+            var start = Assert.Single(fight.Starts);
+            Assert.Equal("Can Talk?", start.FromState); Assert.Equal("FINISHED", start.Event);
+            Assert.Equal("Idle 2", start.RearmState);
+        }
+
+        [Fact]
         public void A_complete_fight_has_no_problems() {
             Assert.Empty(BossFightValidator.Problems(Valid()));
         }

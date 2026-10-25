@@ -1,0 +1,15 @@
+{
+  "card": "SIN-053-rendezvous",
+  "cases": [
+    {
+      "id": "moss",
+      "gog": "moss-gog.json",
+      "steam": "moss-steam.json"
+    },
+    {
+      "id": "hornet",
+      "gog": "hornet-gog.json",
+      "steam": "hornet-steam.json"
+    }
+  ]
+}

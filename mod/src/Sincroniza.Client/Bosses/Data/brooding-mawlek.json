@@ -4,7 +4,14 @@
   "scenes": [
     "Crossroads_09"
   ],
+  "areaArrival": true,
   "starts": [
+    {
+      "object": "Mawlek Body",
+      "fsm": "Mawlek Control",
+      "fromState": "Dormant",
+      "event": "WAKE"
+    },
     {
       "object": "Battle Scene",
       "fsm": "Battle Control",

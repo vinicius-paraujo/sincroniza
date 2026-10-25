@@ -23,11 +23,13 @@ namespace Sincroniza.Client.Barrier {
 
         public bool IsHeld => _fsm != null && _fsm.ActiveStateName == _waitState.Name;
 
+        internal static bool IsControlEvent(FsmEvent evt) => evt == ReleaseEvent || evt == RearmEvent;
+
         /// <summary>
         /// Redirects the transition leaving <paramref name="fromState"/> through <paramref name="eventName"/>.
         /// Returns null when the state machine does not have that transition.
         /// </summary>
-        public static FsmHold Install(PlayMakerFSM fsm, string fromState, string eventName, Action reached) {
+        public static FsmHold Install(PlayMakerFSM fsm, string fromState, string eventName, Action reached, string rearmState = null) {
             var state = fsm.Fsm.GetState(fromState);
             var transition = state?.Transitions.FirstOrDefault(t => t.EventName == eventName);
             if (transition == null) {
@@ -35,12 +37,21 @@ namespace Sincroniza.Client.Barrier {
             }
 
             var target = transition.ToFsmState ?? fsm.Fsm.GetState(transition.ToState);
+            var rearm = fsm.Fsm.GetState(rearmState ?? fromState);
+            if (rearm == null) return null;
+            var name = WaitStatePrefix + fromState + " " + eventName;
+            var existing = fsm.Fsm.GetState(name);
+            if (existing != null) {
+                // A clone must report its own arrival, never call a delegate copied from the original body.
+                existing.Actions = new FsmStateAction[] { new ReachedAction(reached) };
+                return new FsmHold(fsm, existing);
+            }
             var wait = new FsmState(fsm.Fsm) {
-                Name = WaitStatePrefix + fromState + " " + eventName,
+                Name = name,
                 Actions = new FsmStateAction[] { new ReachedAction(reached) },
                 Transitions = new[] {
                     new FsmTransition { FsmEvent = ReleaseEvent, ToState = target.Name, ToFsmState = target },
-                    new FsmTransition { FsmEvent = RearmEvent, ToState = state.Name, ToFsmState = state },
+                    new FsmTransition { FsmEvent = RearmEvent, ToState = rearm.Name, ToFsmState = rearm },
                 },
             };
 

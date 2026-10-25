@@ -9,5 +9,6 @@
   "end": {"kind": "FsmState", "object": "Battle Scene v2", "fsm": "Battle Control", "state": "End"},
   "bosses": [],
   "targets": [],
-  "displacement": "None"
+  "displacement": "None",
+  "areaArrival": true
 }

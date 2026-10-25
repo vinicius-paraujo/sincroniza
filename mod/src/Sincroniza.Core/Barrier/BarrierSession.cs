@@ -32,6 +32,19 @@ namespace Sincroniza.Core.Barrier {
 
         public bool IsWaiting => WaitingAt != null;
 
+        /// <summary>Everyone is here and the countdown before the fight is running.</summary>
+        public bool IsCounting { get; private set; }
+
+        /// <summary>The server started or cancelled a countdown. Returns whether it concerns the local wait.</summary>
+        public bool CountdownReceived(string fightId, bool running) {
+            if (WaitingAt != fightId) return false;
+            IsCounting = running;
+            return true;
+        }
+
+        // A simultaneous arrival can establish a different point; retry by walking there, without cancelling the start.
+        public void ArrivalRejected() => Stop();
+
         /// <summary>The game tried to start a fight and the start is now held.</summary>
         /// <param name="connected">Without a server there is nobody to wait for.</param>
         public BarrierDecision StartReached(string fightId, bool connected) {
@@ -51,23 +64,25 @@ namespace Sincroniza.Core.Barrier {
 
         /// <summary>The player asked to stop waiting.</summary>
         public BarrierDecision LeaveRequested() {
-            if (!IsWaiting) {
+            // The others are already committed to the countdown; a late exit would release them without this player.
+            if (!IsWaiting || IsCounting) {
                 return BarrierDecision.None;
             }
 
             _left.Add(WaitingAt);
-            WaitingAt = null;
+            Stop();
             return BarrierDecision.Leave;
         }
 
-        /// <summary>The server announced that everyone is waiting at a fight.</summary>
+        /// <summary>The server released the fight at the end of the countdown.</summary>
         public BarrierDecision ReleaseReceived(string fightId) {
+            // The server can release just after the player cancels or before another local start fires.
+            _released.Add(fightId);
             if (WaitingAt != fightId) {
-                return BarrierDecision.None;
+                return IsWaiting ? BarrierDecision.None : BarrierDecision.Release;
             }
 
-            WaitingAt = null;
-            _released.Add(fightId);
+            Stop();
             return BarrierDecision.Release;
         }
 
@@ -77,7 +92,7 @@ namespace Sincroniza.Core.Barrier {
                 return BarrierDecision.None;
             }
 
-            WaitingAt = null;
+            Stop();
             return BarrierDecision.Release;
         }
 
@@ -85,11 +100,18 @@ namespace Sincroniza.Core.Barrier {
         public BarrierDecision AwayFromStart(string fightId) =>
             _left.Remove(fightId) ? BarrierDecision.Rearm : BarrierDecision.None;
 
+        private void Stop() {
+            WaitingAt = null;
+            IsCounting = false;
+        }
+
+        public bool HasReleased(string fightId) => _released.Contains(fightId);
+
         public bool HasLeft(string fightId) => _left.Contains(fightId);
 
         /// <summary>A new room was loaded: nothing from the previous one still applies.</summary>
         public void SceneChanged() {
-            WaitingAt = null;
+            Stop();
             _left.Clear();
             _released.Clear();
         }

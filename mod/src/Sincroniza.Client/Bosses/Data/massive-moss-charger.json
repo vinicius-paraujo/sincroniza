@@ -4,6 +4,7 @@
   "scenes": [
     "Fungus1_29"
   ],
+  "areaArrival": true,
   "starts": [
     {
       "object": "Mega Moss Charger",

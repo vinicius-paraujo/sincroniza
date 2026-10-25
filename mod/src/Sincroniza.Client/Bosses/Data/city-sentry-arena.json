@@ -20,5 +20,6 @@
   },
   "bosses": [],
   "targets": [],
-  "displacement": "None"
+  "displacement": "None",
+  "areaArrival": true
 }

@@ -6,6 +6,12 @@
   ],
   "starts": [
     {
+      "object": "Giant Fly",
+      "fsm": "Big Fly Control",
+      "fromState": "Sleep",
+      "event": "TAKE DAMAGE"
+    },
+    {
       "object": "Battle Scene",
       "fsm": "Battle Control",
       "fromState": "Detect",
@@ -35,5 +41,6 @@
       ]
     }
   ],
-  "displacement": "None"
+  "displacement": "None",
+  "requiresHit": true
 }

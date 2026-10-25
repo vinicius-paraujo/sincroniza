@@ -38,5 +38,6 @@
     "Fluke Mother"
   ],
   "targets": [],
-  "displacement": "None"
+  "displacement": "None",
+  "requiresHit": true
 }

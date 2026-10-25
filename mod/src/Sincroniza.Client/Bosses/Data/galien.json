@@ -9,19 +9,24 @@
       "object": "Ghost Warrior NPC",
       "fsm": "Conversation Control",
       "fromState": "Box Down Yes",
-      "event": "FINISHED"
+      "event": "FINISHED",
+      "rearmState": "End",
+      "countsArrival": false
     },
     {
       "object": "Ghost Warrior NPC",
       "fsm": "Conversation Control",
       "fromState": "Box Down 3",
-      "event": "FINISHED"
+      "event": "FINISHED",
+      "rearmState": "End",
+      "countsArrival": false
     },
     {
       "object": "Ghost Warrior NPC",
       "fsm": "Conversation Control",
       "fromState": "To Fight",
-      "event": "FINISHED"
+      "event": "FINISHED",
+      "rearmState": "End"
     }
   ],
   "end": {

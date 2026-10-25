@@ -1,0 +1,197 @@
+{
+  "name": "moss-gog",
+  "steps": [
+    {
+      "action": "resetSession",
+      "args": {
+        "host": "true"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForMenu",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "3"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "armNextLoad",
+      "args": {
+        "slot": "4",
+        "scene": "Town",
+        "gate": "bot1",
+        "falseFields": "megaMossChargerDefeated,megaMossChargerEncountered",
+        "intFields": "nailDamage=5,health=9,maxHealth=9,maxHealthBase=9",
+        "forget": "Fungus1_29/*, Fungus1_29_boss/*"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "hostServer",
+      "args": {
+        "slot": "4",
+        "username": "Gog"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "getUp",
+      "args": {},
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "moss-hosted"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "moss-joined"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "expectConnected",
+      "args": {
+        "others": "1"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "prepareBossWorld",
+      "args": {
+        "scenes": "Fungus1_29, Fungus1_29_boss",
+        "falseFields": "megaMossChargerDefeated,megaMossChargerEncountered",
+        "intFields": "nailDamage=5,health=9,maxHealth=9,maxHealthBase=9",
+        "server": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightActive",
+      "args": {
+        "fight": "massive-moss-charger",
+        "active": "false"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "moss-clean"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Fungus1_29",
+        "gate": "right1"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "expectSceneHost",
+      "args": {
+        "value": "true"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "moveHeroTo",
+      "args": {
+        "target": "Mega Moss Charger",
+        "offsetX": "-4"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "expectFightWait",
+      "args": {
+        "kind": "waiting",
+        "fight": "massive-moss-charger",
+        "boss": "Mega Moss Charger",
+        "fsm": "Mossy Control"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "expectWaitPoint",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "recordEnemy",
+      "args": {
+        "enemy": "Mega Moss Charger"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "moss-held"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "expectCountdown",
+      "args": {
+        "number": "2"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "countdown"
+      },
+      "timeoutSeconds": 10
+    },
+    {
+      "action": "expectFightActive",
+      "args": {
+        "fight": "massive-moss-charger",
+        "active": "true"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "moss-approached"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "expectEnemy",
+      "args": {
+        "enemy": "Mega Moss Charger",
+        "kind": "damage",
+        "value": "0"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "handOver",
+      "args": {},
+      "timeoutSeconds": 90
+    }
+  ]
+}

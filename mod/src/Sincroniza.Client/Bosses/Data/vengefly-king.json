@@ -32,5 +32,6 @@
       ]
     }
   ],
-  "displacement": "None"
+  "displacement": "None",
+  "requiresHit": true
 }

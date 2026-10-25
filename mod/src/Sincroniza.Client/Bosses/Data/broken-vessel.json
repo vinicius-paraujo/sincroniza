@@ -6,6 +6,12 @@
   ],
   "starts": [
     {
+      "object": "Infected Knight",
+      "fsm": "IK Control",
+      "fromState": "Waiting",
+      "event": "BATTLE START"
+    },
+    {
       "object": "Battle Start",
       "fsm": "Battle Start",
       "fromState": "Detect",
@@ -36,5 +42,6 @@
       ]
     }
   ],
-  "displacement": "None"
+  "displacement": "None",
+  "areaArrival": true
 }

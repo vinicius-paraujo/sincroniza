@@ -19,6 +19,8 @@ namespace Sincroniza.Protocol {
                     return new BarrierStatusPacket();
                 case PacketId.BarrierRelease:
                     return new BarrierReleasePacket();
+                case PacketId.BarrierCountdown:
+                    return new BarrierCountdownPacket();
                 case PacketId.CombatState:
                     return new CombatStatePacket();
                 case PacketId.FightState:
@@ -48,6 +50,8 @@ namespace Sincroniza.Protocol {
                     return new VisualChoicePacket();
                 case PacketId.VisualState:
                     return new PacketDataCollection<VisualStatePacket>();
+                case PacketId.FightRoster:
+                    return new FightRosterPacket();
                 default:
                     throw new ArgumentOutOfRangeException(nameof(id), id, "Unknown packet identifier.");
             }

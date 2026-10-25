@@ -15,5 +15,6 @@
       "selectStates": ["Idle", "Move Choice", "Towards", "JA Check Hero Pos", "S Check Hero Pos", "Run Antic", "Check Direction"]
     }
   ],
-  "displacement": "None"
+  "displacement": "None",
+  "areaArrival": true
 }

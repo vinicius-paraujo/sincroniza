@@ -5,6 +5,7 @@
     "Deepnest_East_Hornet",
     "Deepnest_East_Hornet_boss"
   ],
+  "areaArrival": true,
   "starts": [
     {
       "object": "Hornet Outskirts Battle Encounter",

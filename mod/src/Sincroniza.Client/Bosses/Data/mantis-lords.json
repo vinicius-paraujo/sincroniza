@@ -1,31 +1,78 @@
 {
   "id": "mantis-lords",
   "name": "Mantis Lords",
-  "scenes": ["Fungus2_15", "Fungus2_15_boss"],
-  "starts": [
-    { "object": "Challenge Prompt", "fsm": "Challenge Start", "fromState": "In Range", "event": "UP PRESSED" },
-    { "object": "Challenge Prompt", "fsm": "Challenge Start", "fromState": "In Range Turns", "event": "UP PRESSED" }
+  "scenes": [
+    "Fungus2_15",
+    "Fungus2_15_boss"
   ],
-  "end": { "kind": "FsmState", "object": "Mantis Battle", "fsm": "Battle Control", "state": "Journal" },
-  "bosses": ["Mantis Lord", "Mantis Lord S1", "Mantis Lord S2"],
+  "starts": [
+    {
+      "object": "Challenge Prompt",
+      "fsm": "Challenge Start",
+      "fromState": "Can Talk?",
+      "event": "FINISHED",
+      "rearmState": "Idle 2"
+    }
+  ],
+  "end": {
+    "kind": "FsmState",
+    "object": "Mantis Battle",
+    "fsm": "Battle Control",
+    "state": "Journal"
+  },
+  "bosses": [
+    "Mantis Lord",
+    "Mantis Lord S1",
+    "Mantis Lord S2"
+  ],
   "targets": [
     {
       "object": "Mantis Lord",
       "fsm": "Mantis Lord",
-      "variables": ["Hero", "Hero Object"],
-      "selectStates": ["Attack Choice", "Sub Idle", "Dash Dir", "Dstab Pos", "Throw Pos", "High Check LR"]
+      "variables": [
+        "Hero",
+        "Hero Object"
+      ],
+      "selectStates": [
+        "Attack Choice",
+        "Sub Idle",
+        "Dash Dir",
+        "Dstab Pos",
+        "Throw Pos",
+        "High Check LR"
+      ]
     },
     {
       "object": "Mantis Lord S1",
       "fsm": "Mantis Lord",
-      "variables": ["Hero", "Hero Object"],
-      "selectStates": ["Attack Choice", "Sub Idle", "Dash Dir", "Dstab Pos", "Throw Pos", "High Check LR"]
+      "variables": [
+        "Hero",
+        "Hero Object"
+      ],
+      "selectStates": [
+        "Attack Choice",
+        "Sub Idle",
+        "Dash Dir",
+        "Dstab Pos",
+        "Throw Pos",
+        "High Check LR"
+      ]
     },
     {
       "object": "Mantis Lord S2",
       "fsm": "Mantis Lord",
-      "variables": ["Hero", "Hero Object"],
-      "selectStates": ["Attack Choice", "Sub Idle", "Dash Dir", "Dstab Pos", "Throw Pos", "High Check LR"]
+      "variables": [
+        "Hero",
+        "Hero Object"
+      ],
+      "selectStates": [
+        "Attack Choice",
+        "Sub Idle",
+        "Dash Dir",
+        "Dstab Pos",
+        "Throw Pos",
+        "High Check LR"
+      ]
     }
   ],
   "displacement": "None"

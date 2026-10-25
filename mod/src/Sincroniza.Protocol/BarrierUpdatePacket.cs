@@ -9,6 +9,11 @@ namespace Sincroniza.Protocol {
 
         public string FightId { get; set; } = string.Empty;
         public bool Waiting { get; set; }
+        /// <summary>Requests the current wait after room entry without changing the player's arrival.</summary>
+        public bool Query { get; set; }
+        /// <summary>The settled position of a waiting knight; the first one becomes everyone's point.</summary>
+        public float X { get; set; }
+        public float Y { get; set; }
 
         public bool IsReliable => true;
         public bool DropReliableDataIfNewerExists => false;
@@ -16,11 +21,17 @@ namespace Sincroniza.Protocol {
         public void WriteData(IPacket packet) {
             packet.Write(FightId);
             packet.Write(Waiting);
+            packet.Write(Query);
+            packet.Write(X);
+            packet.Write(Y);
         }
 
         public void ReadData(IPacket packet) {
             FightId = packet.ReadString(MaxIdLength);
             Waiting = packet.ReadBool();
+            Query = packet.ReadBool();
+            X = packet.ReadFloat();
+            Y = packet.ReadFloat();
         }
     }
 }

@@ -7,7 +7,12 @@ namespace Sincroniza.Client.Barrier {
     public sealed class HeroFreeze {
         private bool _frozen;
         private bool _wasInvincible;
+        private Rigidbody2D _body;
+        private RigidbodyConstraints2D _constraints;
 
+        public bool Frozen => _frozen;
+
+        /// <summary>Takes input away and protects the knight, but lets a dash or a fall finish.</summary>
         public void Freeze() {
             var hero = HeroController.instance;
             if (_frozen || hero == null) {
@@ -17,8 +22,17 @@ namespace Sincroniza.Client.Barrier {
             _frozen = true;
             _wasInvincible = PlayerData.instance.GetBool("isInvincible");
             hero.RelinquishControl();
-            hero.GetComponent<Rigidbody2D>().velocity = Vector2.zero;
+            _body = hero.GetComponent<Rigidbody2D>();
+            _constraints = _body.constraints;
             PlayerData.instance.SetBool("isInvincible", true);
+        }
+
+        /// <summary>Stops the knight where it settled; waiting never moves it to another player.</summary>
+        public void Pin() {
+            if (!_frozen || _body == null) return;
+            _body.velocity = Vector2.zero;
+            // A waking hit can happen in mid-air; removing input alone does not stop gravity.
+            _body.constraints = RigidbodyConstraints2D.FreezeAll;
         }
 
         public void Unfreeze() {
@@ -28,6 +42,8 @@ namespace Sincroniza.Client.Barrier {
             }
 
             _frozen = false;
+            if (_body != null) _body.constraints = _constraints;
+            _body = null;
             if (hero != null) {
                 hero.RegainControl();
             }

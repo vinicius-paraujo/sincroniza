@@ -27,6 +27,11 @@ namespace Sincroniza.Core.Bosses {
                 problems.Add("a fight without boss objects needs an fsmState end");
             }
 
+            if (fight.RequiresHit && fight.AreaArrival) problems.Add("a hit confirmation cannot be replaced by area arrival");
+            if (fight.AreaArrival && fight.Starts.Any(start => !start.CountsArrival))
+                problems.Add("a dream nail confirmation cannot be replaced by area arrival");
+            if (fight.RequiresHit && (fight.Bosses == null || fight.Bosses.Count == 0)) problems.Add("a hit confirmation needs a boss object");
+
             if (fight.Starts == null || fight.Starts.Count == 0) {
                 problems.Add("no way to start the fight is listed");
             } else {
@@ -35,6 +40,8 @@ namespace Sincroniza.Core.Bosses {
                     if (Missing(start.Object, start.Fsm, start.FromState, start.Event)) {
                         problems.Add($"start {i + 1} needs object, fsm, fromState and event");
                     }
+                    if (!start.CountsArrival && string.IsNullOrWhiteSpace(start.RearmState))
+                        problems.Add($"start {i + 1} without arrival needs a native cleanup state");
                 }
             }
 

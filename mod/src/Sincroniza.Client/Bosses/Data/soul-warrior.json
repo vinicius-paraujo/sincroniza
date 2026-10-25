@@ -6,6 +6,18 @@
   ],
   "starts": [
     {
+      "object": "Mage Knight",
+      "fsm": "Mage Knight",
+      "fromState": "Sleep",
+      "event": "BATTLE START"
+    },
+    {
+      "object": "Mage Knight",
+      "fsm": "Mage Knight",
+      "fromState": "Sleep",
+      "event": "WAKE"
+    },
+    {
       "object": "Battle Scene v2",
       "fsm": "Battle Control",
       "fromState": "Detect",
@@ -39,5 +51,6 @@
       ]
     }
   ],
-  "displacement": "None"
+  "displacement": "None",
+  "areaArrival": true
 }

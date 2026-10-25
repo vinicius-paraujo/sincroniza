@@ -4,6 +4,7 @@
   "scenes": [
     "Deepnest_32"
   ],
+  "areaArrival": true,
   "starts": [
     {
       "object": "Gate Closer (1)",

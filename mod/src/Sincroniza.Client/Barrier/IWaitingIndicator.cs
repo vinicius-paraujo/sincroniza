@@ -5,6 +5,9 @@ namespace Sincroniza.Client.Barrier {
     public interface IWaitingIndicator {
         void Show(int waiting, int required);
 
+        /// <summary>Everyone arrived: the fight starts in this many seconds.</summary>
+        void Countdown(float seconds);
+
         /// <summary>Everyone arrived: the indicator announces the fight and disappears.</summary>
         void FightStarting();
 
