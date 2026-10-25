@@ -22,5 +22,5 @@ mod/debug/logs/*.progress.txt
 mod/debug/logs/sessions/
 mod/debug/logs/cards/
 
-# Session logs and snapshots can hold other players' names and addresses.
-mod/debug/logs/*/
+# Session logs, snapshots and captures can hold other players' names and local paths.
+mod/debug/logs/
