@@ -28,6 +28,16 @@ jobs:
         with:
           persist-credentials: false
 
+      # Without the variable, checkout falls back to this repository and the failure only shows up when unpacking.
+      - name: Require game references settings
+        shell: pwsh
+        env:
+          REPOSITORY: ${{ vars.GAME_REFERENCES_REPOSITORY }}
+          HAS_KEY: ${{ secrets.GAME_REFERENCES_DEPLOY_KEY != '' }}
+        run: |
+          if (-not $env:REPOSITORY) { throw 'Set the GAME_REFERENCES_REPOSITORY variable to the private repository with the game references.' }
+          if ($env:HAS_KEY -ne 'true') { throw 'Set the GAME_REFERENCES_DEPLOY_KEY secret to a read-only deploy key of that repository.' }
+
       # The game's own assemblies cannot be public; a private repository holds them for the build only.
       - name: Check out game references
         uses: actions/checkout@v4
