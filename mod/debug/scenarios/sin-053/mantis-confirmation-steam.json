@@ -1,0 +1,272 @@
+{
+  "name": "mantis-confirmation-steam",
+  "steps": [
+    {
+      "action": "expectFightWait",
+      "args": {
+        "fight": "mantis-lords",
+        "boss": "Challenge Prompt",
+        "fsm": "Challenge Start",
+        "kind": "free"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Town",
+        "gate": "bot1"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "prepareBossWorld",
+      "args": {
+        "scenes": "Fungus2_15, Fungus2_15_boss",
+        "falseFields": "defeatedMantisLords, killedMantisLord",
+        "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+        "server": "false"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectPlayerBool",
+      "args": {
+        "field": "defeatedMantisLords",
+        "value": "false"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "retest-mantis-directed-steam-prepared"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "retest-mantis-directed-gog-prepared"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "retest-mantis-directed-room-ready"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Fungus2_15",
+        "gate": "top1",
+        "anchor": "Challenge Prompt"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "expectSceneHost",
+      "args": {
+        "value": "false"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectPlayerBool",
+      "args": {
+        "field": "defeatedMantisLords",
+        "value": "false"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "enterEncounter",
+      "args": {
+        "object": "Challenge Prompt",
+        "fsm": "Challenge Start",
+        "offsetY": "2"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1.2"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "retest-mantis-directed-steam-present"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "retest-mantis-directed-gog-present"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "challengeBoss",
+      "args": {
+        "reject": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightWait",
+      "args": {
+        "fight": "mantis-lords",
+        "boss": "Challenge Prompt",
+        "fsm": "Challenge Start",
+        "kind": "free",
+        "moves": "false"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightActive",
+      "args": {
+        "fight": "mantis-lords",
+        "active": "false"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "retest-mantis-directed-steam-rejected"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "retest-mantis-directed-gog-rejected"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "expectConnected",
+      "args": {
+        "others": "1"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "enterEncounter",
+      "args": {
+        "object": "Challenge Prompt",
+        "fsm": "Challenge Start",
+        "offsetY": "2"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1.2"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "mantis-directed-steam-can-confirm"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "mantis-directed-gog-can-confirm"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "mantis-directed-confirmed-again"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "expectFightWait",
+      "args": {
+        "fight": "mantis-lords",
+        "boss": "Challenge Prompt",
+        "fsm": "Challenge Start",
+        "kind": "free",
+        "moves": "false"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightActive",
+      "args": {
+        "fight": "mantis-lords",
+        "active": "false"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "mantis-directed-presence-checked"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "challengeBoss",
+      "args": {
+        "reject": "false"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightActive",
+      "args": {
+        "fight": "mantis-lords",
+        "active": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightWait",
+      "args": {
+        "fight": "mantis-lords",
+        "boss": "Mantis Lord",
+        "fsm": "Mantis Lord",
+        "kind": "running",
+        "moves": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "mantis-native-running"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "handOver",
+      "args": {},
+      "timeoutSeconds": 30
+    }
+  ],
+  "stopOnManualInput": true
+}

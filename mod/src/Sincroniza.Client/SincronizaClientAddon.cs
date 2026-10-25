@@ -39,6 +39,7 @@ namespace Sincroniza.Client {
 
         public override void Initialize(IClientApi clientApi) {
             var log = ModLog.Create(Logger, "Client");
+            Diagnostics.LogContext.Attach(clientApi.ClientManager, clientApi.NetClient, ModLog.Session);
             Texts = new Localizer(EmbeddedTextLoader.Load(), GameLanguage.Current);
             Bosses = EmbeddedBossLoader.Load(log);
 
@@ -64,15 +65,21 @@ namespace Sincroniza.Client {
             new WalletPayments(wallet, log).Register();
             EnemyCoinClient.Attach(clientApi.ClientManager, clientApi.NetClient, sender, receiver, wallet, log);
 
-            new DifficultyScaler(Bosses, () => PlayerCount.Count, log).Register();
-            new BossTargeting(Bosses, new TargetPlayers(clientApi.ClientManager, CombatPlayers), clientApi.NetClient, log).Register();
+            var fight = new FightClient(Bosses, sender);
+            fight.Register(clientApi.ClientManager, receiver);
+            CombatPlayers.Fight = fight.Roster;
+            new DifficultyScaler(Bosses, scene => fight.Roster.InScene(scene) ? fight.Roster.InitialCount : PlayerCount.Count, log).Register();
+            var targeting = new BossTargeting(Bosses, new TargetPlayers(clientApi.ClientManager, CombatPlayers), clientApi.NetClient, log);
+            targeting.Register();
+            fight.RosterChanged += targeting.Refresh;
+            CombatPlayers.Changed += targeting.Refresh;
+            clientApi.ClientManager.PlayerLeaveSceneEvent += _ => targeting.Refresh();
+            clientApi.ClientManager.PlayerDisconnectEvent += _ => targeting.Refresh();
 
             new BarrierClient(new FightStarts(Bosses, log), WaitingIndicator.Create(Texts), sender,
                 clientApi.ClientManager, clientApi.NetClient, () => PlayerCount.Count, log,
-                () => CombatPlayers.Spectating).Register(receiver);
-
-            var fight = new FightClient(Bosses, sender);
-            fight.Register(clientApi.ClientManager, receiver);
+                () => CombatPlayers.LocalStatus == Sincroniza.Core.Session.CombatStatus.Spectating,
+                id => fight.State?.FightId == id && fight.ActiveIn(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name)).Register(receiver);
             new FightEndObserver(fight, log).Register();
             SpectatorClient.Attach(clientApi.ClientManager, CombatPlayers, fight, Texts, log);
             ReconnectionClient.Attach(clientApi.ClientManager, Texts, log);

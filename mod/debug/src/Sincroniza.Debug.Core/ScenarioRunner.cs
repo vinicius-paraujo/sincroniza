@@ -23,8 +23,17 @@ namespace Sincroniza.Debug.Core {
         public bool IsFinished => Failed || _current >= _steps.Count;
 
         public bool Failed { get; private set; }
+        public bool Cancelled { get; private set; }
 
         public IReadOnlyList<StepRecord> Records => _records;
+
+        public void Cancel(string reason) {
+            if (IsFinished) return;
+            _records.Add(new StepRecord(_steps[_current].Step.Description, StepResult.Failed(reason), _started ? _clock() - _startedAt : 0));
+            if (_started && _steps[_current].Step is IDisposable owned) owned.Dispose();
+            Cancelled = true;
+            Failed = true;
+        }
 
         public void Tick() {
             if (IsFinished) {
@@ -56,6 +65,7 @@ namespace Sincroniza.Debug.Core {
                 return;
             }
 
+            if (scheduled.Step is IDisposable owned) owned.Dispose();
             _records.Add(new StepRecord(scheduled.Step.Description, result, elapsed));
             Failed = result.State == StepState.Failed;
             _current++;

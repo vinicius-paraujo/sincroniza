@@ -216,3 +216,57 @@ Run `run-connection.ps1 -GogGame "<GOG executable>" -SteamGame "<Steam executabl
 - `three-players`: add `-ThirdGame "<third executable>"`. The Steam copy hosts the room and the third copy is in it too. Both go silent, and the room must move to the GOG copy, the only one still answering; both silent copies must come back as clients. The host's report records the server's rooms and scene hosts at each phase, because copies on the same machine overwrite each other's `ModLog.txt`.
 
 With three copies at once, a scene transition occasionally stalls under the load before any reconnection happens; run the case again when a setup step times out.
+
+## Fight start checks
+
+Run `run-boss-waits.ps1 -GogGame "<GOG executable>" -SteamGame "<Steam executable>"` after the cheaper Core, game-file and [retention tests](../tests/Sincroniza.Barrier.Tests/README.md). The pair uses 640 × 360 windows, 30 FPS, no vertical sync or antialiasing, separate Unity logs and disabled saving. It closes only its own processes on failure. On success Steam quits and GOG remains open for inspection.
+
+The hand-over step releases the scenario input isolation before returning control.
+
+The older batch covers the previous shared-room policy: Gruz Mother with either client as scene host, cancellation, Brooding Mawlek, False Knight, Xero conversation routes and Vengefly King. Use the individual activation regression below for current readiness rules. Shared-start observers enter the room without driving the disabled replica's FSM. Both clients check the authoritative fight announcement and resumed native behavior.
+
+`hitBoss` invokes native `DamageEnemies.DoDamage` with a five-damage nail source, including `TAKE DAMAGE`, `HitTaker` and `HealthManager`. Calling `HealthManager.Hit` alone omits the waking event and is insufficient for sleeping bosses. It places the source in reach and allows the native proximity sensor to run first. Its optional `held` flag verifies unchanged health. This exercises native damage/event integration, not physical keyboard input or slash collision geometry.
+
+`expectFightWait` takes `fight`, `boss`, `fsm` and `kind` (`waiting`, `cancelled`, `running` or `free`). It samples for two seconds, checking local wait identity, control, invincibility and, on the scene host, the actual retained state. Waiting and cancelled checks reject boss displacement or velocity. The optional `moves` flag requires resumed movement. `barrier.csv` records the observations and the scenarios capture held and remote bodies. A conversation is driven through its native states and actions; these scenarios do not navigate dialogue text.
+
+`prepareBossWorld` takes `scenes`, `falseFields`, `intFields` and an optional `server` flag. After the initial shared save arrives, it resets only the named encounters in memory. On the host it also removes their stored HKMP entries and updates the selected fields in the in-memory server save. It never writes a save file. This matters when the test save has already completed a boss: clearing only the local world before connecting can be overwritten by the canonical network save. The fixture explicitly gets up from the initial bench before preparing the world.
+
+Scenario startup limits rendering to 30 FPS for every scenario. `armNextLoad` waits for stable control after the save's initial transition before requesting another room, and gameplay readiness excludes an active scene transition.
+
+
+### Individual activation regression
+
+Use `run-card-tests.ps1 -Manifest scenarios/sin-053/card.json -GogGame "<GOG executable>" -SteamGame "<Steam executable>"` for the current activation rules. It opens the two executables once, then uses the debug mod's local request files to run a card's cases in those processes. The SIN-053 manifest keeps one connection and prepares each encounter in memory without saving; `resetSession` is available when a case explicitly needs a disconnect and reload. Every case records PASS or FAIL in `logs/cards/<run>/checklist.md`, with separate reports, captures and Unity logs. A failed case cancels its peer and the next case still runs. Only processes started by the runner may be closed; after a successful final case GOG remains open for inspection.
+
+The twelve pairs cover individual hits on Gruz Mother, Vengefly King and Flukemarm, individual Mantis Lords challenges, all seven dream warriors, and an initial hit on a non-host replica. The second player first checks that presence alone does not start the fight, then performs its own activation. Dream impacts dispatch `DREAMNAIL` through the NPC's native branch. Mantis challenges dispatch the native interaction event after entering its trigger. Native actions remain enabled. These are integration checks of activation, not complete boss victories or physical slash collision geometry.
+
+The older monolithic `boss-waits-*` scenarios describe the previous shared-room policy and must not be used as evidence for individual activation. In particular, a conversation is no longer a dream-warrior confirmation.
+
+
+`scenarios/sin-053/interactions.json` isolates Mantis Lords' native eligibility and cancellation checks in two paired cases. `challengeBoss` dispatches `UP PRESSED` only from native interaction range. With `reject: true`, input is briefly unavailable during the native guard and restored afterwards; that attempt must not confirm readiness. The valid case checks cancellation, leaving the prompt, rearm, another interaction, both confirmations and actual boss movement on both clients. The production hold is after `Can Talk?` succeeds, before `Take Control`.
+
+`goToScene` accepts an optional `anchor` object name for stable placement before waiting for scene ownership. `moveHeroTo` accepts an optional horizontal `offsetX` for cancellation/rearm checks. Neither step drives operating-system input.
+
+
+A scenario can set `stopOnManualInput: true` to yield when a person presses up or down. The request is cancelled with a recorded reason, the card checklist marks it `MANUAL`, and the runner stops advancing cases while keeping both copies open. It does not suppress the person's input. Completed failed batches also leave their inspection copies open. The runner remains alive until those copies close; after a successful batch it keeps GOG and closes Steam.
+
+Steps that temporarily own a fixture resource can implement `IDisposable`; the runner releases it on completion, failure or cancellation. The challenge rejection fixture uses this to restore only the control it temporarily removed. `enterEncounter` accepts `offsetY` so a fixture can place the knight above a thin platform and let native gravity establish grounded eligibility.
+
+### Spectator and nail contact regression
+
+`scenarios/sin-026/card.json` runs second-player death, loss of the last watchable target, and real nail contact on Gruz Mother in both ownership orders. Supply `-ThirdGame` and `-KeepAll` to `run-card-tests.ps1` to retain the three processes throughout the batch. The third client disconnects before the two-player nail cases.
+
+The spectator cases place living players inside the arena trigger, rather than beside the inactive boss above the ceiling. Both spectators must reveal their cameras and return to the bench; both checks require the native `CameraFade` FSM to reach `Normal`, and screenshots accompany the state assertions. Loss of a target must recover to the bench instead of retaining the death fade indefinitely.
+
+Positive `hitBoss` cases use `HeroController.Attack` and Unity slash contact. Calling `DamageEnemies.DoDamage` directly cannot validate the nail contact path; it remains only in the explicit held-damage probe.
+
+
+## Voluntary rendezvous regression
+
+`scenarios/rendezvous/card.json` batches Massive Moss Charger and Hornet's refight in two reusable processes. `approachPlayer` first observes two seconds at the distant entrance, then supplies horizontal direction to the native knight movement method. It never writes the knight's position. The step rejects premature arrival, damage before release and horizontal position jumps, and requires the visible fight-start title. The host's initial placement is a fixture; the second player's approach is native movement. `expectWaitPoint` checks the shared tolerance area rather than exact overlap. The Hornet case also requires actual body-contact attempts and nail trigger collisions, unchanged health on the scene host, and restored native damage dispatch after release. These cases validate preparation and damage restoration, not the full encounter lifecycle.
+
+## Spectator shade visibility
+
+`assertShade` accepts `expected=hidden|visible`. It requires a live native `Hollow Shade`, checks all child renderer overrides (including inactive children), and records the Geo pool. The visible check also requires an enabled renderer in the active hierarchy.
+
+The manifest `scenarios/sin-026/shades.json` batches fight-end and local-disconnect cases. Each checks suppression during spectating, then returns to the shade after bench respawn and checks native recovery of the 5,000 Geo pool into the initial 10,000 Geo wallet. Run it with `run-card-tests.ps1` and both game paths after closing user-owned sessions. These scenarios are prepared; their addition alone is not a recorded in-game pass.

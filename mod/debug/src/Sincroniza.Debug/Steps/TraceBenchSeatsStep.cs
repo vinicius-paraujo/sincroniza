@@ -25,6 +25,8 @@ namespace Sincroniza.Debug.Steps {
         private IClientManager _manager;
         private float _next;
         private bool _ignoreInput;
+        private bool _inputCaptured;
+        private bool _inputWasEnabled;
         public void Begin(string path, bool ignoreInput) {
             _ignoreInput = ignoreInput;
             _writer = new StreamWriter(path) { AutoFlush = true };
@@ -34,7 +36,10 @@ namespace Sincroniza.Debug.Steps {
         private void LateUpdate() {
             // Automated seat events must not compete with keys pressed while another window is in use.
             var input = InputHandler.Instance;
-            if (_ignoreInput && input?.inputActions != null) input.inputActions.Enabled = false;
+            if (_ignoreInput && input?.inputActions != null) {
+                if (!_inputCaptured) { _inputWasEnabled = input.inputActions.Enabled; _inputCaptured = true; }
+                input.inputActions.Enabled = false;
+            }
             if (_writer == null || Time.unscaledTime < _next) return;
             _next = Time.unscaledTime + 0.02f;
             var hero = HeroController.instance;
@@ -56,7 +61,14 @@ namespace Sincroniza.Debug.Steps {
             }
         }
         private void OnDestroy() {
+            ReleaseInput();
             _writer?.Dispose(); _writer = null;
+        }
+        public void ReleaseInput() {
+            _ignoreInput = false;
+            var actions = InputHandler.Instance?.inputActions;
+            if (_inputCaptured && actions != null) actions.Enabled = _inputWasEnabled;
+            _inputCaptured = false;
         }
         private void OnApplicationQuit() => OnDestroy();
     }

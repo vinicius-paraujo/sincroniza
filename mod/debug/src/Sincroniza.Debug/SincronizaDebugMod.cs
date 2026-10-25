@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using Modding;
 using Sincroniza.Debug.Core;
 
@@ -14,6 +14,11 @@ namespace Sincroniza.Debug {
         public override string GetVersion() => "dev";
 
         public override void Initialize() {
+            if (ScenarioArguments.TryFindSession(Environment.GetCommandLineArgs(), out var folder)) {
+                DeathWatch.Install();
+                ScenarioSession.Listen(folder, Log);
+                return;
+            }
             if (!ScenarioArguments.TryFind(Environment.GetCommandLineArgs(), out var path)) {
                 return;
             }

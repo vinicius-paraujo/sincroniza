@@ -1,0 +1,170 @@
+{
+  "name": "gruz-mother-gog",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "armNextLoad",
+      "args": {
+        "slot": "4",
+        "scene": "Town",
+        "gate": "bot1",
+        "falseFields": "giantFlyDefeated",
+        "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+        "forget": "Crossroads_04/*"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "hostServer",
+      "args": {
+        "slot": "4",
+        "username": "Gog"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "getUp",
+      "args": {},
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectConnected",
+      "args": {
+        "others": "1"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "prepareBossWorld",
+      "args": {
+        "scenes": "Crossroads_04",
+        "falseFields": "giantFlyDefeated",
+        "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+        "server": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "gruz-mother-gog-ready"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "gruz-mother-steam-ready"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Crossroads_04",
+        "gate": "right1"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "expectSceneHost",
+      "args": {
+        "value": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "gruz-mother-scene-ready"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "gruz-mother-gog-present"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "gruz-mother-steam-present"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "hitBoss",
+      "args": {
+        "boss": "Giant Fly",
+        "fsm": "Big Fly Control",
+        "readyState": "Sleep"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightWait",
+      "args": {
+        "fight": "gruz-mother",
+        "boss": "Giant Fly",
+        "fsm": "Big Fly Control",
+        "kind": "waiting"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightActive",
+      "args": {
+        "fight": "gruz-mother",
+        "active": "false"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "gruz-mother-first-confirmed"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "gruz-mother-presence-checked"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "expectFightActive",
+      "args": {
+        "fight": "gruz-mother",
+        "active": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "released"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "handOver",
+      "args": {},
+      "timeoutSeconds": 30
+    }
+  ]
+}

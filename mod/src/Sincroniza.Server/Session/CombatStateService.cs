@@ -15,7 +15,7 @@ namespace Sincroniza.Server.Session {
             _sender = sender;
         }
 
-        public void Register(IServerManager manager, IServerAddonNetworkReceiver<PacketId> receiver) {
+        public void Register(IServerManager manager, IServerAddonNetworkReceiver<PacketId> receiver, PlayerCountService players) {
             receiver.RegisterPacketHandler<CombatStatePacket>(PacketId.CombatState, (id, packet) => {
                 if (!manager.TryGetPlayer(id, out _) || !_reported.Update(id, (CombatStatus) packet.Status, packet.Sequence)) return;
 
@@ -24,9 +24,9 @@ namespace Sincroniza.Server.Session {
                 _sender.BroadcastSingleData(PacketId.CombatState, Packet(id, _announced.Players[id]));
                 StateChanged?.Invoke(id, (CombatStatus) packet.Status);
             });
-            manager.PlayerDisconnectEvent += player => {
-                _reported.Remove(player.Id);
-                _announced.Remove(player.Id);
+            players.PlayerLeft += id => {
+                _reported.Remove(id);
+                _announced.Remove(id);
             };
         }
 

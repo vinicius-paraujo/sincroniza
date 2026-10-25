@@ -1,0 +1,154 @@
+{
+  "name": "gorb-gog",
+  "steps": [
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Town",
+        "gate": "bot1"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectConnected",
+      "args": {
+        "others": "1"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "prepareBossWorld",
+      "args": {
+        "scenes": "Cliffs_02, Cliffs_02_boss",
+        "falseFields": "",
+        "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9, aladarSlugDefeated=0",
+        "server": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "gorb-gog-ready"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "gorb-steam-ready"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Cliffs_02",
+        "gate": "right1",
+        "anchor": "Ghost Warrior NPC"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "expectSceneHost",
+      "args": {
+        "value": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "gorb-scene-ready"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.3"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "gorb-gog-present"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "gorb-steam-present"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "dreamNailBoss",
+      "args": {
+        "object": "Ghost Warrior NPC"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightWait",
+      "args": {
+        "fight": "gorb",
+        "boss": "Ghost Warrior NPC",
+        "fsm": "Conversation Control",
+        "kind": "waiting"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightActive",
+      "args": {
+        "fight": "gorb",
+        "active": "false"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "gorb-first-confirmed"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "gorb-presence-checked"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "expectFightActive",
+      "args": {
+        "fight": "gorb",
+        "active": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "released"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "handOver",
+      "args": {},
+      "timeoutSeconds": 30
+    }
+  ]
+}

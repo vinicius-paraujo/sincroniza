@@ -17,11 +17,19 @@ namespace Sincroniza.Client.Bosses {
             _sender = sender;
         }
 
+        public FightRoster Roster { get; } = new FightRoster();
+        public event System.Action RosterChanged;
+
         public FightStatePacket State { get; private set; }
         public BossFight Description => _catalog.All.FirstOrDefault(fight => fight.Id == State?.FightId);
         public event Action<FightStatePacket> Changed;
 
         public void Register(IClientManager manager, IClientAddonNetworkReceiver<PacketId> receiver) {
+            receiver.RegisterPacketHandler<FightRosterPacket>(PacketId.FightRoster, packet => {
+                if (!_catalog.All.Any(fight => fight.Id == packet.FightId && fight.Scenes.Contains(packet.Scene))) return;
+                if (Roster.Update(packet.FightId, packet.Scene, packet.Instance, packet.Sequence, packet.InitialCount,
+                    packet.Active, packet.LocalEligible, packet.Eligible)) RosterChanged?.Invoke();
+            });
             receiver.RegisterPacketHandler<FightStatePacket>(PacketId.FightState, packet => {
                 if (packet.Sequence <= _sequence || !_catalog.All.Any(fight => fight.Id == packet.FightId)) return;
                 _sequence = packet.Sequence;
@@ -29,7 +37,7 @@ namespace Sincroniza.Client.Bosses {
                 State = packet;
                 Changed?.Invoke(packet);
             });
-            manager.DisconnectEvent += () => { State = null; _sequence = 0; _endReported = false; };
+            manager.DisconnectEvent += () => { State = null; _sequence = 0; _endReported = false; Roster.Clear(); RosterChanged?.Invoke(); };
         }
 
         public bool ActiveIn(string scene) => State != null && State.Active && State.Scene == scene;

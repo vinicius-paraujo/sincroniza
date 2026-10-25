@@ -38,6 +38,7 @@ namespace Sincroniza.Debug.Steps {
                 return gm != null && ui != null && hero != null
                        && gm.gameState == GlobalEnums.GameState.PLAYING
                        && ui.uiState == GlobalEnums.UIState.PLAYING
+                       && !gm.IsInSceneTransition
                        && !hero.cState.transitioning;
             }
         }
@@ -49,6 +50,7 @@ namespace Sincroniza.Debug.Steps {
                 var hero = HeroController.instance;
                 return gm != null && hero != null
                        && gm.gameState == GlobalEnums.GameState.PLAYING
+                       && !gm.IsInSceneTransition
                        && hero.acceptingInput
                        && !hero.cState.transitioning;
             }

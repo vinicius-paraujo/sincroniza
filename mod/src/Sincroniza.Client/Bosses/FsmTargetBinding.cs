@@ -13,6 +13,7 @@ namespace Sincroniza.Client.Bosses {
     public sealed class FsmTargetBinding {
         public const string VariableName = "Sincroniza Target";
         private readonly Dictionary<FsmState, Action> _selections = new Dictionary<FsmState, Action>();
+        private readonly Dictionary<Fsm, Action> _refresh = new Dictionary<Fsm, Action>();
         private readonly HashSet<FsmState> _failed = new HashSet<FsmState>();
         private readonly ILog _log;
         private Hook _enterHook;
@@ -32,6 +33,7 @@ namespace Sincroniza.Client.Bosses {
         public void RemoveScene(Scene scene) {
             var removed = _selections.Keys.Where(state => state.Fsm.Owner == null || state.Fsm.GameObject.scene == scene).ToArray();
             foreach (var state in removed) _selections.Remove(state);
+            foreach (var fsm in _refresh.Keys.Where(fsm => fsm.Owner == null || fsm.GameObject.scene == scene).ToArray()) _refresh.Remove(fsm);
             _failed.RemoveWhere(state => state.Fsm.Owner == null || state.Fsm.GameObject.scene == scene);
         }
 
@@ -49,6 +51,7 @@ namespace Sincroniza.Client.Bosses {
             }
             if (bound == 0) return false;
 
+            _refresh[fsm.Fsm] = () => Select(target, choose());
             foreach (var state in fsm.Fsm.States) {
                 if (selectionStates.Contains(state.Name)) {
                     _selections[state] = () => Select(target, choose());
@@ -59,6 +62,18 @@ namespace Sincroniza.Client.Bosses {
                 fsm.FsmVariables.GameObjectVariables = fsm.FsmVariables.GameObjectVariables.Concat(new[] { target }).ToArray();
             }
             return true;
+        }
+
+        // A departing target must be replaced even when the current attack has not reached another preparation state.
+        public void Refresh() {
+            foreach (var entry in _refresh.ToArray()) {
+                if (entry.Key.Owner == null || entry.Key.GameObject == null) {
+                    _refresh.Remove(entry.Key);
+                    continue;
+                }
+                try { entry.Value(); }
+                catch (Exception e) { _log.Error($"Could not replace target on {entry.Key.GameObjectName}: {e}"); }
+            }
         }
 
         private static int Bind(FsmStateAction action, HashSet<string> references, FsmGameObject target) {

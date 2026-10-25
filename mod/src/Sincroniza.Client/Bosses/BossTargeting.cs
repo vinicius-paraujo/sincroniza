@@ -41,6 +41,8 @@ namespace Sincroniza.Client.Bosses {
             UnityEngine.SceneManagement.SceneManager.sceneLoaded += (scene, _) => InstallIn(scene);
         }
 
+        public void Refresh() => _binding.Refresh();
+
         private void InstallIn(Scene scene) {
             var targets = _catalog.InScene(scene.name).SelectMany(fight => fight.Targets).ToArray();
             if (targets.Length == 0) return;

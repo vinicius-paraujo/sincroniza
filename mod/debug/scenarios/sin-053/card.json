@@ -1,0 +1,77 @@
+{
+  "card": "SIN-053",
+  "cases": [
+    {
+      "id": "gruz-mother",
+      "purpose": "Each player performs its own native activation; the entire batch reuses one connection.",
+      "gog": "gruz-mother-gog.json",
+      "steam": "gruz-mother-steam.json"
+    },
+    {
+      "id": "vengefly-king",
+      "purpose": "Each player performs its own native activation; the entire batch reuses one connection.",
+      "gog": "vengefly-king-gog.json",
+      "steam": "vengefly-king-steam.json"
+    },
+    {
+      "id": "flukemarm",
+      "purpose": "Each player performs its own native activation; the entire batch reuses one connection.",
+      "gog": "flukemarm-gog.json",
+      "steam": "flukemarm-steam.json"
+    },
+    {
+      "id": "mantis-lords",
+      "purpose": "Each player performs its own native activation; the entire batch reuses one connection.",
+      "gog": "mantis-lords-gog.json",
+      "steam": "mantis-lords-steam.json"
+    },
+    {
+      "id": "xero",
+      "purpose": "Each player performs its own native activation; the entire batch reuses one connection.",
+      "gog": "xero-gog.json",
+      "steam": "xero-steam.json"
+    },
+    {
+      "id": "gorb",
+      "purpose": "Each player performs its own native activation; the entire batch reuses one connection.",
+      "gog": "gorb-gog.json",
+      "steam": "gorb-steam.json"
+    },
+    {
+      "id": "elder-hu",
+      "purpose": "Each player performs its own native activation; the entire batch reuses one connection.",
+      "gog": "elder-hu-gog.json",
+      "steam": "elder-hu-steam.json"
+    },
+    {
+      "id": "no-eyes",
+      "purpose": "Each player performs its own native activation; the entire batch reuses one connection.",
+      "gog": "no-eyes-gog.json",
+      "steam": "no-eyes-steam.json"
+    },
+    {
+      "id": "marmu",
+      "purpose": "Each player performs its own native activation; the entire batch reuses one connection.",
+      "gog": "marmu-gog.json",
+      "steam": "marmu-steam.json"
+    },
+    {
+      "id": "galien",
+      "purpose": "Each player performs its own native activation; the entire batch reuses one connection.",
+      "gog": "galien-gog.json",
+      "steam": "galien-steam.json"
+    },
+    {
+      "id": "markoth",
+      "purpose": "Each player performs its own native activation; the entire batch reuses one connection.",
+      "gog": "markoth-gog.json",
+      "steam": "markoth-steam.json"
+    },
+    {
+      "id": "gruz-mother-remote-first",
+      "purpose": "Each player performs its own native activation; the entire batch reuses one connection.",
+      "gog": "gruz-mother-remote-first-gog.json",
+      "steam": "gruz-mother-remote-first-steam.json"
+    }
+  ]
+}

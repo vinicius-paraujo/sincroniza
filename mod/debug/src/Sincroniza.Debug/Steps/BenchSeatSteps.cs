@@ -89,6 +89,7 @@ namespace Sincroniza.Debug.Steps {
         public void Start() { }
 
         public StepResult Poll() {
+            if (Game.InControl && !PlayerData.instance.atBench) return StepResult.Succeeded("already standing");
             var bench = Bench.Fsm();
             if (bench == null || bench.ActiveStateName != "Resting") return StepResult.Waiting($"bench in {bench?.ActiveStateName}");
             bench.SendEvent("GET UP");

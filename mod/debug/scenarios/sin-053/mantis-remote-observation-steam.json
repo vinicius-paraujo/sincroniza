@@ -1,0 +1,40 @@
+{
+  "name": "mantis-remote-observation",
+  "steps": [
+    {
+      "action": "expectFightActive",
+      "args": {
+        "fight": "mantis-lords",
+        "active": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "recordObject",
+      "args": {
+        "object": "Mantis Lord"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectObjectMoved",
+      "args": {
+        "object": "Mantis Lord",
+        "distance": "0.2"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "mantis-remote-native-movement"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "handOver",
+      "args": {},
+      "timeoutSeconds": 30
+    }
+  ]
+}

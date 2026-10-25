@@ -3,7 +3,10 @@ namespace Sincroniza.Core.Versioning {
     /// The single source of the mod's version, shared by the client and the server.
     /// </summary>
     public static class ModVersion {
-        public static readonly SemanticVersion Current = new SemanticVersion(0, 1, 0);
+        public const int Major = 1;
+        public const int Minor = 0;
+        public const int Patch = 2;
+        public static readonly SemanticVersion Current = new SemanticVersion(Major, Minor, Patch);
 
         /// <summary>
         /// The version reported to HKMP. HKMP only accepts a client whose addon version string matches the

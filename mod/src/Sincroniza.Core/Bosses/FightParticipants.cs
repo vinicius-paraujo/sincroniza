@@ -11,11 +11,23 @@ namespace Sincroniza.Core.Bosses {
             _participants = new HashSet<ushort>(participants);
             if (_participants.Count == 0) throw new ArgumentException("A fight needs participants.", nameof(participants));
             _alive = new HashSet<ushort>(_participants);
+            InitialCount = _participants.Count;
         }
+
+        public int InitialCount { get; }
+        public IEnumerable<ushort> Eligible => _alive;
+        public bool CanFight(ushort id) => Active && _alive.Contains(id);
 
         public bool Active { get; private set; } = true;
         public bool Victory { get; private set; }
         public bool Contains(ushort id) => _participants.Contains(id);
+
+        // A departure forfeits this attempt. Later Alive reports cannot restore eligibility.
+        public bool LeaveArena(ushort id) {
+            if (!Active || !_alive.Remove(id)) return false;
+            EndIfEmpty();
+            return true;
+        }
 
         public bool Report(ushort id, CombatStatus status) {
             if (!Active || (status != CombatStatus.Dead && status != CombatStatus.Spectating)) return false;

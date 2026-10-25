@@ -23,6 +23,7 @@ namespace Sincroniza.Debug.Core {
     /// </summary>
     public sealed class ScenarioSpec {
         public string Name { get; set; }
+        public bool StopOnManualInput { get; set; }
         public List<StepSpec> Steps { get; set; } = new List<StepSpec>();
     }
 }

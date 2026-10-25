@@ -1,0 +1,154 @@
+{
+  "name": "markoth-steam",
+  "steps": [
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Town",
+        "gate": "bot1"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectConnected",
+      "args": {
+        "others": "1"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "prepareBossWorld",
+      "args": {
+        "scenes": "Deepnest_East_10",
+        "falseFields": "",
+        "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9, markothDefeated=0",
+        "server": "false"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "markoth-steam-ready"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "markoth-gog-ready"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "markoth-scene-ready"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Deepnest_East_10",
+        "gate": "left1",
+        "anchor": "Ghost Warrior NPC"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "expectSceneHost",
+      "args": {
+        "value": "false"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.3"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "markoth-steam-present"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "markoth-gog-present"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "markoth-first-confirmed"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "expectFightWait",
+      "args": {
+        "fight": "markoth",
+        "boss": "Ghost Warrior NPC",
+        "fsm": "Conversation Control",
+        "kind": "free"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightActive",
+      "args": {
+        "fight": "markoth",
+        "active": "false"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "presence-is-not-confirmation"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "markoth-presence-checked"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "dreamNailBoss",
+      "args": {
+        "object": "Ghost Warrior NPC"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightActive",
+      "args": {
+        "fight": "markoth",
+        "active": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "handOver",
+      "args": {},
+      "timeoutSeconds": 30
+    }
+  ]
+}

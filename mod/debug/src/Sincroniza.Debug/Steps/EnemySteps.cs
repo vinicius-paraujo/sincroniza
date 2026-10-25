@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using Modding;
 using Sincroniza.Debug.Core;
@@ -10,7 +10,8 @@ namespace Sincroniza.Debug.Steps {
         internal static readonly Dictionary<string, Vector3> Positions = new Dictionary<string, Vector3>();
 
         internal static HealthManager Find(string name) => Object.FindObjectsOfType<HealthManager>(true)
-            .Where(enemy => enemy.gameObject.scene.name == Game.Scene
+            // Boss rooms load the boss in an additive "_boss" scene next to the room itself.
+            .Where(enemy => (enemy.gameObject.scene.name == Game.Scene || enemy.gameObject.scene.name == Game.Scene + "_boss")
                 && (enemy.name == name || enemy.name == name + "(Clone)"))
             .OrderByDescending(enemy => enemy.gameObject.activeInHierarchy).FirstOrDefault();
 
@@ -49,6 +50,8 @@ namespace Sincroniza.Debug.Steps {
             else if (enemy != null && enemy.gameObject.activeInHierarchy) {
                 if (_kind == "health") matches = enemy.hp == _value;
                 else if (_kind == "damage") matches = EnemyObservation.Health[_name] - enemy.hp == _value;
+                // Split damage leaves fractions, so any loss proves the hit reached this copy's health.
+                else if (_kind == "lower") matches = enemy.hp < EnemyObservation.Health[_name];
                 else if (_kind == "moving") matches = Vector2.Distance(EnemyObservation.Positions[_name], enemy.transform.position) >= 0.3f;
                 else return StepResult.Failed($"unknown enemy expectation {_kind}");
             }

@@ -25,14 +25,14 @@ namespace Sincroniza.Server {
             var playerCount = new PlayerCountService(sender, log);
             playerCount.Register(serverApi.ServerManager);
 
-            var barrier = new BarrierService(sender, playerCount, log);
+            var barrier = new BarrierService(sender, playerCount, log, serverApi.ServerManager);
             barrier.Register(receiver);
 
             var combat = new CombatStateService(sender);
-            combat.Register(serverApi.ServerManager, receiver);
+            combat.Register(serverApi.ServerManager, receiver, playerCount);
 
             var fights = new FightService(serverApi.ServerManager, sender, log);
-            fights.Register(receiver);
+            fights.Register(receiver, playerCount);
             barrier.FightStarted += fights.Start;
             combat.StateChanged += fights.Report;
 

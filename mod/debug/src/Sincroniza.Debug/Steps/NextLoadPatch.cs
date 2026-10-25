@@ -17,6 +17,7 @@ namespace Sincroniza.Debug.Steps {
         private string _gate;
         private bool _travelPending;
         private int _slot;
+        private float _readySince;
 
         public static void Arm(int slot, Dictionary<string, bool> fields, Dictionary<string, int> numbers,
             string scene, string[] forget, string gate) {
@@ -63,11 +64,17 @@ namespace Sincroniza.Debug.Steps {
         }
 
         private void Update() {
-            if (!_travelPending || !Game.InGame) {
+            if (!_travelPending || !Game.InControl || GameManager.instance.IsInSceneTransition) {
+                _readySince = 0f;
                 return;
             }
 
+            // PLAYING can precede the end of the save's entry routine. Starting another load there can destroy the hero.
+            if (_readySince == 0f) _readySince = Time.unscaledTime;
+            if (Time.unscaledTime - _readySince < 0.25f) return;
+
             _travelPending = false;
+            Modding.Logger.Log($"[Sincroniza Debug] Prepared room transition after stable control: {Game.Describe()}.");
             GameManager.instance.BeginSceneTransition(new GameManager.SceneLoadInfo {
                 SceneName = _scene,
                 EntryGateName = _gate,

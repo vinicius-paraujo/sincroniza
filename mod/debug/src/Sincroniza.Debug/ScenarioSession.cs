@@ -1,71 +1,125 @@
 using System;
+using System.Diagnostics;
 using System.IO;
 using Newtonsoft.Json;
 using Sincroniza.Debug.Core;
+using Sincroniza.Debug.Steps;
 using UnityEngine;
 
 namespace Sincroniza.Debug {
-    /// <summary>
-    /// Loads a scenario file, runs it every frame and writes the report next to the file before quitting.
-    /// </summary>
+    /// <summary>Runs standalone scenarios or accepts new cases in the same game process.</summary>
     public sealed class ScenarioSession : MonoBehaviour {
-        /// <summary>Set by a step that hands the game over to a person instead of closing it.</summary>
         public static bool KeepOpen { get; set; }
-
         private ScenarioRunner _runner;
-        private string _reportPath;
-        private string _name;
-        private int _stepCount;
-        private int _reported;
+        private string _reportPath, _name, _folder, _ticket, _output;
+        private int _stepCount, _reported;
+        private SessionInbox _inbox;
+        private Action<string> _log;
+        private float _nextRequest;
+        private bool _stopOnManualInput;
 
-        public static void Start(string scenarioPath, Action<string> log) {
-            // Scenarios run unattended, often with the window in the background.
-            Application.runInBackground = true;
-
+        private static ScenarioSession Create(Action<string> log) {
             var host = new GameObject("Sincroniza Debug Scenario");
             DontDestroyOnLoad(host);
             var session = host.AddComponent<ScenarioSession>();
-            session.Load(scenarioPath, log);
+            session._log = log;
+            ConfigureRendering();
+            return session;
         }
-
-        private void Load(string scenarioPath, Action<string> log) {
-            _reportPath = Path.ChangeExtension(scenarioPath, ".report.txt");
+        private static void ConfigureRendering() {
+            Application.runInBackground = true;
+            QualitySettings.vSyncCount = 0;
+            QualitySettings.antiAliasing = 0;
+            Application.targetFrameRate = 30;
+        }
+        public static void Start(string scenarioPath, Action<string> log) => Create(log).Load(scenarioPath);
+        public static void Listen(string folder, Action<string> log) {
+            var session = Create(log);
+            session._folder = Path.GetFullPath(folder);
+            session._inbox = new SessionInbox(session._folder, Process.GetCurrentProcess().StartTime.ToUniversalTime());
+            session.Status("READY");
+            log("Reusable test session ready at " + session._folder);
+        }
+        private void Load(string scenarioPath) {
+            KeepOpen = false;
+            _reported = 0;
             _name = Path.GetFileNameWithoutExtension(scenarioPath);
+            _output = _folder == null ? Path.Combine(Path.GetDirectoryName(scenarioPath), _name + ".output")
+                : Path.Combine(Path.GetDirectoryName(_folder), "runs", _ticket + "-" + Path.GetFileName(_folder));
+            Directory.CreateDirectory(_output);
+            _reportPath = _folder == null ? Path.ChangeExtension(scenarioPath, ".report.txt") : Path.Combine(_output, "report.txt");
             try {
                 var spec = JsonConvert.DeserializeObject<ScenarioSpec>(File.ReadAllText(scenarioPath));
-                var output = Path.Combine(Path.GetDirectoryName(scenarioPath), _name + ".output");
-                var steps = GameSteps.Catalog(Clock, output).Build(spec);
+                _stopOnManualInput = spec.StopOnManualInput;
+                var steps = GameSteps.Catalog(Clock, _output).Build(spec);
                 _stepCount = steps.Count;
                 _runner = new ScenarioRunner(steps, Clock);
-                log($"Running scenario {_name} with {_stepCount} steps.");
-            } catch (Exception e) when (e is IOException || e is JsonException || e is ScenarioException) {
-                File.WriteAllText(_reportPath, $"Scenario: {_name}{Environment.NewLine}Result: INVALID{Environment.NewLine}{e.Message}");
-                Application.Quit();
+                _log($"Running scenario {_name} with {_stepCount} steps.");
+                Status("RUNNING");
+            } catch (Exception error) when (error is IOException || error is JsonException || error is ScenarioException) {
+                File.WriteAllText(_reportPath, $"Scenario: {_name}{Environment.NewLine}Result: INVALID{Environment.NewLine}{error.Message}");
+                Status("INVALID", error.Message);
+                if (_folder == null) Application.Quit();
             }
         }
-
         private static double Clock() => Time.realtimeSinceStartup;
-
-        private void Update() {
-            if (_runner == null) {
-                return;
+        private void PollRequest() {
+            if (_inbox == null || Time.realtimeSinceStartup < _nextRequest) return;
+            _nextRequest = Time.realtimeSinceStartup + 0.2f;
+            try {
+                if (!_inbox.TryTake(out var request)) return;
+                if (request.Cancel) {
+                    if (_runner != null) _runner.Cancel("Cancelled by the card runner after a peer failure or timeout.");
+                    else { _ticket = request.Ticket; Status("CANCELLED"); }
+                } else if (_runner == null) {
+                    _ticket = request.Ticket;
+                    Load(request.Scenario);
+                } else {
+                    _log("Ignored a new case while another request is running: " + request.Ticket);
+                }
+            } catch (ScenarioException error) { _log("Invalid session request: " + error.Message); }
+        }
+        private void Status(string state, string error = null) {
+            if (_folder == null) return;
+            var process = Process.GetCurrentProcess();
+            var status = new {
+                Ticket = _ticket, State = state, ProcessId = process.Id,
+                StartedUtc = process.StartTime.ToUniversalTime(), UpdatedUtc = DateTime.UtcNow,
+                Scenario = _name, Report = _reportPath, Output = _output, Error = error,
+                Width = Screen.width, Height = Screen.height, FrameRate = Application.targetFrameRate,
+            };
+            var path = Path.Combine(_folder, "status.json");
+            var temp = path + ".tmp";
+            File.WriteAllText(temp, JsonConvert.SerializeObject(status, Formatting.Indented));
+            if (File.Exists(path)) File.Delete(path);
+            File.Move(temp, path);
+        }
+        private static void RestoreInput() {
+            foreach (var trace in UnityEngine.Object.FindObjectsOfType<BenchSeatTrace>()) {
+                trace.ReleaseInput();
+                UnityEngine.Object.Destroy(trace.gameObject);
             }
-
+            if (InputHandler.Instance?.inputActions != null) InputHandler.Instance.inputActions.Enabled = true;
+        }
+        private void Update() {
+            ConfigureRendering();
+            PollRequest();
+            if (_runner == null) return;
+            var actions = InputHandler.Instance?.inputActions;
+            if (_stopOnManualInput && actions != null && (actions.up.WasPressed || actions.down.WasPressed))
+                _runner.Cancel("Manual input detected; the scenario yielded control without changing the player's action.");
             _runner.Tick();
             if (_runner.Records.Count != _reported) {
                 _reported = _runner.Records.Count;
-                // Preserve the other client's evidence if the paired runner has to stop both games on failure.
                 File.WriteAllLines(Path.ChangeExtension(_reportPath, ".progress.txt"), ReportFormatter.Format(_name, _runner, _stepCount));
             }
-            if (!_runner.IsFinished) {
-                return;
-            }
-
+            if (!_runner.IsFinished) return;
             File.WriteAllLines(_reportPath, ReportFormatter.Format(_name, _runner, _stepCount));
+            var result = _runner.Cancelled ? "CANCELLED" : _runner.Failed ? "FAILED" : "PASSED";
             _runner = null;
-            if (!KeepOpen) {
-                Application.Quit();
-            }
+            RestoreInput();
+            Status(result);
+            if (_folder == null && !KeepOpen) Application.Quit();
         }
     }
 }

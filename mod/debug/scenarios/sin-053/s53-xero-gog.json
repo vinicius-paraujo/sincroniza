@@ -1,0 +1,170 @@
+{
+  "name": "s53-xero-gog",
+  "steps": [
+    {
+      "action": "resetSession",
+      "args": {
+        "host": "true"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForMenu",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "3"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "armNextLoad",
+      "args": {
+        "slot": "4",
+        "scene": "Town",
+        "gate": "bot1",
+        "falseFields": "",
+        "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9, xeroDefeated=0",
+        "forget": "RestingGrounds_02/*, RestingGrounds_02_boss/*"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "hostServer",
+      "args": {
+        "slot": "4",
+        "username": "Gog"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "getUp",
+      "args": {},
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "s53-xero-hosted"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "s53-xero-joined"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "expectConnected",
+      "args": {
+        "others": "1"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "prepareBossWorld",
+      "args": {
+        "scenes": "RestingGrounds_02, RestingGrounds_02_boss",
+        "falseFields": "",
+        "intFields": "xeroDefeated=0",
+        "server": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightActive",
+      "args": {
+        "fight": "xero",
+        "active": "false"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "s53-xero-clean"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "RestingGrounds_02",
+        "gate": "right1",
+        "anchor": "Ghost Warrior NPC"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "expectSceneHost",
+      "args": {
+        "value": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "fightFsm",
+      "args": {
+        "object": "Ghost Warrior NPC",
+        "fsm": "Conversation Control",
+        "state": "Box Down Yes",
+        "event": "FINISHED"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightWait",
+      "args": {
+        "kind": "free",
+        "fight": "xero",
+        "boss": "Ghost Warrior NPC",
+        "fsm": "Conversation Control"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "dreamNailBoss",
+      "args": {
+        "object": "Ghost Warrior NPC"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightWait",
+      "args": {
+        "kind": "waiting",
+        "fight": "xero",
+        "boss": "Ghost Warrior NPC",
+        "fsm": "Conversation Control"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "s53-xero-held"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightActive",
+      "args": {
+        "fight": "xero",
+        "active": "true"
+      },
+      "timeoutSeconds": 30
+    }
+  ]
+}

@@ -8,6 +8,38 @@ namespace Sincroniza.Debug.Core.Tests {
         private ScenarioRunner Runner(params ScheduledStep[] steps) => new ScenarioRunner(steps, () => _now);
 
         [Fact]
+        public void Cancelling_a_case_preserves_its_progress_and_does_not_execute_later_steps() {
+            var later = new FakeStep("later");
+            var runner = Runner(new ScheduledStep(new FakeStep("waiting")), new ScheduledStep(later));
+            runner.Tick(); runner.Cancel("peer case failed"); runner.Tick();
+            Assert.True(runner.Cancelled); Assert.True(runner.IsFinished); Assert.Equal(0, later.Starts);
+            Assert.Contains("Result: CANCELLED", ReportFormatter.Format("case", runner, 2));
+            Assert.Equal("peer case failed", runner.Records.Single().Result.Message);
+        }
+
+        [Fact]
+        public void Cancellation_restores_resources_owned_by_the_current_step_exactly_once() {
+            var step = new OwnedStep(false); var runner = Runner(new ScheduledStep(step));
+            runner.Tick(); runner.Cancel("manual input"); runner.Cancel("again");
+            Assert.Equal(1, step.Disposals);
+        }
+
+        [Fact]
+        public void Completion_restores_resources_owned_by_the_current_step() {
+            var step = new OwnedStep(true); var runner = Runner(new ScheduledStep(step));
+            runner.Tick(); runner.Tick(); Assert.Equal(1, step.Disposals);
+        }
+
+        private sealed class OwnedStep : IStep, System.IDisposable {
+            private readonly bool _finish; public int Disposals;
+            public OwnedStep(bool finish) { _finish = finish; }
+            public string Description => "owned fixture";
+            public void Start() { }
+            public StepResult Poll() => _finish ? StepResult.Succeeded() : StepResult.Running;
+            public void Dispose() => Disposals++;
+        }
+
+        [Fact]
         public void Runs_steps_in_order_and_finishes() {
             var first = new FakeStep("first", StepResult.Running, StepResult.Succeeded());
             var second = new FakeStep("second", StepResult.Succeeded("seen"));

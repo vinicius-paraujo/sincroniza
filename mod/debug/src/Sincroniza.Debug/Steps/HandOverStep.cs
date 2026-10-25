@@ -8,7 +8,11 @@ namespace Sincroniza.Debug.Steps {
     public sealed class HandOverStep : IStep {
         public string Description => "hand the game over to the player";
 
-        public void Start() => ScenarioSession.KeepOpen = true;
+        public void Start() {
+            foreach (var trace in UnityEngine.Object.FindObjectsOfType<BenchSeatTrace>()) trace.ReleaseInput();
+            if (InputHandler.Instance?.inputActions != null) InputHandler.Instance.inputActions.Enabled = true;
+            ScenarioSession.KeepOpen = true;
+        }
 
         public StepResult Poll() => StepResult.Succeeded();
     }

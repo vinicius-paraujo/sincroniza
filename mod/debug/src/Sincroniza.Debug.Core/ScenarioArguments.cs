@@ -8,14 +8,18 @@ namespace Sincroniza.Debug.Core {
     /// </summary>
     public static class ScenarioArguments {
         public const string Name = "--sincroniza-scenario";
+        public const string SessionName = "--sincroniza-session";
 
-        public static bool TryFind(IReadOnlyList<string> args, out string path) {
+        public static bool TryFind(IReadOnlyList<string> args, out string path) => Find(args, Name, out path);
+        public static bool TryFindSession(IReadOnlyList<string> args, out string path) => Find(args, SessionName, out path);
+
+        private static bool Find(IReadOnlyList<string> args, string name, out string path) {
             path = null;
             for (var i = 0; i < args.Count; i++) {
                 var arg = args[i];
-                if (arg.StartsWith(Name + "=", StringComparison.OrdinalIgnoreCase)) {
-                    path = arg.Substring(Name.Length + 1);
-                } else if (string.Equals(arg, Name, StringComparison.OrdinalIgnoreCase) && i + 1 < args.Count) {
+                if (arg.StartsWith(name + "=", StringComparison.OrdinalIgnoreCase)) {
+                    path = arg.Substring(name.Length + 1);
+                } else if (string.Equals(arg, name, StringComparison.OrdinalIgnoreCase) && i + 1 < args.Count) {
                     path = args[i + 1];
                 }
             }

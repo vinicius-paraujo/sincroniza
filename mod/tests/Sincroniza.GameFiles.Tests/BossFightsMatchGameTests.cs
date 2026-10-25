@@ -36,6 +36,7 @@ namespace Sincroniza.GameFiles.Tests {
                 Assert.True(states != null, $"FSM {start.Object} / {start.Fsm}");
                 Assert.True(states.ContainsKey(start.FromState), $"state {start.FromState} in {start.Fsm}");
                 Assert.Contains(start.Event, states[start.FromState]);
+                if (start.RearmState != null) Assert.True(states.ContainsKey(start.RearmState), $"rearm state {start.RearmState} in {start.Fsm}");
             }
         }
 

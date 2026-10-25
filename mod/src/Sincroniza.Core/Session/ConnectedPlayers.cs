@@ -9,6 +9,8 @@ namespace Sincroniza.Core.Session {
 
         public int Count => _ids.Count;
 
+        public IEnumerable<ushort> Ids => _ids;
+
         /// <returns>Whether N changed; a repeated connection of the same player does not count twice.</returns>
         public bool Add(ushort playerId) => _ids.Add(playerId);
 

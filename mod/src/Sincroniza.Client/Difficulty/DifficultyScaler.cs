@@ -17,11 +17,11 @@ namespace Sincroniza.Client.Difficulty {
         private const string EliteResource = "Sincroniza.Difficulty.elite-enemies.json";
 
         private readonly DifficultyCatalog _catalog;
-        private readonly Func<int> _players;
+        private readonly Func<string, int> _players;
         private readonly ILog _log;
         private readonly Dictionary<HealthManager, DamageShare> _shares = new Dictionary<HealthManager, DamageShare>();
 
-        public DifficultyScaler(BossCatalog fights, Func<int> players, ILog log) {
+        public DifficultyScaler(BossCatalog fights, Func<string, int> players, ILog log) {
             _catalog = new DifficultyCatalog(fights, LoadElite());
             _players = players;
             _log = log;
@@ -39,7 +39,7 @@ namespace Sincroniza.Client.Difficulty {
             if (curve != null) {
                 // The game rounds damage times multiplier; dividing that total keeps nail arts and charms intact.
                 var full = Mathf.RoundToInt(hit.DamageDealt * hit.Multiplier);
-                var factor = curve.Factor(_players());
+                var factor = curve.Factor(_players(self.gameObject.scene.name));
                 hit.DamageDealt = ShareOf(self).Apply(full, factor);
                 hit.Multiplier = 1f;
                 _log.Debug($"{self.name} ({profile.Name}): {hit.AttackType} from {(hit.Source != null ? hit.Source.name : "nothing")}, " +

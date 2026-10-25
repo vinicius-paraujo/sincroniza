@@ -15,17 +15,26 @@ namespace Sincroniza.Client.Session {
 
         // The spectator flow sets this before returning to the arena; visibility does not determine eligibility.
         public bool Spectating { get; set; }
+        public Sincroniza.Core.Bosses.FightRoster Fight { get; set; }
+        public event System.Action Changed;
 
         public CombatStatus LocalStatus {
             get {
                 if (Spectating) return CombatStatus.Spectating;
                 var hero = HeroController.instance;
                 if (hero == null) return CombatStatus.Unknown;
-                return hero.cState.dead || PlayerData.instance.health <= 0 ? CombatStatus.Dead : CombatStatus.Alive;
+                if (hero.cState.dead || PlayerData.instance.health <= 0) return CombatStatus.Dead;
+                return Fight?.LocalCanFight(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name) == false
+                    ? CombatStatus.Spectating : CombatStatus.Alive;
             }
         }
 
-        public CombatStatus StatusOf(ushort id) => _remote.StatusOf(id);
+        public CombatStatus StatusOf(ushort id) {
+            var status = _remote.StatusOf(id);
+            if (status != CombatStatus.Dead && Fight?.Active == true
+                && !Fight.CanFight(id, UnityEngine.SceneManagement.SceneManager.GetActiveScene().name)) return CombatStatus.Spectating;
+            return status;
+        }
 
         public static CombatPlayers Attach(IClientApi api, IClientAddonNetworkSender<PacketId> sender,
             IClientAddonNetworkReceiver<PacketId> receiver) {
@@ -40,9 +49,9 @@ namespace Sincroniza.Client.Session {
 
         private void Register(IClientManager manager, IClientAddonNetworkReceiver<PacketId> receiver) {
             receiver.RegisterPacketHandler<CombatStatePacket>(PacketId.CombatState, packet => {
-                if (manager.GetPlayer(packet.PlayerId) != null) {
-                    _remote.Update(packet.PlayerId, (CombatStatus) packet.Status, packet.Sequence);
-                }
+                // The authenticated server can report a state before HKMP creates that remote player.
+                // Selection still enumerates manager.Players, so retaining it cannot create a phantom target.
+                if (_remote.Update(packet.PlayerId, (CombatStatus) packet.Status, packet.Sequence)) Changed?.Invoke();
             });
             manager.PlayerDisconnectEvent += player => { if (player != null) _remote.Remove(player.Id); };
             manager.DisconnectEvent += () => {

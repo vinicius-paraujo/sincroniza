@@ -1,0 +1,154 @@
+{
+  "name": "marmu-steam",
+  "steps": [
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Town",
+        "gate": "bot1"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectConnected",
+      "args": {
+        "others": "1"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "prepareBossWorld",
+      "args": {
+        "scenes": "Fungus3_40, Fungus3_40_boss",
+        "falseFields": "",
+        "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9, mumCaterpillarDefeated=0",
+        "server": "false"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "marmu-steam-ready"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "marmu-gog-ready"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "marmu-scene-ready"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Fungus3_40",
+        "gate": "right1",
+        "anchor": "Ghost Warrior NPC"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "expectSceneHost",
+      "args": {
+        "value": "false"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.3"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "marmu-steam-present"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "marmu-gog-present"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "marmu-first-confirmed"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "expectFightWait",
+      "args": {
+        "fight": "marmu",
+        "boss": "Ghost Warrior NPC",
+        "fsm": "Conversation Control",
+        "kind": "free"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightActive",
+      "args": {
+        "fight": "marmu",
+        "active": "false"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "presence-is-not-confirmation"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "marmu-presence-checked"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "dreamNailBoss",
+      "args": {
+        "object": "Ghost Warrior NPC"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightActive",
+      "args": {
+        "fight": "marmu",
+        "active": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "handOver",
+      "args": {},
+      "timeoutSeconds": 30
+    }
+  ]
+}

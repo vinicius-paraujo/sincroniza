@@ -73,6 +73,11 @@ namespace Sincroniza.Debug.Steps {
             Call("OnConnectButtonPressed");
         }
 
+        public void StopHostedServer() {
+            var manager = Field(Field(ModHooks.GetMod("HKMP"), "_gameManager"), "ServerManager");
+            manager.GetType().GetMethod("Stop", Instance).Invoke(manager, null);
+        }
+
         private void Type(string inputField, string text) {
             var input = Field(_connectInterface, inputField);
             input.GetType().GetMethod("SetInput", Instance).Invoke(input, new object[] { text });

@@ -73,7 +73,6 @@ namespace Sincroniza.Client.Visuals {
             pause.topFleur = pause.bottomFleur = null;
             pause.title = VisualMenuView.Group(pause.transform, "SincronizaPauseHeader");
             _pauseTitle = VisualMenuView.Text(pause.title.transform, "Title", 61, VisualMenuLayout.PauseTitle);
-            VisualMenuView.Ornament(pause.title.transform, VisualMenuLayout.PauseOrnament);
             _pauseTitle.text = _texts.Get("visuals.pauseTitle");
             _pauseLabel.text = _texts.Get("visuals.title");
             pause.defaultHighlight = native[0];
