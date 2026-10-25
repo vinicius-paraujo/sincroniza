@@ -1,0 +1,196 @@
+{
+  "name": "s68-refight-handover-gog",
+  "steps": [
+    {
+      "action": "resetSession",
+      "args": {
+        "host": "true"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForMenu",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "3"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "armNextLoad",
+      "args": {
+        "slot": "4",
+        "scene": "Town",
+        "gate": "bot1",
+        "falseFields": "hornet1Defeated",
+        "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9, hornetGreenpath=4",
+        "forget": "Fungus1_04/*, Fungus1_04_boss/*"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "hostServer",
+      "args": {
+        "slot": "4",
+        "username": "Gog"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "getUp",
+      "args": {},
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "s68-refight-handover-hosted"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "s68-refight-handover-joined"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "expectConnected",
+      "args": {
+        "others": "1"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "prepareBossWorld",
+      "args": {
+        "scenes": "Fungus1_04, Fungus1_04_boss",
+        "falseFields": "hornet1Defeated",
+        "intFields": "hornetGreenpath=4",
+        "server": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightActive",
+      "args": {
+        "fight": "hornet-1",
+        "active": "false"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "s68-refight-handover-clean"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Fungus1_04",
+        "gate": "right1"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "expectSceneHost",
+      "args": {
+        "value": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectNoEnemies",
+      "args": {
+        "record": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "moveHeroTo",
+      "args": {
+        "target": "Hornet Boss 1",
+        "offsetX": "-4"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightWait",
+      "args": {
+        "kind": "waiting",
+        "restState": "Refight Ready",
+        "fight": "hornet-1",
+        "boss": "Hornet Boss 1",
+        "fsm": "Control"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectWaitPoint",
+      "args": {},
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "s68-refight-handover-held"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightActive",
+      "args": {
+        "fight": "hornet-1",
+        "active": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "s68-refight-handover-trace"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "die",
+      "args": {},
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "assertSpectator",
+      "args": {
+        "expected": "watching"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "s68-refight-handover-watching"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "assertSpectator",
+      "args": {
+        "expected": "bench"
+      },
+      "timeoutSeconds": 120
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "name": "s68-first-reference-steam",
+  "steps": [
+    {
+      "action": "resetSession",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForMenu",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "s68-first-reference-hosted"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "username": "Steam"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "getUp",
+      "args": {},
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectConnected",
+      "args": {
+        "others": "1"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "s68-first-reference-joined"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightActive",
+      "args": {
+        "fight": "hornet-1",
+        "active": "false"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "s68-first-reference-clean"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "s68-first-reference-held"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Fungus1_04",
+        "gate": "right1"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "enterEncounter",
+      "args": {
+        "object": "Hornet Infected Knight Encounter",
+        "fsm": "Encounter"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightActive",
+      "args": {
+        "fight": "hornet-1",
+        "active": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "fightFsm",
+      "args": {
+        "object": "Hornet Infected Knight Encounter",
+        "fsm": "Encounter",
+        "event": "CONVO_FINISH"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "4"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "observeFsm",
+      "args": {
+        "object": "Hornet Infected Knight Encounter",
+        "fsm": "Encounter"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "observeFsm",
+      "args": {
+        "object": "Hornet Boss 1",
+        "fsm": "Control"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightActive",
+      "args": {
+        "fight": "hornet-1",
+        "active": "false"
+      },
+      "timeoutSeconds": 30
+    }
+  ]
+}
