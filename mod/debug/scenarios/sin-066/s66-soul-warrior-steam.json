@@ -1,0 +1,109 @@
+{
+  "name": "s66-soul-warrior-steam",
+  "steps": [
+    {
+      "action": "resetSession",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForMenu",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "s66-soul-warrior-hosted"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "username": "Steam"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "getUp",
+      "args": {},
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectConnected",
+      "args": {
+        "others": "1"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "s66-soul-warrior-joined"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightActive",
+      "args": {
+        "fight": "soul-warrior",
+        "active": "false"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "s66-soul-warrior-clean"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "s66-soul-warrior-held"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Ruins1_23",
+        "gate": "left1"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "moveHeroTo",
+      "args": {
+        "target": "Mage Knight",
+        "offsetX": "-2"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightActive",
+      "args": {
+        "fight": "soul-warrior",
+        "active": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightActive",
+      "args": {
+        "fight": "soul-warrior",
+        "active": "false"
+      },
+      "timeoutSeconds": 30
+    }
+  ]
+}
