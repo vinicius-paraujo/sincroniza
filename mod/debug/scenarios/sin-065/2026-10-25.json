@@ -1,0 +1,11 @@
+{
+ "card": "SIN-065",
+ "cases": [
+  {
+   "id": "s65-handover",
+   "purpose": "Fresh session per case; clean state checked before acting.",
+   "gog": "s65-handover-gog.json",
+   "steam": "s65-handover-steam.json"
+  }
+ ]
+}

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Hkmp.Api.Server;
 using Hkmp.Api.Server.Networking;
 using Sincroniza.Core.Logging;
@@ -35,7 +36,19 @@ namespace Sincroniza.Server.Session {
                 _players.Add(player.Id);
             }
 
-            serverManager.PlayerConnectEvent += player => Update(_players.Add(player.Id));
+            serverManager.PlayerConnectEvent += player => {
+                // HKMP clears its roster on server shutdown without individual disconnect callbacks.
+                // Reconcile before adding the new session so stale arrivals cannot inflate N.
+                var current = new System.Collections.Generic.HashSet<ushort>(serverManager.Players.Select(p => p.Id));
+                var changed = false;
+                foreach (var stale in _players.Ids.Where(id => !current.Contains(id)).ToArray()) {
+                    changed |= _players.Remove(stale);
+                    PlayerLeft?.Invoke(stale);
+                }
+                foreach (var id in current) changed |= _players.Add(id);
+                changed |= _players.Add(player.Id);
+                Update(changed);
+            };
             serverManager.PlayerDisconnectEvent += player => {
                 var changed = _players.Remove(player.Id);
                 // Features drop the player first, so a lower N never counts someone who already left.
@@ -58,7 +71,13 @@ namespace Sincroniza.Server.Session {
             }
 
             _log.Info($"Connected players: {_players.Count}.");
-            _sender.BroadcastSingleData(PacketId.PlayerCount, Packet());
+            try {
+                _sender.BroadcastSingleData(PacketId.PlayerCount, Packet());
+            } catch (System.InvalidOperationException) {
+                // While the server stops, HKMP still reports departures but can no longer send. The exception
+                // would skip the other services' disconnect handlers, such as the wallet's.
+                _log.Info("Player count not broadcast: the server is stopping.");
+            }
             CountChanged?.Invoke(_players.Count);
         }
 

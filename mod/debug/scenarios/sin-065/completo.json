@@ -1,0 +1,40 @@
+{
+ "card": "SIN-065",
+ "cases": [
+  {
+   "id": "s53-gruz",
+   "gog": "../sin-053/s53-gruz-gog.json",
+   "steam": "../sin-053/s53-gruz-steam.json"
+  },
+  {
+   "id": "s26-barrier",
+   "gog": "../sin-026/s26-barrier-gog.json",
+   "steam": "../sin-026/s26-barrier-steam.json"
+  },
+  {
+   "id": "s26-native",
+   "gog": "../sin-026/s26-native-gog.json",
+   "steam": "../sin-026/s26-native-steam.json"
+  },
+  {
+   "id": "s26-replica-hit",
+   "gog": "../sin-026/s26-replica-hit-gog.json",
+   "steam": "../sin-026/s26-replica-hit-steam.json"
+  },
+  {
+   "id": "s26-end-returning",
+   "gog": "../sin-026/s26-end-returning-gog.json",
+   "steam": "../sin-026/s26-end-returning-steam.json"
+  },
+  {
+   "id": "s26-all-dead",
+   "gog": "../sin-026/s26-all-dead-gog.json",
+   "steam": "../sin-026/s26-all-dead-steam.json"
+  },
+  {
+   "id": "s65-handover",
+   "gog": "s65-handover-gog.json",
+   "steam": "s65-handover-steam.json"
+  }
+ ]
+}
