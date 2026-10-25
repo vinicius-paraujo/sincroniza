@@ -1,0 +1,11 @@
+{
+ "card": "REDE",
+ "cases": [
+  {
+   "id": "net-split-host",
+   "purpose": "Fresh session per case; clean state checked before acting.",
+   "gog": "net-split-host-gog.json",
+   "steam": "net-split-host-steam.json"
+  }
+ ]
+}
