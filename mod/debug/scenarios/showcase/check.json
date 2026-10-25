@@ -1,0 +1,10 @@
+{
+ "card": "showcase-check",
+ "cases": [
+  {
+   "id": "skins",
+   "gog": "skins-gog.json",
+   "steam": "skins-steam.json"
+  }
+ ]
+}

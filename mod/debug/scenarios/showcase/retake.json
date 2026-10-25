@@ -1,0 +1,15 @@
+{
+ "card": "showcase-retake",
+ "cases": [
+  {
+   "id": "wait-and-countdown",
+   "gog": "wait-and-countdown-gog.json",
+   "steam": "wait-and-countdown-steam.json"
+  },
+  {
+   "id": "spectator",
+   "gog": "spectator-gog.json",
+   "steam": "spectator-steam.json"
+  }
+ ]
+}

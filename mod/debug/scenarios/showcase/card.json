@@ -1,0 +1,30 @@
+{
+ "card": "showcase",
+ "cases": [
+  {
+   "id": "wait-and-countdown",
+   "gog": "wait-and-countdown-gog.json",
+   "steam": "wait-and-countdown-steam.json"
+  },
+  {
+   "id": "spectator",
+   "gog": "spectator-gog.json",
+   "steam": "spectator-steam.json"
+  },
+  {
+   "id": "bench-seats",
+   "gog": "bench-seats-gog.json",
+   "steam": "bench-seats-steam.json"
+  },
+  {
+   "id": "skins",
+   "gog": "skins-gog.json",
+   "steam": "skins-steam.json"
+  },
+  {
+   "id": "reconnection",
+   "gog": "reconnection-gog.json",
+   "steam": "reconnection-steam.json"
+  }
+ ]
+}

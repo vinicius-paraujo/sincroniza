@@ -1,0 +1,90 @@
+{
+  "name": "seats-two-steam",
+  "steps": [
+    {
+      "action": "resetSession",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "setLanguage",
+      "args": {
+        "code": "EN"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "address": "127.0.0.1",
+        "username": "vito"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "expectSeat",
+      "args": {
+        "seat": "1"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "steam-joined-seat"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1.5"
+      }
+    },
+    {
+      "action": "getUp"
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "sitOnBench",
+      "args": {
+        "offset": "2.6"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "expectSeat",
+      "args": {
+        "seat": "1"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "steam-sat-again"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "gog-done"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      }
+    }
+  ]
+}

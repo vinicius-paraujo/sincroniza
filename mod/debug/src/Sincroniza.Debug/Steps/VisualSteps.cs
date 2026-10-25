@@ -40,13 +40,13 @@ namespace Sincroniza.Debug.Steps {
                 if (_phase == 1) {
                     var entry = ui.pauseMenuScreen.controls.GetComponentsInChildren<MenuButton>(true).FirstOrDefault(b => b.name == "SincronizaVisuals");
                     if (entry == null || !entry.gameObject.activeInHierarchy) return StepResult.Waiting("waiting for the native pause entry");
-                    entry.OnSubmit(data); _phase++; return StepResult.Waiting("opening looks");
+                    entry.OnSubmit(data); _phase++; return StepResult.Waiting("opening skins");
                 }
                 if (ui.menuState != GlobalEnums.MainMenuState.DYNAMIC_MENU || !GameManager.instance.inputHandler.acceptingInput)
-                    return StepResult.Waiting("waiting for the looks screen");
+                    return StepResult.Waiting("waiting for the skins screen");
                 return client.Sheets.Available.SequenceEqual(new byte[] { 0, 1, 2 })
-                    ? StepResult.Succeeded("pause entry and all three looks available")
-                    : StepResult.Failed("expected default, Silly Knight and Patriot Knight");
+                    ? StepResult.Succeeded("pause entry and all three skins available")
+                    : StepResult.Failed("expected Default, Silly Knight and Homelander");
             }
             if (_action == "close") {
                 if (_phase == 0) {
