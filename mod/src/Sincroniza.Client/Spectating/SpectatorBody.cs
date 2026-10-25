@@ -31,6 +31,20 @@ namespace Sincroniza.Client.Spectating {
             }
         }
 
+        public void RestoreLiving() {
+            if (!Resolve()) return;
+            // A voluntary observer never died. Restore native control without a respawn or a health refill.
+            _hero.ResetState();
+            _hero.RegainControl();
+            _hero.StartAnimationControl();
+            _hero.AffectedByGravity(true);
+            _hero.gameObject.layer = 9;
+            _renderer.enabled = true;
+            _body.isKinematic = false;
+            _body.velocity = Vector2.zero;
+            HeroBox.inactive = false;
+        }
+
         private bool Resolve() {
             var hero = HeroController.instance;
             if (hero == null) return false;

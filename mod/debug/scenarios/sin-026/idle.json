@@ -1,0 +1,15 @@
+{
+  "name": "idle",
+  "steps": [
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      }
+    },
+    {
+      "action": "handOver",
+      "args": {}
+    }
+  ]
+}

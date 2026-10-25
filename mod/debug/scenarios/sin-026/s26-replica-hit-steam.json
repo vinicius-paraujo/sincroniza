@@ -1,0 +1,181 @@
+{
+  "name": "s26-replica-hit-steam",
+  "steps": [
+    {
+      "action": "resetSession",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForMenu",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "s26-replica-hit-hosted"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "username": "Steam"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "getUp",
+      "args": {},
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectConnected",
+      "args": {
+        "others": "1"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "s26-replica-hit-joined"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightActive",
+      "args": {
+        "fight": "gruz-mother",
+        "active": "false"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "s26-replica-hit-clean"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "s26-replica-hit-host-hit"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Crossroads_04",
+        "gate": "left1"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "hitBoss",
+      "args": {
+        "boss": "Giant Fly",
+        "fsm": "Big Fly Control",
+        "readyState": "Sleep"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightActive",
+      "args": {
+        "fight": "gruz-mother",
+        "active": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "s26-replica-recorded"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "expectSceneHost",
+      "args": {
+        "value": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "recordEnemy",
+      "args": {
+        "enemy": "Giant Fly"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "hitBoss",
+      "args": {
+        "boss": "Giant Fly",
+        "fsm": "Big Fly Control",
+        "readyState": "Fly|Buzz|Super Choose"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "hitBoss",
+      "args": {
+        "boss": "Giant Fly",
+        "fsm": "Big Fly Control",
+        "readyState": "Fly|Buzz|Super Choose"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "s26-replica-struck"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectEnemy",
+      "args": {
+        "enemy": "Giant Fly",
+        "kind": "lower"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightActive",
+      "args": {
+        "fight": "gruz-mother",
+        "active": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "defeatEncounter",
+      "args": {
+        "object": "Battle Scene",
+        "fsm": "Battle Control",
+        "end": "End"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightActive",
+      "args": {
+        "fight": "gruz-mother",
+        "active": "false"
+      },
+      "timeoutSeconds": 30
+    }
+  ]
+}

@@ -1,0 +1,159 @@
+{
+  "name": "second-death-third",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "address": "127.0.0.1",
+        "username": "Lia"
+      },
+      "timeoutSeconds": 180
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Town",
+        "gate": "bot1"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "prepareBossWorld",
+      "args": {
+        "scenes": "Crossroads_10",
+        "falseFields": "falseKnightDefeated,killedFalseKnight",
+        "intFields": "nailDamage=5,health=9,maxHealth=9,maxHealthBase=9",
+        "server": "false"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "third-world-ready"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "gog-world-ready"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "steam-world-ready"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Crossroads_10",
+        "gate": "right1"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "enterEncounter",
+      "args": {
+        "object": "Battle Scene",
+        "fsm": "Battle Control"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "third-placed"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "gog-placed"
+      },
+      "timeoutSeconds": 180
+    },
+    {
+      "action": "fightFsm",
+      "args": {
+        "object": "Battle Scene",
+        "fsm": "Battle Control",
+        "event": "START"
+      }
+    },
+    {
+      "action": "assertSpectator",
+      "args": {
+        "expected": "activeFight"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "third-active"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "gog-checked"
+      },
+      "timeoutSeconds": 180
+    },
+    {
+      "action": "die",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "assertSpectator",
+      "args": {
+        "expected": "bench"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1.5"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "bench-clear"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "gog-bench"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "third-done"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "handOver",
+      "args": {},
+      "timeoutSeconds": 90
+    }
+  ]
+}

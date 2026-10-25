@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using HutongGames.PlayMaker;
@@ -39,6 +39,8 @@ namespace Sincroniza.Client.Bosses {
                 if (end != null && end.Kind == FightEndKind.FsmState && state.Fsm.Owner != null
                     && _fight.ActiveIn(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name)
                     && Matches(state.Fsm.GameObjectName, end.Object) && state.Fsm.Name == end.Fsm && state.Name == end.State) {
+                    // The previous state tells a native victory from a jump caused by a restored or replayed state.
+                    _log.Info($"Fight {_fight.State.FightId}: end state {end.Object} / {end.Fsm} / {end.State} entered from {state.Fsm.PreviousActiveState?.Name ?? "none"}.");
                     _fight.ReportEnd();
                 }
             } catch (Exception e) {

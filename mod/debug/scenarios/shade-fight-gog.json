@@ -1,0 +1,219 @@
+{
+  "name": "shade-fight-gog",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120,
+      "args": {}
+    },
+    {
+      "action": "armNextLoad",
+      "timeoutSeconds": 40,
+      "args": {
+        "falseFields": "falseKnightDefeated, killedFalseKnight",
+        "scene": "Crossroads_10",
+        "slot": "4",
+        "forget": "Battle Scene, Zombie Hornhead, Zombie Barger, Zombie Runner",
+        "gate": "right1",
+        "intFields": "nailDamage=5,geo=10000,geoPool=0"
+      }
+    },
+    {
+      "action": "hostServer",
+      "timeoutSeconds": 120,
+      "args": {
+        "username": "Gog",
+        "slot": "4"
+      }
+    },
+    {
+      "action": "placeForTargeting",
+      "timeoutSeconds": 40,
+      "args": {
+        "offset": "-4",
+        "boss": "False Knight New"
+      }
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 40,
+      "args": {
+        "name": "gog-placed"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 120,
+      "args": {
+        "name": "steam-placed"
+      }
+    },
+    {
+      "action": "fightFsm",
+      "timeoutSeconds": 40,
+      "args": {
+        "object": "Battle Scene",
+        "fsm": "Battle Control",
+        "event": "START"
+      }
+    },
+    {
+      "action": "assertSpectator",
+      "timeoutSeconds": 40,
+      "args": {
+        "expected": "activeFight"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 40,
+      "args": {
+        "name": "steam-active"
+      }
+    },
+    {
+      "action": "die",
+      "timeoutSeconds": 40,
+      "args": {}
+    },
+    {
+      "timeoutSeconds": 90,
+      "action": "assertSpectator",
+      "args": {
+        "expected": "returning"
+      }
+    },
+    {
+      "timeoutSeconds": 40,
+      "action": "screenshot",
+      "args": {
+        "name": "returning"
+      }
+    },
+    {
+      "action": "assertSpectator",
+      "timeoutSeconds": 90,
+      "args": {
+        "expected": "watching"
+      }
+    },
+    {
+      "action": "assertShade",
+      "args": {
+        "expected": "hidden"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geoPool",
+        "value": "5000"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "timeoutSeconds": 40,
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "timeoutSeconds": 40,
+      "action": "screenshot",
+      "args": {
+        "name": "watching"
+      }
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 40,
+      "args": {
+        "name": "gog-watching"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 40,
+      "args": {
+        "name": "steam-observed"
+      }
+    },
+    {
+      "action": "assertSpectator",
+      "timeoutSeconds": 90,
+      "args": {
+        "expected": "bench"
+      }
+    },
+    {
+      "action": "getUp",
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Crossroads_10",
+        "gate": "right1"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "assertShade",
+      "args": {
+        "expected": "visible"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geoPool",
+        "value": "5000"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "recoverShade",
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geoPool",
+        "value": "0"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "10000"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 40,
+      "args": {
+        "name": "gog-bench"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 40,
+      "args": {
+        "name": "steam-done"
+      }
+    },
+    {
+      "action": "wait",
+      "timeoutSeconds": 40,
+      "args": {
+        "seconds": "1"
+      }
+    }
+  ]
+}

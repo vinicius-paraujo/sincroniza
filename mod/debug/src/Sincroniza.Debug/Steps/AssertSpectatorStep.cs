@@ -46,11 +46,16 @@ namespace Sincroniza.Debug.Steps {
             if (_expected == "bench") {
                 if (client.Phase.ToString() != "None" || !Game.InGame || Game.Scene != PlayerData.instance.respawnScene)
                     return StepResult.Waiting($"phase {client.Phase}, {Game.Describe()}");
+                var fade = GameCameras.instance?.cameraFadeFSM;
+                if (fade == null || fade.ActiveStateName != "Normal")
+                    return StepResult.Waiting($"bench loaded but camera fade is {fade?.ActiveStateName}");
                 return !combat.Spectating && !hero.cState.dead && hero.gameObject.layer == 9 && PlayerData.instance.health > 0
                     ? StepResult.Succeeded($"native bench respawn, health {PlayerData.instance.health}")
                     : StepResult.Failed("bench did not restore the knight");
             }
             if (client.Phase.ToString() != "Watching" || !client.CameraReady) return StepResult.Waiting($"phase {client.Phase}, camera {client.CameraReady}");
+            if (GameCameras.instance?.cameraFadeFSM?.ActiveStateName != "Normal")
+                return StepResult.Waiting($"spectator camera fade is {GameCameras.instance?.cameraFadeFSM?.ActiveStateName}");
             if (DieStep.VisitedBench) return StepResult.Failed("the bench was loaded before spectator arrival");
             if (_expected == "locked" && GameManager.instance.cameraCtrl.lockZoneList.Count == 0)
                 return StepResult.Waiting($"waiting for camera lock; knight {hero.transform.position}, " +

@@ -1,0 +1,153 @@
+{
+  "name": "shade-disconnect-steam",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120,
+      "args": {}
+    },
+    {
+      "action": "joinServer",
+      "timeoutSeconds": 180,
+      "args": {
+        "address": "127.0.0.1",
+        "username": "Steam"
+      }
+    },
+    {
+      "action": "goToScene",
+      "timeoutSeconds": 40,
+      "args": {
+        "scene": "Crossroads_10",
+        "gate": "right1"
+      }
+    },
+    {
+      "action": "placeForTargeting",
+      "timeoutSeconds": 40,
+      "args": {
+        "offset": "0.25",
+        "boss": "False Knight New"
+      }
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 40,
+      "args": {
+        "name": "steam-placed"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 40,
+      "args": {
+        "name": "gog-placed"
+      }
+    },
+    {
+      "action": "fightFsm",
+      "timeoutSeconds": 40,
+      "args": {
+        "object": "Battle Scene",
+        "fsm": "Battle Control",
+        "event": "START"
+      }
+    },
+    {
+      "action": "assertSpectator",
+      "timeoutSeconds": 40,
+      "args": {
+        "expected": "activeFight"
+      }
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 40,
+      "args": {
+        "name": "steam-active"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 120,
+      "args": {
+        "name": "gog-watching"
+      }
+    },
+    {
+      "action": "assertSpectator",
+      "timeoutSeconds": 40,
+      "args": {
+        "expected": "remoteHidden"
+      }
+    },
+    {
+      "action": "placeInCameraLock",
+      "args": {},
+      "timeoutSeconds": 40
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "steam-locked"
+      },
+      "timeoutSeconds": 40
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "gog-lock-checked"
+      },
+      "timeoutSeconds": 40
+    },
+    {
+      "action": "assertSpectator",
+      "timeoutSeconds": 40,
+      "args": {
+        "expected": "liveBoss"
+      }
+    },
+    {
+      "action": "wait",
+      "timeoutSeconds": 40,
+      "args": {
+        "seconds": "3"
+      }
+    },
+    {
+      "action": "assertSpectator",
+      "timeoutSeconds": 40,
+      "args": {
+        "expected": "liveBoss"
+      }
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 40,
+      "args": {
+        "name": "steam-observed"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 90,
+      "args": {
+        "name": "gog-bench"
+      }
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 40,
+      "args": {
+        "name": "steam-done"
+      }
+    },
+    {
+      "action": "wait",
+      "timeoutSeconds": 40,
+      "args": {
+        "seconds": "2"
+      }
+    }
+  ]
+}

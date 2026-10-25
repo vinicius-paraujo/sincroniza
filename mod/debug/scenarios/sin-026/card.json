@@ -1,0 +1,29 @@
+{
+  "card": "SIN-026-SIN-053",
+  "cases": [
+    {
+      "id": "second-death",
+      "gog": "second-death-gog.json",
+      "steam": "second-death-steam.json",
+      "third": "second-death-third.json"
+    },
+    {
+      "id": "no-target",
+      "gog": "no-target-gog.json",
+      "steam": "no-target-steam.json",
+      "third": "no-target-third.json"
+    },
+    {
+      "id": "gruz-native",
+      "gog": "../sin-053/gruz-native-connected-gog.json",
+      "steam": "../sin-053/gruz-native-connected-steam.json",
+      "third": "idle.json"
+    },
+    {
+      "id": "gruz-remote-first",
+      "gog": "../sin-053/gruz-mother-remote-first-gog.json",
+      "steam": "../sin-053/gruz-mother-remote-first-steam.json",
+      "third": "idle.json"
+    }
+  ]
+}
