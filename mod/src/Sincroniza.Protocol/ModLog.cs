@@ -4,16 +4,28 @@ using Sincroniza.Core.Logging;
 
 namespace Sincroniza.Protocol {
     /// <summary>
-    /// Builds the log both addons use: the HKMP logger plus Sincroniza.log next to the mod's assemblies.
-    /// Client and server write to the same file, so each message is tagged with its side.
+    /// Builds the log both addons use: the HKMP logger plus a session file in the logs folder next to the
+    /// mod's assemblies. Client, server and HKMP write to the same file, so each message is tagged with its side.
     /// </summary>
     public static class ModLog {
-        public const string FileName = "Sincroniza.log";
+        public const string FolderName = "logs";
+        private static bool _hkmpCopied;
 
-        public static ILog Create(ILogger hkmpLogger, string side) {
-            var folder = Path.GetDirectoryName(typeof(ModLog).Assembly.Location);
-            var file = FileLog.For(Path.Combine(folder, FileName));
-            return new TaggedLog(side, new CompositeLog(new HkmpLog(hkmpLogger), file));
+        public static FileLog Session {
+            get {
+                var folder = Path.Combine(Path.GetDirectoryName(typeof(ModLog).Assembly.Location), FolderName);
+                var file = FileLog.Session(folder);
+                lock (typeof(ModLog)) {
+                    if (!_hkmpCopied) {
+                        _hkmpCopied = true;
+                        LogSinks.Add(new HkmpSink(file));
+                    }
+                }
+                return file;
+            }
         }
+
+        public static ILog Create(ILogger hkmpLogger, string side) =>
+            new TaggedLog(side, new CompositeLog(new HkmpLog(hkmpLogger), Session));
     }
 }

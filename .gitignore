@@ -18,3 +18,9 @@ mod/debug/scenarios/targeting.signals/
 mod/debug/logs/targeting-*-player.log
 mod/debug/logs/spectator-*-player.log
 mod/debug/logs/*.log
+mod/debug/logs/*.progress.txt
+mod/debug/logs/sessions/
+mod/debug/logs/cards/
+
+# Session logs and snapshots can hold other players' names and addresses.
+mod/debug/logs/*/

@@ -36,8 +36,7 @@ namespace Sincroniza.Client {
         }
 
         private static ILog LoadingLog() {
-            var folder = Path.GetDirectoryName(typeof(SincronizaMod).Assembly.Location);
-            return new TaggedLog("Loading", FileLog.For(Path.Combine(folder, Protocol.ModLog.FileName)));
+            return new TaggedLog("Loading", Protocol.ModLog.Session);
         }
 
         public override string GetVersion() => ModVersion.Current.ToString();
