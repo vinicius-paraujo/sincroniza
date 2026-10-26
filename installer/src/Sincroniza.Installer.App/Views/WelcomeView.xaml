@@ -10,7 +10,6 @@
     </Grid.RowDefinitions>
 
     <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-      <views:Filigree Width="460" />
       <TextBlock Style="{StaticResource Wordmark}" FontSize="58" HorizontalAlignment="Center" Margin="0,2,0,0" />
 
       <Grid Width="220" Height="220" Margin="0,18,0,0">
