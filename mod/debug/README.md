@@ -270,3 +270,13 @@ Positive `hitBoss` cases use `HeroController.Attack` and Unity slash contact. Ca
 `assertShade` accepts `expected=hidden|visible`. It requires a live native `Hollow Shade`, checks all child renderer overrides (including inactive children), and records the Geo pool. The visible check also requires an enabled renderer in the active hierarchy.
 
 The manifest `scenarios/sin-026/shades.json` batches fight-end and local-disconnect cases. Each checks suppression during spectating, then returns to the shade after bench respawn and checks native recovery of the 5,000 Geo pool into the initial 10,000 Geo wallet. Run it with `run-card-tests.ps1` and both game paths after closing user-owned sessions. These scenarios are prepared; their addition alone is not a recorded in-game pass.
+
+## Flight recorder (SIN-083)
+
+The development mod installs an **F8** shortcut even when no scenario is running. It calls the production recorder's marker; only the debug mod reads the key. The game continues running while files are captured.
+
+Run `run-card-tests.ps1 -Manifest scenarios/sin-083/card.json -GogGame "<GOG executable>" -SteamGame "<Steam executable>" -KeepAll` after the Core, Barrier and Python tool tests. The three paired cases reuse both processes, disable saving and cover a full history, a coordinated mark, a controlled logged exception, scene-host handover, capture isolation between rooms and a new session after reconnecting. The exception is an intentional probe and does not interrupt gameplay. The cases copy their verified files into their output folders; results remain in the card checklist.
+
+`flightRecorder` accepts `kind=ready|remember|newSession|mark|exception|expect|quiet`, optional `peers` (default 2) and optional `reason` (default `Mark`, or `Exception` for the exception probe). It inspects the production JSONL files and requires real HKMP entities, a synchronized clock and a history no longer than 60 seconds. `quiet` verifies that a client in another room receives no capture.
+
+See [the flight tooling README](../tools/flight/README.md) for timeline merging, limits and ZIP packaging. Recorder files never include debug scenarios, credentials or saves.

@@ -46,6 +46,7 @@ namespace Sincroniza.Client {
             var sender = clientApi.NetClient.GetNetworkSender<PacketId>(this);
             var receiver = clientApi.NetClient.GetNetworkReceiver<PacketId>(this, PacketFactory.Create);
 
+            Diagnostics.FlightRecorder.Attach(clientApi, sender, receiver, log);
             new HelloSender(sender, log).Register(clientApi.ClientManager);
             VisualClient.Attach(clientApi, sender, receiver, SincronizaMod.Visuals, Texts, log);
 

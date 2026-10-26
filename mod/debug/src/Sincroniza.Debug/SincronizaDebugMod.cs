@@ -14,6 +14,7 @@ namespace Sincroniza.Debug {
         public override string GetVersion() => "dev";
 
         public override void Initialize() {
+            FlightMarkKey.Install();
             if (ScenarioArguments.TryFindSession(Environment.GetCommandLineArgs(), out var folder)) {
                 DeathWatch.Install();
                 ScenarioSession.Listen(folder, Log);

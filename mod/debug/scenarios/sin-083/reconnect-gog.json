@@ -1,0 +1,122 @@
+{
+  "name": "reconnect-gog",
+  "stopOnManualInput": true,
+  "steps": [
+    {
+      "action": "resetSession",
+      "args": {
+        "host": "true"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "waitForMenu",
+      "args": {},
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "hostServer",
+      "args": {
+        "slot": "4",
+        "username": "Gog"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "getUp",
+      "args": {},
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "flight-rejoin-hosted"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectConnected",
+      "args": {
+        "others": "1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "setPlayerBool",
+      "args": {
+        "field": "isInvincible",
+        "value": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Crossroads_04",
+        "gate": "left1",
+        "anchor": "Battle Gate"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "flight-rejoin-room"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "flight-rejoin-peer"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "flightRecorder",
+      "args": {
+        "kind": "ready",
+        "peers": "2"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "flightRecorder",
+      "args": {
+        "kind": "newSession",
+        "peers": "2"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "flight-rejoin-ready"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "flightRecorder",
+      "args": {
+        "kind": "mark",
+        "peers": "2"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "flight-rejoin-done"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "setPlayerBool",
+      "args": {
+        "field": "isInvincible",
+        "value": "false"
+      },
+      "timeoutSeconds": 30
+    }
+  ]
+}

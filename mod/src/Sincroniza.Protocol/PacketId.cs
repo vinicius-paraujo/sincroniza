@@ -26,5 +26,8 @@ namespace Sincroniza.Protocol {
         VisualState = 19,
         FightRoster = 20,
         BarrierCountdown = 21,
+        FlightReport = 22,
+        FlightClock = 23,
+        FlightCapture = 24,
     }
 }

@@ -1,0 +1,65 @@
+{
+  "name": "exception-handover-gog",
+  "stopOnManualInput": true,
+  "steps": [
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "11"
+      },
+      "timeoutSeconds": 21
+    },
+    {
+      "action": "flightRecorder",
+      "args": {
+        "kind": "exception",
+        "peers": "2"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "flight-exception-done"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "flight-exception-peer"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Town",
+        "gate": "bot1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "12"
+      },
+      "timeoutSeconds": 22
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "flight-away"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "flightRecorder",
+      "args": {
+        "kind": "quiet",
+        "peers": "2"
+      },
+      "timeoutSeconds": 60
+    }
+  ]
+}

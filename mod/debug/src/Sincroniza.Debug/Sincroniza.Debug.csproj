@@ -6,6 +6,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Reference Include="UnityEngine.InputLegacyModule"><HintPath>$(HollowKnightManaged)\UnityEngine.InputLegacyModule.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="UnityEngine.AnimationModule">
       <HintPath>$(HollowKnightManaged)\UnityEngine.AnimationModule.dll</HintPath>
       <Private>false</Private>

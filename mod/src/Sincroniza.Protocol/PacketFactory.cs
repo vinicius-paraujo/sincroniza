@@ -52,6 +52,9 @@ namespace Sincroniza.Protocol {
                     return new PacketDataCollection<VisualStatePacket>();
                 case PacketId.FightRoster:
                     return new FightRosterPacket();
+                case PacketId.FlightReport: return new FlightReportPacket();
+                case PacketId.FlightClock: return new FlightClockPacket();
+                case PacketId.FlightCapture: return new FlightCapturePacket();
                 default:
                     throw new ArgumentOutOfRangeException(nameof(id), id, "Unknown packet identifier.");
             }

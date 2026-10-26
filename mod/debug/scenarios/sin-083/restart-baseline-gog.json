@@ -1,0 +1,121 @@
+{
+  "name": "restart-baseline-gog",
+  "stopOnManualInput": true,
+  "steps": [
+    {
+      "action": "resetSession",
+      "args": {
+        "host": "true"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "waitForMenu",
+      "args": {},
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "hostServer",
+      "args": {
+        "slot": "4",
+        "username": "Gog"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "getUp",
+      "args": {},
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "flight-start-hosted"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectConnected",
+      "args": {
+        "others": "1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "setPlayerBool",
+      "args": {
+        "field": "isInvincible",
+        "value": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Crossroads_04",
+        "gate": "left1",
+        "anchor": "Battle Gate"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "flight-start-room"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "flight-start-peer"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "flightRecorder",
+      "args": {
+        "kind": "ready",
+        "peers": "2"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "flightRecorder",
+      "args": {
+        "kind": "remember",
+        "peers": "2"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "3"
+      },
+      "timeoutSeconds": 73
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "flight-mark-ready"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "flightRecorder",
+      "args": {
+        "kind": "mark",
+        "peers": "2"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "flight-mark-done"
+      },
+      "timeoutSeconds": 60
+    }
+  ]
+}

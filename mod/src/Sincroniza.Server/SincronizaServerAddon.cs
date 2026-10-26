@@ -22,6 +22,8 @@ namespace Sincroniza.Server {
             var sender = serverApi.NetServer.GetNetworkSender<PacketId>(this);
             var receiver = serverApi.NetServer.GetNetworkReceiver<PacketId>(this, PacketFactory.Create);
 
+            new Diagnostics.FlightService(serverApi.ServerManager, sender).Register(receiver);
+
             var playerCount = new PlayerCountService(sender, log);
             playerCount.Register(serverApi.ServerManager);
 

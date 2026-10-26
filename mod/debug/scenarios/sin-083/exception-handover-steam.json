@@ -1,0 +1,51 @@
+{
+  "name": "exception-handover-steam",
+  "stopOnManualInput": true,
+  "steps": [
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "11"
+      },
+      "timeoutSeconds": 21
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "flight-exception-done"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "flightRecorder",
+      "args": {
+        "kind": "expect",
+        "peers": "2",
+        "reason": "Exception"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "flight-exception-peer"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "flight-away"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "flightRecorder",
+      "args": {
+        "kind": "mark",
+        "peers": "1"
+      },
+      "timeoutSeconds": 60
+    }
+  ]
+}

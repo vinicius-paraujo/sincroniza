@@ -15,6 +15,8 @@ namespace Sincroniza.Debug {
                 .Add("expectCountdown", spec => new ExpectCountdownStep(spec.Arg("number")))
                 .Add("setLanguage", spec => new SetLanguageStep(spec.Arg("code")))
                 .Add("releasedDamage", spec => new ReleasedDamageStep(spec.Arg("boss")))
+                .Add("flightCollection", spec => new FlightCollectionStep(Flag(spec, "value")))
+                .Add("flightRecorder", spec => new FlightRecorderStep(spec.Arg("kind"), Optional(spec, "peers") == null ? 2 : Int(spec, "peers"), outputFolder, Optional(spec, "reason")))
                 .Add("waitForMenu", _ => new WaitForMenuStep())
                 .Add("loadSave", spec => new LoadSaveStep(Int(spec, "slot")))
                 .Add("goToScene", spec => new GoToSceneStep(spec.Arg("scene"), spec.Arg("gate"), Optional(spec, "anchor")))
@@ -76,7 +78,7 @@ namespace Sincroniza.Debug {
                 .Add("indicatorShow", spec => new DriveIndicatorStep("Show", Int(spec, "waiting"), Int(spec, "required")))
                 .Add("indicatorStart", _ => new DriveIndicatorStep("FightStarting"))
                 .Add("indicatorHide", _ => new DriveIndicatorStep("Hide"))
-                .Add("hostServer", spec => new HostServerStep(Int(spec, "slot"), spec.Arg("username")))
+                .Add("hostServer", spec => new HostServerStep(Int(spec, "slot"), spec.Arg("username"), Flag(spec, "newGame")))
                 .Add("joinServer", spec => new JoinServerStep(Optional(spec, "address"), spec.Arg("username")))
                 .Add("handOver", _ => new HandOverStep())
                 .Add("armNextLoad", spec => new ArmNextLoadStep(Int(spec, "slot"),
