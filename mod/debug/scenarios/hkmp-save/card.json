@@ -1,0 +1,15 @@
+{
+ "card": "hkmp-save",
+ "cases": [
+  {
+   "id": "new-game-after-save",
+   "gog": "new-game-after-save-gog.json",
+   "steam": "new-game-after-save-steam.json"
+  },
+  {
+   "id": "stale-can-dash",
+   "gog": "stale-can-dash-gog.json",
+   "steam": "stale-can-dash-steam.json"
+  }
+ ]
+}

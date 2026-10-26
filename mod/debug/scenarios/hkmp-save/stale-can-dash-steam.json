@@ -1,0 +1,60 @@
+{
+  "steps": [
+    {
+      "action": "resetSession",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForMenu",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "setPlayerBool",
+      "args": {
+        "field": "canDash",
+        "value": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "setPlayerBool",
+      "args": {
+        "field": "hasDash",
+        "value": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "username": "vito"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "expectPlayerBool",
+      "args": {
+        "field": "hasDash",
+        "value": "false"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectPlayerBool",
+      "args": {
+        "field": "canDash",
+        "value": "false"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "can-dash-checked"
+      },
+      "timeoutSeconds": 60
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "steps": [
+    {
+      "action": "resetSession",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForMenu",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "username": "vito"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "expectPlayerBool",
+      "args": {
+        "field": "hasDash",
+        "value": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "first-checked"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "resetSession",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForMenu",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "username": "vito"
+      },
+      "timeoutSeconds": 300
+    },
+    {
+      "action": "expectPlayerBool",
+      "args": {
+        "field": "hasDash",
+        "value": "false"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "second-checked"
+      },
+      "timeoutSeconds": 60
+    }
+  ]
+}

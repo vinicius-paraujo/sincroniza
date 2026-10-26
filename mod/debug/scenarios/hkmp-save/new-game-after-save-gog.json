@@ -1,0 +1,74 @@
+{
+  "steps": [
+    {
+      "action": "resetSession",
+      "args": {
+        "host": "true"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForMenu",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "hostServer",
+      "args": {
+        "slot": "4",
+        "username": "markineo"
+      },
+      "timeoutSeconds": 180
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "first-hosted"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "first-checked"
+      },
+      "timeoutSeconds": 300
+    },
+    {
+      "action": "resetSession",
+      "args": {
+        "host": "true"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForMenu",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "hostServer",
+      "args": {
+        "slot": "4",
+        "username": "markineo",
+        "newGame": "true"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "expectPlayerBool",
+      "args": {
+        "field": "hasDash",
+        "value": "false"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "second-checked"
+      },
+      "timeoutSeconds": 400
+    }
+  ]
+}

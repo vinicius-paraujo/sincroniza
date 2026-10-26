@@ -1,4 +1,4 @@
-using Sincroniza.Debug.Core;
+﻿using Sincroniza.Debug.Core;
 
 namespace Sincroniza.Debug.Steps {
     /// <summary>
@@ -10,15 +10,19 @@ namespace Sincroniza.Debug.Steps {
     public sealed class HostServerStep : IStep {
         private readonly int _slot;
         private readonly string _username;
+        private readonly bool _newGame;
         private HkmpMenu _menu;
         private bool _loading;
 
-        public HostServerStep(int slot, string username) {
+        /// <param name="newGame">Starts a new game in the slot instead of loading it; saving stays off, so the
+        /// slot's file is never replaced.</param>
+        public HostServerStep(int slot, string username, bool newGame = false) {
             _slot = slot;
             _username = username;
+            _newGame = newGame;
         }
 
-        public string Description => $"host a server as {_username} with save slot {_slot}";
+        public string Description => $"host a server as {_username} with {(_newGame ? "a new game in" : "save")} slot {_slot}";
 
         public void Start() {
             _menu = HkmpMenu.Find();
@@ -32,7 +36,12 @@ namespace Sincroniza.Debug.Steps {
             // HKMP only starts the server when a slot is loaded from the save selection it opens.
             if (!_loading && UIManager.instance.menuState == GlobalEnums.MainMenuState.SAVE_PROFILES) {
                 _loading = true;
-                GameManager.instance.LoadGameFromUI(_slot);
+                if (_newGame) {
+                    GameManager.instance.profileID = _slot;
+                    GameManager.instance.StartNewGame(false, false);
+                } else {
+                    GameManager.instance.LoadGameFromUI(_slot);
+                }
             }
 
             if (!Game.InGame || !_menu.Connected) {

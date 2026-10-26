@@ -1,0 +1,39 @@
+{
+  "steps": [
+    {
+      "action": "resetSession",
+      "args": {
+        "host": "true"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForMenu",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "hostServer",
+      "args": {
+        "slot": "2",
+        "username": "markineo"
+      },
+      "timeoutSeconds": 180
+    },
+    {
+      "action": "expectPlayerBool",
+      "args": {
+        "field": "canDash",
+        "value": "false"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "can-dash-checked"
+      },
+      "timeoutSeconds": 300
+    }
+  ]
+}
