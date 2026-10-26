@@ -1,4 +1,4 @@
-using Hkmp.Api.Client;
+﻿using Hkmp.Api.Client;
 using Hkmp.Api.Client.Networking;
 using Sincroniza.Core.Barrier;
 using Sincroniza.Core.Logging;
@@ -168,9 +168,18 @@ namespace Sincroniza.Client.Barrier {
         // Reported only once settled, so the first report is a grounded, still point for everyone.
         private void Settle(HeroController hero) {
             if (_settling == null) return;
-            if (_session.WaitingAt != _settling) { _settling = null; return; }
+            if (_session.WaitingAt != _settling) { _settling = null; HeroWalk.Stop(); return; }
             var elapsed = _settlingFor;
             _settlingFor += Time.unscaledDeltaTime;
+            // The area around the waiting knight can reach past a battle gate. Whoever arrives walks to the waiting
+            // knight first, so the gates never close between them.
+            if (_points.TryGetValue(_settling, out var shared) && elapsed < WalkLimit
+                && System.Math.Abs(hero.transform.position.x - shared.x) > HeroWalk.Tolerance) {
+                HeroWalk.Towards(shared.x);
+                if (System.Math.Abs(hero.transform.position.x - shared.x) > HeroWalk.Tolerance) return;
+            }
+            HeroWalk.Stop();
+            _freeze.Hold();
             if (!SettleRule.IsSettled(hero.cState.onGround, GroundProbe.Beneath(hero.transform.position), hero.cState.dashing, hero.cState.attacking,
                     hero.cState.recoiling, elapsed)) return;
             var fightId = _settling;
@@ -186,7 +195,11 @@ namespace Sincroniza.Client.Barrier {
                 new BarrierUpdatePacket { FightId = fightId, Waiting = true, X = point.x, Y = point.y });
         }
 
+        // A knight that cannot reach the point, such as one blocked by a wall, still waits where it stopped.
+        private const float WalkLimit = 4f;
+
         private void ClearPoint() {
+            HeroWalk.Stop();
             _points.Clear();
             _approaching.Clear();
             _settling = null;
@@ -280,7 +293,8 @@ namespace Sincroniza.Client.Barrier {
                     // A nail can reach from outside the boss collider; cancelling there must not rearm immediately.
                     if (HeroController.instance != null) _arrivalPoints[fightId] = HeroController.instance.transform.position;
                     _log.Info($"Fight {fightId}: waiting for the other players.");
-                    _freeze.Freeze();
+                    // Someone already waits: this knight walks to them before it is held in place.
+                    _freeze.Freeze(walking: _points.ContainsKey(fightId));
                     // Shown at once with the known N; the server's count follows a moment later.
                     ShowIndicator(1, _playerCount());
                     _settling = fightId;
@@ -294,6 +308,7 @@ namespace Sincroniza.Client.Barrier {
                     _log.Info($"Fight {fightId ?? "held"}: starting.");
                     _settling = null;
                     _pinned = false;
+                    HeroWalk.Stop();
                     _freeze.Unfreeze();
                     if (_indicatorShown) {
                         _indicatorShown = false;
@@ -312,6 +327,7 @@ namespace Sincroniza.Client.Barrier {
                     _log.Info($"Fight {fightId}: the player left the wait.");
                     _settling = null;
                     _pinned = false;
+                    HeroWalk.Stop();
                     _freeze.Unfreeze();
                     HideIndicator();
                     _sender.SendSingleData(PacketId.BarrierUpdate, new BarrierUpdatePacket { FightId = fightId, Waiting = false });

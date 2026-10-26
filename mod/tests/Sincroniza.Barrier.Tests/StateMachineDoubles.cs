@@ -73,6 +73,8 @@ public class HeroController {
     public T GetComponent<T>() where T : class => gameObject.GetComponent<T>();
     public void RelinquishControl() => acceptingInput = false;
     public void RegainControl() => acceptingInput = true;
+    public void IgnoreInput() => acceptingInput = false;
+    public void AcceptInput() => acceptingInput = true;
 }
 public class PlayerData {
     public static PlayerData instance = new PlayerData();
@@ -175,3 +177,18 @@ public class NailSlash {
 }
 
 namespace Modding { public static class ModHooks { public static event Action BeforePlayerDeadHook; public static void Die() => BeforePlayerDeadHook?.Invoke(); public static void Reset() => BeforePlayerDeadHook = null; } }
+
+namespace Sincroniza.Client.Barrier {
+    // The real walk moves the knight with the game's movement over a few frames; here it arrives at once,
+    // keeping the height, and records where it was sent.
+    public static class HeroWalk {
+        public const float Tolerance = 0.4f;
+        public static float? Target { get; private set; }
+        public static void Towards(float x) {
+            Target = x;
+            var hero = global::HeroController.instance;
+            if (hero != null) hero.transform.position = new UnityEngine.Vector3(x, hero.transform.position.y, hero.transform.position.z);
+        }
+        public static void Stop() => Target = null;
+    }
+}

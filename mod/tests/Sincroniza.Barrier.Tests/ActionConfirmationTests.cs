@@ -114,7 +114,7 @@ namespace Sincroniza.Barrier.Tests {
         [Theory]
         [InlineData("hornet-1", "Idle", "ATTACKED")]
         [InlineData("massive-moss-charger", "Sleep", "WAKE")]
-        public void Room_presence_waits_for_voluntary_approach_without_moving_the_knight(string id, string state, string eventName) {
+        public void Room_presence_waits_for_voluntary_approach_then_walks_to_the_waiting_knight(string id, string state, string eventName) {
             var test = new Client(id, state: state, eventName: eventName);
             test.Receive(new BarrierStatusPacket { FightId = id, Waiting = 1, Required = 2, HasPoint = true, X = 20f, Y = 0f });
             test.ClientBarrier.Tick(false);
@@ -123,7 +123,8 @@ namespace Sincroniza.Barrier.Tests {
             HeroController.instance.transform.position = new Vector2(18f, 0f);
             test.ClientBarrier.Tick(false);
             Assert.Single(test.Arrivals); Assert.Equal(0, test.Wakes);
-            Assert.Equal(18f, HeroController.instance.transform.position.x);
+            // A gate can stand between the edge of the area and the waiting knight; arriving means standing beside it.
+            Assert.Equal(20f, HeroController.instance.transform.position.x);
             Assert.True(PlayerData.instance.GetBool("isInvincible"));
             test.Receive(new BarrierReleasePacket { FightId = id });
             Assert.False(PlayerData.instance.GetBool("isInvincible"));

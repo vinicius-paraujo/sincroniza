@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using Sincroniza.Client.Barrier;
@@ -113,7 +113,7 @@ namespace Sincroniza.Barrier.Tests {
             Assert.Equal(invincible, PlayerData.instance.GetBool("isInvincible"));
         }
         [Fact]
-        public void A_knight_in_motion_reports_its_own_settled_position_near_the_shared_point() {
+        public void A_knight_in_motion_walks_to_the_shared_point_and_reports_it_once_settled() {
             var test = new ActionConfirmationTests.Client("gruz-mother");
             HeroController.instance.transform.position = new Vector2(38f, 6f);
             test.Receive(new BarrierStatusPacket { FightId = "gruz-mother", Waiting = 1, Required = 2, HasPoint = true, X = 40f, Y = 6f });
@@ -124,8 +124,8 @@ namespace Sincroniza.Barrier.Tests {
             HeroController.instance.cState.dashing = false;
             test.ClientBarrier.Tick(false);
             Assert.Single(test.Arrivals);
-            Assert.Equal(38f, HeroController.instance.transform.position.x);
-            Assert.Equal(38f, Assert.Single(test.Arrivals).X);
+            Assert.Equal(40f, HeroController.instance.transform.position.x);
+            Assert.Equal(40f, Assert.Single(test.Arrivals).X);
             Assert.Equal(RigidbodyConstraints2D.FreezeAll, HeroController.instance.gameObject.Body.constraints);
         }
 
@@ -166,7 +166,8 @@ namespace Sincroniza.Barrier.Tests {
             HeroController.instance.transform.position = new Vector2(23f, 6f);
             test.ClientBarrier.Tick(false);
             Assert.Equal(2, test.Arrivals.Count());
-            Assert.Equal(23f, HeroController.instance.transform.position.x);
+            // Once inside the area, the knight walks to the shared point itself.
+            Assert.Equal(25f, HeroController.instance.transform.position.x);
         }
 
         [Fact]

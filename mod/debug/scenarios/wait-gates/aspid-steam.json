@@ -1,0 +1,100 @@
+{
+  "steps": [
+    {
+      "action": "resetSession",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForMenu",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "armNextLoad",
+      "args": {
+        "slot": "4",
+        "scene": "Town",
+        "gate": "left1",
+        "forget": "Fungus1_32/*,Crossroads_08/*",
+        "intFields": "geo=1000,nailDamage=8,nailSmithUpgrades=1",
+        "falseFields": "equippedCharm_25,equippedCharm_6"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "hosted"
+      },
+      "timeoutSeconds": 300
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "username": "vito"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "getUp",
+      "args": {},
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "joined"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "host-held"
+      },
+      "timeoutSeconds": 300
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Crossroads_08",
+        "gate": "left1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "walk",
+      "args": {
+        "direction": "peer",
+        "seconds": "30"
+      },
+      "timeoutSeconds": 40
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "client-held"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "5"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "expectBattleGates",
+      "args": {
+        "closed": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectInsideGates",
+      "args": {},
+      "timeoutSeconds": 10
+    }
+  ]
+}

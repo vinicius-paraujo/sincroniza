@@ -15,6 +15,8 @@ namespace Sincroniza.Debug {
                 .Add("expectCountdown", spec => new ExpectCountdownStep(spec.Arg("number")))
                 .Add("setLanguage", spec => new SetLanguageStep(spec.Arg("code")))
                 .Add("releasedDamage", spec => new ReleasedDamageStep(spec.Arg("boss")))
+                .Add("walk", spec => new WalkStep(spec.Arg("direction"), (float) Number(spec, "seconds")))
+                .Add("expectInsideGates", _ => new ExpectInsideGatesStep())
                 .Add("flightCollection", spec => new FlightCollectionStep(Flag(spec, "value")))
                 .Add("flightRecorder", spec => new FlightRecorderStep(spec.Arg("kind"), Optional(spec, "peers") == null ? 2 : Int(spec, "peers"), outputFolder, Optional(spec, "reason")))
                 .Add("waitForMenu", _ => new WaitForMenuStep())

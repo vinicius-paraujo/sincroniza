@@ -1,0 +1,10 @@
+{
+ "card": "wait-gates",
+ "cases": [
+  {
+   "id": "aspid",
+   "gog": "aspid-gog.json",
+   "steam": "aspid-steam.json"
+  }
+ ]
+}
