@@ -5,7 +5,7 @@ namespace Sincroniza.Core.Versioning {
     public static class ModVersion {
         public const int Major = 1;
         public const int Minor = 0;
-        public const int Patch = 2;
+        public const int Patch = 3;
         public static readonly SemanticVersion Current = new SemanticVersion(Major, Minor, Patch);
 
         /// <summary>

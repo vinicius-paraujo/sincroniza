@@ -7495,6 +7495,12 @@
             requested to be started after selecting a save file.
             </summary>
         </member>
+        <member name="F:Hkmp.Game.Server.ModServerManager._newGameChosen">
+            <summary>
+            Whether the save chosen in the menu is a new game. The new game's data is only set up after the server
+            starts, so until then the game still holds whatever save was loaded before.
+            </summary>
+        </member>
         <member name="M:Hkmp.Game.Server.ModServerManager.Initialize">
             <inheritdoc />
         </member>
@@ -9301,12 +9307,6 @@
             Cancellation token source for cancelling the send task.
             </summary>
         </member>
-        <member name="E:Hkmp.Networking.Chunk.ChunkSender.FinishSendingDataEvent">
-            <summary>
-            Event that is called when we finish sending data. This is registered internally when the
-            <see cref="M:Hkmp.Networking.Chunk.ChunkSender.FinishSendingData(System.Action)"/> method is called and we are waiting for the current chunk to finish sending.
-            </summary>
-        </member>
         <member name="M:Hkmp.Networking.Chunk.ChunkSender.#ctor">
             <summary>
             Construct the chunk sender by initializing the blocking collection and manual reset event, and allocating the
@@ -9323,17 +9323,12 @@
             Stop the chunk sender by cancelling the send task.
             </summary>
         </member>
-        <member name="M:Hkmp.Networking.Chunk.ChunkSender.FinishSendingData(System.Action)">
-            <summary>
-            Finish sending data and call the given callback whenever the data is finished sending.
-            </summary>
-            <param name="callback">The callback to invoke.</param>
-        </member>
-        <member name="M:Hkmp.Networking.Chunk.ChunkSender.EnqueuePacket(Hkmp.Networking.Packet.Packet)">
+        <member name="M:Hkmp.Networking.Chunk.ChunkSender.EnqueuePacket(Hkmp.Networking.Packet.Packet,System.Action)">
             <summary>
             Enqueue a packet to be sent as a chunk.
             </summary>
             <param name="packet">The packet to send.</param>
+            <param name="completed">Called after every slice of this packet is acknowledged.</param>
         </member>
         <member name="M:Hkmp.Networking.Chunk.ChunkSender.ProcessReceivedData(Hkmp.Networking.Packet.Data.SliceAckData)">
             <summary>

@@ -64,7 +64,7 @@ namespace Sincroniza.Installer.Core.Tests.Inspection
         [Fact]
         public void The_installer_payload_reports_the_requested_release()
         {
-            Assert.Equal("1.0.2", new ModPackage().Version);
+            Assert.Equal("1.0.3", new ModPackage().Version);
         }
     }
 }
