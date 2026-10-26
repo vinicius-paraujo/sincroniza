@@ -1,10 +1,10 @@
-using Sincroniza.Client.Ui;
+﻿using Sincroniza.Client.Ui;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace Sincroniza.Client.Loading {
     /// <summary>
-    /// The Sincroniza loading screen: the mascot over the name, an ornament and an amber bar on black.
+    /// The Sincroniza loading screen: the mascot over the name and an amber bar on black.
     /// It covers the Modding API's bar while the API preloads scenes.
     /// </summary>
     public sealed class LoadingScreen : MonoBehaviour {
@@ -64,7 +64,6 @@ namespace Sincroniza.Client.Loading {
             }
 
             BuildName(root, name);
-            BuildOrnament(root);
             BuildBar(root);
             Show(0f);
         }
@@ -84,17 +83,9 @@ namespace Sincroniza.Client.Loading {
             }
         }
 
-        private static void BuildOrnament(Transform root) {
-            var color = Palette.Amber;
-            UiFactory.Image(root, "Line Left", DrawnSprites.FadeIn, color, new Vector2(-104, -52), new Vector2(172, 2));
-            var right = UiFactory.Image(root, "Line Right", DrawnSprites.FadeIn, color, new Vector2(104, -52), new Vector2(172, 2));
-            right.rectTransform.localRotation = Quaternion.Euler(0, 0, 180);
-            var diamond = UiFactory.Image(root, "Diamond", DrawnSprites.SquareOutline, color, new Vector2(0, -52), new Vector2(13, 13));
-            diamond.rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
-        }
-
         private void BuildBar(Transform root) {
-            const float y = -116f;
+            // Close to the name now that nothing sits between them.
+            const float y = -72f;
             UiFactory.Image(root, "Bar Border", null, Palette.Brown, new Vector2(0, y), new Vector2(BarWidth + 4, 13));
             UiFactory.Image(root, "Bar Background", null, Palette.DarkBrown, new Vector2(0, y), new Vector2(BarWidth, 9));
 

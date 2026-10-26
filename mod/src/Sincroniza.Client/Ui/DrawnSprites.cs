@@ -11,7 +11,6 @@ namespace Sincroniza.Client.Ui {
         private static Sprite _maskFilled;
         private static Sprite _maskOutline;
         private static Sprite _fadeIn;
-        private static Sprite _squareOutline;
         private static Sprite _arrow;
         private static Sprite _dreamRim;
         private static Sprite _dot;
@@ -51,10 +50,6 @@ namespace Sincroniza.Client.Ui {
 
         /// <summary>A horizontal line that is transparent on the left and solid on the right.</summary>
         public static Sprite FadeIn => _fadeIn ? _fadeIn : _fadeIn = Draw(256, 4, (x, y) => x);
-
-        /// <summary>The outline of a square, turned into a diamond by rotating it.</summary>
-        public static Sprite SquareOutline => _squareOutline ? _squareOutline : _squareOutline = Draw(32, 32, (x, y) =>
-            Math.Min(Math.Min(x, 1 - x), Math.Min(y, 1 - y)) < 0.16f ? 1f : 0f);
 
         // The arrow in a 24-unit box, y pointing down: a filled blade, a stem and a chevron at the tip.
         private static float ArrowShape(float x, float y) {
