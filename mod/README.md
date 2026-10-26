@@ -47,7 +47,7 @@ Player positions and room presence come from HKMP. Sincroniza reports combat sta
 
 ## Knight skins
 
-The pause menu's Skins screen follows the game's menu navigation and lists the installed skins: Default, Silly Knight and Homelander. Browsing shows a static frontal portrait; confirming applies the choice, which is kept in global settings between sessions. Keyboard and controller use the native menu actions and binding icons. The server relays each player's choice and supplies existing choices to late joiners. No images travel over the network.
+The pause menu's Skins screen follows the game's menu navigation and lists the installed skins: Default, Silly Knight and Patriot Knight. Browsing shows a static frontal portrait; confirming applies the choice, which is kept in global settings between sessions. Keyboard and controller use the native menu actions and binding icons. The server relays each player's choice and supplies existing choices to late joiners. No images travel over the network.
 
 The default Knight uses the game assets already installed. The bundled Silly Knight and Patriot Knight replace only the Knight and Sprint textures, preserving native animation and collision geometry. Their sheets follow [the art delivery contract](src/Sincroniza.Client/Visuals/Art/README.md), are embedded in the client library and are delivered by the installer's existing mod package. Without a complete valid pair, that custom look is unavailable and remote references to it use the default Knight.
 

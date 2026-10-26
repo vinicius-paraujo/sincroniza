@@ -46,7 +46,7 @@ namespace Sincroniza.Debug.Steps {
                     return StepResult.Waiting("waiting for the skins screen");
                 return client.Sheets.Available.SequenceEqual(new byte[] { 0, 1, 2 })
                     ? StepResult.Succeeded("pause entry and all three skins available")
-                    : StepResult.Failed("expected Default, Silly Knight and Homelander");
+                    : StepResult.Failed("expected Default, Silly Knight and Patriot Knight");
             }
             if (_action == "close") {
                 if (_phase == 0) {
