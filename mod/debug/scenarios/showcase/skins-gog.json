@@ -168,6 +168,13 @@
         "name": "11-skins-in-game"
       },
       "timeoutSeconds": 10
+    },
+    {
+      "action": "setLanguage",
+      "args": {
+        "code": "PT"
+      },
+      "timeoutSeconds": 30
     }
   ]
 }

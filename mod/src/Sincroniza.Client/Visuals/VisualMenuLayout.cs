@@ -16,7 +16,6 @@ namespace Sincroniza.Client.Visuals {
         // One reference frame keeps the API's default anchors and scaling out of the layout calculations.
         public static readonly MenuBox Screen = new MenuBox(0, 0, 1920, 1080);
         public static readonly MenuBox Title = new MenuBox(0, 46.08f, 1920, 62.4f);
-        public static readonly MenuBox Ornament = new MenuBox(758.4f, 123.84f, 403.2f, 20);
         public static readonly MenuBox List = new MenuBox(153.6f, 153.6f, 483.84f, 792);
         public static readonly MenuBox Preview = new MenuBox(1067.28f, 213.6f, 345.6f, 546);
         public static readonly MenuBox Name = new MenuBox(714.0f, 790.32f, 1052.16f, 55.3f);
@@ -24,7 +23,6 @@ namespace Sincroniza.Client.Visuals {
         public static readonly MenuBox Confirm = new MenuBox(641.6f, 985.92f, 320, 48);
         public static readonly MenuBox Back = new MenuBox(1038.4f, 985.92f, 240, 48);
         public static readonly MenuBox PauseTitle = new MenuBox(0, 301, 1920, 74);
-        public static readonly MenuBox PauseOrnament = new MenuBox(758.4f, 390.36f, 403.2f, 20);
 
         public static MenuBox Row(int index, int count) {
             if (count < 1 || count > 3 || index < 0 || index >= count) throw new ArgumentOutOfRangeException(nameof(index));

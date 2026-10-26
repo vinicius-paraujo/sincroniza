@@ -10,7 +10,7 @@ namespace Sincroniza.Core.Tests.Visuals {
         [InlineData(3)]
         public void Every_available_list_is_centred_and_separated_from_the_preview_and_footer(int count) {
             var boxes = new List<MenuBox> {
-                VisualMenuLayout.Title, VisualMenuLayout.Ornament, VisualMenuLayout.Preview,
+                VisualMenuLayout.Title, VisualMenuLayout.Preview,
                 VisualMenuLayout.Name, VisualMenuLayout.Description, VisualMenuLayout.Confirm, VisualMenuLayout.Back,
             };
             for (var i = 0; i < count; i++) {
@@ -27,8 +27,8 @@ namespace Sincroniza.Core.Tests.Visuals {
         }
 
         [Fact]
-        public void Four_pause_options_fit_below_the_title_without_a_fleur_overlapping_the_last_option() {
-            var boxes = new List<MenuBox> { VisualMenuLayout.PauseTitle, VisualMenuLayout.PauseOrnament };
+        public void Four_pause_options_fit_below_the_title_without_overlapping() {
+            var boxes = new List<MenuBox> { VisualMenuLayout.PauseTitle };
             for (var i = 0; i < 4; i++) boxes.Add(VisualMenuLayout.PauseRow(i));
             AssertDisjointAndContained(boxes);
             for (var i = 1; i < 4; i++)

@@ -120,6 +120,13 @@
       "action": "handOver",
       "args": {},
       "timeoutSeconds": 90
+    },
+    {
+      "action": "setLanguage",
+      "args": {
+        "code": "PT"
+      },
+      "timeoutSeconds": 30
     }
   ]
 }

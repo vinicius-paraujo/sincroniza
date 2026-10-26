@@ -92,6 +92,13 @@
         "name": "rc-done"
       },
       "timeoutSeconds": 30
+    },
+    {
+      "action": "setLanguage",
+      "args": {
+        "code": "PT"
+      },
+      "timeoutSeconds": 30
     }
   ]
 }

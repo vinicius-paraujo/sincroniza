@@ -85,6 +85,13 @@
       "args": {
         "seconds": "1"
       }
+    },
+    {
+      "action": "setLanguage",
+      "args": {
+        "code": "PT"
+      },
+      "timeoutSeconds": 30
     }
   ]
 }

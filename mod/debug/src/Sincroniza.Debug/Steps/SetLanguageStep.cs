@@ -1,10 +1,10 @@
-using System;
+﻿using System;
 using Sincroniza.Debug.Core;
 
 namespace Sincroniza.Debug.Steps {
     /// <summary>
-    /// Switches the game language for this session only, as the options menu does but without saving the
-    /// settings: the next start goes back to the player's own language.
+    /// Switches the game language as the options menu does. The game keeps the choice for the next start, so a
+    /// scenario that changes it must switch it back.
     /// </summary>
     public sealed class SetLanguageStep : IStep {
         private readonly string _code;

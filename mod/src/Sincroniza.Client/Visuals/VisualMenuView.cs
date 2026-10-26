@@ -30,7 +30,6 @@ namespace Sincroniza.Client.Visuals {
             Screen.content = Group(Screen.transform, "Content");
             Screen.controls = Group(Screen.transform, "Controls");
             _title = Text(Screen.title.transform, "Title", 50, VisualMenuLayout.Title);
-            Ornament(Screen.title.transform, VisualMenuLayout.Ornament);
 
             var root = Screen.content.transform;
             var glow = UiFactory.Image(root, "PreviewGlow", DrawnSprites.Glow, new Color(0.93f, 0.9f, 0.93f, 0.16f), Vector2.zero, Vector2.one);
@@ -134,17 +133,6 @@ namespace Sincroniza.Client.Visuals {
             Place(text.rectTransform, box);
             text.verticalOverflow = VerticalWrapMode.Truncate;
             return text;
-        }
-
-        internal static void Ornament(Transform parent, MenuBox box) {
-            var left = UiFactory.Image(parent, "OrnamentLeft", DrawnSprites.FadeIn, Palette.Amber, Vector2.zero, Vector2.one);
-            Place(left.rectTransform, new MenuBox(box.X, box.CenterY - 1.15f, 172.8f, 2.3f));
-            var right = UiFactory.Image(parent, "OrnamentRight", DrawnSprites.FadeIn, Palette.Amber, Vector2.zero, Vector2.one);
-            Place(right.rectTransform, new MenuBox(box.Right - 172.8f, box.CenterY - 1.15f, 172.8f, 2.3f));
-            right.transform.localRotation = Quaternion.Euler(0, 0, 180);
-            var diamond = UiFactory.Image(parent, "OrnamentDiamond", DrawnSprites.SquareOutline, Palette.Amber, Vector2.zero, Vector2.one);
-            Place(diamond.rectTransform, new MenuBox(box.CenterX - 6.72f, box.CenterY - 6.72f, 13.44f, 13.44f));
-            diamond.transform.localRotation = Quaternion.Euler(0, 0, 45);
         }
 
         internal static MenuButton Button(Transform parent, string name, MenuBox box, Action submit, Action cancel, int fontSize) {
