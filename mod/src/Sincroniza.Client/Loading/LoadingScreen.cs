@@ -4,7 +4,8 @@ using UnityEngine.UI;
 
 namespace Sincroniza.Client.Loading {
     /// <summary>
-    /// The Sincroniza loading screen: the mascot over the name and an amber bar on black.
+    /// The Sincroniza loading screen: the mascot over the name and an amber glint running along a bar on black.
+    /// The API's progress advances in uneven jumps and stalls while scenes load, so the bar shows activity, not a figure.
     /// It covers the Modding API's bar while the API preloads scenes.
     /// </summary>
     public sealed class LoadingScreen : MonoBehaviour {
@@ -19,9 +20,6 @@ namespace Sincroniza.Client.Loading {
 
         private CanvasGroup _group;
         private RectTransform _mascot;
-        private RectTransform _fill;
-        private RectTransform _tip;
-        private Text _percent;
         private RectTransform _shimmer;
 
         public static LoadingScreen Create(string name, Sprite mascot) {
@@ -34,19 +32,6 @@ namespace Sincroniza.Client.Loading {
         public float Alpha {
             get => _group.alpha;
             set => _group.alpha = value;
-        }
-
-        /// <param name="progress">From 0 to 1.</param>
-        public void Show(float progress) {
-            _fill.sizeDelta = new Vector2(progress * BarWidth, _fill.sizeDelta.y);
-            _tip.anchoredPosition = new Vector2(progress * BarWidth - BarWidth / 2f, _tip.anchoredPosition.y);
-            _percent.text = Mathf.FloorToInt(progress * 100f) + "%";
-
-            // Before the API reports any progress, a glint runs along the bar instead of showing 0%.
-            var waiting = progress <= 0f;
-            _shimmer.gameObject.SetActive(waiting);
-            _tip.gameObject.SetActive(!waiting);
-            _percent.enabled = !waiting;
         }
 
         private void Build(Transform root, string name, Sprite mascot) {
@@ -65,7 +50,6 @@ namespace Sincroniza.Client.Loading {
 
             BuildName(root, name);
             BuildBar(root);
-            Show(0f);
         }
 
         // Unity's text has no letter spacing, so each letter is its own text in a row.
@@ -92,21 +76,12 @@ namespace Sincroniza.Client.Loading {
             var track = UiFactory.Node(root, "Bar Track", new Vector2(0.5f, 0.5f), new Vector2(0, y), new Vector2(BarWidth, 9));
             track.gameObject.AddComponent<RectMask2D>();
             _shimmer = UiFactory.Image(track, "Shimmer", DrawnSprites.Band, Palette.Amber * new Color(1, 1, 1, 0.8f), Vector2.zero, new Vector2(ShimmerWidth, 9)).rectTransform;
-
-            var fill = UiFactory.Image(root, "Bar Fill", null, Palette.Amber, new Vector2(-BarWidth / 2f, y), new Vector2(0, 9));
-            _fill = fill.rectTransform;
-            _fill.pivot = new Vector2(0f, 0.5f);
-
-            _tip = UiFactory.Image(root, "Bar Tip", DrawnSprites.Glow, new Color(1f, 0.96f, 0.86f, 0.9f), new Vector2(-BarWidth / 2f, y), new Vector2(26, 26)).rectTransform;
-            _percent = UiFactory.Text(root, "Percent", GameFonts.Title, 21, Palette.Amber * new Color(1, 1, 1, 0.85f), new Vector2(0, y - 36), new Vector2(200, 30));
         }
 
         private void Update() {
-            if (_shimmer.gameObject.activeSelf) {
-                var travel = BarWidth + ShimmerWidth;
-                var phase = Time.unscaledTime % ShimmerSeconds / ShimmerSeconds;
-                _shimmer.anchoredPosition = new Vector2(phase * travel - travel / 2f, 0);
-            }
+            var travel = BarWidth + ShimmerWidth;
+            var phase = Time.unscaledTime % ShimmerSeconds / ShimmerSeconds;
+            _shimmer.anchoredPosition = new Vector2(phase * travel - travel / 2f, 0);
 
             if (_mascot != null) {
                 _mascot.anchoredPosition = new Vector2(0, 190 + FloatHeight * Mathf.Sin(Time.unscaledTime * FloatSpeed));

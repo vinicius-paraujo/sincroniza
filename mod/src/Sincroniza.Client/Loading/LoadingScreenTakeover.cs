@@ -1,5 +1,4 @@
 using System;
-using Sincroniza.Core.Loading;
 using Sincroniza.Core.Logging;
 using UnityEngine;
 
@@ -14,7 +13,6 @@ namespace Sincroniza.Client.Loading {
         private const float SearchSeconds = 5f;
         private const float FadeSeconds = 0.7f;
 
-        private readonly SmoothProgress _progress = new SmoothProgress();
         private ILog _log;
         private string _name;
         private Func<Sprite> _mascot;
@@ -54,9 +52,6 @@ namespace Sincroniza.Client.Loading {
                 Search(delta);
                 return;
             }
-
-            _progress.Advance(_bar.Progress, delta);
-            _screen.Show(_progress.Shown);
 
             if (!_bar.Alive) {
                 FadeOut(delta);
