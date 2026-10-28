@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Input;
@@ -7,6 +8,7 @@ using Sincroniza.Installer.Core;
 using Sincroniza.Installer.Core.Domain;
 using Sincroniza.Installer.Core.Localization;
 using Sincroniza.Installer.Core.Installation;
+using Sincroniza.Installer.Core.Platform;
 using Sincroniza.Installer.Core.Settings;
 
 namespace Sincroniza.Installer.App.ViewModels
@@ -28,16 +30,18 @@ namespace Sincroniza.Installer.App.ViewModels
 
             SaveCommand = new RelayCommand(Save, () => IsDirty);
             ReinstallCommand = new RelayCommand(onReinstall);
+            LaunchCommand = new RelayCommand(Launch);
         }
 
         public ICommand SaveCommand { get; }
         public ICommand ReinstallCommand { get; }
+        public ICommand LaunchCommand { get; }
 
         public string GameFolder => _facts.GameFolder;
         public string GameVersion => _facts.GameVersion;
         public string ApiVersion => _facts.ApiVersion?.ToString();
         public string HkmpVersion => _facts.HkmpVersion;
-        public string ModVersion => _facts.ModVersion;
+        public string Title => Localizer.Get("ui.manage.title", _facts.ModVersion);
 
         public bool FullSynchronisation
         {
@@ -59,7 +63,7 @@ namespace Sincroniza.Installer.App.ViewModels
 
         public bool ShowSyncWarning => !_current.FullSynchronisation;
         public bool IsDirty => !_current.SameAs(_saved);
-        public bool IsUnchanged => !IsDirty;
+        public bool ShowSave => IsDirty || _justSaved;
         public string SaveLabel => Localizer.Get(_justSaved && !IsDirty ? "ui.button.saved" : "ui.button.save");
 
         public void RefreshTexts() => RaiseAll();
@@ -70,10 +74,32 @@ namespace Sincroniza.Installer.App.ViewModels
             RaiseAll();
         }
 
+        private bool GameIsRunning() =>
+            _services.Processes.IsRunning("hollow_knight") || _services.Processes.IsRunning("Hollow Knight");
+
+        private void Launch()
+        {
+            if (GameIsRunning())
+            {
+                MessageBox.Show(Localizer.Get("ui.launch.running"), "Sincroniza", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            var launch = GameLaunch.For(_facts.GameFolder);
+            try
+            {
+                Process.Start(new ProcessStartInfo(launch.Target) { UseShellExecute = true, WorkingDirectory = launch.WorkingDirectory });
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(Localizer.Get("ui.launch.failed", ex.Message), "Sincroniza", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
         private void Save()
         {
             // HKMP rewrites its settings when the game closes, which would discard this change.
-            if (_services.Processes.IsRunning("hollow_knight") || _services.Processes.IsRunning("Hollow Knight"))
+            if (GameIsRunning())
             {
                 MessageBox.Show(Localizer.Get("ui.manage.close.game"), "Sincroniza",
                     MessageBoxButton.OK, MessageBoxImage.Information);

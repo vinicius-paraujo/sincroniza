@@ -3,48 +3,62 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="clr-namespace:Sincroniza.Installer.App.Localization"
              xmlns:views="clr-namespace:Sincroniza.Installer.App.Views">
-  <Grid x:Name="Root" Opacity="0">
-    <Grid.RowDefinitions>
-      <RowDefinition Height="*" />
-      <RowDefinition Height="Auto" />
-    </Grid.RowDefinitions>
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="360" />
+      <ColumnDefinition Width="*" />
+    </Grid.ColumnDefinitions>
 
-    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-      <TextBlock Style="{StaticResource Wordmark}" FontSize="58" HorizontalAlignment="Center" Margin="0,2,0,0" />
-
-      <Grid Width="220" Height="220" Margin="0,18,0,0">
-        <Ellipse Width="260" Height="70" VerticalAlignment="Bottom" Margin="-20,0,-20,-18" Fill="{StaticResource AbyssGlow}" />
-        <Image x:Name="Warrior" Source="/Assets/guerreiro.png" RenderOptions.BitmapScalingMode="HighQuality">
+    <!-- The identity column appears only here, so the first screen is about the project and the others about the task. -->
+    <Grid Background="{StaticResource Accent}">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="*" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+      <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+        <Image Source="/Assets/guerreiro.png" Width="160" RenderOptions.BitmapScalingMode="HighQuality">
           <Image.RenderTransform>
             <TranslateTransform x:Name="Float" />
           </Image.RenderTransform>
+          <Image.Effect>
+            <DropShadowEffect Color="#6B4A0E" BlurRadius="18" ShadowDepth="12" Direction="270" Opacity="0.4" />
+          </Image.Effect>
         </Image>
-      </Grid>
+        <views:Wordmark FontSize="38" HorizontalAlignment="Center" Margin="0,18,0,0">
+          <views:Wordmark.Effect>
+            <DropShadowEffect Color="Black" BlurRadius="0" ShadowDepth="3" Direction="270" Opacity="1" />
+          </views:Wordmark.Effect>
+        </views:Wordmark>
+      </StackPanel>
+      <TextBlock Grid.Row="1" Text="{loc:Tr ui.disclaimer}" Foreground="{StaticResource OnAccent}" Opacity="0.75" FontSize="11"
+                 TextAlignment="Center" TextWrapping="Wrap" LineHeight="16" Margin="32,0,32,26" />
+    </Grid>
 
-      <views:LanguagePicker Width="280" Height="48" Margin="0,26,0,0" FontSize="15" Padding="16,0"
-                            Languages="{Binding Languages}" SelectedLanguage="{Binding SelectedLanguage}" />
-
-      <Grid Height="46" Margin="0,20,0,0">
-        <Button Style="{StaticResource PrimaryButton}" Command="{Binding ContinueCommand}" Content="{loc:Tr ui.button.advance}"
-                HorizontalAlignment="Center" Visibility="{Binding HasChoice, Converter={StaticResource Visible}}" />
-      </Grid>
-    </StackPanel>
-
-    <TextBlock Grid.Row="1" Text="{loc:Tr ui.disclaimer}" Foreground="{StaticResource Disclaimer}" FontFamily="{StaticResource BrandFont}"
-               FontSize="12" TextAlignment="Center" LineHeight="19" Margin="24,0,24,22" />
+    <Grid Grid.Column="1">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="*" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+      <!-- The quote is the author's, so it keeps quotation marks and the attribution. -->
+      <StackPanel VerticalAlignment="Center" Margin="44,48,44,0" MaxWidth="440" HorizontalAlignment="Left">
+        <TextBlock FontFamily="{StaticResource BrandFont}" FontStyle="Italic" FontSize="24" LineHeight="35" TextWrapping="Wrap">
+          <Run Text="“" /><Run Text="{loc:Tr ui.welcome.quote}" /><Run Text="”" />
+        </TextBlock>
+        <TextBlock Foreground="{StaticResource Muted}" FontSize="13" Margin="0,16,0,0">
+          <Run Text="— " /><Run Text="{loc:Tr ui.welcome.author}" />
+        </TextBlock>
+      </StackPanel>
+      <Button Grid.Row="1" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Right" Margin="44,18,44,24"
+              Command="{Binding ContinueCommand}" Content="{loc:Tr ui.button.start}" />
+    </Grid>
   </Grid>
 
   <UserControl.Triggers>
     <EventTrigger RoutedEvent="Loaded">
-      <BeginStoryboard>
-        <Storyboard>
-          <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.9" />
-        </Storyboard>
-      </BeginStoryboard>
-      <!-- The warrior hovers gently, as if held up by the light below. -->
+      <!-- The warrior hovers gently over the name. -->
       <BeginStoryboard>
         <Storyboard RepeatBehavior="Forever" AutoReverse="True">
-          <DoubleAnimation Storyboard.TargetName="Float" Storyboard.TargetProperty="Y" From="0" To="-8" Duration="0:0:2.6">
+          <DoubleAnimation Storyboard.TargetName="Float" Storyboard.TargetProperty="Y" From="0" To="-8" Duration="0:0:2">
             <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
           </DoubleAnimation>
         </Storyboard>

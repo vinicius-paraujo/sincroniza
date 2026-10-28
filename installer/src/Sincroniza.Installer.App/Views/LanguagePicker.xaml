@@ -5,22 +5,24 @@
              x:Name="Root">
   <UserControl.Resources>
     <Style x:Key="PickerToggle" TargetType="ToggleButton">
-      <Setter Property="Foreground" Value="#C9B9A0" />
+      <Setter Property="Foreground" Value="{StaticResource Muted}" />
       <Setter Property="Cursor" Value="Hand" />
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="ToggleButton">
-            <Border x:Name="Frame" Background="{TemplateBinding Background}" BorderBrush="{StaticResource ControlBorder}"
+            <Border x:Name="Frame" Background="{TemplateBinding Background}" BorderBrush="Transparent"
                     BorderThickness="1" CornerRadius="8" Padding="{TemplateBinding Padding}">
               <ContentPresenter VerticalAlignment="Center" />
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsChecked" Value="True">
-                <Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource Accent}" />
-                <Setter TargetName="Frame" Property="Background" Value="{StaticResource Control}" />
+                <Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource ControlBorder}" />
+                <Setter TargetName="Frame" Property="Background" Value="{StaticResource Hover}" />
               </Trigger>
               <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="Frame" Property="Background" Value="{StaticResource Control}" />
+                <Setter Property="Foreground" Value="{StaticResource Text}" />
+                <Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource ControlBorder}" />
+                <Setter TargetName="Frame" Property="Background" Value="{StaticResource Hover}" />
               </Trigger>
               <Trigger Property="IsKeyboardFocused" Value="True">
                 <Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource Accent}" />
@@ -37,7 +39,7 @@
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
-            <Border x:Name="Frame" Background="Transparent" CornerRadius="6" Padding="12,0" Height="38">
+            <Border x:Name="Frame" Background="Transparent" CornerRadius="6" Padding="10,0" Height="34">
               <ContentPresenter VerticalAlignment="Center" />
             </Border>
             <ControlTemplate.Triggers>
@@ -61,21 +63,34 @@
       <DockPanel>
         <Path DockPanel.Dock="Right" Data="M2,3.5 L5,6.5 L8,3.5" Stroke="{StaticResource Faint}" StrokeThickness="1.5"
               StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="10" Height="10"
-              VerticalAlignment="Center" Margin="10,0,0,0" />
-        <TextBlock x:Name="Label" Text="{Binding SelectedLanguage.NativeName, ElementName=Root}" FontWeight="SemiBold"
-                   Foreground="{StaticResource Text}" VerticalAlignment="Center" />
+              VerticalAlignment="Center" Margin="8,0,0,0" RenderTransformOrigin="0.5,0.5">
+          <Path.RenderTransform>
+            <RotateTransform Angle="{Binding IsChecked, ElementName=Toggle, Converter={StaticResource FlipAngle}}" />
+          </Path.RenderTransform>
+        </Path>
+        <TextBlock x:Name="Label" Text="{Binding SelectedLanguage.NativeName, ElementName=Root}"
+                   Foreground="{Binding Foreground, ElementName=Toggle}" VerticalAlignment="Center" />
       </DockPanel>
     </ToggleButton>
 
     <Popup x:Name="Menu" IsOpen="{Binding IsChecked, ElementName=Toggle, Mode=TwoWay}" PlacementTarget="{Binding ElementName=Toggle}"
            Placement="Bottom" VerticalOffset="6" StaysOpen="False" AllowsTransparency="True" Opened="OnMenuOpened">
       <Border x:Name="MenuBody" Background="{StaticResource Card}" BorderBrush="{StaticResource ControlBorder}" BorderThickness="1"
-              CornerRadius="10" Padding="6" MinWidth="{Binding ActualWidth, ElementName=Toggle}">
+              CornerRadius="10" Padding="6" MinWidth="160" Margin="0,0,0,12" RenderTransformOrigin="1,0">
+        <Border.RenderTransform>
+          <TransformGroup>
+            <ScaleTransform />
+            <TranslateTransform />
+          </TransformGroup>
+        </Border.RenderTransform>
+        <Border.Effect>
+          <DropShadowEffect BlurRadius="24" ShadowDepth="8" Direction="270" Opacity="0.6" />
+        </Border.Effect>
         <ItemsControl ItemsSource="{Binding Languages, ElementName=Root}">
           <ItemsControl.ItemTemplate>
             <DataTemplate>
               <Button Style="{StaticResource Option}" Click="OnPick" Tag="{Binding}">
-                <TextBlock Text="{Binding NativeName}" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding NativeName}" Foreground="{StaticResource Text}" />
               </Button>
             </DataTemplate>
           </ItemsControl.ItemTemplate>

@@ -34,7 +34,7 @@ namespace Sincroniza.Installer.App.ViewModels
             var folder = folderArgument ?? services.Steam.FindGame();
             _detected = folderArgument == null && folder != null;
 
-            // Hashing the Modding API takes a moment; doing it while the user picks a language hides that wait.
+            // Hashing the Modding API takes a moment; doing it while the welcome screen is read hides that wait.
             _initialDiagnosis = Task.Run(() => services.Diagnostician.Diagnose(folder));
 
             var saved = preference.Load();
@@ -54,7 +54,6 @@ namespace Sincroniza.Installer.App.ViewModels
 
         public ICommand ShowLogCommand { get; }
         public IReadOnlyList<Language> Languages => Language.Supported;
-        public bool ShowHeader => !(Screen is WelcomeViewModel);
 
         public Language CurrentLanguage
         {
@@ -75,13 +74,12 @@ namespace Sincroniza.Installer.App.ViewModels
             private set
             {
                 Set(ref _screen, value);
-                Raise(nameof(ShowHeader));
             }
         }
 
-        private async void ContinueFromWelcome(Language language)
+        private async void ContinueFromWelcome()
         {
-            _preference.Save(language);
+            _preference.Save(Localizer.Current);
             ShowFor(await _initialDiagnosis);
         }
 

@@ -5,7 +5,8 @@
         xmlns:views="clr-namespace:Sincroniza.Installer.App.Views"
         xmlns:loc="clr-namespace:Sincroniza.Installer.App.Localization"
         Title="Sincroniza"
-        Width="760" Height="700"
+        Width="960" Height="600"
+        WindowStyle="None"
         ResizeMode="CanMinimize"
         WindowStartupLocation="CenterScreen"
         Icon="/Assets/sincroniza.ico"
@@ -14,6 +15,11 @@
         FontFamily="{StaticResource BodyFont}"
         UseLayoutRounding="True"
         TextOptions.TextFormattingMode="Display">
+
+  <!-- The title bar is drawn by the installer itself, so it shares the window's colours. -->
+  <WindowChrome.WindowChrome>
+    <WindowChrome CaptionHeight="48" ResizeBorderThickness="0" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False" />
+  </WindowChrome.WindowChrome>
 
   <Window.Resources>
     <DataTemplate DataType="{x:Type vm:InstallViewModel}">
@@ -27,33 +33,32 @@
     </DataTemplate>
   </Window.Resources>
 
-  <Grid>
-    <Grid.RowDefinitions>
-      <RowDefinition Height="Auto" />
-      <RowDefinition Height="*" />
-      <RowDefinition Height="Auto" />
-    </Grid.RowDefinitions>
+  <Border BorderBrush="{StaticResource CardBorder}" BorderThickness="1">
+    <Grid>
+      <ContentControl x:Name="Screen" Content="{Binding Screen, NotifyOnTargetUpdated=True}" Focusable="False">
+        <ContentControl.RenderTransform>
+          <TranslateTransform />
+        </ContentControl.RenderTransform>
+        <ContentControl.Triggers>
+          <EventTrigger RoutedEvent="Binding.TargetUpdated">
+            <BeginStoryboard Storyboard="{StaticResource ScreenEnter}" />
+          </EventTrigger>
+        </ContentControl.Triggers>
+      </ContentControl>
 
-    <views:Backdrop Grid.RowSpan="3" />
-
-    <Border Grid.Row="0" BorderBrush="{StaticResource Divider}" BorderThickness="0,0,0,1" Padding="36,26,36,22"
-            Visibility="{Binding ShowHeader, Converter={StaticResource Visible}}">
-      <Grid>
-      <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-        <Image Source="/Assets/guerreiro.png" Width="40" Height="40" VerticalAlignment="Center"
-               RenderOptions.BitmapScalingMode="HighQuality" />
-        <TextBlock Style="{StaticResource Wordmark}" FontSize="30" Margin="14,0,0,0" />
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Height="48" Margin="0,0,8,0">
+        <views:LanguagePicker VerticalAlignment="Center" Height="32" FontSize="13" Padding="12,0" Margin="0,0,8,0"
+                              AlignMenuRight="True" WindowChrome.IsHitTestVisibleInChrome="True"
+                              Languages="{Binding Languages}" SelectedLanguage="{Binding CurrentLanguage}" />
+        <Button Style="{StaticResource CaptionButton}" Click="OnMinimize" WindowChrome.IsHitTestVisibleInChrome="True"
+                AutomationProperties.Name="{loc:Tr ui.window.minimize}">
+          <Path Data="M0,6 L10,6" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.2" Width="10" Height="12" />
+        </Button>
+        <Button Style="{StaticResource CloseButton}" Margin="4,0,0,0" Click="OnClose" WindowChrome.IsHitTestVisibleInChrome="True"
+                AutomationProperties.Name="{loc:Tr ui.window.close}">
+          <Path Data="M0,0 L10,10 M10,0 L0,10" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.2" Width="10" Height="10" />
+        </Button>
       </StackPanel>
-      <views:LanguagePicker HorizontalAlignment="Right" VerticalAlignment="Center" Height="34" FontSize="13" Padding="12,0"
-                            Margin="0,0,-12,0" AlignMenuRight="True"
-                            Languages="{Binding Languages}" SelectedLanguage="{Binding CurrentLanguage}" />
-      </Grid>
-    </Border>
-
-    <ContentControl Grid.Row="1" Content="{Binding Screen}" Focusable="False" />
-
-    <TextBlock Grid.Row="2" Text="{loc:Tr ui.disclaimer.short}" Foreground="{StaticResource Disclaimer}" FontSize="11"
-               HorizontalAlignment="Center" Margin="0,0,0,10"
-               Visibility="{Binding ShowHeader, Converter={StaticResource Visible}}" />
-  </Grid>
+    </Grid>
+  </Border>
 </Window>

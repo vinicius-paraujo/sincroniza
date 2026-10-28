@@ -4,13 +4,14 @@
 
   <conv:NotConverter x:Key="Not" />
   <conv:OneBasedConverter x:Key="OneBased" />
+  <conv:FlipAngleConverter x:Key="FlipAngle" />
 
   <DataTemplate x:Key="ActionRow">
     <Border BorderBrush="{StaticResource Row}" BorderThickness="0,1,0,0" Padding="0,8">
       <DockPanel>
-        <Border x:Name="Badge" DockPanel.Dock="Left" Width="22" Height="22" CornerRadius="11" VerticalAlignment="Top"
+        <Border x:Name="Badge" DockPanel.Dock="Left" Width="24" Height="24" CornerRadius="12" VerticalAlignment="Top"
                 Background="{StaticResource Control}">
-          <TextBlock x:Name="BadgeText" Text="{Binding Number}" FontSize="12" FontWeight="Bold" Foreground="#C9B9A0"
+          <TextBlock x:Name="BadgeText" Text="{Binding Number}" FontSize="12" Foreground="{StaticResource Faint}"
                      HorizontalAlignment="Center" VerticalAlignment="Center" />
         </Border>
         <StackPanel Margin="12,0,0,0">

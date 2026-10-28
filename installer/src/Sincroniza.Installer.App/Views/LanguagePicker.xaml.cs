@@ -2,6 +2,8 @@ using System;
 using System.Collections;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
 using Sincroniza.Installer.Core.Localization;
 
 namespace Sincroniza.Installer.App.Views
@@ -46,6 +48,17 @@ namespace Sincroniza.Installer.App.Views
         {
             MenuBody.UpdateLayout();
             Menu.HorizontalOffset = AlignMenuRight ? Toggle.ActualWidth - MenuBody.ActualWidth : 0;
+
+            // The menu grows out of the button instead of appearing at once.
+            var ease = (IEasingFunction)FindResource("Ease");
+            var transforms = (TransformGroup)MenuBody.RenderTransform;
+            var scale = (ScaleTransform)transforms.Children[0];
+            var shift = (TranslateTransform)transforms.Children[1];
+            var duration = TimeSpan.FromMilliseconds(200);
+            MenuBody.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(160)));
+            scale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(0.97, 1, duration) { EasingFunction = ease });
+            scale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(0.97, 1, duration) { EasingFunction = ease });
+            shift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-6, 0, duration) { EasingFunction = ease });
         }
 
         private void OnPick(object sender, RoutedEventArgs e)

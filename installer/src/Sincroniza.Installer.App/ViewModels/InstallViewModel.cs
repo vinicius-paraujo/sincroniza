@@ -87,7 +87,14 @@ namespace Sincroniza.Installer.App.ViewModels
         public bool ShowConfirm => _diagnosis.RequiresConfirmation;
         public PrimaryButton Primary => PrimaryButton.For(_diagnosis, _phase, _percent, _confirmed);
 
-        public string FooterNote => Localizer.Get(_errorKey ?? (_phase == InstallPhase.Done ? "ui.footer.after" : "ui.footer.before"));
+        public string FooterNote
+        {
+            get
+            {
+                var key = _errorKey ?? (_phase == InstallPhase.Done ? "ui.footer.after" : null);
+                return key == null ? null : Localizer.Get(key);
+            }
+        }
 
         public void RefreshTexts()
         {

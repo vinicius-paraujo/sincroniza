@@ -1,5 +1,4 @@
 using System.Windows;
-using Sincroniza.Installer.App.Services;
 
 namespace Sincroniza.Installer.App.Views
 {
@@ -8,7 +7,10 @@ namespace Sincroniza.Installer.App.Views
         public MainWindow()
         {
             InitializeComponent();
-            SourceInitialized += (_, __) => DarkTitleBar.Apply(this);
         }
+
+        private void OnMinimize(object sender, RoutedEventArgs e) => SystemCommands.MinimizeWindow(this);
+
+        private void OnClose(object sender, RoutedEventArgs e) => Close();
     }
 }
