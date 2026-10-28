@@ -5,6 +5,11 @@
    "id": "aspid",
    "gog": "aspid-gog.json",
    "steam": "aspid-steam.json"
+  },
+  {
+   "id": "all-dead",
+   "gog": "all-dead-gog.json",
+   "steam": "all-dead-steam.json"
   }
  ]
 }

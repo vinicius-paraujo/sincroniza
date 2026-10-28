@@ -9,12 +9,13 @@ namespace Sincroniza.Debug.Steps {
     public sealed class AssertSpectatorStep : IStep {
         private readonly string _expected;
         public AssertSpectatorStep(string expected) {
-            if (!new[] { "activeFight", "liveBoss", "remoteHidden", "bench", "returning", "waitingForTarget", "watching", "locked" }.Contains(expected))
+            if (!new[] { "activeFight", "liveBoss", "remoteHidden", "remoteHiddenUntilLeft", "bench", "returning", "waitingForTarget", "watching", "locked" }.Contains(expected))
                 throw new ScenarioException($"Unknown spectator expectation '{expected}'.");
             _expected = expected;
         }
         public string Description => $"assert spectator {_expected}";
-        public void Start() { }
+        public void Start() => _arena = Game.Scene;
+        private string _arena;
 
         public StepResult Poll() {
             var client = Object.FindObjectOfType<SpectatorClient>();
@@ -42,6 +43,17 @@ namespace Sincroniza.Debug.Steps {
                     return StepResult.Waiting("waiting for remote spectator return");
                 return !player.PlayerContainer.activeSelf && player.IsInLocalScene
                     ? StepResult.Succeeded("remote spectator present and hidden") : StepResult.Waiting("remote not hidden or not present");
+            }
+            if (_expected == "remoteHiddenUntilLeft") {
+                // The spectator stops spectating when the fight ends but stays in the arena until its bench loads.
+                var player = HkmpMenu.Find().ClientManager.Players.FirstOrDefault();
+                if (player == null || !player.IsInLocalScene)
+                    return StepResult.Succeeded($"remote spectator left first, status {(player == null ? "gone" : combat.StatusOf(player.Id).ToString())}");
+                if (!Game.InGame || Game.Scene != _arena)
+                    return StepResult.Failed($"left the arena before the remote spectator, in {Game.Scene}");
+                return player.PlayerContainer != null && player.PlayerContainer.activeSelf
+                    ? StepResult.Failed($"remote shown in the arena with status {combat.StatusOf(player.Id)}")
+                    : StepResult.Waiting($"remote hidden, status {combat.StatusOf(player.Id)}");
             }
             if (_expected == "bench") {
                 if (client.Phase.ToString() != "None" || !Game.InGame || Game.Scene != PlayerData.instance.respawnScene)

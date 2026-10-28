@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Sincroniza.Client.Spectating {
     public sealed class SpectatorVisibility {
-        private readonly Dictionary<ushort, GameObject> _hidden = new Dictionary<ushort, GameObject>();
+        private readonly HashSet<ushort> _hidden = new HashSet<ushort>();
         private readonly IClientManager _manager;
         private readonly CombatPlayers _combat;
 
@@ -19,16 +19,17 @@ namespace Sincroniza.Client.Spectating {
 
         public void Apply() {
             foreach (var player in _manager.Players) {
+                if (!player.IsInLocalScene) {
+                    // HKMP hides the container on leaving and activates it again on the next entry.
+                    _hidden.Remove(player.Id);
+                    continue;
+                }
                 var container = player.PlayerContainer;
                 if (container == null) continue;
-                if (_combat.StatusOf(player.Id) == CombatStatus.Spectating) {
-                    _hidden[player.Id] = container;
-                    if (container.activeSelf) container.SetActive(false);
-                } else if (_hidden.TryGetValue(player.Id, out var previous)) {
-                    // HKMP pools containers; never reactivate an old container after it has been recycled.
-                    if (previous == container && player.IsInLocalScene) container.SetActive(true);
-                    _hidden.Remove(player.Id);
-                }
+                // A spectator stops spectating when the fight ends but stays in the arena until its bench
+                // respawn loads; it remains hidden until it leaves, or its body would flash before the bench.
+                if (_combat.StatusOf(player.Id) == CombatStatus.Spectating) _hidden.Add(player.Id);
+                if (_hidden.Contains(player.Id) && container.activeSelf) container.SetActive(false);
             }
         }
     }

@@ -1,0 +1,151 @@
+{
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "waitForMenu",
+   "args": {},
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "armNextLoad",
+   "args": {
+    "slot": "4",
+    "scene": "Town",
+    "gate": "left1",
+    "forget": "Fungus1_32/*,Crossroads_08/*",
+    "intFields": "geo=1000,nailDamage=8,nailSmithUpgrades=1",
+    "falseFields": "equippedCharm_25,equippedCharm_6"
+   }
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "markineo"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "hosted"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "joined"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Crossroads_08",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "walk",
+   "args": {
+    "direction": "right",
+    "seconds": "30"
+   },
+   "timeoutSeconds": 40
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "host-held"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "client-held"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "5"
+   },
+   "timeoutSeconds": 20
+  },
+  {
+   "action": "expectBattleGates",
+   "args": {
+    "closed": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "flightRecorder",
+   "args": {
+    "kind": "mark"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectInsideGates",
+   "args": {},
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "die",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "assertSpectator",
+   "args": {
+    "expected": "watching"
+   },
+   "timeoutSeconds": 40
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "host-watching"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "arena-ended"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "assertSpectator",
+   "args": {
+    "expected": "bench"
+   },
+   "timeoutSeconds": 60
+  }
+ ],
+ "name": "all-dead-gog"
+}
