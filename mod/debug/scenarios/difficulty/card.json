@@ -1,0 +1,10 @@
+{
+ "card": "difficulty",
+ "cases": [
+  {
+   "id": "gruz",
+   "gog": "gruz-gog.json",
+   "steam": "gruz-steam.json"
+  }
+ ]
+}

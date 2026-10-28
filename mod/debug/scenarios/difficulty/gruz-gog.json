@@ -1,0 +1,234 @@
+{
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "waitForMenu",
+   "args": {},
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "setLanguage",
+   "args": {
+    "code": "PT"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "flightCollection",
+   "args": {
+    "value": "false"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "armNextLoad",
+   "args": {
+    "slot": "4",
+    "scene": "Town",
+    "gate": "bot1",
+    "falseFields": "giantFlyDefeated",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+    "forget": "Crossroads_04/*"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "markineo"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "hosted"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "joined"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "prepareBossWorld",
+   "args": {
+    "scenes": "Crossroads_04",
+    "falseFields": "giantFlyDefeated",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+    "server": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "clean"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Crossroads_04",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "walk",
+   "args": {
+    "direction": "to:Giant Fly",
+    "seconds": "30"
+   },
+   "timeoutSeconds": 40
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "0.5"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "hitBoss",
+   "args": {
+    "boss": "Giant Fly",
+    "fsm": "Big Fly Control",
+    "readyState": "Sleep",
+    "held": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "held"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "assertSpectator",
+   "timeoutSeconds": 60,
+   "args": {
+    "expected": "activeFight"
+   }
+  },
+  {
+   "action": "wait",
+   "timeoutSeconds": 10,
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "hitBoss",
+   "timeoutSeconds": 30,
+   "args": {
+    "boss": "Giant Fly",
+    "fsm": "Big Fly Control",
+    "readyState": "*",
+    "held": "false"
+   }
+  },
+  {
+   "action": "wait",
+   "timeoutSeconds": 11,
+   "args": {
+    "seconds": "1.5"
+   }
+  },
+  {
+   "action": "hitBoss",
+   "timeoutSeconds": 30,
+   "args": {
+    "boss": "Giant Fly",
+    "fsm": "Big Fly Control",
+    "readyState": "*",
+    "held": "false"
+   }
+  },
+  {
+   "action": "wait",
+   "timeoutSeconds": 11,
+   "args": {
+    "seconds": "1.5"
+   }
+  },
+  {
+   "action": "hitBoss",
+   "timeoutSeconds": 30,
+   "args": {
+    "boss": "Giant Fly",
+    "fsm": "Big Fly Control",
+    "readyState": "*",
+    "held": "false"
+   }
+  },
+  {
+   "action": "wait",
+   "timeoutSeconds": 11,
+   "args": {
+    "seconds": "1.5"
+   }
+  },
+  {
+   "action": "signal",
+   "timeoutSeconds": 60,
+   "args": {
+    "name": "gog-hits"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "timeoutSeconds": 120,
+   "args": {
+    "name": "steam-hits"
+   }
+  },
+  {
+   "action": "wait",
+   "timeoutSeconds": 12,
+   "args": {
+    "seconds": "2"
+   }
+  }
+ ],
+ "name": "difficulty-gruz-gog"
+}

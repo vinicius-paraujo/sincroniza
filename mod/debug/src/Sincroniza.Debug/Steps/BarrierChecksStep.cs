@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -18,6 +18,12 @@ namespace Sincroniza.Debug.Steps {
         internal static HealthManager Boss(string name) => UnityEngine.Object.FindObjectsOfType<HealthManager>(true)
             .Where(health => health.gameObject.name == name || health.gameObject.name == name + "(Clone)")
             .OrderByDescending(health => health.gameObject.activeInHierarchy).FirstOrDefault();
+
+        // On a client the scene keeps its own boss frozen in the wait while HKMP's copy is the one that moves.
+        internal static HealthManager LiveBoss(string name) => UnityEngine.Object.FindObjectsOfType<HealthManager>(true)
+            .Where(health => health.gameObject.name == name || health.gameObject.name == name + "(Clone)")
+            .OrderByDescending(health => health.gameObject.activeInHierarchy)
+            .ThenByDescending(health => health.gameObject.name.EndsWith("(Clone)")).FirstOrDefault();
     }
     public sealed class HitBossStep : IStep {
         private const float Reach = 0.8f;
@@ -33,7 +39,7 @@ namespace Sincroniza.Debug.Steps {
         public void Start() { }
         public StepResult Poll() {
             if (!Game.InGame) return StepResult.Waiting(Game.Describe());
-            var boss = BarrierProbe.Boss(_boss);
+            var boss = _held ? BarrierProbe.Boss(_boss) : BarrierProbe.LiveBoss(_boss);
             if (boss == null || !boss.gameObject.activeInHierarchy) return StepResult.Waiting("waiting for active boss");
             var hero = HeroController.instance;
             var control = BarrierProbe.Machine(_boss, _fsm);
