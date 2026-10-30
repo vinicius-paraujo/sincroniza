@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using GlobalEnums;
@@ -128,8 +128,6 @@ namespace Sincroniza.Client.Spectating {
             var scene = UnitySceneManager.GetActiveScene().name;
             _log.Info($"Native death in {scene}: spectator {Phase}, fight {_fight.State?.FightId}, active {_fight.State?.Active}, fight scene {_fight.State?.Scene}.");
             if (game == null || !_fight.ActiveIn(scene) || PlayerData.instance.permadeathMode != 0) return;
-            // Ordinary encounters use the barrier but preserve native death and bench respawn.
-            if (_fight.Description?.Bosses.Count == 0) return;
             if (!_session.Die(_fight.State.FightId, _fight.State.Instance)) return;
             _arena = scene;
             _gate = game.entryGateName;
@@ -237,7 +235,7 @@ namespace Sincroniza.Client.Spectating {
         private void LateUpdate() {
             _visibility.Apply();
             var hideShades = SpectatorShades.ShouldHide(
-                _fight.ActiveIn(UnitySceneManager.GetActiveScene().name) && _fight.Description?.Bosses.Count > 0,
+                _fight.ActiveIn(UnitySceneManager.GetActiveScene().name),
                 Phase, _manager.Players.Any(player => player.IsInLocalScene
                     && (_combat.StatusOf(player.Id) == CombatStatus.Dead
                         || _combat.StatusOf(player.Id) == CombatStatus.Spectating)));

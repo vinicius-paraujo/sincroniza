@@ -244,6 +244,7 @@ namespace Sincroniza.Client.Barrier {
 
         private void StartReached(string fightId, bool countsArrival = true) {
             if (_spectating?.Invoke() == true || _activeFight?.Invoke(fightId) == true) {
+                _log.Info($"Fight {fightId}: start reached during {(_spectating?.Invoke() == true ? "spectating" : "an active fight")}; letting it run.");
                 _pending.Remove(fightId);
                 foreach (var start in _starts.Of(fightId).ToArray()) start.Hold.Release();
                 return;
@@ -254,10 +255,13 @@ namespace Sincroniza.Client.Barrier {
                 return;
             }
             if (Connected && HeroController.instance != null && !AtPoint(fightId, HeroController.instance.transform.position)) {
+                _log.Info($"Fight {fightId}: start reached away from the waiting point; approaching.");
                 _approaching.Add(fightId);
                 return;
             }
-            Apply(_session.StartReached(fightId, Connected), fightId);
+            var decision = _session.StartReached(fightId, Connected);
+            if (decision != BarrierDecision.Wait) _log.Info($"Fight {fightId}: start reached, decision {decision}.");
+            Apply(decision, fightId);
         }
 
         private void OnStatus(BarrierStatusPacket packet) {
