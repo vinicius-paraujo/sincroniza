@@ -157,5 +157,22 @@ namespace Sincroniza.Core.Tests.Currency {
             Assert.False(wallet.Apply(1, 3, WalletOperation.CancelPayment, CurrencyKind.Geo, 0, 2).Accepted);
             Assert.Equal(20, wallet.Balances[CurrencyKind.Geo]);
         }
+
+        [Fact]
+        public void A_request_resent_after_a_drop_is_not_applied_twice() {
+            var wallet = Wallet(10000);
+            var death = wallet.Apply(7, 1, WalletOperation.Death, CurrencyKind.Geo, 0, 2);
+            var resent = wallet.Apply(7, 1, WalletOperation.Death, CurrencyKind.Geo, 0, 2);
+            Assert.Equal(death.Amount, resent.Amount);
+            Assert.Equal(10000 - death.Amount, wallet.Balances[CurrencyKind.Geo]);
+        }
+
+        [Fact]
+        public void A_client_joining_a_new_session_continues_its_numbering() {
+            var wallet = Wallet(100);
+            wallet.Adopt(7, 5);
+            Assert.True(wallet.Apply(7, 6, WalletOperation.Change, CurrencyKind.Geo, 10, 1).Accepted);
+            Assert.Equal(110, wallet.Balances[CurrencyKind.Geo]);
+        }
     }
 }

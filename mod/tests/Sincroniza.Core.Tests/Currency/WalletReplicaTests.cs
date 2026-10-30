@@ -70,5 +70,19 @@ namespace Sincroniza.Core.Tests.Currency {
             Assert.Equal(20, client.Balance(CurrencyKind.Geo));
             Assert.Equal(1u, client.Enqueue(WalletOperation.Spend, CurrencyKind.Geo, 10).Sequence);
         }
+
+        [Fact]
+        public void A_suspended_replica_keeps_its_queue_for_the_reconnection() {
+            var client = new WalletReplica();
+            client.Receive(1, 0, Balances(100));
+            client.Enqueue(WalletOperation.Change, CurrencyKind.Geo, 5);
+            client.Enqueue(WalletOperation.Change, CurrencyKind.Geo, 7);
+            client.Suspend();
+            Assert.False(client.Ready);
+            Assert.Equal(12, client.Pending(CurrencyKind.Geo));
+            Assert.Equal(1u, client.Receive(1, 1, Balances(105)));
+            Assert.Equal(112, client.Balance(CurrencyKind.Geo));
+            Assert.Equal(2u, client.First.Sequence);
+        }
     }
 }

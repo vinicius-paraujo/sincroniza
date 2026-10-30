@@ -9,6 +9,7 @@ namespace Sincroniza.Core.Currency {
 
         public bool Ready => _balances != null;
         public PendingWalletRequest First => _pending.Count == 0 ? null : _pending.Peek();
+        public uint Completed => First == null ? _next : First.Sequence - 1;
 
         public PendingWalletRequest Enqueue(WalletOperation operation, CurrencyKind currency, int amount) {
             var request = new PendingWalletRequest(++_next, operation, currency, amount);
@@ -32,6 +33,17 @@ namespace Sincroniza.Core.Currency {
                     visible = System.Math.Max(0, System.Math.Min(limit, visible + request.Amount));
             }
             return (int) visible;
+        }
+
+        // A dropped session keeps its queue and numbering; only the server's answer about them is unknown.
+        public void Suspend() { _balances = null; _revision = 0; }
+
+        public long Pending(CurrencyKind currency) {
+            long total = 0;
+            foreach (var request in _pending) {
+                if (request.Operation == WalletOperation.Change && request.Currency == currency) total += request.Amount;
+            }
+            return total;
         }
 
         public void Reset() {

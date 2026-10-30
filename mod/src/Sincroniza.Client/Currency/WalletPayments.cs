@@ -115,7 +115,8 @@ namespace Sincroniza.Client.Currency {
 
         private void Pay(PlayMakerFSM fsm, FsmHold hold, FsmState target, string amountName,
             WalletOperation operation, string declined, string bankState) {
-            if (!_wallet.Connected) { hold.Release(); return; }
+            // A payment made while a drop may still resume waits for the reconnection like any other.
+            if (!_wallet.Connected && !_wallet.Resuming) { hold.Release(); return; }
             var amount = amountName == null ? 0 : fsm.FsmVariables.FindFsmInt(amountName)?.Value
                 ?? throw new InvalidOperationException($"Missing payment amount {amountName}.");
             if (operation != WalletOperation.Death && amount <= 0) { hold.Release(); return; }

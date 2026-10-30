@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Hkmp.Api.Server;
@@ -8,11 +9,14 @@ using Sincroniza.Protocol;
 
 namespace Sincroniza.Server.Session {
     public sealed class WalletService {
+        // How long a dropped player's receipts and reserved payment wait for that player to resume.
+        private static readonly TimeSpan Grace = TimeSpan.FromSeconds(30);
         private readonly IServerManager _manager;
         private readonly IServerAddonNetworkSender<PacketId> _sender;
         private readonly ILog _log;
         private readonly HashSet<ushort> _connected = new HashSet<ushort>();
         private readonly Dictionary<ushort, WalletHelloPacket> _hellos = new Dictionary<ushort, WalletHelloPacket>();
+        private readonly Dictionary<ulong, DateTime> _departed = new Dictionary<ulong, DateTime>();
         private WalletLedger _ledger;
         private ushort _owner;
         private uint _revision;
@@ -42,16 +46,14 @@ namespace Sincroniza.Server.Session {
 
         private void Disconnected(ushort id) {
             _connected.Remove(id);
+            // A dropped client keeps its pending requests and held payment, and resends them when it resumes.
+            // Refunding or forgetting here would let a delayed death or purchase take effect twice or for free.
+            if (_hellos.TryGetValue(id, out var left)) _departed[Key(id, left)] = DateTime.UtcNow;
             _hellos.Remove(id);
-            if (_ledger?.CancelPayment(id) == true) {
-                _revision++;
-                foreach (var remaining in _hellos.Keys.ToArray()) SendTo(remaining);
-            }
-
-            _ledger?.Forget(id);
             if (_connected.Count == 0) {
                 _ledger = null;
                 _revision = 0;
+                _departed.Clear();
                 return;
             }
 
@@ -66,6 +68,9 @@ namespace Sincroniza.Server.Session {
         private void Hello(ushort id, WalletHelloPacket packet) {
             if (!_connected.Contains(id)) return;
             _hellos[id] = packet;
+            _departed.Remove(Key(id, packet));
+            Expire();
+            _ledger?.Adopt(Key(id, packet), packet.Completed);
             // Hosting loads the chosen save before its client connects. Later clients must never seed the wallet.
             if (_ledger == null && id == _owner) Seed(packet);
             else SendTo(id);
@@ -73,15 +78,18 @@ namespace Sincroniza.Server.Session {
 
         private void Seed(WalletHelloPacket packet) {
             _ledger = new WalletLedger(new SharedWallet(packet.Geo, packet.Essence, packet.SpentEssence, packet.Bank));
+            foreach (var pair in _hellos) _ledger.Adopt(Key(pair.Key, pair.Value), pair.Value.Completed);
             _revision++;
             foreach (var player in _hellos.Keys.ToArray()) SendTo(player);
             _log.Info($"Shared wallet initialized: {packet.Geo} Geo, {packet.Essence} essence.");
         }
 
         private void Apply(ushort id, WalletRequestPacket packet) {
-            if (_ledger == null || !_hellos.ContainsKey(id)) return;
-            var previous = _ledger.Receipt(id).Sequence;
-            var receipt = _ledger.Apply(id, packet.Sequence, packet.Operation, packet.Currency, packet.Amount, _connected.Count);
+            if (_ledger == null || !_hellos.TryGetValue(id, out var hello)) return;
+            Expire();
+            var key = Key(id, hello);
+            var previous = _ledger.Receipt(key).Sequence;
+            var receipt = _ledger.Apply(key, packet.Sequence, packet.Operation, packet.Currency, packet.Amount, _connected.Count);
             if (receipt.Sequence == previous) {
                 SendTo(id);
                 return;
@@ -92,9 +100,27 @@ namespace Sincroniza.Server.Session {
             foreach (var player in _hellos.Keys.ToArray()) SendTo(player);
         }
 
-        private void SendTo(ushort id) {
+        // Players that did not come back in time lose their place: the reservation returns to the wallet.
+        private void Expire() {
             if (_ledger == null) return;
-            var receipt = _ledger.Receipt(id);
+            var refunded = false;
+            foreach (var gone in _departed.Where(entry => DateTime.UtcNow - entry.Value > Grace).Select(entry => entry.Key).ToArray()) {
+                _departed.Remove(gone);
+                refunded |= _ledger.CancelPayment(gone);
+                _ledger.Forget(gone);
+            }
+
+            if (!refunded) return;
+            _revision++;
+            foreach (var player in _hellos.Keys.ToArray()) SendTo(player);
+        }
+
+        // Clients without an identity are still told apart by their connection.
+        private static ulong Key(ushort id, WalletHelloPacket hello) => hello.Identity != 0 ? hello.Identity : (1UL << 63) | id;
+
+        private void SendTo(ushort id) {
+            if (_ledger == null || !_hellos.TryGetValue(id, out var hello)) return;
+            var receipt = _ledger.Receipt(Key(id, hello));
             var balances = _ledger.Balances;
             try {
                 _sender.SendSingleData(PacketId.WalletState, new WalletStatePacket {

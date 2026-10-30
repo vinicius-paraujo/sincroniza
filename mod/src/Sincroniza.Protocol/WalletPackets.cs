@@ -7,10 +7,14 @@ namespace Sincroniza.Protocol {
         public int Essence { get; set; }
         public int SpentEssence { get; set; }
         public int Bank { get; set; }
+        // Survives reconnection, so the server can recognise requests it already applied before a drop.
+        public ulong Identity { get; set; }
+        // The last request the client no longer waits for; a server meeting this identity first continues from it.
+        public uint Completed { get; set; }
         public bool IsReliable => true;
         public bool DropReliableDataIfNewerExists => false;
-        public void WriteData(IPacket packet) { packet.Write(Geo); packet.Write(Essence); packet.Write(SpentEssence); packet.Write(Bank); }
-        public void ReadData(IPacket packet) { Geo = packet.ReadInt(); Essence = packet.ReadInt(); SpentEssence = packet.ReadInt(); Bank = packet.ReadInt(); }
+        public void WriteData(IPacket packet) { packet.Write(Geo); packet.Write(Essence); packet.Write(SpentEssence); packet.Write(Bank); packet.Write(Identity); packet.Write(Completed); }
+        public void ReadData(IPacket packet) { Geo = packet.ReadInt(); Essence = packet.ReadInt(); SpentEssence = packet.ReadInt(); Bank = packet.ReadInt(); Identity = packet.ReadULong(); Completed = packet.ReadUInt(); }
     }
 
     public sealed class WalletRequestPacket : IPacketData {
