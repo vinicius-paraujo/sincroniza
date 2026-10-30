@@ -60,6 +60,8 @@ namespace Sincroniza.Debug.Steps {
                 : scene == _scene && _forget.Contains(id));
             data.persistentBoolItems.RemoveAll(item => Forget(item.sceneName, item.id));
             data.persistentIntItems.RemoveAll(item => Forget(item.sceneName, item.id));
+            // Geo rocks keep their state in a list of their own, not among the persistent items.
+            data.geoRocks.RemoveAll(item => Forget(item.sceneName, item.id));
             _travelPending = true;
         }
 

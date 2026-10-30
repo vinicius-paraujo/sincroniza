@@ -1,0 +1,15 @@
+{
+ "card": "wait-gates-seq",
+ "cases": [
+  {
+   "id": "first",
+   "gog": "seq-a-gog.json",
+   "steam": "aspid-steam.json"
+  },
+  {
+   "id": "second",
+   "gog": "seq-b-gog.json",
+   "steam": "seq-b-steam.json"
+  }
+ ]
+}

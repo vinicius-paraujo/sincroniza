@@ -1,0 +1,100 @@
+{
+  "name": "room-object-client-steam",
+  "steps": [
+    {
+      "action": "resetSession",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForMenu",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "room-object-client-hosted"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "username": "Steam"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "getUp",
+      "args": {},
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Town",
+        "gate": "bot1"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "expectConnected",
+      "args": {
+        "others": "1"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "room-object-client-joined"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "room-object-client-reset"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "expectSceneHost",
+      "args": {
+        "value": "false"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectRoomObject",
+      "args": {
+        "object": "Mines Lever",
+        "value": "false"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "setRoomObject",
+      "args": {
+        "object": "Mines Lever",
+        "value": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "room-object-client-steam-set"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "room-object-client-done"
+      },
+      "timeoutSeconds": 90
+    }
+  ]
+}

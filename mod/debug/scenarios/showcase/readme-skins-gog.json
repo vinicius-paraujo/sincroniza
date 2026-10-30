@@ -1,0 +1,196 @@
+{
+  "name": "readme-skins",
+  "steps": [
+    {
+      "action": "resetSession",
+      "args": {
+        "host": "true"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "cleanCapture"
+    },
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "setLanguage",
+      "args": {
+        "code": "EN"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "loadSave",
+      "args": {
+        "slot": "4"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "cleanCapture"
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "4"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "inspect",
+        "visual": "0"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "open",
+        "visual": "0"
+      },
+      "timeoutSeconds": 15
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1.5"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "preview",
+        "visual": "2"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1.5"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "preview",
+        "visual": "0"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1.5"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "preview",
+        "visual": "1"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "skins-silly-menu"
+      },
+      "timeoutSeconds": 10
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "apply",
+        "visual": "1"
+      }
+    },
+    {
+      "action": "expectVisual",
+      "args": {
+        "visual": "1"
+      },
+      "timeoutSeconds": 10
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "close",
+        "visual": "0"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "3"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "skins-silly-world"
+      },
+      "timeoutSeconds": 10
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "open",
+        "visual": "0"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "preview",
+        "visual": "0"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "apply",
+        "visual": "0"
+      }
+    },
+    {
+      "action": "expectVisual",
+      "args": {
+        "visual": "0"
+      },
+      "timeoutSeconds": 10
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "close",
+        "visual": "0"
+      }
+    },
+    {
+      "action": "setLanguage",
+      "args": {
+        "code": "PT"
+      }
+    }
+  ]
+}

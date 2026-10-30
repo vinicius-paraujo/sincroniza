@@ -34,7 +34,11 @@ function Request-Case($side, $ticket, $scenario, $cancel = $false) {
     $path = Join-Path $run "$side\request.json"
     $request = @{ Ticket = $ticket; Scenario = $scenario; Cancel = $cancel; CreatedUtc = [DateTime]::UtcNow.ToString('O') }
     $request | ConvertTo-Json | Set-Content -LiteralPath "$path.tmp" -Encoding UTF8
-    Move-Item -LiteralPath "$path.tmp" -Destination $path -Force
+    # The session may hold request.json open while reading it, so the replace is retried briefly.
+    for ($try = 1; ; $try++) {
+        try { Move-Item -LiteralPath "$path.tmp" -Destination $path -Force -ErrorAction Stop; break }
+        catch { if ($try -ge 20) { throw }; Start-Sleep -Milliseconds 250 }
+    }
 }
 function Save-Checklist {
     $results | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $run 'results.json') -Encoding UTF8

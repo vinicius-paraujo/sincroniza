@@ -1,0 +1,10 @@
+{
+ "card": "wait-gates-spectator",
+ "cases": [
+  {
+   "id": "spectator",
+   "gog": "spectator-gog.json",
+   "steam": "spectator-steam.json"
+  }
+ ]
+}

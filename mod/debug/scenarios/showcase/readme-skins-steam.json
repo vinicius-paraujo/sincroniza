@@ -1,0 +1,37 @@
+{
+  "name": "idle",
+  "steps": [
+    {
+      "action": "resetSession",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "cleanCapture"
+    },
+    {
+      "action": "setLanguage",
+      "args": {
+        "code": "EN"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      }
+    },
+    {
+      "action": "handOver",
+      "args": {}
+    },
+    {
+      "action": "setLanguage",
+      "args": {
+        "code": "PT"
+      },
+      "timeoutSeconds": 30
+    }
+  ]
+}

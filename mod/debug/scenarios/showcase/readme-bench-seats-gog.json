@@ -1,0 +1,103 @@
+{
+  "name": "seats-two-gog",
+  "steps": [
+    {
+      "action": "resetSession",
+      "args": {
+        "host": "true"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "cleanCapture"
+    },
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "setLanguage",
+      "args": {
+        "code": "EN"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "hostServer",
+      "args": {
+        "username": "markineo",
+        "slot": "4"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "cleanCapture"
+    },
+    {
+      "action": "expectSeat",
+      "args": {
+        "seat": "0"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "steam-joined-seat"
+      },
+      "timeoutSeconds": 300
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.5"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "06-bench-seats"
+      },
+      "timeoutSeconds": 10
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "steam-sat-again"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.5"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "07-bench-seats-again"
+      },
+      "timeoutSeconds": 10
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "gog-done"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      }
+    },
+    {
+      "action": "setLanguage",
+      "args": {
+        "code": "PT"
+      },
+      "timeoutSeconds": 30
+    }
+  ]
+}

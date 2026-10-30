@@ -1,0 +1,142 @@
+{
+  "name": "wallet-death-drop-steam",
+  "steps": [
+    {
+      "action": "resetSession",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForMenu",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "wallet-death-drop-hosted"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "username": "Steam"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "expectConnected",
+      "args": {
+        "others": "1"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Fungus2_01",
+        "gate": "left1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "10000"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "wallet-death-drop-joined"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "delayWalletReplies",
+      "args": {
+        "seconds": "8",
+        "disconnect": "true"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "fatalSpike",
+      "args": {
+        "target": "Thorn Collider (7)"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "9"
+      }
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "username": "Steam"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "assertSpectator",
+      "args": {
+        "expected": "bench"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "getUp",
+      "args": {},
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "3"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "recordPlayerData",
+      "args": {
+        "fields": "geo,geoPool"
+      }
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geo",
+        "value": "5000"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "expectPlayerInt",
+      "args": {
+        "field": "geoPool",
+        "value": "5000"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "wallet-death-drop-rejoined"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "wallet-death-drop-done"
+      },
+      "timeoutSeconds": 90
+    }
+  ]
+}

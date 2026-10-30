@@ -32,6 +32,40 @@ namespace Sincroniza.Debug.Steps {
         }
     }
 
+    /// <summary>
+    /// Expects one active copy of an entity: the original on the scene host, the network copy on a client. Two
+    /// active copies are a former host that kept running its own enemy.
+    /// </summary>
+    public sealed class ExpectEntityCopyStep : IStep {
+        private readonly string _name;
+        private readonly bool _clone;
+
+        public ExpectEntityCopyStep(string name, bool clone) {
+            _name = name;
+            _clone = clone;
+        }
+
+        public string Description => $"expect only the {(_clone ? "network copy" : "original")} of {_name} to be active";
+        public void Start() { }
+
+        public StepResult Poll() {
+            var active = Object.FindObjectsOfType<Transform>().Select(transform => transform.gameObject)
+                .Where(go => go.activeInHierarchy && (go.name == _name || go.name == _name + "(Clone)")).ToList();
+            var clones = active.Count(go => go.name != _name);
+            return active.Count == 1 && clones == (_clone ? 1 : 0)
+                ? StepResult.Succeeded($"{active[0].name} is the only active copy{Physics(active[0])}")
+                : StepResult.Waiting($"{active.Count} active, {clones} network copies");
+        }
+
+        // A stopped enemy can be a disabled behaviour, a frozen body or a position that keeps being overwritten.
+        private static string Physics(GameObject go) {
+            var body = go.GetComponent<Rigidbody2D>();
+            var climber = go.GetComponent<Climber>();
+            return $"; velocity {body?.velocity}, kinematic {body?.isKinematic}, simulated {body?.simulated}, " +
+                $"constraints {body?.constraints}, climber enabled {climber?.enabled}";
+        }
+    }
+
     /// <summary>Expects the visible object to have moved at least a distance from where it was recorded and to stay there.</summary>
     public sealed class ExpectObjectMovedStep : IStep {
         private readonly string _name;

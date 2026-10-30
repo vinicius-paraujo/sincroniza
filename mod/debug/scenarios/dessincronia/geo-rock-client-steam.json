@@ -1,0 +1,132 @@
+{
+  "name": "geo-rock-client-steam",
+  "steps": [
+    {
+      "action": "resetSession",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForMenu",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "geo-rock-client-hosted"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "username": "Steam"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "getUp",
+      "args": {},
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectConnected",
+      "args": {
+        "others": "1"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "geo-rock-client-joined"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "geo-rock-client-gog-in-room"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Crossroads_01",
+        "gate": "top1"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "expectSceneHost",
+      "args": {
+        "value": "false"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectGeoRock",
+      "args": {
+        "object": "Geo Rock 2",
+        "state": "intact"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "recordPlayerData",
+      "args": {
+        "fields": "geo"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "strikeGeoRock",
+      "args": {
+        "object": "Geo Rock 2"
+      },
+      "timeoutSeconds": 40
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "collectGeo",
+      "args": {},
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "recordPlayerData",
+      "args": {
+        "fields": "geo"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "geo-rock-client-steam-broke"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "geo-rock-client-done"
+      },
+      "timeoutSeconds": 180
+    }
+  ]
+}

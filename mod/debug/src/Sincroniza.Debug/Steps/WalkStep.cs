@@ -7,21 +7,31 @@ using UnityEngine;
 
 namespace Sincroniza.Debug.Steps {
     /// <summary>
-    /// Walks with the game's own movement, to the right, to the left or towards the other player, until the
-    /// barrier holds the knight or the time runs out. Nothing is moved directly, so triggers react as in play.
+    /// Walks with the game's own movement, to the right, to the left, towards the other player or up to an
+    /// object ("to:Name"), until the barrier holds the knight, the object is in reach, or the time runs out. Nothing is moved directly, so triggers react as in play; small obstacles are
+    /// cleared with the game's own jump.
     /// </summary>
     public sealed class WalkStep : IStep {
         private readonly string _direction;
         private readonly float _seconds;
         private Hook _move;
+        private ObstacleHop _hop;
         private float _started;
 
         public WalkStep(string direction, float seconds) { _direction = direction; _seconds = seconds; }
 
+        private const float Reach = 1.6f;
+
         public string Description => $"walk {_direction} until the wait holds the knight";
+
+        private Transform Target => _direction.StartsWith("to:")
+            ? BarrierProbe.Boss(_direction.Substring(3))?.transform
+            : _direction == "right" || _direction == "left" ? null
+            : HkmpMenu.Find().ClientManager.Players.FirstOrDefault(p => p.IsInLocalScene)?.PlayerObject?.transform;
 
         public void Start() {
             _started = Time.unscaledTime;
+            _hop = new ObstacleHop();
             _move = new Hook(typeof(HeroController).GetMethod("Move", BindingFlags.Instance | BindingFlags.NonPublic),
                 (Action<Action<HeroController, float>, HeroController, float>) ((original, knight, direction) =>
                     original(knight, _move == null ? direction : Direction(knight))));
@@ -30,15 +40,19 @@ namespace Sincroniza.Debug.Steps {
         private float Direction(HeroController knight) {
             if (_direction == "right") return 1f;
             if (_direction == "left") return -1f;
-            var peer = HkmpMenu.Find().ClientManager.Players.FirstOrDefault(p => p.IsInLocalScene)?.PlayerObject;
-            return peer == null ? 0f : Mathf.Sign(peer.transform.position.x - knight.transform.position.x);
+            var target = Target;
+            return target == null || Mathf.Abs(target.position.x - knight.transform.position.x) <= Reach ? 0f
+                : Mathf.Sign(target.position.x - knight.transform.position.x);
         }
 
         public StepResult Poll() {
             var hero = HeroController.instance;
             if (hero == null) return StepResult.Waiting("waiting for the knight");
             var position = (Vector2) hero.transform.position;
+            _hop?.Update(hero, Direction(hero) != 0f);
             if (BarrierProbe.Client.WaitingAt != null) return Stop(StepResult.Succeeded($"held at {position}"));
+            if (Target != null && Mathf.Abs(Target.position.x - position.x) <= Reach)
+                return Stop(StepResult.Succeeded("reached " + _direction.Replace("to:", "") + $" at {position}"));
             if (Time.unscaledTime - _started > _seconds) return Stop(StepResult.Failed($"never held; knight at {position}"));
             return StepResult.Waiting($"walking, at {position}");
         }
@@ -46,6 +60,8 @@ namespace Sincroniza.Debug.Steps {
         private StepResult Stop(StepResult result) {
             _move?.Dispose();
             _move = null;
+            _hop?.Dispose();
+            _hop = null;
             return result;
         }
     }

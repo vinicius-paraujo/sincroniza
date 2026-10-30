@@ -1,0 +1,41 @@
+{
+    "card":  "DESSINCRONIA",
+    "cases":  [
+                  {
+                      "id":  "geo-rock-client",
+                      "purpose":  "A non-host breaks a Geo rock; the host must find it broken after re-entering the room.",
+                      "gog":  "geo-rock-client-gog.json",
+                      "steam":  "geo-rock-client-steam.json"
+                  },
+                  {
+                      "id":  "room-object-client",
+                      "purpose":  "A non-host pulls a lever; the host must see it pulled.",
+                      "gog":  "room-object-client-gog.json",
+                      "steam":  "room-object-client-steam.json"
+                  },
+                  {
+                      "id":  "net-split-host",
+                      "purpose":  "The scene host stops sending for 8 s; afterwards exactly one player may consider itself host.",
+                      "gog":  "../rede/net-split-host-gog.json",
+                      "steam":  "../rede/net-split-host-steam.json"
+                  },
+                  {
+                      "id":  "wallet-death-drop",
+                      "purpose":  "A client dies while its wallet reply is held and the session drops; after rejoining, wallet plus shade must equal the balance before death.",
+                      "gog":  "wallet-death-drop-gog.json",
+                      "steam":  "wallet-death-drop-steam.json"
+                  },
+                  {
+                      "id":  "wallet-gain-drop",
+                      "purpose":  "Two Geo gains are made while the first is unacknowledged and the session drops; after rejoining, both must be in the shared wallet.",
+                      "gog":  "wallet-gain-drop-gog.json",
+                      "steam":  "wallet-gain-drop-steam.json"
+                  },
+                  {
+                      "id":  "host-enemy",
+                      "purpose":  "After a silent host transfer, the former host must show only the network copy of an enemy, and it must follow the new host.",
+                      "gog":  "host-enemy-gog.json",
+                      "steam":  "host-enemy-steam.json"
+                  }
+              ]
+}

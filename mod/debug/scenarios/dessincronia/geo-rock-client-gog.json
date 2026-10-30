@@ -1,0 +1,152 @@
+{
+  "name": "geo-rock-client-gog",
+  "steps": [
+    {
+      "action": "resetSession",
+      "args": {
+        "host": "true"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForMenu",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "3"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "armNextLoad",
+      "args": {
+        "slot": "4",
+        "scene": "Town",
+        "gate": "bot1",
+        "intFields": "geo=1000",
+        "falseFields": "",
+        "forget": "Crossroads_01/*"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "hostServer",
+      "args": {
+        "slot": "4",
+        "username": "Gog"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "getUp",
+      "args": {},
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "geo-rock-client-hosted"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "geo-rock-client-joined"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Crossroads_01",
+        "gate": "top1"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "expectSceneHost",
+      "args": {
+        "value": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectGeoRock",
+      "args": {
+        "object": "Geo Rock 2",
+        "state": "intact"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "shieldGeoRock",
+      "args": {
+        "object": "Geo Rock 2"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "geo-rock-client-gog-in-room"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "geo-rock-client-steam-broke"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "recordPlayerData",
+      "args": {
+        "fields": "geo"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "3"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Town",
+        "gate": "bot1"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Crossroads_01",
+        "gate": "top1"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "expectGeoRock",
+      "args": {
+        "object": "Geo Rock 2",
+        "state": "broken"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "geo-rock-client-done"
+      },
+      "timeoutSeconds": 30
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "steps": [
+    {
+      "action": "resetSession",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForMenu",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "setLanguage",
+      "args": {
+        "code": "EN"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "flightCollection",
+      "args": {
+        "value": "false"
+      },
+      "timeoutSeconds": 10
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "hosted"
+      },
+      "timeoutSeconds": 300
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "username": "vito"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "getUp",
+      "args": {},
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      },
+      "timeoutSeconds": 10
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "joined"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "held"
+      },
+      "timeoutSeconds": 300
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "3"
+      },
+      "timeoutSeconds": 10
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Crossroads_04",
+        "gate": "left1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1.5"
+      },
+      "timeoutSeconds": 10
+    },
+    {
+      "action": "walk",
+      "args": {
+        "direction": "player",
+        "seconds": "30"
+      },
+      "timeoutSeconds": 40
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.5"
+      },
+      "timeoutSeconds": 10
+    },
+    {
+      "action": "hitBoss",
+      "args": {
+        "boss": "Giant Fly",
+        "fsm": "Big Fly Control",
+        "readyState": "Sleep",
+        "held": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1800"
+      },
+      "timeoutSeconds": 1900
+    }
+  ]
+}

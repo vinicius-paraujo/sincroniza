@@ -1,0 +1,259 @@
+{
+    "name":  "host-enemy-gog",
+    "steps":  [
+                  {
+                      "action":  "resetSession",
+                      "args":  {
+                                   "host":  "true"
+                               },
+                      "timeoutSeconds":  90
+                  },
+                  {
+                      "action":  "waitForMenu",
+                      "args":  {
+
+                               },
+                      "timeoutSeconds":  90
+                  },
+                  {
+                      "action":  "wait",
+                      "args":  {
+                                   "seconds":  "3"
+                               },
+                      "timeoutSeconds":  30
+                  },
+                  {
+                      "action":  "armNextLoad",
+                      "args":  {
+                                   "slot":  "4",
+                                   "scene":  "Town",
+                                   "gate":  "bot1",
+                                   "falseFields":  "",
+                                   "intFields":  "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+                                   "forget":  "Crossroads_01/*"
+                               },
+                      "timeoutSeconds":  30
+                  },
+                  {
+                      "action":  "hostServer",
+                      "args":  {
+                                   "slot":  "4",
+                                   "username":  "Gog"
+                               },
+                      "timeoutSeconds":  90
+                  },
+                  {
+                      "action":  "getUp",
+                      "args":  {
+
+                               },
+                      "timeoutSeconds":  30
+                  },
+                  {
+                      "action":  "wait",
+                      "args":  {
+                                   "seconds":  "1"
+                               },
+                      "timeoutSeconds":  30
+                  },
+                  {
+                      "action":  "signal",
+                      "args":  {
+                                   "name":  "host-enemy-hosted"
+                               },
+                      "timeoutSeconds":  30
+                  },
+                  {
+                      "action":  "waitForSignal",
+                      "args":  {
+                                   "name":  "host-enemy-joined"
+                               },
+                      "timeoutSeconds":  90
+                  },
+                  {
+                      "action":  "expectConnected",
+                      "args":  {
+                                   "others":  "1"
+                               },
+                      "timeoutSeconds":  30
+                  },
+                  {
+                      "action":  "prepareBossWorld",
+                      "args":  {
+                                   "scenes":  "Crossroads_01",
+                                   "falseFields":  "",
+                                   "intFields":  "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+                                   "server":  "true"
+                               },
+                      "timeoutSeconds":  30
+                  },
+                  {
+                      "action":  "expectFightActive",
+                      "args":  {
+                                   "fight":  "gruz-mother",
+                                   "active":  "false"
+                               },
+                      "timeoutSeconds":  30
+                  },
+                  {
+                      "action":  "signal",
+                      "args":  {
+                                   "name":  "host-enemy-clean"
+                               },
+                      "timeoutSeconds":  30
+                  },
+                  {
+                      "action":  "waitForSignal",
+                      "args":  {
+                                   "name":  "enemy-split-steam-host"
+                               },
+                      "timeoutSeconds":  90
+                  },
+                  {
+                      "action":  "goToScene",
+                      "args":  {
+                                   "scene":  "Crossroads_01",
+                                   "gate":  "top1"
+                               },
+                      "timeoutSeconds":  90
+                  },
+                  {
+                      "action":  "expectSceneHost",
+                      "args":  {
+                                   "value":  "false"
+                               },
+                      "timeoutSeconds":  30
+                  },
+                  {
+                      "action":  "wait",
+                      "args":  {
+                                   "seconds":  "2"
+                               },
+                      "timeoutSeconds":  30
+                  },
+                  {
+                      "action":  "signal",
+                      "args":  {
+                                   "name":  "enemy-split-gog-in-room"
+                               },
+                      "timeoutSeconds":  30
+                  },
+                  {
+                      "action":  "wait",
+                      "args":  {
+                                   "seconds":  "16"
+                               },
+                      "timeoutSeconds":  30
+                  },
+                  {
+                      "action":  "observeSceneHost",
+                      "args":  {
+
+                               },
+                      "timeoutSeconds":  30
+                  },
+                  {
+                      "action":  "signal",
+                      "args":  {
+                                   "name":  "enemy-split-observed"
+                               },
+                      "timeoutSeconds":  30
+                  },
+                  {
+                      "action":  "expectSceneHost",
+                      "args":  {
+                                   "value":  "true"
+                               },
+                      "timeoutSeconds":  20
+                  },
+                  {
+                      "action":  "expectEntityCopy",
+                      "args":  {
+                                   "object":  "Climber",
+                                   "clone":  "false"
+                               },
+                      "timeoutSeconds":  30
+                  },
+                  {
+                      "action":  "recordObject",
+                      "args":  {
+                                   "object":  "Climber"
+                               },
+                      "timeoutSeconds":  30
+                  },
+                  {
+                      "action":  "expectObjectMoved",
+                      "args":  {
+                                   "object":  "Climber",
+                                   "distance":  "0.2"
+                               },
+                      "timeoutSeconds":  30
+                  },
+                  {
+                      "action":  "wait",
+                      "args":  {
+                                   "seconds":  "6"
+                               },
+                      "timeoutSeconds":  30
+                  },
+                  {
+                      "action":  "recordObject",
+                      "args":  {
+                                   "object":  "Climber"
+                               },
+                      "timeoutSeconds":  30
+                  },
+                  {
+                      "action":  "expectObjectMoved",
+                      "args":  {
+                                   "object":  "Climber",
+                                   "distance":  "0.2"
+                               },
+                      "timeoutSeconds":  15
+                  },
+                  {
+                      "action":  "wait",
+                      "args":  {
+                                   "seconds":  "6"
+                               },
+                      "timeoutSeconds":  30
+                  },
+                  {
+                      "action":  "recordObject",
+                      "args":  {
+                                   "object":  "Climber"
+                               },
+                      "timeoutSeconds":  30
+                  },
+                  {
+                      "action":  "expectObjectMoved",
+                      "args":  {
+                                   "object":  "Climber",
+                                   "distance":  "0.2"
+                               },
+                      "timeoutSeconds":  15
+                  },
+                  {
+                      "action":  "wait",
+                      "args":  {
+                                   "seconds":  "6"
+                               },
+                      "timeoutSeconds":  30
+                  },
+                  {
+                      "action":  "recordObject",
+                      "args":  {
+                                   "object":  "Climber"
+                               },
+                      "timeoutSeconds":  30
+                  },
+                  {
+                      "action":  "expectObjectMoved",
+                      "args":  {
+                                   "object":  "Climber",
+                                   "distance":  "0.2"
+                               },
+                      "timeoutSeconds":  15
+                  }
+              ]
+}

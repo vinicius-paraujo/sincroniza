@@ -1,0 +1,10 @@
+{
+ "card": "readme-fight",
+ "cases": [
+  {
+   "id": "fight",
+   "gog": "readme-fight-gog.json",
+   "steam": "readme-fight-steam.json"
+  }
+ ]
+}

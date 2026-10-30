@@ -7,6 +7,11 @@
    "steam": "aspid-steam.json"
   },
   {
+   "id": "spectator",
+   "gog": "spectator-gog.json",
+   "steam": "spectator-steam.json"
+  },
+  {
    "id": "all-dead",
    "gog": "all-dead-gog.json",
    "steam": "all-dead-steam.json"

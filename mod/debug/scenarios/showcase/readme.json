@@ -1,0 +1,20 @@
+{
+ "card": "readme",
+ "cases": [
+  {
+   "id": "skins",
+   "gog": "readme-skins-gog.json",
+   "steam": "readme-skins-steam.json"
+  },
+  {
+   "id": "bench-seats",
+   "gog": "readme-bench-seats-gog.json",
+   "steam": "readme-bench-seats-steam.json"
+  },
+  {
+   "id": "reconnection",
+   "gog": "readme-reconnection-gog.json",
+   "steam": "readme-reconnection-steam.json"
+  }
+ ]
+}
