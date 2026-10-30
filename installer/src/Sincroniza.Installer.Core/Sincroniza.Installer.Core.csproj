@@ -5,7 +5,7 @@
     <LangVersion>latest</LangVersion>
     <RootNamespace>Sincroniza.Installer.Core</RootNamespace>
     <AssemblyName>Sincroniza.Installer.Core</AssemblyName>
-    <Version>1.0.3</Version>
+    <Version>1.0.4</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Company>Sincroniza</Company>
     <Product>Sincroniza</Product>

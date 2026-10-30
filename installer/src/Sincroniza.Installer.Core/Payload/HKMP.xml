@@ -4224,9 +4224,24 @@
             <inheritdoc />
             This component manages the climber behaviour of the entity.
         </member>
+        <member name="F:Hkmp.Game.Client.Entity.Component.ClimberComponent.PreviousPosition">
+            <summary>
+            The field in which the climber records its position, set from its Start method onwards.
+            </summary>
+        </member>
         <member name="F:Hkmp.Game.Client.Entity.Component.ClimberComponent._climber">
             <summary>
             The <see cref="T:Climber"/> unity component of the entity.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Game.Client.Entity.Component.ClimberComponent.IsControlled">
+            <inheritdoc />
+            A host transfer only changes this value, and a climber left disabled would freeze on the new host.
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Component.ClimberComponent.ResumeWalk">
+            <summary>
+            The climber only walks in a routine begun in its Start, which Unity runs once and which ended when the object
+            was deactivated. Before Start has run, the position it records is still zero and Start will begin the routine.
             </summary>
         </member>
         <member name="M:Hkmp.Game.Client.Entity.Component.ClimberComponent.InitializeHost">
@@ -5136,6 +5151,12 @@
             host has been determined.
             </summary>
         </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.MakeClient">
+            <summary>
+            Makes the entity a client entity again if the server moved the scene host role away from this player while
+            it was stalled. The client copy takes over where the host object was and follows the new host from then on.
+            </summary>
+        </member>
         <member name="M:Hkmp.Game.Client.Entity.Entity.MakeHost">
             <summary>
             Makes the entity a host entity if the client user became the scene host.
@@ -5303,6 +5324,11 @@
         <member name="M:Hkmp.Game.Client.Entity.EntityManager.BecomeSceneHost">
             <summary>
             Updates the entity manager if we become the scene host.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.EntityManager.LoseSceneHost">
+            <summary>
+            Updates the entity manager if the server gave the scene host role to another player.
             </summary>
         </member>
         <member name="M:Hkmp.Game.Client.Entity.EntityManager.SpawnEntity(System.UInt16,Hkmp.Game.Client.Entity.EntityType,Hkmp.Game.Client.Entity.EntityType)">
@@ -8193,12 +8219,13 @@
             </summary>
             <param name="id">The ID of the client.</param>
         </member>
-        <member name="M:Hkmp.Game.Server.ServerManager.TransferSceneHost(System.UInt16)">
+        <member name="M:Hkmp.Game.Server.ServerManager.TransferSceneHost(System.UInt16,System.Boolean)">
             <summary>
             Move the scene host role of the given player to another player in the same scene, preferring one that is
             still sending updates. Nothing changes when no one else is in the scene.
             </summary>
             <param name="id">The ID of the current scene host.</param>
+            <param name="notifyPrevious">Whether the previous host is still connected and must be told it lost the role.</param>
         </member>
         <member name="M:Hkmp.Game.Server.ServerManager.OnClientTimeout(System.UInt16)">
             <summary>
@@ -10871,6 +10898,11 @@
             The name of the scene in which the player becomes the scene host.
             </summary>
         </member>
+        <member name="P:Hkmp.Networking.Packet.Data.HostTransfer.IsHost">
+            <summary>
+            Whether the player becomes the scene host, or stops being it because the role moved to another player.
+            </summary>
+        </member>
         <member name="M:Hkmp.Networking.Packet.Data.HostTransfer.WriteData(Hkmp.Networking.Packet.IPacket)">
             <inheritdoc />
         </member>
@@ -13459,11 +13491,12 @@
             <param name="fsmIndex">The index of the FSM of the entity.</param>
             <param name="data">The host FSM data to add.</param>
         </member>
-        <member name="M:Hkmp.Networking.Server.ServerUpdateManager.SetSceneHostTransfer(System.String)">
+        <member name="M:Hkmp.Networking.Server.ServerUpdateManager.SetSceneHostTransfer(System.String,System.Boolean)">
             <summary>
             Set that the receiving player should become scene host of their current scene.
             </summary>
             <param name="sceneName">The name of the scene in which the player becomes scene host.</param>
+            <param name="isHost">False when the player loses the role instead.</param>
         </member>
         <member name="M:Hkmp.Networking.Server.ServerUpdateManager.AddPlayerDeathData(System.UInt16)">
             <summary>
