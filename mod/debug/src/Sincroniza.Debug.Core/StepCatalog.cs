@@ -19,6 +19,15 @@ namespace Sincroniza.Debug.Core {
         /// <summary>
         /// Builds every step before the run starts, so a mistake in the file fails at once instead of midway.
         /// </summary>
+        private static StepPhase Phase(StepSpec spec) {
+            switch (spec.Phase) {
+                case null: return StepPhase.Undeclared;
+                case "arrange": return StepPhase.Arrange;
+                case "act": return StepPhase.Act;
+                default: throw new ScenarioException($"Step '{spec.Action}' has the unknown phase '{spec.Phase}'.");
+            }
+        }
+
         public IReadOnlyList<ScheduledStep> Build(ScenarioSpec scenario) {
             if (scenario?.Steps == null || scenario.Steps.Count == 0) {
                 throw new ScenarioException("The scenario has no steps.");
@@ -30,7 +39,7 @@ namespace Sincroniza.Debug.Core {
                         $"Unknown action '{spec.Action}'. Known actions: {string.Join(", ", _builders.Keys.OrderBy(k => k))}.");
                 }
 
-                return new ScheduledStep(build(spec), spec.TimeoutSeconds ?? ScheduledStep.DefaultTimeoutSeconds);
+                return new ScheduledStep(build(spec), spec.TimeoutSeconds ?? ScheduledStep.DefaultTimeoutSeconds, Phase(spec));
             }).ToList();
         }
     }

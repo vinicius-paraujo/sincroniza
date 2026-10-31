@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Sincroniza.Debug.Steps {
     // Holds the knight in an animation pose beside the room's bench, for captures of how seats could look.
-    public sealed class PoseAtBenchStep : IStep {
+    public sealed class PoseAtBenchStep : IStep, IForcedStep {
         private readonly string _clip;
         private readonly float _offset;
         private readonly bool _faceRight;

@@ -3,7 +3,7 @@ using Sincroniza.Debug.Core;
 using UnityEngine;
 
 namespace Sincroniza.Debug.Steps {
-    public sealed class TargetingPlacementStep : IStep {
+    public sealed class TargetingPlacementStep : IStep, IForcedStep {
         private readonly string _boss;
         private readonly float _offset;
 

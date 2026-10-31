@@ -3,6 +3,7 @@ namespace Sincroniza.Debug.Core {
         Running,
         Succeeded,
         Failed,
+        Inconclusive,
     }
 
     /// <summary>
@@ -24,5 +25,8 @@ namespace Sincroniza.Debug.Core {
 
         public static StepResult Succeeded(string message = null) => new StepResult(StepState.Succeeded, message);
         public static StepResult Failed(string message) => new StepResult(StepState.Failed, message);
+
+        /// <summary>The run ended without exercising what it was meant to verify, so it proves nothing either way.</summary>
+        public static StepResult Inconclusive(string message) => new StepResult(StepState.Inconclusive, message);
     }
 }

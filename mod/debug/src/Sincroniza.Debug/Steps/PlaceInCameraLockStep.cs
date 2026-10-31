@@ -3,7 +3,7 @@ using Sincroniza.Debug.Core;
 using UnityEngine;
 
 namespace Sincroniza.Debug.Steps {
-    public sealed class PlaceInCameraLockStep : IStep {
+    public sealed class PlaceInCameraLockStep : IStep, IForcedStep {
         public string Description => "place the living knight inside the nearest camera lock";
         public void Start() { }
 

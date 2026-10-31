@@ -53,7 +53,7 @@ namespace Sincroniza.Debug {
                 _stopOnManualInput = spec.StopOnManualInput;
                 var steps = GameSteps.Catalog(Clock, _output).Build(spec);
                 _stepCount = steps.Count;
-                _runner = new ScenarioRunner(steps, Clock);
+                _runner = new ScenarioRunner(steps, Clock, new HeroGuard(spec.AllowInvincible).Violation);
                 _log($"Running scenario {_name} with {_stepCount} steps.");
                 Status("RUNNING");
             } catch (Exception error) when (error is IOException || error is JsonException || error is ScenarioException) {
@@ -94,6 +94,11 @@ namespace Sincroniza.Debug {
             if (File.Exists(path)) File.Delete(path);
             File.Move(temp, path);
         }
+        // Action results and anything short of success keep a picture of what the game showed at that moment.
+        private void Capture(StepRecord record, int index) {
+            if (record.Phase != StepPhase.Act && record.Result.State == StepState.Succeeded) return;
+            ScreenCapture.CaptureScreenshot(Path.Combine(_output, $"step-{index:00}-{record.Result.State}.png"));
+        }
         private static void RestoreInput() {
             foreach (var trace in UnityEngine.Object.FindObjectsOfType<BenchSeatTrace>()) {
                 trace.ReleaseInput();
@@ -111,11 +116,12 @@ namespace Sincroniza.Debug {
             _runner.Tick();
             if (_runner.Records.Count != _reported) {
                 _reported = _runner.Records.Count;
+                Capture(_runner.Records[_reported - 1], _reported);
                 File.WriteAllLines(Path.ChangeExtension(_reportPath, ".progress.txt"), ReportFormatter.Format(_name, _runner, _stepCount));
             }
             if (!_runner.IsFinished) return;
             File.WriteAllLines(_reportPath, ReportFormatter.Format(_name, _runner, _stepCount));
-            var result = _runner.Cancelled ? "CANCELLED" : _runner.Failed ? "FAILED" : "PASSED";
+            var result = _runner.Cancelled ? "CANCELLED" : _runner.Failed ? "FAILED" : _runner.Inconclusive ? "INCONCLUSIVE" : "PASSED";
             _runner = null;
             RestoreInput();
             Status(result);

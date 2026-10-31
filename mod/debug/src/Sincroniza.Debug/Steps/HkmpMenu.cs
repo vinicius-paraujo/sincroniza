@@ -36,6 +36,16 @@ namespace Sincroniza.Debug.Steps {
             };
         }
 
+        /// <summary>Shows the host mode, or the error of pressing Connect with no address, for a screenshot.</summary>
+        public void Preview(string state) {
+            if (state == "host") {
+                _connectInterface.GetType().GetMethod("SetHostMode", Instance).Invoke(_connectInterface, new object[] { true });
+                return;
+            }
+            Field(_connectInterface, "_addressInput").GetType().GetMethod("SetInput", Instance).Invoke(Field(_connectInterface, "_addressInput"), new object[] { "" });
+            _connectInterface.GetType().GetMethod("OnConnectButtonPressed", Instance).Invoke(_connectInterface, null);
+        }
+
         public string Status => Property(_netClient, "ConnectionStatus").ToString();
 
         public bool Connected => (bool) Property(_netClient, "IsConnected");

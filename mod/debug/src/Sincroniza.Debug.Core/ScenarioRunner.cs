@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Sincroniza.Debug.Core {
     /// <summary>
@@ -9,21 +10,35 @@ namespace Sincroniza.Debug.Core {
     public sealed class ScenarioRunner {
         private readonly IReadOnlyList<ScheduledStep> _steps;
         private readonly Func<double> _clock;
+        private readonly Func<string> _guard;
         private readonly List<StepRecord> _records = new List<StepRecord>();
         private int _current;
         private bool _started;
         private double _startedAt;
 
         /// <param name="clock">Seconds since an arbitrary origin, read once per tick.</param>
-        public ScenarioRunner(IReadOnlyList<ScheduledStep> steps, Func<double> clock) {
+        /// <param name="guard">Says why the game is not in a state a player could reach, or returns null.</param>
+        public ScenarioRunner(IReadOnlyList<ScheduledStep> steps, Func<double> clock, Func<string> guard = null) {
             _steps = steps ?? throw new ArgumentNullException(nameof(steps));
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
+            _guard = guard;
         }
 
-        public bool IsFinished => Failed || _current >= _steps.Count;
+        public bool IsFinished => Failed || Inconclusive || _current >= _steps.Count;
 
         public bool Failed { get; private set; }
         public bool Cancelled { get; private set; }
+        public bool Inconclusive { get; private set; }
+
+        /// <summary>Undeclared until a scenario marks its Act steps; forced when any of them overrides the game.</summary>
+        public string Fidelity {
+            get {
+                var acts = _steps.Where(s => s.Phase == StepPhase.Act).ToList();
+                return acts.Count == 0 ? "undeclared" : acts.Any(s => s.Step is IForcedStep) ? "forced" : "native";
+            }
+        }
+
+        public int ForcedSteps => _steps.Count(s => s.Step is IForcedStep);
 
         public IReadOnlyList<StepRecord> Records => _records;
 
@@ -61,13 +76,22 @@ namespace Sincroniza.Debug.Core {
                 result = StepResult.Failed($"timed out after {scheduled.TimeoutSeconds:0.#} s{waitingFor}");
             }
 
+            // A forced step breaks the guard on purpose, and its scenario is already reported as forced.
+            var violation = scheduled.Phase == StepPhase.Act && !(scheduled.Step is IForcedStep) ? _guard?.Invoke() : null;
+            if (violation != null) {
+                result = StepResult.Inconclusive("invalid game state: " + violation);
+            } else if (result.State == StepState.Failed && scheduled.Phase == StepPhase.Arrange) {
+                result = StepResult.Inconclusive("setup failed: " + result.Message);
+            }
+
             if (result.State == StepState.Running) {
                 return;
             }
 
             if (scheduled.Step is IDisposable owned) owned.Dispose();
-            _records.Add(new StepRecord(scheduled.Step.Description, result, elapsed));
+            _records.Add(new StepRecord(scheduled.Step.Description, result, elapsed, scheduled.Phase));
             Failed = result.State == StepState.Failed;
+            Inconclusive = result.State == StepState.Inconclusive;
             _current++;
             _started = false;
         }

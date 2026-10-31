@@ -23,12 +23,14 @@
       "args": {
         "username": "Steam"
       },
-      "timeoutSeconds": 90
+      "timeoutSeconds": 90,
+      "phase": "arrange"
     },
     {
       "action": "getUp",
       "args": {},
-      "timeoutSeconds": 30
+      "timeoutSeconds": 30,
+      "phase": "arrange"
     },
     {
       "action": "expectConnected",
@@ -55,9 +57,10 @@
       "action": "goToScene",
       "args": {
         "scene": "Crossroads_01",
-        "gate": "top1"
+        "gate": "left1"
       },
-      "timeoutSeconds": 90
+      "timeoutSeconds": 90,
+      "phase": "arrange"
     },
     {
       "action": "expectSceneHost",
@@ -82,11 +85,12 @@
       "timeoutSeconds": 30
     },
     {
-      "action": "strikeGeoRock",
+      "action": "walkStrikeGeoRock",
       "args": {
         "object": "Geo Rock 2"
       },
-      "timeoutSeconds": 40
+      "timeoutSeconds": 40,
+      "phase": "act"
     },
     {
       "action": "wait",

@@ -59,7 +59,7 @@ namespace Sincroniza.Debug.Steps {
         }
     }
 
-    public sealed class NailStrikeStep : IStep {
+    public sealed class NailStrikeStep : IStep, IForcedStep {
         private readonly string _name;
         private float _placed;
         private bool _struck;

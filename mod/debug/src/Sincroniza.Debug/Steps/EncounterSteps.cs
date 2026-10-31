@@ -10,7 +10,7 @@ namespace Sincroniza.Debug.Steps {
             .FirstOrDefault(machine => (machine.gameObject.scene.name == Game.Scene || machine.gameObject.scene.name == Game.Scene + "_boss") && machine.name == name && machine.FsmName == fsm);
     }
 
-    public sealed class EnterEncounterStep : IStep {
+    public sealed class EnterEncounterStep : IStep, IForcedStep {
         private readonly string _name;
         private readonly string _fsm;
         private readonly float _offsetY;

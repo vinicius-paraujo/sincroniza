@@ -4,7 +4,7 @@ using Sincroniza.Debug.Core;
 using UnityEngine;
 
 namespace Sincroniza.Debug.Steps {
-    public sealed class FatalSpikeStep : IStep {
+    public sealed class FatalSpikeStep : IStep, IForcedStep {
         private readonly string _target;
         private string _failure;
 
@@ -39,7 +39,7 @@ namespace Sincroniza.Debug.Steps {
             : StepResult.Waiting($"health {PlayerData.instance.health}; waiting for spike collision");
     }
 
-    public sealed class FatalHitStep : IStep {
+    public sealed class FatalHitStep : IStep, IForcedStep {
         public string Description => "take a fatal hit through the native damage path";
 
         public void Start() {

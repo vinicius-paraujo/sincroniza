@@ -1,0 +1,91 @@
+{
+ "name": "menu-multi",
+ "steps": [
+  {
+   "action": "waitForMenu",
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "setLanguage",
+   "args": {
+    "code": "PT"
+   }
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "main"
+   }
+  },
+  {
+   "action": "menuEvent",
+   "args": {
+    "kind": "Down",
+    "expected": "StartMultiplayerButton"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "menuEvent",
+   "args": {
+    "kind": "submit",
+    "expected": "BackButton"
+   },
+   "timeoutSeconds": 15
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "join"
+   }
+  },
+  {
+   "action": "previewMultiplayerMenu",
+   "args": {
+    "state": "empty"
+   }
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "error"
+   }
+  },
+  {
+   "action": "previewMultiplayerMenu",
+   "args": {
+    "state": "host"
+   }
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "host"
+   }
+  }
+ ]
+}

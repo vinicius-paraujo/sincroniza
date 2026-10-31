@@ -6,7 +6,7 @@ namespace Sincroniza.Debug.Steps {
     /// Places the knight at the centre of a named object in the room, the way a spectator's knight
     /// would be placed next to the player it follows.
     /// </summary>
-    public sealed class MoveHeroToStep : IStep {
+    public sealed class MoveHeroToStep : IStep, IForcedStep {
         private readonly string _target;
         private readonly float _offsetX;
         private string _failure;

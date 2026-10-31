@@ -6,7 +6,7 @@ namespace Sincroniza.Debug.Steps {
     /// Strikes an enemy once with the native nail and checks the damage of that first hit. The knight keeps
     /// swinging while it stands next to the enemy, so only the first change in health is the measured hit.
     /// </summary>
-    public sealed class StrikeDamageStep : IStep {
+    public sealed class StrikeDamageStep : IStep, IForcedStep {
         private readonly string _enemy;
         private readonly int _expected;
         private readonly NailStrikeStep _strike;

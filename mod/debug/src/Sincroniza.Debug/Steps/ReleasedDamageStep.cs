@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Sincroniza.Debug.Steps {
     /// <summary>Checks that the native damage entry points work again after the barrier releases.</summary>
-    public sealed class ReleasedDamageStep : IStep {
+    public sealed class ReleasedDamageStep : IStep, IForcedStep {
         private readonly string _boss;
         public ReleasedDamageStep(string boss) { _boss = boss; }
         public string Description => $"verify released damage in both directions on {_boss}";

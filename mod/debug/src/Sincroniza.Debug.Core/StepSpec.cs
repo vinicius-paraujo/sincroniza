@@ -8,6 +8,7 @@ namespace Sincroniza.Debug.Core {
         public string Action { get; set; }
         public Dictionary<string, string> Args { get; set; } = new Dictionary<string, string>();
         public double? TimeoutSeconds { get; set; }
+        public string Phase { get; set; }
 
         public string Arg(string name) {
             if (Args == null || !Args.TryGetValue(name, out var value) || string.IsNullOrEmpty(value)) {
@@ -24,6 +25,7 @@ namespace Sincroniza.Debug.Core {
     public sealed class ScenarioSpec {
         public string Name { get; set; }
         public bool StopOnManualInput { get; set; }
+        public bool AllowInvincible { get; set; }
         public List<StepSpec> Steps { get; set; } = new List<StepSpec>();
     }
 }

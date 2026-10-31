@@ -1,7 +1,5 @@
 using System;
 using System.Linq;
-using System.Reflection;
-using MonoMod.RuntimeDetour;
 using Sincroniza.Debug.Core;
 using UnityEngine;
 
@@ -14,8 +12,7 @@ namespace Sincroniza.Debug.Steps {
     public sealed class WalkStep : IStep {
         private readonly string _direction;
         private readonly float _seconds;
-        private Hook _move;
-        private ObstacleHop _hop;
+        private VirtualPad _pad;
         private float _started;
 
         public WalkStep(string direction, float seconds) { _direction = direction; _seconds = seconds; }
@@ -31,10 +28,7 @@ namespace Sincroniza.Debug.Steps {
 
         public void Start() {
             _started = Time.unscaledTime;
-            _hop = new ObstacleHop();
-            _move = new Hook(typeof(HeroController).GetMethod("Move", BindingFlags.Instance | BindingFlags.NonPublic),
-                (Action<Action<HeroController, float>, HeroController, float>) ((original, knight, direction) =>
-                    original(knight, _move == null ? direction : Direction(knight))));
+            _pad = new VirtualPad(Direction);
         }
 
         private float Direction(HeroController knight) {
@@ -49,7 +43,7 @@ namespace Sincroniza.Debug.Steps {
             var hero = HeroController.instance;
             if (hero == null) return StepResult.Waiting("waiting for the knight");
             var position = (Vector2) hero.transform.position;
-            _hop?.Update(hero, Direction(hero) != 0f);
+            _pad?.Update(hero);
             if (BarrierProbe.Client.WaitingAt != null) return Stop(StepResult.Succeeded($"held at {position}"));
             if (Target != null && Mathf.Abs(Target.position.x - position.x) <= Reach)
                 return Stop(StepResult.Succeeded("reached " + _direction.Replace("to:", "") + $" at {position}"));
@@ -58,10 +52,8 @@ namespace Sincroniza.Debug.Steps {
         }
 
         private StepResult Stop(StepResult result) {
-            _move?.Dispose();
-            _move = null;
-            _hop?.Dispose();
-            _hop = null;
+            _pad?.Dispose();
+            _pad = null;
             return result;
         }
     }

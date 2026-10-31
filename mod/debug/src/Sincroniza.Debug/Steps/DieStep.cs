@@ -2,7 +2,7 @@
 using Sincroniza.Debug.Core;
 
 namespace Sincroniza.Debug.Steps {
-    public sealed class DieStep : IStep {
+    public sealed class DieStep : IStep, IForcedStep {
         private static readonly List<string> Scenes = new List<string>();
         private static bool _tracking;
         private static bool _hooked;

@@ -3,7 +3,9 @@
 param(
     [Parameter(Mandatory = $true)] [string] $Scenario,
     [Parameter(Mandatory = $true)] [string] $Game,
-    [int] $TimeoutSeconds = 300
+    [int] $TimeoutSeconds = 300,
+    [int] $Width = 640,
+    [int] $Height = 360
 )
 $ErrorActionPreference = 'Stop'
 
@@ -12,7 +14,7 @@ $report = [IO.Path]::ChangeExtension($scenarioPath, '.report.txt')
 if (Test-Path $report) { Remove-Item $report }
 
 $process = Start-Process -FilePath $Game -WorkingDirectory (Split-Path $Game) `
-    -ArgumentList "--sincroniza-scenario=`"$scenarioPath`"" -PassThru
+    -ArgumentList "-screen-fullscreen 0 -screen-width $Width -screen-height $Height --sincroniza-scenario=`"$scenarioPath`"" -PassThru
 
 # The scenario has its own time limits; this one only guards against a game that never closes.
 if (-not $process.WaitForExit($TimeoutSeconds * 1000)) {

@@ -80,12 +80,12 @@ try {
                 if ($status.Ticket -eq $ticket) { $states[$side] = $status.State }
                 if ($processes[$side].HasExited) { throw "$side exited during $ticket." }
             }
-            if (@($sides | Where-Object { $states[$_] -in @('FAILED', 'INVALID', 'CANCELLED') }).Count -gt 0) { break }
+            if (@($sides | Where-Object { $states[$_] -in @('FAILED', 'INCONCLUSIVE', 'INVALID', 'CANCELLED') }).Count -gt 0) { break }
             if (@($sides | Where-Object { $states[$_] -ne 'PASSED' }).Count -eq 0) { break }
             Start-Sleep -Seconds 1
         } while ((Get-Date) -lt $deadline)
         foreach ($side in $sides) {
-            if ($states[$side] -notin @('PASSED', 'FAILED', 'INVALID', 'CANCELLED')) {
+            if ($states[$side] -notin @('PASSED', 'FAILED', 'INCONCLUSIVE', 'INVALID', 'CANCELLED')) {
                 Request-Case $side "$ticket-cancel" $null $true
                 $states[$side] = 'CANCELLED'
             }
@@ -94,8 +94,11 @@ try {
             $status = Read-Status $side
             if ($status.Report -and (Test-Path -LiteralPath $status.Report) -and (Get-Content -LiteralPath $status.Report -Raw -Encoding UTF8) -match 'Manual input detected') { $manual = $true }
         }
+        # A failure on one copy outranks a peer's invalid setup; a cancelled peer says nothing about the case.
+        $failed = @($sides | Where-Object { $states[$_] -in @('FAILED', 'INVALID') }).Count -gt 0
+        $inconclusive = @($sides | Where-Object { $states[$_] -eq 'INCONCLUSIVE' }).Count -gt 0
         $passed = @($sides | Where-Object { $states[$_] -ne 'PASSED' }).Count -eq 0
-        $results.Add([pscustomobject]@{ Case = $ticket; Gog = $states.gog; Steam = $states.steam; Third = $states.third; Result = $(if ($manual) { 'MANUAL' } elseif ($passed) { 'PASS' } else { 'FAIL' }) })
+        $results.Add([pscustomobject]@{ Case = $ticket; Gog = $states.gog; Steam = $states.steam; Third = $states.third; Result = $(if ($manual) { 'MANUAL' } elseif ($passed) { 'PASS' } elseif ($inconclusive -and -not $failed) { 'INCONCLUSIVE' } else { 'FAIL' }) })
         Save-Checklist
         Write-Output "$ticket : $($results[-1].Result)"
         if ($manual) { break }
