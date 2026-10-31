@@ -1,0 +1,141 @@
+{
+ "name": "s70-false-knight-steam",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {}
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s70-false-knight-hosted"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "joinServer",
+   "args": {
+    "username": "Steam"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s70-false-knight-joined"
+   }
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "false-knight",
+    "active": "false"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s70-false-knight-clean"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s70-false-knight-g-in"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Crossroads_10",
+    "gate": "right1"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "enterEncounter",
+   "args": {
+    "object": "Battle Scene",
+    "fsm": "Battle Control"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "0.5"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s70-false-knight-s-in"
+   }
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "false-knight",
+    "active": "true"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s70-false-knight-watching"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "fightFsm",
+   "args": {
+    "object": "Battle Scene",
+    "fsm": "Battle Control",
+    "state": "End"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "false-knight",
+    "active": "false"
+   },
+   "timeoutSeconds": 30
+  }
+ ]
+}

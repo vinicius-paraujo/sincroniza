@@ -1,0 +1,204 @@
+{
+ "name": "s71-collector-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "armNextLoad",
+   "args": {
+    "slot": "4",
+    "scene": "Town",
+    "gate": "bot1",
+    "falseFields": "collectorDefeated, killedJarCollector",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+    "forget": "Ruins2_11/*"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s71-collector-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s71-collector-joined"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "prepareBossWorld",
+   "args": {
+    "scenes": "Ruins2_11, Ruins2_11_boss",
+    "falseFields": "collectorDefeated, killedJarCollector",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+    "server": "true"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "collector",
+    "active": "false"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s71-collector-clean"
+   }
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Ruins2_11",
+    "gate": "right1",
+    "anchor": "Battle Scene"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   }
+  },
+  {
+   "action": "enterEncounter",
+   "args": {
+    "object": "Battle Scene",
+    "fsm": "Control"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "0.5"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s71-collector-g-in"
+   }
+  },
+  {
+   "action": "expectFightWait",
+   "args": {
+    "kind": "waiting",
+    "fight": "collector",
+    "boss": "Battle Scene",
+    "fsm": "Control"
+   }
+  },
+  {
+   "action": "expectWaitPoint",
+   "args": {}
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "s71-collector-waiting"
+   }
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "collector",
+    "active": "true"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "die",
+   "args": {},
+   "phase": "act"
+  },
+  {
+   "action": "assertSpectator",
+   "args": {
+    "expected": "watching"
+   },
+   "timeoutSeconds": 40
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "s71-collector-watching"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s71-collector-watching"
+   }
+  },
+  {
+   "action": "assertSpectator",
+   "args": {
+    "expected": "bench"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "collector",
+    "active": "false"
+   }
+  }
+ ]
+}

@@ -67,7 +67,7 @@ namespace Sincroniza.Debug.Core {
                 result = scheduled.Step.Poll();
             } catch (Exception error) {
                 // An interoperability failure must still produce a report and let the unattended game close.
-                result = StepResult.Failed($"{error.GetType().Name}: {error.Message}");
+                result = StepResult.Failed((error.InnerException ?? error).ToString());
             }
 
             var elapsed = now - _startedAt;

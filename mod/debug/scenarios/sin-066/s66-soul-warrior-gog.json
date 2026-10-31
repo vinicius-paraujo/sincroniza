@@ -30,7 +30,8 @@
         "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
         "forget": "Ruins1_23/*"
       },
-      "timeoutSeconds": 30
+      "timeoutSeconds": 30,
+      "phase": "arrange"
     },
     {
       "action": "hostServer",
@@ -38,12 +39,14 @@
         "slot": "4",
         "username": "Gog"
       },
-      "timeoutSeconds": 90
+      "timeoutSeconds": 90,
+      "phase": "arrange"
     },
     {
       "action": "getUp",
       "args": {},
-      "timeoutSeconds": 30
+      "timeoutSeconds": 30,
+      "phase": "arrange"
     },
     {
       "action": "wait",
@@ -81,7 +84,8 @@
         "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
         "server": "true"
       },
-      "timeoutSeconds": 30
+      "timeoutSeconds": 30,
+      "phase": "arrange"
     },
     {
       "action": "expectFightActive",
@@ -104,7 +108,8 @@
         "scene": "Ruins1_23",
         "gate": "left1"
       },
-      "timeoutSeconds": 90
+      "timeoutSeconds": 90,
+      "phase": "arrange"
     },
     {
       "action": "expectSceneHost",
@@ -117,8 +122,33 @@
       "action": "moveHeroTo",
       "args": {
         "target": "Mage Knight",
-        "offsetX": "-2"
+        "offsetX": "-7"
       },
+      "phase": "arrange"
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      },
+      "phase": "arrange",
+      "settle": true
+    },
+    {
+      "action": "setPlayerBool",
+      "args": {
+        "field": "isInvincible",
+        "value": "false"
+      },
+      "phase": "arrange"
+    },
+    {
+      "action": "walk",
+      "args": {
+        "direction": "to:Mage Knight",
+        "seconds": "20"
+      },
+      "phase": "act",
       "timeoutSeconds": 30
     },
     {
@@ -160,13 +190,44 @@
       "timeoutSeconds": 30
     },
     {
-      "action": "defeatEncounter",
+      "action": "wait",
       "args": {
-        "object": "Battle Scene v2",
-        "fsm": "Battle Control",
-        "end": "End"
+        "seconds": "1"
+      }
+    },
+    {
+      "action": "dieToEnemy",
+      "args": {
+        "enemy": "Mage Knight"
+      },
+      "phase": "act",
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "assertSpectator",
+      "args": {
+        "expected": "watching"
       },
       "timeoutSeconds": 30
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "s66-watching"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "s66-gog-watching"
+      }
+    },
+    {
+      "action": "assertSpectator",
+      "args": {
+        "expected": "bench"
+      },
+      "timeoutSeconds": 40
     },
     {
       "action": "expectFightActive",
@@ -176,5 +237,6 @@
       },
       "timeoutSeconds": 30
     }
-  ]
+  ],
+  "allowInvincible": true
 }

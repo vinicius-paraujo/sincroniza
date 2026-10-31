@@ -6,6 +6,12 @@
    "purpose": "Fresh session per case; clean state checked before acting.",
    "gog": "s66-soul-warrior-gog.json",
    "steam": "s66-soul-warrior-steam.json"
+  },
+  {
+   "id": "s66-mawlek",
+   "purpose": "Host dies, the survivor ends the fight.",
+   "gog": "s66-mawlek-gog.json",
+   "steam": "s66-mawlek-steam.json"
   }
  ]
 }

@@ -23,12 +23,14 @@
       "args": {
         "username": "Steam"
       },
-      "timeoutSeconds": 90
+      "timeoutSeconds": 90,
+      "phase": "arrange"
     },
     {
       "action": "getUp",
       "args": {},
-      "timeoutSeconds": 30
+      "timeoutSeconds": 30,
+      "phase": "arrange"
     },
     {
       "action": "wait",
@@ -79,14 +81,40 @@
         "scene": "Ruins1_23",
         "gate": "left1"
       },
-      "timeoutSeconds": 90
+      "timeoutSeconds": 90,
+      "phase": "arrange"
     },
     {
       "action": "moveHeroTo",
       "args": {
         "target": "Mage Knight",
-        "offsetX": "-2"
+        "offsetX": "-7"
       },
+      "phase": "arrange"
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      },
+      "phase": "arrange",
+      "settle": true
+    },
+    {
+      "action": "setPlayerBool",
+      "args": {
+        "field": "isInvincible",
+        "value": "false"
+      },
+      "phase": "arrange"
+    },
+    {
+      "action": "walk",
+      "args": {
+        "direction": "to:Mage Knight",
+        "seconds": "20"
+      },
+      "phase": "act",
       "timeoutSeconds": 30
     },
     {
@@ -98,6 +126,29 @@
       "timeoutSeconds": 30
     },
     {
+      "action": "waitForSignal",
+      "args": {
+        "name": "s66-gog-watching"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectSceneHost",
+      "args": {
+        "value": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "defeatEncounter",
+      "args": {
+        "object": "Battle Scene v2",
+        "fsm": "Battle Control",
+        "end": "End"
+      },
+      "timeoutSeconds": 30
+    },
+    {
       "action": "expectFightActive",
       "args": {
         "fight": "soul-warrior",
@@ -105,5 +156,6 @@
       },
       "timeoutSeconds": 30
     }
-  ]
+  ],
+  "allowInvincible": true
 }

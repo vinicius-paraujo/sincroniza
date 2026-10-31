@@ -115,7 +115,10 @@ namespace Sincroniza.Debug {
                 .Add("observeSceneHost", _ => new ObserveSceneHostStep())
                 .Add("expectNoEnemies", spec => new ExpectNoEnemiesStep(float.Parse(Optional(spec, "seconds") ?? "0", CultureInfo.InvariantCulture), Flag(spec, "record")))
                 .Add("traceBoss", spec => new TraceBossStep(outputFolder, spec.Arg("boss"), spec.Arg("fsm"), float.Parse(spec.Arg("seconds"), CultureInfo.InvariantCulture)))
+                .Add("goTo", spec => new GoToStep(spec.Arg("route"), Optional(spec, "minY") == null ? (float?) null : (float) Number(spec, "minY")))
+                .Add("breakPhysics", spec => new BreakPhysicsStep(spec.Arg("kind")))
                 .Add("die", _ => new DieStep())
+                .Add("dieToEnemy", spec => new DieToEnemyStep(spec.Arg("enemy")))
                 .Add("fatalHit", _ => new FatalHitStep())
                 .Add("fatalSpike", spec => new FatalSpikeStep(spec.Arg("target")))
                 .Add("delayWalletReplies", spec => new DelayWalletRepliesStep((float) Number(spec, "seconds"), Flag(spec, "disconnect")))
@@ -129,6 +132,7 @@ namespace Sincroniza.Debug {
                 .Add("clientRoom", _ => new ClientRoomStep())
                 .Add("placeInCameraLock", _ => new PlaceInCameraLockStep())
                 .Add("defeatBoss", spec => new DefeatBossStep(spec.Arg("boss")))
+                .Add("strikeUntilEnd", spec => new StrikeUntilEndStep(spec.Arg("bodies")))
                 .Add("assertSpectator", spec => new AssertSpectatorStep(spec.Arg("expected")))
                 .Add("assertBossTarget", spec => new AssertBossTargetStep(spec.Arg("object"), spec.Arg("fsm"),
                     spec.Arg("state"), spec.Arg("expected"), Optional(spec, "remoteStatus")))

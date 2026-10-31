@@ -1,0 +1,153 @@
+{
+  "name": "s66-mawlek-steam",
+  "steps": [
+    {
+      "action": "resetSession",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForMenu",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "s66-mawlek-hosted"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "username": "Steam"
+      },
+      "timeoutSeconds": 90,
+      "phase": "arrange"
+    },
+    {
+      "action": "getUp",
+      "args": {},
+      "timeoutSeconds": 30,
+      "phase": "arrange"
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectConnected",
+      "args": {
+        "others": "1"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "s66-mawlek-joined"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightActive",
+      "args": {
+        "fight": "brooding-mawlek",
+        "active": "false"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "s66-mawlek-clean"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "s66-mawlek-held"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Crossroads_09",
+        "gate": "left1"
+      },
+      "timeoutSeconds": 90,
+      "phase": "arrange"
+    },
+    {
+      "action": "moveHeroTo",
+      "args": {
+        "target": "Mawlek Body",
+        "offsetX": "-8"
+      },
+      "phase": "arrange"
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      },
+      "phase": "arrange",
+      "settle": true
+    },
+    {
+      "action": "walk",
+      "args": {
+        "direction": "to:Mawlek Body",
+        "seconds": "20"
+      },
+      "phase": "act",
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightActive",
+      "args": {
+        "fight": "brooding-mawlek",
+        "active": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "s66-gog-watching"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectSceneHost",
+      "args": {
+        "value": "true"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "defeatEncounter",
+      "args": {
+        "object": "Battle Scene",
+        "fsm": "Battle Control",
+        "end": "End"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightActive",
+      "args": {
+        "fight": "brooding-mawlek",
+        "active": "false"
+      },
+      "timeoutSeconds": 30
+    }
+  ],
+  "allowInvincible": true
+}

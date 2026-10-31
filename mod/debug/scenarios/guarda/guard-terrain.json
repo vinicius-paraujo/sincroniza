@@ -1,0 +1,55 @@
+{
+ "name": "guard-terrain",
+ "steps": [
+  {
+   "action": "waitForMenu",
+   "phase": "arrange",
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "loadSave",
+   "args": {
+    "slot": "4"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Town",
+    "gate": "left1"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   },
+   "phase": "act"
+  },
+  {
+   "action": "breakPhysics",
+   "args": {
+    "kind": "terrain"
+   },
+   "phase": "act"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   },
+   "phase": "act"
+  }
+ ]
+}

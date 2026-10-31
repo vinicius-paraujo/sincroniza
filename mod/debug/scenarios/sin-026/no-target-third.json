@@ -7,7 +7,8 @@
         "scene": "Town",
         "gate": "bot1"
       },
-      "timeoutSeconds": 90
+      "timeoutSeconds": 90,
+      "phase": "arrange"
     },
     {
       "action": "prepareBossWorld",
@@ -17,7 +18,8 @@
         "intFields": "nailDamage=5,health=9,maxHealth=9,maxHealthBase=9",
         "server": "false"
       },
-      "timeoutSeconds": 90
+      "timeoutSeconds": 90,
+      "phase": "arrange"
     },
     {
       "action": "signal",
@@ -46,14 +48,16 @@
         "scene": "Crossroads_10",
         "gate": "right1"
       },
-      "timeoutSeconds": 90
+      "timeoutSeconds": 90,
+      "phase": "arrange"
     },
     {
       "action": "enterEncounter",
       "args": {
         "object": "Battle Scene",
         "fsm": "Battle Control"
-      }
+      },
+      "phase": "arrange"
     },
     {
       "action": "signal",
@@ -74,7 +78,8 @@
         "object": "Battle Scene",
         "fsm": "Battle Control",
         "event": "START"
-      }
+      },
+      "phase": "arrange"
     },
     {
       "action": "assertSpectator",
@@ -101,7 +106,8 @@
         "scene": "Town",
         "gate": "bot1"
       },
-      "timeoutSeconds": 90
+      "timeoutSeconds": 90,
+      "phase": "arrange"
     },
     {
       "action": "waitForSignal",

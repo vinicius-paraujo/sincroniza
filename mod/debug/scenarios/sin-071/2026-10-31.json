@@ -1,0 +1,11 @@
+{
+ "card": "SIN-071",
+ "cases": [
+  {
+   "id": "s71-collector",
+   "purpose": "Start, wait, host death, spectator and end.",
+   "gog": "s71-collector-gog.json",
+   "steam": "s71-collector-steam.json"
+  }
+ ]
+}

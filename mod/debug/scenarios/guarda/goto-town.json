@@ -1,0 +1,42 @@
+{
+ "name": "goto-town",
+ "steps": [
+  {
+   "action": "waitForMenu",
+   "phase": "arrange",
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "loadSave",
+   "args": {
+    "slot": "4"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Town",
+    "gate": "left1"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "goTo",
+   "args": {
+    "route": "20,12,30"
+   },
+   "phase": "act",
+   "timeoutSeconds": 40
+  }
+ ]
+}
