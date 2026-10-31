@@ -10093,6 +10093,11 @@
             <param name="id2">The second ID as a byte.</param>
             <returns>True if the first ID is smaller than the second ID, false otherwise.</returns>
         </member>
+        <member name="T:Hkmp.Networking.ConnectionRejection">
+            <summary>
+            Rejection reasons the server and the client must agree on. The value is what travels in the login response.
+            </summary>
+        </member>
         <member name="T:Hkmp.Networking.Packet.AddonPacketData">
             <summary>
             Class that holds all packet data for a specific addon.
@@ -14490,6 +14495,12 @@
         <member name="M:Hkmp.Ui.Component.ButtonComponent.SetText(System.String)">
             <inheritdoc />
         </member>
+        <member name="M:Hkmp.Ui.Component.ButtonComponent.SetTextColor(UnityEngine.Color)">
+            <summary>
+            Sets the color of the text, keeping its current opacity.
+            </summary>
+            <param name="color">The color.</param>
+        </member>
         <member name="M:Hkmp.Ui.Component.ButtonComponent.SetOnPress(System.Action)">
             <inheritdoc />
         </member>
@@ -14615,6 +14626,17 @@
             The component group this component belongs to.
             </summary>
         </member>
+        <member name="P:Hkmp.Ui.Component.Component.CreateCentered">
+            <summary>
+            Whether new components keep a fixed distance from the screen centre. Proportional anchors stretch
+            distances but not sizes when the window is not 16:9, which pulls apart edges meant to line up.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Ui.Component.Component._centered">
+            <summary>
+            Whether this component keeps a fixed distance from the screen centre.
+            </summary>
+        </member>
         <member name="M:Hkmp.Ui.Component.Component.SetGroupActive(System.Boolean)">
             <inheritdoc />
         </member>
@@ -14648,7 +14670,7 @@
             An input component that is hidden until the user clicks on it.
             </summary>
         </member>
-        <member name="F:Hkmp.Ui.Component.HiddenInputComponent.HiddenText">
+        <member name="P:Hkmp.Ui.Component.HiddenInputComponent.HiddenText">
             <summary>
             The text that appears when the input is hidden.
             </summary>
@@ -14848,6 +14870,17 @@
             </summary>
             <param name="alpha">The float alpha.</param>
         </member>
+        <member name="M:Hkmp.Ui.Component.InputComponent.SetLeftAligned">
+            <summary>
+            Aligns the typed text and the placeholder to the left.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Ui.Component.InputComponent.SetLineColor(UnityEngine.Color)">
+            <summary>
+            Tints the background image, which is how a field without a box shows an error.
+            </summary>
+            <param name="color">The tint.</param>
+        </member>
         <member name="M:Hkmp.Ui.Component.InputComponent.SetInteractable(System.Boolean)">
             <inheritdoc />
         </member>
@@ -15023,6 +15056,12 @@
         <member name="M:Hkmp.Ui.Component.TextComponent.SetText(System.String)">
             <inheritdoc />
         </member>
+        <member name="M:Hkmp.Ui.Component.TextComponent.SetFont(UnityEngine.Font)">
+            <summary>
+            Sets the font of the text.
+            </summary>
+            <param name="font">The font.</param>
+        </member>
         <member name="M:Hkmp.Ui.Component.TextComponent.SetColor(UnityEngine.Color)">
             <inheritdoc />
         </member>
@@ -15043,24 +15082,9 @@
             Class for creating and managing the connect interface.
             </summary>
         </member>
-        <member name="F:Hkmp.Ui.ConnectInterface.TextIndentWidth">
+        <member name="F:Hkmp.Ui.ConnectInterface.FormWidth">
             <summary>
-            The indent of some text elements.
-            </summary>
-        </member>
-        <member name="F:Hkmp.Ui.ConnectInterface.ConnectText">
-            <summary>
-            The text of the connection button if not connected.
-            </summary>
-        </member>
-        <member name="F:Hkmp.Ui.ConnectInterface.ConnectingText">
-            <summary>
-            The text of the connection button while connecting.
-            </summary>
-        </member>
-        <member name="F:Hkmp.Ui.ConnectInterface.StartHostingText">
-            <summary>
-            The text of the host button while not hosting.
+            The width of the form and the widths of the address and port fields on its row.
             </summary>
         </member>
         <member name="F:Hkmp.Ui.ConnectInterface.FeedbackTextHideTime">
@@ -15068,49 +15092,14 @@
             The time in seconds to hide the feedback text after it appeared.
             </summary>
         </member>
-        <member name="F:Hkmp.Ui.ConnectInterface._modSettings">
-            <summary>
-            The mod settings.
-            </summary>
-        </member>
-        <member name="F:Hkmp.Ui.ConnectInterface._connectGroup">
-            <summary>
-            The component group of the connect UI.
-            </summary>
-        </member>
-        <member name="F:Hkmp.Ui.ConnectInterface._usernameInput">
-            <summary>
-            The username input component.
-            </summary>
-        </member>
-        <member name="F:Hkmp.Ui.ConnectInterface._addressInput">
-            <summary>
-            The address input component.
-            </summary>
-        </member>
-        <member name="F:Hkmp.Ui.ConnectInterface._portInput">
-            <summary>
-            The port input component.
-            </summary>
-        </member>
         <member name="F:Hkmp.Ui.ConnectInterface._connectionButton">
             <summary>
-            The connection (connect or disconnect) button component.
+            The connect button, shown in the join mode.
             </summary>
         </member>
         <member name="F:Hkmp.Ui.ConnectInterface._serverButton">
             <summary>
-            The server host button component.
-            </summary>
-        </member>
-        <member name="F:Hkmp.Ui.ConnectInterface._feedbackText">
-            <summary>
-            The feedback text component.
-            </summary>
-        </member>
-        <member name="F:Hkmp.Ui.ConnectInterface._feedbackHideCoroutine">
-            <summary>
-            The coroutine that hides the feedback text after a delay.
+            The server host button, shown in the host mode.
             </summary>
         </member>
         <member name="E:Hkmp.Ui.ConnectInterface.ConnectButtonPressed">
@@ -15121,6 +15110,11 @@
         <member name="E:Hkmp.Ui.ConnectInterface.StartHostButtonPressed">
             <summary>
             Event that is executed when the start hosting button is pressed.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Ui.ConnectInterface.RefreshLanguage">
+            <summary>
+            Applies the game's current language, which the player can change while the game runs.
             </summary>
         </member>
         <member name="M:Hkmp.Ui.ConnectInterface.OnClientDisconnect">
@@ -15144,6 +15138,11 @@
             Create the connection UI.
             </summary>
         </member>
+        <member name="M:Hkmp.Ui.ConnectInterface.SetHostMode(System.Boolean)">
+            <summary>
+            Shows only what the selected mode needs. Hosting shares the name and port fields with joining.
+            </summary>
+        </member>
         <member name="M:Hkmp.Ui.ConnectInterface.OnConnectButtonPressed">
             <summary>
             Callback method for when the connect button is pressed.
@@ -15154,18 +15153,26 @@
             Callback method for when the start hosting button is pressed.
             </summary>
         </member>
-        <member name="M:Hkmp.Ui.ConnectInterface.SetFeedbackText(UnityEngine.Color,System.String)">
+        <member name="M:Hkmp.Ui.ConnectInterface.ShowFeedback(UnityEngine.Color,System.String,Hkmp.Ui.Component.InputComponent[])">
             <summary>
-            Set the feedback text with the given color and content.
+            Shows a translated message and marks the fields it refers to.
             </summary>
-            <param name="color">The color of the text.</param>
-            <param name="text">The content of the text.</param>
         </member>
         <member name="M:Hkmp.Ui.ConnectInterface.WaitHideFeedbackText">
             <summary>
             Coroutine for hiding the feedback text after a delay.
             </summary>
             <returns>An enumerator for the coroutine.</returns>
+        </member>
+        <member name="T:Hkmp.Ui.ConnectInterface.LineSprites">
+            <summary>
+            Sprites of the form, drawn here because they are plain shapes that take their color from the image.
+            </summary>
+        </member>
+        <member name="T:Hkmp.Ui.ConnectionFeedback">
+            <summary>
+            The player-facing text of the multiplayer menu, in the game's language with English as the fallback.
+            </summary>
         </member>
         <member name="T:Hkmp.Ui.PingInterface">
             <summary>
@@ -15226,6 +15233,11 @@
         <member name="F:Hkmp.Ui.Resources.FontManager.UIFontRegular">
             <summary>
             The font used for UI.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Ui.Resources.FontManager.UITitleFont">
+            <summary>
+            The font of the game's menu titles and buttons.
             </summary>
         </member>
         <member name="F:Hkmp.Ui.Resources.FontManager.InGameNameFont">
