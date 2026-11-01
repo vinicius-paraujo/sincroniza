@@ -1,0 +1,11 @@
+{
+ "card": "SIN-074-MANUAL",
+ "cases": [
+  {
+   "id": "s74-manual",
+   "purpose": "Manual nail kill after host death.",
+   "gog": "s74-manual-gog.json",
+   "steam": "s74-manual-steam.json"
+  }
+ ]
+}

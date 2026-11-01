@@ -1,0 +1,141 @@
+{
+ "name": "s74-sleep-steam",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {}
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s74-sleep-hosted"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "joinServer",
+   "args": {
+    "username": "Steam"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s74-sleep-joined"
+   }
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "massive-moss-charger",
+    "active": "false"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s74-sleep-clean"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s74-sleep-held"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus1_29",
+    "gate": "right1"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "approachPlayer",
+   "args": {
+    "boss": "Mega Moss Charger"
+   },
+   "phase": "act",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "setPlayerBool",
+   "args": {
+    "field": "isInvincible",
+    "value": "true"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "massive-moss-charger",
+    "active": "true"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s74-sleep-watching"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "s74-sleep-steam"
+   }
+  },
+  {
+   "action": "defeatBoss",
+   "args": {
+    "boss": "Mega Moss Charger"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "massive-moss-charger",
+    "active": "false"
+   },
+   "timeoutSeconds": 30
+  }
+ ]
+}

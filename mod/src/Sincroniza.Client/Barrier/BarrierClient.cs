@@ -94,6 +94,8 @@ namespace Sincroniza.Client.Barrier {
                 ClearPoint();
                 _arrivalPoints.Clear();
                 _queriedScene = null;
+                // Losing the session frees the knight, but no fight is starting, so nothing may announce one.
+                HideIndicator();
                 Apply(_session.Disconnected(), null);
                 // A cancelled wait still owns a held boss even though the knight is no longer frozen.
                 foreach (var start in _starts.Held.ToArray()) start.Hold.Release();

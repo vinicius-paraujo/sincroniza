@@ -1,0 +1,204 @@
+{
+ "name": "s74-manual-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "armNextLoad",
+   "args": {
+    "slot": "4",
+    "scene": "Town",
+    "gate": "bot1",
+    "falseFields": "megaMossChargerDefeated, megaMossChargerEncountered",
+    "intFields": "nailDamage=999, health=9, maxHealth=9, maxHealthBase=9",
+    "forget": "Fungus1_29/*, Fungus1_29_boss/*"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s74-manual-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s74-manual-joined"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "prepareBossWorld",
+   "args": {
+    "scenes": "Fungus1_29, Fungus1_29_boss",
+    "falseFields": "megaMossChargerDefeated, megaMossChargerEncountered",
+    "intFields": "nailDamage=999, health=9, maxHealth=9, maxHealthBase=9",
+    "server": "true"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "massive-moss-charger",
+    "active": "false"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s74-manual-clean"
+   }
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus1_29",
+    "gate": "right1"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "moveHeroTo",
+   "args": {
+    "target": "Mega Moss Charger",
+    "offsetX": "-4"
+   },
+   "phase": "act",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectFightWait",
+   "args": {
+    "fight": "massive-moss-charger",
+    "boss": "Mega Moss Charger",
+    "fsm": "Mossy Control",
+    "kind": "waiting"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectWaitPoint",
+   "args": {},
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "massive-moss-charger",
+    "active": "false"
+   }
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "s74-manual-waiting"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s74-manual-held"
+   }
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "massive-moss-charger",
+    "active": "true"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s74-manual-active"
+   }
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "8"
+   }
+  },
+  {
+   "action": "die",
+   "args": {},
+   "phase": "act"
+  },
+  {
+   "action": "assertSpectator",
+   "args": {
+    "expected": "watching"
+   },
+   "timeoutSeconds": 40
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "s74-manual-watching"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s74-manual-watching"
+   }
+  },
+  {
+   "action": "handOver",
+   "args": {}
+  }
+ ]
+}
