@@ -1,0 +1,143 @@
+{
+ "name": "s72-traitor-steam",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {}
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s72-traitor-hosted"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "joinServer",
+   "args": {
+    "username": "Steam"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s72-traitor-joined"
+   }
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "traitor-lord",
+    "active": "false"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s72-traitor-clean"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s72-traitor-g-in"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus3_23",
+    "gate": "left1",
+    "anchor": "Battle Scene"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "enterEncounter",
+   "args": {
+    "object": "Battle Scene",
+    "fsm": "Battle Control"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "0.5"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s72-traitor-s-in"
+   }
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "traitor-lord",
+    "active": "true"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s72-traitor-watching"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "defeatEncounter",
+   "args": {
+    "object": "Battle Scene",
+    "fsm": "Battle Control",
+    "end": "End",
+    "everyEnemy": "true"
+   },
+   "timeoutSeconds": 70
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "traitor-lord",
+    "active": "false"
+   },
+   "timeoutSeconds": 30
+  }
+ ]
+}

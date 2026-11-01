@@ -1,0 +1,11 @@
+{
+ "card": "SIN-072",
+ "cases": [
+  {
+   "id": "s72-traitor",
+   "purpose": "Start, wait, host death, spectator and end with arena waves.",
+   "gog": "s72-traitor-gog.json",
+   "steam": "s72-traitor-steam.json"
+  }
+ ]
+}

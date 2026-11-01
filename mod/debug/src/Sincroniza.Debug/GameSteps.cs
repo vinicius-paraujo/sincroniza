@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Globalization;
 using System.Linq;
 using Sincroniza.Debug.Core;
@@ -45,7 +45,7 @@ namespace Sincroniza.Debug {
                 .Add("expectEncounter", spec => new ExpectEncounterStep(spec.Arg("object"), spec.Arg("fsm"), spec.Arg("state")))
                 .Add("expectBattleGates", spec => new ExpectBattleGatesStep(Flag(spec, "closed"), List(spec, "objects")))
                 .Add("leaveEncounterWait", _ => new LeaveEncounterWaitStep())
-                .Add("defeatEncounter", spec => new DefeatEncounterStep(spec.Arg("object"), spec.Arg("fsm"), spec.Arg("end")))
+                .Add("defeatEncounter", spec => new DefeatEncounterStep(spec.Arg("object"), spec.Arg("fsm"), spec.Arg("end"), Optional(spec, "everyEnemy") == "true"))
                 .Add("changeCurrency", spec => new ChangeCurrencyStep(spec.Arg("field"), int.Parse(spec.Arg("amount"), CultureInfo.InvariantCulture)))
                 .Add("expectPlayerInt", spec => new ExpectPlayerIntStep(spec.Arg("field"), int.Parse(spec.Arg("value"), CultureInfo.InvariantCulture)))
                 .Add("nativePayment", spec => new NativePaymentStep(spec.Arg("kind"), Int(spec, "amount"), spec.Arg("expected")))

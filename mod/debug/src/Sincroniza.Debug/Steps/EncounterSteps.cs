@@ -1,4 +1,4 @@
-﻿using System.Linq;
+using System.Linq;
 using Modding;
 using Sincroniza.Client.Barrier;
 using Sincroniza.Debug.Core;
@@ -74,7 +74,9 @@ namespace Sincroniza.Debug.Steps {
         private readonly string _end;
         private float _last;
         private int _defeated;
-        public DefeatEncounterStep(string name, string fsm, string end) { _name = name; _fsm = fsm; _end = end; }
+        private readonly bool _everyEnemy;
+        // Some arenas bring their boss in without linking it to the battle scene, so only the room can name it.
+        public DefeatEncounterStep(string name, string fsm, string end, bool everyEnemy = false) { _name = name; _fsm = fsm; _end = end; _everyEnemy = everyEnemy; }
         public string Description => $"defeat native waves of {_name} until {_end}";
         public void Start() { }
         public StepResult Poll() {
@@ -88,10 +90,17 @@ namespace Sincroniza.Debug.Steps {
             if (Time.unscaledTime - _last > 0.5f) {
                 _last = Time.unscaledTime;
                 var enemies = Object.FindObjectsOfType<HealthManager>().Where(enemy => !enemy.isDead
-                    && ReflectionHelper.GetField<HealthManager, GameObject>(enemy, "battleScene") == machine.gameObject).ToArray();
-                foreach (var enemy in enemies) { enemy.ApplyExtraDamage(100000); _defeated++; }
+                    && (_everyEnemy || ReflectionHelper.GetField<HealthManager, GameObject>(enemy, "battleScene") == machine.gameObject)).ToArray();
+                foreach (var enemy in enemies) {
+                    enemy.ApplyExtraDamage(100000);
+                    // Extra damage ignores a body that only answers to hits.
+                    if (!enemy.isDead) enemy.Hit(new HitInstance { Source = HeroController.instance.gameObject, AttackType = AttackTypes.Nail,
+                        DamageDealt = 100, Multiplier = 1f, MagnitudeMultiplier = 1f, IgnoreInvulnerable = true });
+                    _defeated++;
+                }
             }
-            return StepResult.Waiting($"{_defeated} enemies defeated; state {machine.ActiveStateName}");
+            return StepResult.Waiting($"{_defeated} enemies defeated; state {machine.ActiveStateName}; alive: " +
+                string.Join(", ", Object.FindObjectsOfType<HealthManager>().Where(enemy => !enemy.isDead).Select(enemy => $"{enemy.gameObject.name} hp {enemy.hp} state {enemy.GetComponent<PlayMakerFSM>()?.ActiveStateName}").ToArray()));
         }
     }
 }
