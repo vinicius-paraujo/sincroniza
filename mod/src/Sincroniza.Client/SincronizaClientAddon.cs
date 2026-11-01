@@ -1,4 +1,4 @@
-using Hkmp.Api.Client;
+﻿using Hkmp.Api.Client;
 using Sincroniza.Client.Barrier;
 using Sincroniza.Client.Benches;
 using Sincroniza.Client.Bosses;
@@ -70,6 +70,7 @@ namespace Sincroniza.Client {
             fight.Register(clientApi.ClientManager, receiver);
             CombatPlayers.Fight = fight.Roster;
             new DifficultyScaler(Bosses, scene => fight.Roster.InScene(scene) ? fight.Roster.InitialCount : PlayerCount.Count, log).Register();
+            new TraitorLordLanding(log).Register();
             var targeting = new BossTargeting(Bosses, new TargetPlayers(clientApi.ClientManager, CombatPlayers), clientApi.NetClient, log);
             targeting.Register();
             fight.RosterChanged += targeting.Refresh;
