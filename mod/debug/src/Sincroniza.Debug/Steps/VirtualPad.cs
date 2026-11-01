@@ -29,6 +29,9 @@ namespace Sincroniza.Debug.Steps {
             knight.Attack(GlobalEnums.AttackDirection.normal);
         }
 
+        /// <summary>Jumps with the game's own jump, held to full height.</summary>
+        public void Jump(HeroController knight) => _hop.Jump(knight);
+
         public void Dispose() {
             _move?.Dispose();
             _move = null;

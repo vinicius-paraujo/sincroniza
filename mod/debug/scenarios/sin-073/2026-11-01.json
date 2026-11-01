@@ -1,0 +1,11 @@
+{
+ "card": "SIN-073",
+ "cases": [
+  {
+   "id": "s73-vengefly",
+   "purpose": "Start by hit, wait, host death, spectator and end with summoned enemies.",
+   "gog": "s73-vengefly-gog.json",
+   "steam": "s73-vengefly-steam.json"
+  }
+ ]
+}

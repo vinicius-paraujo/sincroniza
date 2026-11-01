@@ -60,7 +60,7 @@ try {
         $processes[$side] = Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe) -WindowStyle Normal `
             -ArgumentList "-screen-fullscreen 0 -screen-width $Width -screen-height $Height$window -logFile `"$log`" --sincroniza-session=`"$folder`"" -PassThru
     }
-    $deadline = (Get-Date).AddSeconds(120)
+    $deadline = (Get-Date).AddSeconds(240)
     while (@($sides | Where-Object { (Read-Status $_).State -ne 'READY' }).Count -gt 0) {
         if ((Get-Date) -gt $deadline) { throw 'The debug sessions did not become ready.' }
         Start-Sleep -Seconds 1

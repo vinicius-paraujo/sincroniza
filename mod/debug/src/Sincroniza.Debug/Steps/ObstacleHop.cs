@@ -41,6 +41,13 @@ namespace Sincroniza.Debug.Steps {
             _stillSince = Time.unscaledTime;
         }
 
+        /// <summary>Starts a full jump when the game allows one.</summary>
+        public void Jump(HeroController knight) {
+            if (!(bool) CanJump.Invoke(knight, null)) return;
+            _holdUntil = Time.unscaledTime + HoldSeconds;
+            HeroJump.Invoke(knight, null);
+        }
+
         public void Dispose() {
             _holdUntil = 0f;
             _release.Dispose();
