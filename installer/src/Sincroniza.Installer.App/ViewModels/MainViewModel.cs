@@ -97,7 +97,8 @@ namespace Sincroniza.Installer.App.ViewModels
 
         private void ShowInstall(Diagnosis diagnosis)
         {
-            Screen = new InstallViewModel(_services, diagnosis, _detected, ShowManage, _shutdown);
+            // The check after installing can be cut short, for example by an open game, and then proves nothing.
+            Screen = new InstallViewModel(_services, diagnosis, _detected, ShowFor, _shutdown);
         }
 
         private void ShowManage(Diagnosis diagnosis)
