@@ -29,7 +29,7 @@ namespace Sincroniza.Installer.Core.Installation.Steps
                 }
             }
 
-            context.Log.Write(backup, Localizer.Get("log.api.backup"));
+            context.Log.Write(backup, new Message("log.api.backup"));
             return Task.CompletedTask;
         }
     }

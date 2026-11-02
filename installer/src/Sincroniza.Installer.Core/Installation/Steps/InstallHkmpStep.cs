@@ -40,7 +40,7 @@ namespace Sincroniza.Installer.Core.Installation.Steps
                     throw new InvalidOperationException(Localizer.Get("error.hkmp.verify", name));
                 }
 
-                context.Log.Write(destination, Localizer.Get("log.hkmp.installed", HkmpPackage.Version));
+                context.Log.Write(destination, new Message("log.hkmp.installed", HkmpPackage.Version));
             }
 
             return Task.CompletedTask;

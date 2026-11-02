@@ -38,7 +38,7 @@ namespace Sincroniza.Installer.Core.Packages
                 throw new InvalidOperationException(Localizer.Get("error.api.download.hash", hash));
             }
 
-            _log.Download(_release.Url, Localizer.Get("log.api.downloaded", hash));
+            _log.Download(_release.Url, new Message("log.api.downloaded", hash));
             var staging = Path.Combine(workFolder, "api");
             ApiArchive.ExtractVerified(zip, _release, staging);
             return staging;

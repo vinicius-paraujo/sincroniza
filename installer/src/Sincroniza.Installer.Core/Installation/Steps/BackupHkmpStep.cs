@@ -22,7 +22,7 @@ namespace Sincroniza.Installer.Core.Installation.Steps
             var version = context.Facts.HkmpVersion ?? "unknown";
             var backup = Path.Combine(context.Game.Root, $"HKMP-backup-{version}-{context.Stamp}");
             FileOps.CopyFolder(context.Game.Hkmp, backup);
-            context.Log.Write(backup, Localizer.Get("log.hkmp.backup", version));
+            context.Log.Write(backup, new Message("log.hkmp.backup", version));
             return Task.CompletedTask;
         }
     }

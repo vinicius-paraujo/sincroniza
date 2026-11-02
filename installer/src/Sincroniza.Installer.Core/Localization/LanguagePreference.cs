@@ -36,7 +36,7 @@ namespace Sincroniza.Installer.Core.Localization
                 var path = Path.Combine(folder, FileName);
                 if (File.Exists(path) && Parse(File.ReadAllText(path)) is Language language)
                 {
-                    _log.Read(path, Localizer.Get("log.preference.read", language.NativeName));
+                    _log.Read(path, new Message("log.preference.read", language.NativeName));
                     return language;
                 }
             }
@@ -50,7 +50,7 @@ namespace Sincroniza.Installer.Core.Localization
             var path = TryWrite(_primaryFolder, json) ?? TryWrite(_fallbackFolder, json);
             if (path != null)
             {
-                _log.Write(path, Localizer.Get("log.preference.saved", language.NativeName));
+                _log.Write(path, new Message("log.preference.saved", language.NativeName));
             }
         }
 

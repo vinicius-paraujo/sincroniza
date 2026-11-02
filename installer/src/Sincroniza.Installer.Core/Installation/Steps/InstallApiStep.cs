@@ -20,7 +20,7 @@ namespace Sincroniza.Installer.Core.Installation.Steps
             foreach (var file in Directory.GetFiles(context.ApiStagingFolder))
             {
                 var destination = Path.Combine(context.Game.Managed, Path.GetFileName(file));
-                FileOps.CopyTracked(file, destination, context, Localizer.Get("log.api.installed"));
+                FileOps.CopyTracked(file, destination, context, new Message("log.api.installed"));
             }
 
             return Task.CompletedTask;

@@ -48,7 +48,7 @@ namespace Sincroniza.Installer.Core.Settings
             catch (ArgumentException)
             {
                 // HKMP itself falls back to defaults on a corrupt file, so inspection reports the same values.
-                _log.Error(Path, Localizer.Get("log.settings.unreadable"));
+                _log.Error(Path, new Message("log.settings.unreadable"));
                 return options;
             }
 
@@ -81,7 +81,7 @@ namespace Sincroniza.Installer.Core.Settings
             if (File.Exists(Path))
             {
                 File.Copy(Path, Path + BackupSuffix, true);
-                _log.Write(Path + BackupSuffix, Localizer.Get("log.settings.backup"));
+                _log.Write(Path + BackupSuffix, new Message("log.settings.backup"));
             }
 
             File.WriteAllText(Path, updated, new UTF8Encoding(false));

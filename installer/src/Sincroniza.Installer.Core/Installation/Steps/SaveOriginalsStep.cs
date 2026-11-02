@@ -23,7 +23,7 @@ namespace Sincroniza.Installer.Core.Installation.Steps
                 var saved = original + ".v";
                 if (File.Exists(original) && !File.Exists(saved))
                 {
-                    FileOps.CopyTracked(original, saved, context, Localizer.Get("log.originals.saved"));
+                    FileOps.CopyTracked(original, saved, context, new Message("log.originals.saved"));
                 }
             }
 

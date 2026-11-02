@@ -29,7 +29,7 @@ namespace Sincroniza.Installer.Core.Installation.Steps
                 if (Hashing.Sha256(destination) != _package.Sha256(name))
                     throw new InvalidDataException(Localizer.Get("error.mod.verify", name));
 
-                context.Log.Write(destination, Localizer.Get("log.mod.installed", _package.Version));
+                context.Log.Write(destination, new Message("log.mod.installed", _package.Version));
             }
 
             return Task.CompletedTask;

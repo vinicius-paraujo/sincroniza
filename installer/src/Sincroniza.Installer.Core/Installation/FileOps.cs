@@ -1,10 +1,11 @@
+using Sincroniza.Installer.Core.Localization;
 using System.IO;
 
 namespace Sincroniza.Installer.Core.Installation
 {
     internal static class FileOps
     {
-        public static void CopyTracked(string source, string destination, InstallContext context, string reason)
+        public static void CopyTracked(string source, string destination, InstallContext context, Message reason)
         {
             context.Transaction.Track(destination);
             File.Copy(source, destination, true);

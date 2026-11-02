@@ -32,7 +32,7 @@ namespace Sincroniza.Installer.Core.Steam
                 var game = new GamePaths(Path.Combine(library, "steamapps", "common", "Hollow Knight"));
                 if (game.HasExecutable)
                 {
-                    _log.Read(game.Root, Localizer.Get("log.steam.game"));
+                    _log.Read(game.Root, new Message("log.steam.game"));
                     return game.Root;
                 }
             }
@@ -49,7 +49,7 @@ namespace Sincroniza.Installer.Core.Steam
             }
 
             var branch = VdfReader.BetaKey(File.ReadAllText(manifest));
-            _log.Read(manifest, Localizer.Get("log.steam.branch", branch ?? Localizer.Get("log.steam.branch.default")));
+            _log.Read(manifest, new Message("log.steam.branch", (object) branch ?? new Message("log.steam.branch.default")));
             // An empty branch means the default one; null is reserved for "no manifest found".
             return branch ?? string.Empty;
         }
@@ -64,7 +64,7 @@ namespace Sincroniza.Installer.Core.Steam
                     continue;
                 }
 
-                _log.Read($@"{key}\{value}", Localizer.Get("log.steam.path"));
+                _log.Read($@"{key}\{value}", new Message("log.steam.path"));
                 var steam = Path.GetFullPath(root.Replace('/', '\\'));
                 if (seen.Add(steam))
                 {
@@ -77,7 +77,7 @@ namespace Sincroniza.Installer.Core.Steam
                     continue;
                 }
 
-                _log.Read(vdf, Localizer.Get("log.steam.libraries"));
+                _log.Read(vdf, new Message("log.steam.libraries"));
                 foreach (var library in VdfReader.LibraryPaths(File.ReadAllText(vdf)))
                 {
                     if (seen.Add(library))

@@ -27,7 +27,7 @@ namespace Sincroniza.Installer.Core.Inspection
             }
 
             var version = AssemblyConstants.Read(game.HkmpAssembly, "Hkmp.Version", "String") as string;
-            _log.Read(game.HkmpAssembly, Localizer.Get("log.hkmp.version", version ?? Localizer.Get("common.unknown")));
+            _log.Read(game.HkmpAssembly, new Message("log.hkmp.version", (object) version ?? new Message("common.unknown")));
 
             if (version == HkmpPackage.Version && _package.IsInstalledIn(game.Hkmp))
             {

@@ -46,7 +46,7 @@ namespace Sincroniza.Installer.Core.Installation
             }
             catch (Exception ex)
             {
-                _log.Error(game.Root, Localizer.Get("log.install.aborted", ex.Message));
+                _log.Error(game.Root, new Message("log.install.aborted", ex.Message));
                 transaction.Rollback();
                 throw;
             }

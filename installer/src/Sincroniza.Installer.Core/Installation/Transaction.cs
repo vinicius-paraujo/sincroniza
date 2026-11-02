@@ -60,17 +60,17 @@ namespace Sincroniza.Installer.Core.Installation
                 if (copy != null)
                 {
                     File.Copy(copy, path, true);
-                    _log.Write(path, Localizer.Get("log.rollback.restored"));
+                    _log.Write(path, new Message("log.rollback.restored"));
                 }
                 else if (File.Exists(path))
                 {
                     File.Delete(path);
-                    _log.Write(path, Localizer.Get("log.rollback.removed"));
+                    _log.Write(path, new Message("log.rollback.removed"));
                 }
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
-                _log.Error(path, Localizer.Get("log.rollback.failed", ex.Message));
+                _log.Error(path, new Message("log.rollback.failed", ex.Message));
             }
         }
 
