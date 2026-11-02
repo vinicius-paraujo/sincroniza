@@ -134,6 +134,7 @@ namespace Sincroniza.Debug {
                 .Add("defeatBoss", spec => new DefeatBossStep(spec.Arg("boss")))
                 .Add("strikeUntilEnd", spec => new StrikeUntilEndStep(spec.Arg("bodies")))
                 .Add("nailFight", spec => new NailFightStep(spec.Arg("boss")))
+                .Add("aimedNail", spec => new AimedNailStep(spec.Arg("boss")))
                 .Add("assertSpectator", spec => new AssertSpectatorStep(spec.Arg("expected")))
                 .Add("assertBossTarget", spec => new AssertBossTargetStep(spec.Arg("object"), spec.Arg("fsm"),
                     spec.Arg("state"), spec.Arg("expected"), Optional(spec, "remoteStatus")))

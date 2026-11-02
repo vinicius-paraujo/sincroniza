@@ -9998,9 +9998,9 @@
             The client connection manager responsible for handling sending and receiving connection data.
             </summary>
         </member>
-        <member name="F:Hkmp.Networking.Client.NetClient._leftoverData">
+        <member name="F:Hkmp.Networking.Client.NetClient._fragments">
             <summary>
-            Byte array containing received data that was not included in a packet object yet.
+            The fragments received from the server so far.
             </summary>
         </member>
         <member name="M:Hkmp.Networking.Client.NetClient.#ctor(Hkmp.Networking.Packet.PacketManager)">
@@ -12037,6 +12037,55 @@
         <member name="M:Hkmp.Networking.Packet.Packet.ReadBitFlag``1">
             <inheritdoc />
         </member>
+        <member name="T:Hkmp.Networking.Packet.PacketFragments">
+            <summary>
+            Splits a packet that exceeds the MTU into datagrams and puts them back together on the other side. UDP can lose or
+            reorder any datagram, so each fragment says which packet it belongs to and where it goes. A packet that misses a
+            fragment is dropped whole, which the sequence and resend mechanism already treats as an ordinary lost packet.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Networking.Packet.PacketFragments.Marker">
+            <summary>
+            First two bytes of a fragment. A whole datagram starts with its packet length, which never gets this high
+            because longer packets are always split.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Networking.Packet.PacketFragments.HeaderSize">
+            <summary>
+            The size of the marker, packet ID, fragment index and fragment count.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Networking.Packet.PacketFragments.ExpiryMillis">
+            <summary>
+            The time in milliseconds to wait for the rest of a packet. The resend logic has given up on it by then.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Networking.Packet.PacketFragments.MaxPending">
+            <summary>
+            The number of unfinished packets to keep, so that a burst of bad datagrams cannot grow without limit.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Networking.Packet.PacketFragments.Split(System.Byte[],System.UInt16,System.Int32)">
+            <summary>
+            Split packet bytes into datagrams of at most the given size.
+            </summary>
+            <param name="data">The whole packet, including its length prefix.</param>
+            <param name="packetId">The ID that identifies this packet among recent split packets.</param>
+            <param name="maxDatagram">The maximum size of a datagram.</param>
+            <returns>The datagrams to send.</returns>
+        </member>
+        <member name="M:Hkmp.Networking.Packet.PacketFragments.Receive(System.Byte[])">
+            <summary>
+            Take in a received datagram.
+            </summary>
+            <param name="datagram">The received bytes.</param>
+            <returns>Bytes that can be read as packets, or null while the packet is incomplete or was invalid.</returns>
+        </member>
+        <member name="T:Hkmp.Networking.Packet.PacketFragments.Pending">
+            <summary>
+            The received fragments of one packet.
+            </summary>
+        </member>
         <member name="T:Hkmp.Networking.Packet.ClientPacketHandler">
             <summary>
             Delegate for client packet handlers.
@@ -12407,7 +12456,7 @@
             <param name="handler">The handler to execute for each packet data instance.</param>
             <typeparam name="T">The type of the packet ID.</typeparam>
         </member>
-        <member name="M:Hkmp.Networking.Packet.PacketManager.HandleReceivedData(System.Byte[],System.Int32,System.Byte[]@)">
+        <member name="M:Hkmp.Networking.Packet.PacketManager.HandleReceivedData(System.Byte[],System.Int32,Hkmp.Networking.Packet.PacketFragments)">
             <summary>
             Handle received data and leftover data and store subsequent leftover data again.
             </summary>
@@ -12415,7 +12464,7 @@
             necessarily contain received bytes. Rather, the first <paramref name="numReceived"/> bytes are received data.
             </param>
             <param name="numReceived">Number of received bytes in the buffer.</param>
-            <param name="leftoverData">Reference byte array that should be filled with leftover data.</param>
+            <param name="fragments">The fragments received from this sender so far.</param>
             <returns>A list of packets that were constructed from the received data.</returns>
         </member>
         <member name="M:Hkmp.Networking.Packet.PacketManager.ByteArrayToPackets(System.Byte[],System.Byte[]@)">
@@ -12821,6 +12870,11 @@
             Data class containing the related object instances for a DTLS server client.
             </summary>
         </member>
+        <member name="P:Hkmp.Networking.Server.DtlsServerClient.Fragments">
+            <summary>
+            The fragments received from this client so far.
+            </summary>
+        </member>
         <member name="P:Hkmp.Networking.Server.DtlsServerClient.DtlsTransport">
             <summary>
             The DTLS transport instance.
@@ -12886,11 +12940,6 @@
         <member name="F:Hkmp.Networking.Server.NetServer._processingWaitHandle">
             <summary>
             Wait handle for inter-thread signalling when new data is ready to be processed.
-            </summary>
-        </member>
-        <member name="F:Hkmp.Networking.Server.NetServer._leftoverData">
-            <summary>
-            Byte array containing leftover data that was not processed as a packet yet.
             </summary>
         </member>
         <member name="F:Hkmp.Networking.Server.NetServer._taskTokenSource">
@@ -13824,6 +13873,11 @@
         <member name="F:Hkmp.Networking.UdpUpdateManager`2._localSequence">
             <summary>
             The last sent sequence number.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Networking.UdpUpdateManager`2._fragmentedPacketId">
+            <summary>
+            The ID of the next packet that is sent as fragments.
             </summary>
         </member>
         <member name="F:Hkmp.Networking.UdpUpdateManager`2._remoteSequence">

@@ -1,0 +1,216 @@
+{
+ "name": "s75-gorb-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "armNextLoad",
+   "args": {
+    "slot": "4",
+    "scene": "Town",
+    "gate": "bot1",
+    "falseFields": "",
+    "intFields": "nailDamage=999, health=9, maxHealth=9, maxHealthBase=9, aladarSlugDefeated=0",
+    "forget": "Cliffs_02/*, Cliffs_02_boss/*"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s75-gorb-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s75-gorb-joined"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "prepareBossWorld",
+   "args": {
+    "scenes": "Cliffs_02, Cliffs_02_boss",
+    "falseFields": "",
+    "intFields": "nailDamage=999, health=9, maxHealth=9, maxHealthBase=9, aladarSlugDefeated=0",
+    "server": "true"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "gorb",
+    "active": "false"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s75-gorb-clean"
+   }
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Cliffs_02",
+    "gate": "left1",
+    "anchor": "Ghost Warrior NPC"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s75-gorb-g-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s75-gorb-s-in"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "dreamNailBoss",
+   "args": {
+    "object": "Ghost Warrior NPC"
+   },
+   "phase": "act",
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectFightWait",
+   "args": {
+    "fight": "gorb",
+    "boss": "Ghost Warrior NPC",
+    "fsm": "Conversation Control",
+    "kind": "waiting"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "gorb",
+    "active": "false"
+   }
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "s75-gorb-waiting"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s75-gorb-confirmed"
+   }
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "gorb",
+    "active": "true"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "10"
+   }
+  },
+  {
+   "action": "die",
+   "args": {},
+   "phase": "act"
+  },
+  {
+   "action": "assertSpectator",
+   "args": {
+    "expected": "watching"
+   },
+   "timeoutSeconds": 40
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "s75-gorb-watching"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s75-gorb-watching"
+   }
+  },
+  {
+   "action": "assertSpectator",
+   "args": {
+    "expected": "bench"
+   },
+   "timeoutSeconds": 100
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "gorb",
+    "active": "false"
+   }
+  }
+ ]
+}

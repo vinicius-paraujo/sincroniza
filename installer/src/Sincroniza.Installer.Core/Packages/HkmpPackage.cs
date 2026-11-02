@@ -21,7 +21,7 @@ namespace Sincroniza.Installer.Core.Packages
 
         private static readonly IReadOnlyDictionary<string, string> Pinned = new Dictionary<string, string>
         {
-            ["HKMP.dll"] = "58e6b83f08dab053c40c897ef27f144066b56833f2481171b31f9f5738486974",
+            ["HKMP.dll"] = "3040be42a4a5f8f03bafdac7a27349e70727f4cae69055c668c761e47476350d",
             ["BouncyCastle.Cryptography.dll"] = "3d7ced058d7264036323f8cfd87d3203761b5fe45dfddf1ebce069c1e36b81b8",
         };
 
@@ -41,6 +41,7 @@ namespace Sincroniza.Installer.Core.Packages
             "97cada2ce4bd14e8a60793dee0cb4615affe0826acbc86b68039f4d5fa0b4c5c",
             "58e6b83f08dab053c40c897ef27f144066b56833f2481171b31f9f5738486974",
             "4289ac2471351ae3ca636deb8bec2f9e23e75b5a02f20368c460b5917062da5a",
+            "58e6b83f08dab053c40c897ef27f144066b56833f2481171b31f9f5738486974",
             "fdbe4f21673a7b766986b6e9d827d0e3eda22e4d5eba13e8ad3794f32e54ca12",
             "46d9cd3e763ae94f1f803480a4b65b10a5afb05af19f75072fd26436d4075d03",
             "0dfe98576d6eea7f73a4ecdb284073cfb1fbc22ad8aecc408d1659d5f719c840",

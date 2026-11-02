@@ -123,11 +123,12 @@
    }
   },
   {
-   "action": "defeatBoss",
+   "action": "aimedNail",
    "args": {
     "boss": "Mega Moss Charger"
    },
-   "timeoutSeconds": 30
+   "phase": "act",
+   "timeoutSeconds": 90
   },
   {
    "action": "expectFightActive",
