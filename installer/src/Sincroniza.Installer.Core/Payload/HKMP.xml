@@ -3472,6 +3472,11 @@
             Whether we have already determined whether we are scene host or not for the entity system.
             </summary>
         </member>
+        <member name="F:Hkmp.Game.Client.ClientManager._roleOrder">
+            <summary>
+            Filters scene host decisions that arrive after a newer one.
+            </summary>
+        </member>
         <member name="E:Hkmp.Game.Client.ClientManager.ServerSettingsChangedEvent">
             <summary>
             Event for when the server settings change after being received from the server.
@@ -6284,6 +6289,32 @@
             </summary>
             <param name="playerData">The client player data.</param>
             <param name="enabled">Whether body damage is enabled.</param>
+        </member>
+        <member name="T:Hkmp.Game.Client.RoleOrder">
+            <summary>
+            Keeps the order of the server's scene host decisions. Reliable data is applied as it arrives, so a resent decision
+            can land after a newer one and would undo it. The server numbers its decisions, which makes an old one easy to spot.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.RoleOrder.Accept(System.UInt32)">
+            <summary>
+            Whether the decision with the given number is newer than every decision applied so far.
+            </summary>
+            <param name="decision">The number the server gave the decision, starting at one.</param>
+            <returns>True if the decision should be applied.</returns>
+        </member>
+        <member name="M:Hkmp.Game.Client.RoleOrder.AcceptRoom(System.UInt32)">
+            <summary>
+            Whether a description of the room is newer than the last one applied. It is applied at most once, because an
+            older description would put players back in a room they already left.
+            </summary>
+            <param name="decision">The number the server gave the description.</param>
+            <returns>True if the description should be applied.</returns>
+        </member>
+        <member name="M:Hkmp.Game.Client.RoleOrder.Reset">
+            <summary>
+            Forget the decisions of the previous connection, because the server numbers each connection from the start.
+            </summary>
         </member>
         <member name="T:Hkmp.Game.Client.Save.PersistentFsmData">
             <summary>
@@ -9619,9 +9650,6 @@
             Specialization of <see cref="T:Hkmp.Networking.UdpUpdateManager`2"/> for client to server packet sending.
             </summary>
         </member>
-        <member name="M:Hkmp.Networking.Client.ClientUpdateManager.ResendReliableData(Hkmp.Networking.Packet.Update.ServerUpdatePacket)">
-            <inheritdoc />
-        </member>
         <member name="M:Hkmp.Networking.Client.ClientUpdateManager.FindOrCreatePlayerUpdate">
             <summary>
             Find an existing or create a new PlayerUpdate instance in the current update packet.
@@ -10908,6 +10936,11 @@
             Whether the player becomes the scene host, or stops being it because the role moved to another player.
             </summary>
         </member>
+        <member name="P:Hkmp.Networking.Packet.Data.HostTransfer.RoleDecision">
+            <summary>
+            The position of this decision among the server's scene host decisions for this player.
+            </summary>
+        </member>
         <member name="M:Hkmp.Networking.Packet.Data.HostTransfer.WriteData(Hkmp.Networking.Packet.IPacket)">
             <inheritdoc />
         </member>
@@ -11094,6 +11127,11 @@
         <member name="P:Hkmp.Networking.Packet.Data.ClientPlayerAlreadyInScene.SceneHost">
             <summary>
             Whether the receiving player is scene host.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Networking.Packet.Data.ClientPlayerAlreadyInScene.RoleDecision">
+            <summary>
+            The position of this decision among the server's scene host decisions for this player.
             </summary>
         </member>
         <member name="M:Hkmp.Networking.Packet.Data.ClientPlayerAlreadyInScene.#ctor">
@@ -12721,11 +12759,23 @@
         <member name="M:Hkmp.Networking.Packet.Update.UpdatePacket`1.ReadPacket(Hkmp.Networking.Packet.Packet)">
             <inheritdoc />
         </member>
+        <member name="P:Hkmp.Networking.Packet.Update.UpdatePacket`1.SentLength">
+            <summary>
+            The size of this packet when it was sent.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Networking.Packet.Update.UpdatePacket`1.ResentSequences">
+            <summary>
+            The sequence numbers of the lost packets whose data this packet carried.
+            </summary>
+        </member>
         <member name="M:Hkmp.Networking.Packet.Update.UpdatePacket`1.SetLostReliableData(Hkmp.Networking.Packet.Update.UpdatePacket{`0})">
             <summary>
-            Set the reliable packet data contained in the lost packet as resend data in this one.
+            Set the reliable packet data contained in the lost packet as resend data in this one. Only what the lost
+            packet produced itself: data it was resending has its own entry under its original sequence number.
             </summary>
             <param name="lostPacket">The update packet instance that was lost.</param>
+            <returns>Whether the lost packet had anything left to resend.</returns>
         </member>
         <member name="M:Hkmp.Networking.Packet.Update.UpdatePacket`1.CopyReliableDataDict``1(System.Collections.Generic.Dictionary{``0,Hkmp.Networking.Packet.IPacketData},System.Func{``0,System.Boolean})">
             <summary>
@@ -12746,6 +12796,38 @@
             </summary>
             <param name="receivedSequenceNumbers">A queue containing sequence numbers that were already
             received.</param>
+        </member>
+        <member name="T:Hkmp.Networking.PendingResends`1">
+            <summary>
+            The reliable data that was lost and is not confirmed yet. Each lost packet is one entry that stays until the
+            other side confirms it, so resends do not pile up inside each other. A round of resends is limited in size:
+            the rest waits for a later packet, which keeps a burst of losses from building packets that are easier to lose.
+            </summary>
+            <typeparam name="T">The type of the lost packet.</typeparam>
+        </member>
+        <member name="M:Hkmp.Networking.PendingResends`1.Add(System.UInt16,`0,System.Int32)">
+            <summary>
+            Add a lost packet. It can be resent right away.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Networking.PendingResends`1.Clear">
+            <summary>
+            Forget everything, because a new connection starts with nothing to resend.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Networking.PendingResends`1.Confirm(System.UInt16)">
+            <summary>
+            Remove the entry of a packet that the other side confirmed.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Networking.PendingResends`1.Resend(System.Int64,System.Int64,System.Int32,System.Func{`0,System.Boolean})">
+            <summary>
+            Resend the oldest entries that are due. The first one always goes, however large, so nothing starves.
+            </summary>
+            <param name="now">The current time in milliseconds.</param>
+            <param name="retryMillis">The time to wait before sending the same entry again.</param>
+            <param name="budget">The size this round may use.</param>
+            <param name="resend">Puts a packet in the outgoing packet; false means it has nothing left to resend.</param>
         </member>
         <member name="T:Hkmp.Networking.ServerConnectionResult">
             <summary>
@@ -13364,8 +13446,11 @@
             Specialization of <see cref="T:Hkmp.Networking.UdpUpdateManager`2"/> for server to client packet sending.
             </summary>
         </member>
-        <member name="M:Hkmp.Networking.Server.ServerUpdateManager.ResendReliableData(Hkmp.Networking.Packet.Update.ClientUpdatePacket)">
-            <inheritdoc />
+        <member name="F:Hkmp.Networking.Server.ServerUpdateManager._roleDecision">
+            <summary>
+            The number of the latest scene host decision for this player. One counter per connection is enough, because
+            each client only has to order its own decisions, and it is taken under the lock that orders them.
+            </summary>
         </member>
         <member name="M:Hkmp.Networking.Server.ServerUpdateManager.FindOrCreatePacketData``1(System.UInt16,Hkmp.Networking.Packet.Update.ClientUpdatePacketId)">
             <summary>
@@ -13714,6 +13799,11 @@
             <typeparam name="TIncoming">The type of the incoming packet.</typeparam>
             <typeparam name="TOtherPacketId">The type of the outgoing packet ID.</typeparam>
         </member>
+        <member name="M:Hkmp.Networking.UdpCongestionManager`2.Reset">
+            <summary>
+            Forget the packets of the previous connection.
+            </summary>
+        </member>
         <member name="M:Hkmp.Networking.UdpCongestionManager`2.CheckCongestion(System.UInt16)">
             <summary>
             Check the congestion after receiving the given sequence number that was acknowledged. We also
@@ -13862,7 +13952,24 @@
         <member name="F:Hkmp.Networking.UdpUpdateManager`2.ReceiveQueueSize">
             <summary>
             The number of sequence numbers to store in the received queue to construct ack fields with and
-            to check against resent data.
+            to check against resent data. Resent data keeps its original sequence number and can arrive seconds later,
+            so this covers about 18 seconds at the highest send rate, much more than the acknowledgement field needs.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Networking.UdpUpdateManager`2.ResendRetryMillis">
+            <summary>
+            The time in milliseconds before lost data that was resent is sent again without a confirmation.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Networking.UdpUpdateManager`2.ResendBudget">
+            <summary>
+            The size in bytes of lost data that one packet carries. Packets stay under the MTU this way, and at the
+            send rate this still clears about 50 kilobytes per second.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Networking.UdpUpdateManager`2._pendingResends">
+            <summary>
+            The lost packets that the other side has not confirmed yet.
             </summary>
         </member>
         <member name="F:Hkmp.Networking.UdpUpdateManager`2._udpCongestionManager">
@@ -14018,10 +14125,15 @@
         </member>
         <member name="M:Hkmp.Networking.UdpUpdateManager`2.ResendReliableData(`0)">
             <summary>
-            Resend the given packet that was (supposedly) lost by adding data that needs to be reliable to the
-            current update packet.
+            Keep the reliable data of a lost packet until the other side confirms it.
             </summary>
-            <param name="lostPacket">The packet instance that was lost.</param>
+            <param name="lostPacket">The packet that was lost.</param>
+        </member>
+        <member name="M:Hkmp.Networking.UdpUpdateManager`2.OnPacketConfirmed(`0)">
+            <summary>
+            Forget lost data that reached the other side, either in the given packet or as a resend inside it.
+            </summary>
+            <param name="packet">The packet that was confirmed.</param>
         </member>
         <member name="M:Hkmp.Networking.UdpUpdateManager`2.SendPacket(Hkmp.Networking.Packet.Packet)">
             <summary>
