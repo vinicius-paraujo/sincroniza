@@ -19,6 +19,13 @@ namespace Sincroniza.Client.Visuals {
 
         public static void Attach(IClientApi api, IClientAddonNetworkSender<PacketId> sender,
             IClientAddonNetworkReceiver<PacketId> receiver, VisualSettings settings, Localizer texts, ILog log) {
+            // Another skin mod owns the knight's texture here, so nothing of this system may touch it. The server
+            // still broadcasts other players' choices, which this client ignores.
+            if (!settings.SkinsEnabled) {
+                receiver.RegisterPacketHandler<VisualStatePacket>(PacketId.VisualState, _ => { });
+                return;
+            }
+
             var host = new GameObject("Sincroniza Visuals");
             DontDestroyOnLoad(host);
             var client = host.AddComponent<VisualClient>();

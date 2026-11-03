@@ -59,7 +59,7 @@ Players can also connect from inside a save. The game re-enters the current room
 
 ## Skins
 
-The pause menu has a skin selector, and the other players see the skin you pick. Sincroniza ships with three: the default Knight, the Silly Knight and the Patriot Knight. Support for HKSkins is planned for a later version.
+The pause menu has a skin selector, and the other players see the skin you pick. Sincroniza ships with three: the default Knight, the Silly Knight and the Patriot Knight. If you use another skin mod, turn off Sincroniza's skins under **Settings** in the installer.
 
 <p align="center"><img src="assets/readme/skins.gif" alt="The skin selector going through Patriot Knight, the default Knight and Silly Knight, then the knight resting on a bench as Silly Knight" width="640"></p>
 
@@ -84,7 +84,7 @@ Players on the same major version can always play together. If versions don't ma
 
 - **Open source.** The mod and the installer are both in this repository. Each release lists the SHA-256 hash of every file, so you can check that your download is the published one.
 - **Official sources.** The installer downloads the Modding API from its official source and checks the file before using it. The HKMP version it installs is fixed and checked by its hash.
-- **Limited changes.** The installer only writes to the game folder and to HKMP's settings file, and backs that file up before changing it. It never reads or shows your HKMP authentication key.
+- **Limited changes.** The installer only writes to the game folder and to the settings files of HKMP and Sincroniza, and backs them up before changing them. It never reads or shows your HKMP authentication key.
 - **Save backups.** The first time a save loads in each session, Sincroniza copies it to a backup folder before anything writes to it. It keeps the five newest copies of each slot.
 - **No data collection.** The mod only talks to the HKMP server you're playing on. It doesn't collect or send anything else.
 

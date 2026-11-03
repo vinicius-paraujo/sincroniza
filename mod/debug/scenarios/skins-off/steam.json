@@ -1,0 +1,17 @@
+{
+  "name": "skins-off-steam",
+  "steps": [
+    { "action": "traceBenchSeats", "args": { "ignoreInput": "true" } },
+    { "action": "waitForMenu", "timeoutSeconds": 120 },
+    { "action": "joinServer", "args": { "username": "Steam" }, "timeoutSeconds": 120 },
+    { "action": "signal", "args": { "name": "skins-off-ready" } },
+    { "action": "waitForSignal", "args": { "name": "skins-off-checked" }, "timeoutSeconds": 120 },
+    { "action": "visualMenu", "args": { "kind": "open", "visual": "0" } },
+    { "action": "visualMenu", "args": { "kind": "apply", "visual": "1" } },
+    { "action": "visualMenu", "args": { "kind": "close", "visual": "0" } },
+    { "action": "expectVisual", "args": { "visual": "1" } },
+    { "action": "expectVisual", "args": { "visual": "0", "username": "Gog" } },
+    { "action": "signal", "args": { "name": "skins-off-applied" } },
+    { "action": "waitForSignal", "args": { "name": "skins-off-done" }, "timeoutSeconds": 120 }
+  ]
+}

@@ -11,8 +11,9 @@ using Sincroniza.Installer.Core.Localization;
 namespace Sincroniza.Installer.Core.Settings
 {
     /// <summary>
-    /// HKMP keeps its options next to the game's save data, outside the game folder. This is the only
-    /// file outside the game folder the installer touches, and it never logs or exposes the AuthKey it contains.
+    /// HKMP keeps its options next to the game's save data, outside the game folder. Apart from Sincroniza's
+    /// own settings, this is the only file there the installer touches, and it never logs or exposes the
+    /// AuthKey it contains.
     /// </summary>
     public sealed class HkmpSettingsFile
     {

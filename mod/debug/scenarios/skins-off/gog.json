@@ -1,0 +1,16 @@
+{
+  "name": "skins-off-gog",
+  "steps": [
+    { "action": "traceBenchSeats", "args": { "ignoreInput": "true" } },
+    { "action": "waitForMenu", "timeoutSeconds": 120 },
+    { "action": "hostServer", "args": { "slot": "4", "username": "Gog" }, "timeoutSeconds": 120 },
+    { "action": "waitForSignal", "args": { "name": "skins-off-ready" }, "timeoutSeconds": 120 },
+    { "action": "visualMenu", "args": { "kind": "inspect", "visual": "0" } },
+    { "action": "screenshot", "args": { "name": "pause-without-skins" } },
+    { "action": "signal", "args": { "name": "skins-off-checked" } },
+    { "action": "waitForSignal", "args": { "name": "skins-off-applied" }, "timeoutSeconds": 120 },
+    { "action": "wait", "args": { "seconds": "3" } },
+    { "action": "screenshot", "args": { "name": "other-skin-ignored" } },
+    { "action": "signal", "args": { "name": "skins-off-done" } }
+  ]
+}

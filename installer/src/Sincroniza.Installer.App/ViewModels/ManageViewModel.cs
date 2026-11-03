@@ -19,6 +19,8 @@ namespace Sincroniza.Installer.App.ViewModels
         private readonly InstallationFacts _facts;
         private HkmpOptions _saved;
         private readonly HkmpOptions _current;
+        private bool _savedSkinsEnabled;
+        private bool _skinsEnabled;
         private bool _justSaved;
 
         public ManageViewModel(InstallerServices services, InstallationFacts facts, Action onReinstall)
@@ -27,6 +29,7 @@ namespace Sincroniza.Installer.App.ViewModels
             _facts = facts;
             _saved = services.Settings.Read();
             _current = _saved.Copy();
+            _savedSkinsEnabled = _skinsEnabled = services.ModSettings.ReadSkinsEnabled();
 
             SaveCommand = new RelayCommand(Save, () => IsDirty);
             ReinstallCommand = new RelayCommand(onReinstall);
@@ -61,8 +64,14 @@ namespace Sincroniza.Installer.App.ViewModels
             set { _current.IsPvpEnabled = value; Changed(); }
         }
 
+        public bool SkinsEnabled
+        {
+            get => _skinsEnabled;
+            set { _skinsEnabled = value; Changed(); }
+        }
+
         public bool ShowSyncWarning => !_current.FullSynchronisation;
-        public bool IsDirty => !_current.SameAs(_saved);
+        public bool IsDirty => !_current.SameAs(_saved) || _skinsEnabled != _savedSkinsEnabled;
         public bool ShowSave => IsDirty || _justSaved;
         public string SaveLabel => Localizer.Get(_justSaved && !IsDirty ? "ui.button.saved" : "ui.button.save");
 
@@ -113,9 +122,15 @@ namespace Sincroniza.Installer.App.ViewModels
 
             var transaction = new Transaction(Path.Combine(_facts.GameFolder, "Sincroniza-transacao"), _services.Log);
             _services.Settings.Write(_current, transaction);
+            if (_skinsEnabled != _savedSkinsEnabled)
+            {
+                _services.ModSettings.WriteSkinsEnabled(_skinsEnabled, transaction);
+            }
+
             transaction.Commit();
 
             _saved = _current.Copy();
+            _savedSkinsEnabled = _skinsEnabled;
             _justSaved = true;
             RaiseAll();
         }

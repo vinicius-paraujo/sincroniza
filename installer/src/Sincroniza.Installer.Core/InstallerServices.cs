@@ -16,8 +16,9 @@ namespace Sincroniza.Installer.Core
     public sealed class InstallerServices
     {
         private InstallerServices(InstallLog log, IProcessProbe processes, SteamLocator steam, HkmpSettingsFile settings,
-            Diagnostician diagnostician, Installation.Installer installer)
+            ModSettingsFile modSettings, Diagnostician diagnostician, Installation.Installer installer)
         {
+            ModSettings = modSettings;
             Log = log;
             Processes = processes;
             Steam = steam;
@@ -30,6 +31,7 @@ namespace Sincroniza.Installer.Core
         public IProcessProbe Processes { get; }
         public SteamLocator Steam { get; }
         public HkmpSettingsFile Settings { get; }
+        public ModSettingsFile ModSettings { get; }
         public Diagnostician Diagnostician { get; }
         public Installation.Installer Installer { get; }
 
@@ -61,7 +63,9 @@ namespace Sincroniza.Installer.Core
                 new EnableFullSyncStep(settings)
             }, log);
 
-            return new InstallerServices(log, processes, steam, settings, diagnostician, installer);
+            var modSettings = new ModSettingsFile(
+                System.IO.Path.Combine(System.IO.Path.GetDirectoryName(settingsPath), ModSettingsFile.FileName), log);
+            return new InstallerServices(log, processes, steam, settings, modSettings, diagnostician, installer);
         }
     }
 }
