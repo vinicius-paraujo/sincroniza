@@ -79,6 +79,7 @@
   "log.rollback.restored": "restored to its previous state",
   "log.rollback.removed": "removed, since it did not exist before the installation",
   "log.rollback.failed": "could not be restored: {0}",
+  "log.rollback.kept": "kept, because it holds the original copy of a file that could not be restored",
   "error.api.not.downloaded": "The Modding API must be downloaded before it is installed.",
   "error.api.download.hash": "The Modding API download was discarded: SHA-256 {0} is not the expected one.",
   "error.api.unexpected": "The Modding API archive contains an unexpected item: {0}",

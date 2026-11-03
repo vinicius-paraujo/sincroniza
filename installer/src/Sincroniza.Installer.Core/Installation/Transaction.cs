@@ -45,15 +45,24 @@ namespace Sincroniza.Installer.Core.Installation
 
         public void Rollback()
         {
+            var restored = true;
             for (var i = _entries.Count - 1; i >= 0; i--)
             {
-                Restore(_entries[i].Path, _entries[i].Copy);
+                restored &= Restore(_entries[i].Path, _entries[i].Copy);
             }
 
-            DeleteFolder();
+            // A file that could not be put back still has its only original copy in the folder.
+            if (restored)
+            {
+                DeleteFolder();
+            }
+            else
+            {
+                _log.Error(_folder, new Message("log.rollback.kept"));
+            }
         }
 
-        private void Restore(string path, string copy)
+        private bool Restore(string path, string copy)
         {
             try
             {
@@ -67,10 +76,13 @@ namespace Sincroniza.Installer.Core.Installation
                     File.Delete(path);
                     _log.Write(path, new Message("log.rollback.removed"));
                 }
+
+                return true;
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
                 _log.Error(path, new Message("log.rollback.failed", ex.Message));
+                return false;
             }
         }
 
