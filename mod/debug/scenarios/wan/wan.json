@@ -1,0 +1,23 @@
+{
+ "card": "WAN",
+ "cases": [
+  {
+   "id": "s74-sleep",
+   "purpose": "First encounter: Sleep and WAKE, by the Wake Range sensor. Wait, host death, spectator and end.",
+   "gog": "s74-sleep-gog.json",
+   "steam": "s74-sleep-steam.json"
+  },
+  {
+   "id": "s74-hidden",
+   "purpose": "Later encounter: Hidden and IN RANGE, by the attack range. Wait, host death, spectator and end.",
+   "gog": "s74-hidden-gog.json",
+   "steam": "s74-hidden-steam.json"
+  },
+  {
+   "id": "s75-gorb",
+   "purpose": "Dream nail start, wait, host death, spectator and end.",
+   "gog": "s75-gorb-gog.json",
+   "steam": "s75-gorb-steam.json"
+  }
+ ]
+}

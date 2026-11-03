@@ -1,0 +1,11 @@
+{
+ "card": "Ms74-sleep",
+ "cases": [
+  {
+   "id": "s74-sleep",
+   "purpose": "First encounter: Sleep and WAKE, by the Wake Range sensor. Wait, host death, spectator and end.",
+   "gog": "s74-sleep-gog.json",
+   "steam": "s74-sleep-steam.json"
+  }
+ ]
+}
