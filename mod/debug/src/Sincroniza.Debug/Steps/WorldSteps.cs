@@ -134,4 +134,22 @@ namespace Sincroniza.Debug.Steps {
 
         public StepResult Poll() => StepResult.Succeeded();
     }
+
+    // Saves the way a bench does, with saving switched back on, to see which slot a player's game writes.
+    public sealed class SaveGameStep : IStep {
+        private bool _done;
+        private bool _ok;
+
+        public string Description => "save the game as a bench does";
+
+        public void Start() {
+            var game = GameManager.instance;
+            game.gameConfig.disableSaveGame = false;
+            game.SaveGame(ok => { _ok = ok; _done = true; });
+        }
+
+        public StepResult Poll() => _done
+            ? (_ok ? StepResult.Succeeded($"saved to profile {GameManager.instance.profileID}") : StepResult.Failed($"save to profile {GameManager.instance.profileID} failed"))
+            : StepResult.Waiting($"saving to profile {GameManager.instance.profileID}");
+    }
 }

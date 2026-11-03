@@ -1,0 +1,48 @@
+{
+  "name": "save-client-steam",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "loadSave",
+      "args": {
+        "slot": "3"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "leaveWorld",
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "address": "127.0.0.1",
+        "username": "Steam"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "6"
+      }
+    },
+    {
+      "action": "saveGame",
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "client-saved"
+      }
+    },
+    {
+      "action": "leaveWorld",
+      "timeoutSeconds": 60
+    }
+  ]
+}

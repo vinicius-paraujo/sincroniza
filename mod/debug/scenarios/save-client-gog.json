@@ -1,0 +1,9 @@
+{
+  "name": "save-client-gog",
+  "steps": [
+    { "action": "waitForMenu", "timeoutSeconds": 120 },
+    { "action": "hostServer", "args": { "username": "Gog", "slot": "4" }, "timeoutSeconds": 120 },
+    { "action": "waitForSignal", "args": { "name": "client-saved" }, "timeoutSeconds": 240 },
+    { "action": "wait", "args": { "seconds": "1" } }
+  ]
+}

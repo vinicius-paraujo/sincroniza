@@ -59,6 +59,7 @@ namespace Sincroniza.Debug {
                 .Add("setSceneState", spec => new SetSceneStateStep(spec.Arg("scene"), spec.Arg("id"), Flag(spec, "value")))
                 .Add("expectSceneState", spec => new ExpectSceneStateStep(spec.Arg("scene"), spec.Arg("id"), Flag(spec, "value")))
                 .Add("rest", _ => new RestStep())
+                .Add("saveGame", _ => new SaveGameStep())
                 .Add("sitOnBench", spec => new SitOnBenchStep((float) Number(spec, "offset")))
                 .Add("getUp", _ => new GetUpStep())
                 .Add("expectSeat", spec => new ExpectSeatStep(int.Parse(spec.Arg("seat"), CultureInfo.InvariantCulture)))
