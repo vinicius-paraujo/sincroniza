@@ -128,6 +128,7 @@ namespace Sincroniza.Debug {
                 .Add("expectSceneHost", spec => new ExpectSceneHostStep(Flag(spec, "value")))
                 .Add("expectConnected", spec => new ExpectConnectedStep(Int(spec, "others")))
                 .Add("silenceConnection", spec => new ConnectionSilenceStep((float) Number(spec, "seconds"), Optional(spec, "host"), Flag(spec, "allowDrop"), Optional(spec, "target")))
+                .Add("packetLoss", spec => new PacketLossStep(Number(spec, "percent"), Flag(spec, "server"), Flag(spec, "loopback")))
                 .Add("enterReconnection", _ => new ReconnectionKeyStep())
                 .Add("serverRooms", _ => new ServerRoomsStep())
                 .Add("clientRoom", _ => new ClientRoomStep())
