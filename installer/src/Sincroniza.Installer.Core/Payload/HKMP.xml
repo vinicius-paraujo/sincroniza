@@ -13997,9 +13997,21 @@
             Fixed-size queue containing sequence numbers that have been received.
             </summary>
         </member>
+        <member name="F:Hkmp.Networking.UdpUpdateManager`2._resentQueue">
+            <summary>
+            Sequence numbers of lost packets whose data already arrived as a resend. Kept apart from the received queue
+            because acknowledging a lost packet would tell the other side that everything it carried arrived, including
+            the data it was resending for older packets, which did not.
+            </summary>
+        </member>
         <member name="F:Hkmp.Networking.UdpUpdateManager`2.Lock">
             <summary>
             Object to lock asynchronous accesses.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Networking.UdpUpdateManager`2._sendLock">
+            <summary>
+            Object to lock so that only one update packet is numbered and sent at a time.
             </summary>
         </member>
         <member name="F:Hkmp.Networking.UdpUpdateManager`2.CurrentUpdatePacket">
