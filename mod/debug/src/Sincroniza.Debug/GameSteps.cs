@@ -142,6 +142,7 @@ namespace Sincroniza.Debug {
                 .Add("goTo", spec => new GoToStep(spec.Arg("route"), Optional(spec, "minY") == null ? (float?) null : (float) Number(spec, "minY")))
                 .Add("breakPhysics", spec => new BreakPhysicsStep(spec.Arg("kind")))
                 .Add("die", _ => new DieStep())
+                .Add("killEnemies", spec => new KillEnemiesStep(spec.Arg("prefix"), (float) Number(spec, "seconds"), spec.Arg("controller"), spec.Arg("watched")))
                 .Add("dieToEnemy", spec => new DieToEnemyStep(spec.Arg("enemy")))
                 .Add("fatalHit", _ => new FatalHitStep())
                 .Add("fatalSpike", spec => new FatalSpikeStep(spec.Arg("target")))

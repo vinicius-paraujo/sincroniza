@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using HutongGames.PlayMaker;
 using MonoMod.RuntimeDetour;
+using Sincroniza.Client.Barrier;
 using Sincroniza.Core.Bosses;
 using Sincroniza.Core.Logging;
 using UnityEngine;
@@ -13,15 +14,19 @@ namespace Sincroniza.Client.Bosses {
         private const float NativeEndSeconds = 1.5f;
         private readonly FightClient _fight;
         private readonly ILog _log;
+        private readonly Func<bool> _isSceneHost;
         private readonly HashSet<string> _defeated = new HashSet<string>();
         private uint _instance;
         private Hook _stateHook;
 
-        public FightEndObserver(FightClient fight, ILog log) { _fight = fight; _log = log; }
+        public FightEndObserver(FightClient fight, Func<bool> isSceneHost, ILog log) {
+            _fight = fight; _isSceneHost = isSceneHost; _log = log;
+        }
 
         public void Register() {
             // Every death is announced too; only a new fight forgets the bosses already defeated.
             _fight.Changed += state => {
+                if (state.Victory) FollowVictory(state);
                 if (state.Instance == _instance) return;
                 _instance = state.Instance;
                 _defeated.Clear();
@@ -75,11 +80,15 @@ namespace Sincroniza.Client.Bosses {
 
         // A player who takes the room over mid-fight may hold an encounter FSM that never started, because the start
         // happened on the previous host. It then counts no deaths, so the room would never reach its end state.
+        // Only that case is finished here. Where the FSM did start, the game's own end runs, however long the boss's
+        // death takes; a player who does not host the room, whose FSM is held at its start, follows the victory the
+        // server announces instead, so it does not end ahead of the room.
         private IEnumerator FinishEncounter(FightEnd end, uint instance) {
             yield return new WaitForSeconds(NativeEndSeconds);
             if (_fight.State?.Active != true || _fight.State.Instance != instance) yield break;
-            var machine = UnityEngine.Object.FindObjectsOfType<PlayMakerFSM>()
-                .FirstOrDefault(candidate => Matches(candidate.gameObject.name, end.Object) && candidate.FsmName == end.Fsm);
+            if (!_isSceneHost()) yield break;
+            var machine = EndMachine(end);
+            if (machine != null && !Unstarted(machine)) yield break;
             if (machine == null) {
                 _log.Warn($"Fight {_fight.State.FightId}: bosses defeated, but {end.Object} / {end.Fsm} is not in the room.");
                 _fight.ReportEnd();
@@ -88,6 +97,30 @@ namespace Sincroniza.Client.Bosses {
 
             _log.Info($"Fight {_fight.State.FightId}: bosses defeated with {end.Fsm} in {machine.ActiveStateName}; moving it to {end.State}.");
             machine.SetState(end.State);
+        }
+
+        // A player who does not host the room holds the encounter FSM at its start, so its end state, which frees
+        // the camera and the arena's local pieces, is only reached once the server has the victory.
+        private void FollowVictory(Sincroniza.Protocol.FightStatePacket state) {
+            try {
+                var fight = _fight.Description;
+                if (fight?.End?.Kind != FightEndKind.FsmState || state.FightId != fight.Id || _isSceneHost()) return;
+                if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != state.Scene) return;
+                var machine = EndMachine(fight.End);
+                if (machine == null || machine.ActiveStateName == fight.End.State) return;
+                _log.Info($"Fight {state.FightId}: victory announced with {fight.End.Fsm} in {machine.ActiveStateName}; moving it to {fight.End.State}.");
+                machine.SetState(fight.End.State);
+            } catch (Exception e) {
+                _log.Error($"Fight victory observation failed: {e}");
+            }
+        }
+
+        private static PlayMakerFSM EndMachine(FightEnd end) => UnityEngine.Object.FindObjectsOfType<PlayMakerFSM>()
+            .FirstOrDefault(candidate => Matches(candidate.gameObject.name, end.Object) && candidate.FsmName == end.Fsm);
+
+        private bool Unstarted(PlayMakerFSM machine) {
+            var state = machine.ActiveStateName;
+            return FsmHold.IsWaitState(state) || (_fight.Description?.Starts.Any(start => start.Fsm == machine.FsmName && start.FromState == state) ?? false);
         }
 
         // HKMP's active client entity is instantiated from the room's original object.

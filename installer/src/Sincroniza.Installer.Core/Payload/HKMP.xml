@@ -5568,6 +5568,12 @@
             game object.
             </summary>
         </member>
+        <member name="P:Hkmp.Game.Client.Entity.EntityProcessor.FromScene">
+            <summary>
+            Whether the game object came with a scene, such as a boss scene loaded on top of the room, rather than being
+            spawned during play.
+            </summary>
+        </member>
         <member name="P:Hkmp.Game.Client.Entity.EntityProcessor.SpawnedId">
             <summary>
             Whether the game object was spawned and should have the designated ID.

@@ -23,6 +23,9 @@ namespace Sincroniza.Client.Barrier {
 
         public bool IsHeld => _fsm != null && _fsm.ActiveStateName == _waitState.Name;
 
+        /// <summary>Whether the state is one this hold put in front of a start, which the fight has not passed.</summary>
+        internal static bool IsWaitState(string state) => state != null && state.StartsWith(WaitStatePrefix);
+
         internal static bool IsControlEvent(FsmEvent evt) => evt == ReleaseEvent || evt == RearmEvent;
 
         /// <summary>

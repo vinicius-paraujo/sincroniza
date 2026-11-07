@@ -82,7 +82,7 @@ namespace Sincroniza.Client {
                 clientApi.ClientManager, clientApi.NetClient, () => PlayerCount.Count, log,
                 () => CombatPlayers.LocalStatus == Sincroniza.Core.Session.CombatStatus.Spectating,
                 id => fight.State?.FightId == id && fight.ActiveIn(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name)).Register(receiver);
-            new FightEndObserver(fight, log).Register();
+            new FightEndObserver(fight, () => clientApi.ClientManager.IsSceneHost, log).Register();
             SpectatorClient.Attach(clientApi.ClientManager, CombatPlayers, fight, Texts, log);
             ReconnectionClient.Attach(clientApi.ClientManager, Texts, log);
 
