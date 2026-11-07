@@ -1,0 +1,203 @@
+{
+ "name": "s77-moss-knight-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "armNextLoad",
+   "args": {
+    "slot": "4",
+    "scene": "Town",
+    "gate": "bot1",
+    "falseFields": "",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+    "forget": "Fungus1_32/*"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s77-moss-knight-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s77-moss-knight-joined"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "prepareBossWorld",
+   "args": {
+    "scenes": "Fungus1_32",
+    "falseFields": "",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+    "server": "true"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "greenpath-moss-knight",
+    "active": "false"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s77-moss-knight-clean"
+   }
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus1_32",
+    "gate": "left1"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   }
+  },
+  {
+   "action": "enterEncounter",
+   "args": {
+    "object": "Battle Scene v2",
+    "fsm": "Battle Control"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "0.5"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s77-moss-knight-g-in"
+   }
+  },
+  {
+   "action": "expectFightWait",
+   "args": {
+    "kind": "waiting",
+    "fight": "greenpath-moss-knight",
+    "boss": "Battle Scene v2",
+    "fsm": "Battle Control"
+   }
+  },
+  {
+   "action": "expectWaitPoint",
+   "args": {}
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "s77-moss-knight-waiting"
+   }
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "greenpath-moss-knight",
+    "active": "true"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "die",
+   "args": {},
+   "phase": "act"
+  },
+  {
+   "action": "assertSpectator",
+   "args": {
+    "expected": "watching"
+   },
+   "timeoutSeconds": 40
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "s77-moss-knight-watching"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s77-moss-knight-watching"
+   }
+  },
+  {
+   "action": "assertSpectator",
+   "args": {
+    "expected": "bench"
+   },
+   "timeoutSeconds": 100
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "greenpath-moss-knight",
+    "active": "false"
+   }
+  }
+ ]
+}

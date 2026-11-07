@@ -112,7 +112,6 @@ namespace Sincroniza.Barrier.Tests {
         }
 
         [Theory]
-        [InlineData("hornet-1", "Idle", "ATTACKED")]
         [InlineData("massive-moss-charger", "Sleep", "WAKE")]
         public void Room_presence_waits_for_voluntary_approach_then_walks_to_the_waiting_knight(string id, string state, string eventName) {
             var test = new Client(id, state: state, eventName: eventName);

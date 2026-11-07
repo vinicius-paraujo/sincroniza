@@ -21,5 +21,6 @@
   "bosses": [],
   "targets": [],
   "displacement": "None",
-  "areaArrival": true
+  "areaArrival": true,
+  "waitGate": { "exit": "left1", "margin": 3, "gates": ["Battle Gate", "Battle Gate (2)", "Battle Gate (1)"] }
 }

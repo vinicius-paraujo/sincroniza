@@ -18,6 +18,14 @@ namespace Sincroniza.Core.Tests.Barrier {
             Assert.Equal(accepted, _started.Contains("fight"));
             if (!accepted) Assert.Equal(1, room.Waiting("fight"));
         }
+        [Fact]
+        public void An_arrival_checked_against_the_gates_counts_anywhere_in_the_arena() {
+            var room = Room(2);
+            room.Arrive("fight", 1, new WaitPoint(10f, 4f));
+            Assert.True(room.Arrive("fight", 2, new WaitPoint(40f, 4f), anywhere: true));
+            Assert.Contains("fight", _started);
+        }
+
         private readonly List<string> _started = new List<string>();
         private readonly List<string> _changed = new List<string>();
         private readonly List<string> _cancelled = new List<string>();

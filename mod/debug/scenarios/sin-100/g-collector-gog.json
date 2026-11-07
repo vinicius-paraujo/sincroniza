@@ -1,0 +1,171 @@
+{
+ "name": "g-collector-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "armNextLoad",
+   "args": {
+    "slot": "4",
+    "scene": "Town",
+    "gate": "bot1",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+    "forget": "Ruins2_11/*",
+    "falseFields": "collectorDefeated, killedJarCollector"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "g-collector-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "g-collector-joined"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "prepareBossWorld",
+   "args": {
+    "scenes": "Ruins2_11, Ruins2_11_boss",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+    "server": "true",
+    "falseFields": "collectorDefeated, killedJarCollector"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "collector",
+    "active": "false"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "g-collector-clean"
+   }
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Ruins2_11",
+    "gate": "right1",
+    "anchor": "Battle Scene"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   }
+  },
+  {
+   "action": "enterEncounter",
+   "args": {
+    "object": "Battle Scene",
+    "fsm": "Control"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "expectWaitingAt",
+   "args": {
+    "fight": "collector"
+   }
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "g-collector-waiting"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "g-collector-g-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "g-collector-s-in"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "5"
+   }
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "collector",
+    "active": "true"
+   }
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "g-collector-started"
+   }
+  }
+ ]
+}

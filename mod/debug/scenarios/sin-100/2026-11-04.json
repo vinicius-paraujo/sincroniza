@@ -1,0 +1,17 @@
+{
+ "card": "SIN-100",
+ "cases": [
+  {
+   "id": "s100-gate",
+   "purpose": "Sincroniza gates keep the waiting knight inside; giving up walks it out, re-entry and a second player count once each",
+   "gog": "s100-gate-gog.json",
+   "steam": "s100-gate-steam.json"
+  },
+  {
+   "id": "s100-retreat",
+   "purpose": "A knight that gives up from deep in the arena, its middle or beside the gate follows the recorded way out and ends where the recording ends, outside the gates",
+   "gog": "s100-retreat-gog.json",
+   "steam": "s100-retreat-steam.json"
+  }
+ ]
+}

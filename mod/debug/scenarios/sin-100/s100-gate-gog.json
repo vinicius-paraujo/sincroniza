@@ -1,0 +1,260 @@
+{
+ "name": "s100-gate-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "armNextLoad",
+   "args": {
+    "slot": "4",
+    "scene": "Town",
+    "gate": "bot1",
+    "falseFields": "falseKnightDefeated, killedFalseKnight",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+    "forget": "Crossroads_10/*"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s100-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s100-joined"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "prepareBossWorld",
+   "args": {
+    "scenes": "Crossroads_10",
+    "falseFields": "falseKnightDefeated, killedFalseKnight",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+    "server": "true"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "false-knight",
+    "active": "false"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s100-clean"
+   }
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Crossroads_10",
+    "gate": "right1"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   }
+  },
+  {
+   "action": "enterEncounter",
+   "args": {
+    "object": "Battle Scene",
+    "fsm": "Battle Control"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "0.5"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s100-g-in"
+   }
+  },
+  {
+   "action": "expectWaitingAt",
+   "args": {
+    "fight": "false-knight"
+   }
+  },
+  {
+   "action": "walk",
+   "args": {
+    "direction": "left",
+    "seconds": "1.5",
+    "through": "true"
+   }
+  },
+  {
+   "action": "walk",
+   "args": {
+    "direction": "right",
+    "seconds": "5",
+    "through": "true"
+   }
+  },
+  {
+   "action": "expectWaitingAt",
+   "args": {
+    "fight": "false-knight"
+   }
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "s100-against-gate"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s100-s-outside"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "leaveEncounterWait",
+   "args": {},
+   "timeoutSeconds": 20
+  },
+  {
+   "action": "expectWaitingAt",
+   "args": {
+    "fight": ""
+   }
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "expectWaitingAt",
+   "args": {
+    "fight": ""
+   }
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "s100-after-giving-up"
+   }
+  },
+  {
+   "action": "moveHeroTo",
+   "args": {
+    "target": "Battle Gate",
+    "offsetX": "-3"
+   }
+  },
+  {
+   "action": "walk",
+   "args": {
+    "direction": "left",
+    "seconds": "10"
+   }
+  },
+  {
+   "action": "expectWaitingAt",
+   "args": {
+    "fight": "false-knight"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s100-g-back"
+   }
+  },
+  {
+   "action": "expectCountdown",
+   "args": {
+    "number": "3"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "5"
+   }
+  },
+  {
+   "action": "expectWaitingAt",
+   "args": {
+    "fight": ""
+   }
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "false-knight",
+    "active": "true"
+   }
+  }
+ ]
+}

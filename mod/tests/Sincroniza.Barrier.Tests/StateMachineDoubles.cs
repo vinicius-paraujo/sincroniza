@@ -29,6 +29,11 @@ namespace UnityEngine {
         public static implicit operator Vector3(Vector2 v) => new Vector3(v.x, v.y, 0f);
     }
     public static class Time { public static float unscaledDeltaTime = 0.02f; }
+    public struct Rect {
+        public float x, y, width, height;
+        public Rect(float x, float y, float width, float height) { this.x = x; this.y = y; this.width = width; this.height = height; }
+        public Vector2 center => new Vector2(x + width / 2f, y + height / 2f);
+    }
     public struct Vector2 {
         public static Vector2 zero => default;
         public float x, y;
@@ -62,7 +67,7 @@ public class PlayMakerFSM {
     public void SetState(string state) => Fsm.SetState(state);
     public void SendEvent(string name) => Fsm.Event(HutongGames.PlayMaker.FsmEvent.GetFsmEvent(name));
 }
-public class HealthManager { public UnityEngine.GameObject gameObject; }
+public class HealthManager { public UnityEngine.GameObject gameObject; public UnityEngine.GameObject battleScene; }
 public class HeroController {
     public UnityEngine.Transform transform => gameObject.transform;
     public State cState = new State();
@@ -181,6 +186,34 @@ namespace Modding { public static class ModHooks { public static event Action Be
 namespace Sincroniza.Client.Barrier {
     // The real walk moves the knight with the game's movement over a few frames; here it arrives at once,
     // keeping the height, and records where it was sent.
+    public sealed class WaitGate {
+        public string FightId { get; private set; }
+        public bool IsSolid { get; private set; }
+        public void Show(string fightId, Sincroniza.Core.Bosses.WaitGateSettings settings) => FightId = fightId;
+        public void Solid(bool solid) => IsSolid = solid;
+        public void Hide() { FightId = null; IsSolid = false; }
+        public bool Closing => false;
+        public void HideOnceClosed(Sincroniza.Core.Bosses.WaitGateSettings settings) => Hide();
+        public void Tick() { }
+        /// <summary>The span between the room's gates, set by each test.</summary>
+        public static float Left = float.MaxValue, Right = float.MinValue;
+        public bool Encloses(UnityEngine.Vector2 position, Sincroniza.Core.Bosses.WaitGateSettings settings) => position.x > Left && position.x < Right;
+        public static UnityEngine.Rect? Span(System.Collections.Generic.IList<string> names) =>
+            Left < Right ? new UnityEngine.Rect(Left, 0f, Right - Left, 0f) : (UnityEngine.Rect?) null;
+        public static UnityEngine.Rect? Area(Sincroniza.Core.Bosses.WaitGateSettings settings) => Span(settings.Gates);
+    }
+    public static class HeroLock {
+        public static bool Locked { get; private set; }
+        public static void Lock() => Locked = true;
+        public static void Unlock() => Locked = false;
+    }
+    public sealed class WaitRetreat {
+        public bool Active { get; private set; }
+        public bool Begin(Sincroniza.Core.Bosses.WaitGateSettings gate, System.Func<UnityEngine.Vector2, bool> inside) { Active = true; return true; }
+        // The walk back ends on the next frame; where it ends is set by each test.
+        public bool Tick() { var was = Active; Active = false; return was; }
+        public void Finish() => Active = false;
+    }
     public static class HeroWalk {
         public const float Tolerance = 0.4f;
         public static float? Target { get; private set; }
@@ -190,5 +223,14 @@ namespace Sincroniza.Client.Barrier {
             if (hero != null) hero.transform.position = new UnityEngine.Vector3(x, hero.transform.position.y, hero.transform.position.z);
         }
         public static void Stop() => Target = null;
+    }
+}
+
+namespace Sincroniza.Client.Barrier {
+    // Physics is not simulated; tests choose whether the knight stands in a boss's waking area.
+    public sealed class StartArea {
+        public static bool Inside;
+        public StartArea(string name, string owner) { }
+        public bool Holds(UnityEngine.Collider2D knight) => Inside;
     }
 }

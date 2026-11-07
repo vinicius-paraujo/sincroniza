@@ -23,11 +23,15 @@ namespace Sincroniza.Client.Barrier {
 
         public static void Stop() => _target = null;
 
+        /// <summary>-1, 0 or 1: the way the walk takes the knight on this frame.</summary>
+        public static float Direction(HeroController hero) {
+            if (!(_target is float target)) return 0f;
+            var distance = target - hero.transform.position.x;
+            return Mathf.Abs(distance) <= Tolerance ? 0f : Mathf.Sign(distance);
+        }
+
         private static void Move(Action<HeroController, float> original, HeroController hero, float direction) {
-            if (_target is float target) {
-                var distance = target - hero.transform.position.x;
-                direction = Mathf.Abs(distance) <= Tolerance ? 0f : Mathf.Sign(distance);
-            }
+            if (_target != null) direction = Direction(hero);
             original(hero, direction);
         }
     }

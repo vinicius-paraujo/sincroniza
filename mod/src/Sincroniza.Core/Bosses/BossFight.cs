@@ -35,6 +35,127 @@ namespace Sincroniza.Core.Bosses {
         public List<BossTarget> Targets { get; set; } = new List<BossTarget>();
 
         public Displacement Displacement { get; set; } = Displacement.None;
+
+        /// <summary>
+        /// Keeps a waiting knight inside the arena with Sincroniza's own gates instead of holding it in place.
+        /// Null for fights that still freeze the knight while it waits.
+        /// </summary>
+        public WaitGateSettings WaitGate { get; set; }
+    }
+
+    /// <summary>Where a knight that gives up waiting is walked back to: the room's entrance, short of the fight.</summary>
+    public sealed class WaitGateSettings {
+        /// <summary>
+        /// The way out recorded by a player, from deep in the arena to a place where the fight is not started.
+        /// A knight that gives up joins it at the nearest point and follows it to the end.
+        /// </summary>
+        public List<RetreatPoint> Path { get; set; } = new List<RetreatPoint>();
+
+        /// <summary>
+        /// For an arena reached from both sides, the way out for a knight that came in from the left. Empty when
+        /// the arena has a single way out.
+        /// </summary>
+        public List<RetreatPoint> LeftPath { get; set; } = new List<RetreatPoint>();
+
+        /// <summary>The way out for a knight that came in from the right; see <see cref="LeftPath"/>.</summary>
+        public List<RetreatPoint> RightPath { get; set; } = new List<RetreatPoint>();
+
+        /// <summary>The way out recorded for one side, or the single one; never null.</summary>
+        public List<RetreatPoint> PathOf(RetreatSide side) {
+            var path = side == RetreatSide.Left ? LeftPath : side == RetreatSide.Right ? RightPath : Path;
+            return path ?? new List<RetreatPoint>();
+        }
+
+        public void SetPath(RetreatSide side, List<RetreatPoint> path) {
+            if (side == RetreatSide.Left) LeftPath = path;
+            else if (side == RetreatSide.Right) RightPath = path;
+            else Path = path;
+        }
+
+        /// <summary>
+        /// The arena is reached through one entrance that splits into two ways, so the left and right ways out are
+        /// picked by the half of the room the knight gives up in, not by the door it came through.
+        /// </summary>
+        public bool Fork { get; set; }
+
+        /// <summary>True when the arena keeps a way out for each side.</summary>
+        public bool TwoSided => PathOf(RetreatSide.Left).Count > 0 || PathOf(RetreatSide.Right).Count > 0;
+
+        /// <summary>
+        /// The way out for a knight that entered the room from this side: the one recorded for that side, then the
+        /// single one, then the other side's, so a knight is always walked out along something recorded when
+        /// anything is. Null when nothing is recorded and the knight is walked straight at <see cref="Exit"/>.
+        /// </summary>
+        public List<RetreatPoint> PathFor(RetreatSide entered) {
+            var other = entered == RetreatSide.Left ? RetreatSide.Right : RetreatSide.Left;
+            foreach (var side in new[] { entered, RetreatSide.Single, other }) {
+                var path = PathOf(side);
+                if (path.Count > 0) return path;
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// Without a recorded path, the transition point the knight walks straight towards, such as "right1".
+        /// It knows nothing of the ground, so it only suits rooms whose entrance is on the arena's floor.
+        /// </summary>
+        public string Exit { get; set; }
+
+        /// <summary>How far inside the room from that entrance the knight stops, so it leaves through no door.</summary>
+        public float Margin { get; set; } = 3f;
+
+        /// <summary>
+        /// The battle gates that enclose the arena, by object name. A room can hold gates of other encounters,
+        /// such as on the way in, and those must neither be drawn nor widen the waiting area.
+        /// </summary>
+        public List<string> Gates { get; set; } = new List<string>();
+
+        /// <summary>
+        /// How high above the gates' base the waiting area reaches. Negative means no limit: any point above the
+        /// floor between the gates counts, which suits arenas with nothing overhead to stand on.
+        /// </summary>
+        public float Height { get; set; } = -1f;
+
+        /// <summary>
+        /// How far below the gates' base the waiting area reaches. Gates stand on steps or ledges in some arenas,
+        /// with the floor the knights fight on lower down.
+        /// </summary>
+        public float Below { get; set; } = WaitArea.Floor;
+
+        /// <summary>
+        /// How far above the gates' base the waiting area starts, for arenas high up in a room whose gates reach
+        /// down near its floor. The height and the reach below are counted from there.
+        /// </summary>
+        public float Raise { get; set; }
+
+        /// <summary>
+        /// How far past the left gate the waiting area's left edge stands; negative brings it inside. Each edge is
+        /// set apart, since an arena need not be centred between its gates.
+        /// </summary>
+        public float WidenLeft { get; set; }
+
+        /// <summary>How far past the right gate the waiting area's right edge stands; see <see cref="WidenLeft"/>.</summary>
+        public float WidenRight { get; set; }
+    }
+
+    /// <summary>Which way out of an arena: the only one, or the one for knights that came in from a side.</summary>
+    public enum RetreatSide { Single, Left, Right }
+
+    public static class RetreatSides {
+        /// <summary>The side of the arena a knight came in from, by where the door it entered through stands.</summary>
+        public static RetreatSide Entered(float doorX, float arenaCentreX) => doorX < arenaCentreX ? RetreatSide.Left : RetreatSide.Right;
+    }
+
+    /// <summary>The waiting area between a fight's gates: who stands in it counts as waiting.</summary>
+    public static class WaitArea {
+        /// <summary>A knight stands a little below the gates' lowest edge when a gate sits on a step.</summary>
+        public const float Floor = 1f;
+
+        public static bool Contains(float left, float right, float bottom, float height, float x, float y, float below = Floor, float raise = 0f, float widenLeft = 0f, float widenRight = 0f) =>
+            Inside(left - widenLeft, right + widenRight, bottom + raise, height, x, y, below);
+
+        private static bool Inside(float left, float right, float bottom, float height, float x, float y, float below) =>
+            left < right && x > left && x < right && y > bottom - below && (height < 0f || y < bottom + height);
     }
 
     public sealed class BossTarget {
@@ -57,6 +178,14 @@ namespace Sincroniza.Core.Bosses {
         public string RearmState { get; set; }
         /// <summary>False for a native route that must be cleaned up without confirming this player's arrival.</summary>
         public bool CountsArrival { get; set; } = true;
+
+        /// <summary>
+        /// The trigger area that wakes this start, when it belongs to a boss HKMP keeps on the scene host only.
+        /// Elsewhere the boss is a copy whose state machine never runs, so no other player could set it off; and on
+        /// the scene host another player's body sets it off too. A start with a sensor counts a player as arrived
+        /// only when that player's own knight stands in the area.
+        /// </summary>
+        public string Sensor { get; set; }
     }
 
     public enum FightEndKind {

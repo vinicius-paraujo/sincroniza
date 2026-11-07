@@ -43,6 +43,23 @@ namespace Sincroniza.Core.Tests.Bosses {
             Assert.All(fight.Starts.Where(start => !start.CountsArrival), start => Assert.Equal("End", start.RearmState));
         }
 
+        // These bosses wake from an area of their own, and HKMP runs a boss only on the scene host; without the
+        // area named, no other player could begin the fight.
+        [Theory]
+        [InlineData("hornet-1", "Hornet Boss 1", "Refight Ready", "Refight Range")]
+        [InlineData("hornet-2", "Hornet Boss 2", "Refight Ready", "Refight Range")]
+        [InlineData("brooding-mawlek", "Mawlek Body", "Dormant", "Alert Range New")]
+        [InlineData("massive-moss-charger", "Mega Moss Charger", "Sleep", "Wake Range")]
+        [InlineData("massive-moss-charger", "Mega Moss Charger", "Hidden", "Wake Range")]
+        [InlineData("nosk", "Mimic Spider", "Hollow Idle", "Alert Range")]
+        [InlineData("nosk", "Mimic Spider", "Encountered", "Alert Range Encountered")]
+        public void A_boss_woken_by_its_own_area_names_that_area(string id, string boss, string state, string sensor) {
+            var path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Bosses", id + ".json");
+            var fight = JsonConvert.DeserializeObject<BossFight>(File.ReadAllText(path));
+            var start = Assert.Single(fight.Starts, item => item.Object == boss && item.FromState == state);
+            Assert.Equal(sensor, start.Sensor);
+        }
+
         [Fact]
         public void A_required_hit_cannot_be_confirmed_by_presence() {
             var fight = Valid(); fight.RequiresHit = true; fight.AreaArrival = true;
@@ -241,6 +258,16 @@ namespace Sincroniza.Core.Tests.Bosses {
             Assert.Empty(fight.Bosses);
             Assert.Empty(fight.Targets);
             Assert.Equal(FightEndKind.FsmState, fight.End.Kind);
+        }
+
+        // Fog Canyon's floor between the gates lies in a pit, nine units below the gates' base; the arena's own
+        // trigger reaches down to 34.3. Measured in the game: gates at x 17.29 and 52.08, base 46.11.
+        [Theory]
+        [InlineData(34.4f, 37.4f, true)]
+        [InlineData(34.4f, 33f, false)]
+        public void Fog_canyon_counts_the_knights_in_its_pit(float x, float y, bool inside) {
+            var gate = Load("fog-canyon-arena.json").WaitGate;
+            Assert.Equal(inside, WaitArea.Contains(17.29f, 52.08f, 46.11f, gate.Height, x, y, gate.Below));
         }
 
         [Theory]

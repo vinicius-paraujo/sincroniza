@@ -52,5 +52,6 @@
     }
   ],
   "displacement": "None",
-  "areaArrival": true
+  "areaArrival": true,
+  "waitGate": { "exit": "right2", "margin": 3, "gates": ["Battle Gate (1)", "Battle Gate"] }
 }

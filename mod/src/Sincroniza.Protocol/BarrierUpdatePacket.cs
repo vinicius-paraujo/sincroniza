@@ -14,6 +14,11 @@ namespace Sincroniza.Protocol {
         /// <summary>The settled position of a waiting knight; the first one becomes everyone's point.</summary>
         public float X { get; set; }
         public float Y { get; set; }
+        /// <summary>
+        /// The client checked the arrival itself, as being between the arena's gates, so the knight may wait
+        /// anywhere inside instead of beside whoever waited first.
+        /// </summary>
+        public bool InsideGates { get; set; }
 
         public bool IsReliable => true;
         public bool DropReliableDataIfNewerExists => false;
@@ -24,6 +29,7 @@ namespace Sincroniza.Protocol {
             packet.Write(Query);
             packet.Write(X);
             packet.Write(Y);
+            packet.Write(InsideGates);
         }
 
         public void ReadData(IPacket packet) {
@@ -32,6 +38,7 @@ namespace Sincroniza.Protocol {
             Query = packet.ReadBool();
             X = packet.ReadFloat();
             Y = packet.ReadFloat();
+            InsideGates = packet.ReadBool();
         }
     }
 }

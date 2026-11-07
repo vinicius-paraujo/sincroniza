@@ -1,0 +1,142 @@
+{
+ "name": "s77-moss-knight-steam",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {}
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s77-moss-knight-hosted"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "joinServer",
+   "args": {
+    "username": "Steam"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s77-moss-knight-joined"
+   }
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "greenpath-moss-knight",
+    "active": "false"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s77-moss-knight-clean"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s77-moss-knight-g-in"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus1_32",
+    "gate": "left1"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "enterEncounter",
+   "args": {
+    "object": "Battle Scene v2",
+    "fsm": "Battle Control"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "0.5"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s77-moss-knight-s-in"
+   }
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "greenpath-moss-knight",
+    "active": "true"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s77-moss-knight-watching"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "defeatEncounter",
+   "args": {
+    "object": "Battle Scene v2",
+    "fsm": "Battle Control",
+    "end": "End"
+   },
+   "phase": "act",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "greenpath-moss-knight",
+    "active": "false"
+   },
+   "timeoutSeconds": 30
+  }
+ ]
+}

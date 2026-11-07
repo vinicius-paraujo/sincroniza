@@ -1,0 +1,101 @@
+{
+ "card": "SIN-100",
+ "cases": [
+  {
+   "id": "g-brooding-mawlek",
+   "purpose": "Brooding Mawlek: the first knight waits inside the Sincroniza gates, the second is counted on arrival and the fight starts after the countdown",
+   "gog": "g-brooding-mawlek-gog.json",
+   "steam": "g-brooding-mawlek-steam.json"
+  },
+  {
+   "id": "g-city-sentry-arena",
+   "purpose": "City Sentry arena: the first knight waits inside the Sincroniza gates, the second is counted on arrival and the fight starts after the countdown",
+   "gog": "g-city-sentry-arena-gog.json",
+   "steam": "g-city-sentry-arena-steam.json"
+  },
+  {
+   "id": "g-collector",
+   "purpose": "The Collector: the first knight waits inside the Sincroniza gates, the second is counted on arrival and the fight starts after the countdown",
+   "gog": "g-collector-gog.json",
+   "steam": "g-collector-steam.json"
+  },
+  {
+   "id": "g-crossroads-aspid-arena",
+   "purpose": "Crossroads Aspid arena: the first knight waits inside the Sincroniza gates, the second is counted on arrival and the fight starts after the countdown",
+   "gog": "g-crossroads-aspid-arena-gog.json",
+   "steam": "g-crossroads-aspid-arena-steam.json"
+  },
+  {
+   "id": "g-fog-canyon-arena",
+   "purpose": "Fog Canyon arena: the first knight waits inside the Sincroniza gates, the second is counted on arrival and the fight starts after the countdown",
+   "gog": "g-fog-canyon-arena-gog.json",
+   "steam": "g-fog-canyon-arena-steam.json"
+  },
+  {
+   "id": "g-fungal-ogre-arena",
+   "purpose": "Fungal Ogre arena: the first knight waits inside the Sincroniza gates, the second is counted on arrival and the fight starts after the countdown",
+   "gog": "g-fungal-ogre-arena-gog.json",
+   "steam": "g-fungal-ogre-arena-steam.json"
+  },
+  {
+   "id": "g-greenpath-moss-knight",
+   "purpose": "Greenpath Moss Knight encounter: the first knight waits inside the Sincroniza gates, the second is counted on arrival and the fight starts after the countdown",
+   "gog": "g-greenpath-moss-knight-gog.json",
+   "steam": "g-greenpath-moss-knight-steam.json"
+  },
+  {
+   "id": "g-hive-knight",
+   "purpose": "Hive Knight: the first knight waits inside the Sincroniza gates, the second is counted on arrival and the fight starts after the countdown",
+   "gog": "g-hive-knight-gog.json",
+   "steam": "g-hive-knight-steam.json"
+  },
+  {
+   "id": "g-hornet-1",
+   "purpose": "Hornet (Greenpath): the first knight waits inside the Sincroniza gates, the second is counted on arrival and the fight starts after the countdown",
+   "gog": "g-hornet-1-gog.json",
+   "steam": "g-hornet-1-steam.json"
+  },
+  {
+   "id": "g-hornet-2",
+   "purpose": "Hornet Sentinel: the first knight waits inside the Sincroniza gates, the second is counted on arrival and the fight starts after the countdown",
+   "gog": "g-hornet-2-gog.json",
+   "steam": "g-hornet-2-steam.json"
+  },
+  {
+   "id": "g-kings-station-arena",
+   "purpose": "King's Station arena: the first knight waits inside the Sincroniza gates, the second is counted on arrival and the fight starts after the countdown",
+   "gog": "g-kings-station-arena-gog.json",
+   "steam": "g-kings-station-arena-steam.json"
+  },
+  {
+   "id": "g-queens-gardens-arena",
+   "purpose": "Queen's Gardens arena: the first knight waits inside the Sincroniza gates, the second is counted on arrival and the fight starts after the countdown",
+   "gog": "g-queens-gardens-arena-gog.json",
+   "steam": "g-queens-gardens-arena-steam.json"
+  },
+  {
+   "id": "g-soul-warrior",
+   "purpose": "Soul Warrior: the first knight waits inside the Sincroniza gates, the second is counted on arrival and the fight starts after the countdown",
+   "gog": "g-soul-warrior-gog.json",
+   "steam": "g-soul-warrior-steam.json"
+  },
+  {
+   "id": "g-soul-warrior-rematch",
+   "purpose": "Soul Warrior: the first knight waits inside the Sincroniza gates, the second is counted on arrival and the fight starts after the countdown",
+   "gog": "g-soul-warrior-rematch-gog.json",
+   "steam": "g-soul-warrior-rematch-steam.json"
+  },
+  {
+   "id": "g-traitor-lord",
+   "purpose": "Traitor Lord: the first knight waits inside the Sincroniza gates, the second is counted on arrival and the fight starts after the countdown",
+   "gog": "g-traitor-lord-gog.json",
+   "steam": "g-traitor-lord-steam.json"
+  },
+  {
+   "id": "g-waterways-arena",
+   "purpose": "Waterways arena: the first knight waits inside the Sincroniza gates, the second is counted on arrival and the fight starts after the countdown",
+   "gog": "g-waterways-arena-gog.json",
+   "steam": "g-waterways-arena-steam.json"
+  }
+ ]
+}

@@ -1,0 +1,204 @@
+{
+ "name": "s78-shaman-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "armNextLoad",
+   "args": {
+    "slot": "4",
+    "scene": "Town",
+    "gate": "bot1",
+    "falseFields": "",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9, screamLevel=0",
+    "forget": "Room_Fungus_Shaman/*"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s78-shaman-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s78-shaman-joined"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "prepareBossWorld",
+   "args": {
+    "scenes": "Room_Fungus_Shaman",
+    "falseFields": "",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9, screamLevel=0",
+    "server": "true"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "shaman-trial",
+    "active": "false"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s78-shaman-clean"
+   }
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Room_Fungus_Shaman",
+    "gate": "left1"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   }
+  },
+  {
+   "action": "enterEncounter",
+   "args": {
+    "object": "Battle Scene",
+    "fsm": "Battle Control",
+    "offsetY": "-0.4"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "0.5"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s78-shaman-g-in"
+   }
+  },
+  {
+   "action": "expectFightWait",
+   "args": {
+    "kind": "waiting",
+    "fight": "shaman-trial",
+    "boss": "Battle Scene",
+    "fsm": "Battle Control"
+   }
+  },
+  {
+   "action": "expectWaitPoint",
+   "args": {}
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "s78-shaman-waiting"
+   }
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "shaman-trial",
+    "active": "true"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "die",
+   "args": {},
+   "phase": "act"
+  },
+  {
+   "action": "assertSpectator",
+   "args": {
+    "expected": "watching"
+   },
+   "timeoutSeconds": 40
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "s78-shaman-watching"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s78-shaman-watching"
+   }
+  },
+  {
+   "action": "assertSpectator",
+   "args": {
+    "expected": "bench"
+   },
+   "timeoutSeconds": 100
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "shaman-trial",
+    "active": "false"
+   }
+  }
+ ]
+}

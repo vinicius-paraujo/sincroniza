@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Globalization;
 using System.Linq;
 using Sincroniza.Debug.Core;
@@ -17,7 +17,17 @@ namespace Sincroniza.Debug {
                 .Add("releasedDamage", spec => new ReleasedDamageStep(spec.Arg("boss")))
                 .Add("describeObject", spec => new DescribeObjectStep(spec.Arg("object")))
                 .Add("cleanCapture", _ => new CleanCaptureStep())
-                .Add("walk", spec => new WalkStep(spec.Arg("direction"), (float) Number(spec, "seconds")))
+                .Add("walk", spec => new WalkStep(spec.Arg("direction"), (float) Number(spec, "seconds"), Flag(spec, "through")))
+                .Add("expectWaitingAt", spec => new ExpectWaitingAtStep(Optional(spec, "fight")))
+                .Add("expectHeroNear", spec => new ExpectHeroNearStep((float) Number(spec, "x"), (float) Number(spec, "y"), (float) Number(spec, "tolerance")))
+                .Add("surveyArena", spec => new SurveyArenaStep(outputFolder, Optional(spec, "triggers")))
+                .Add("abilityCourse", spec => new AbilityCourseStep(outputFolder, spec.Arg("name"), spec.Arg("script")))
+                .Add("buttons", spec => new ButtonsStep(spec.Arg("script")))
+                .Add("setWaitArea", spec => new SetWaitAreaStep(spec.Arg("fight"), (float) Number(spec, "height"), (float) Number(spec, "raise"), (float) Number(spec, "left"), (float) Number(spec, "right")))
+                .Add("buildStage", _ => new BuildStageStep())
+                .Add("abilityBattery", spec => new AbilityBatteryStep(outputFolder, spec.Arg("courses"), (float) Number(spec, "x"), (float) Number(spec, "y")))
+                .Add("placeKnight", spec => new PlaceKnightStep((float) Number(spec, "x"), (float) Number(spec, "y")))
+                .Add("recordWaysOut", spec => new RecordWaysOutStep(Optional(spec, "plan"), Optional(spec, "copy"), Optional(spec, "role"), Flag(spec, "playNormally")))
                 .Add("expectInsideGates", _ => new ExpectInsideGatesStep())
                 .Add("flightCollection", spec => new FlightCollectionStep(Flag(spec, "value")))
                 .Add("flightRecorder", spec => new FlightRecorderStep(spec.Arg("kind"), Optional(spec, "peers") == null ? 2 : Int(spec, "peers"), outputFolder, Optional(spec, "reason")))
@@ -41,6 +51,19 @@ namespace Sincroniza.Debug {
                 .Add("walkStrikeGeoRock", spec => new WalkStrikeGeoRockStep(spec.Arg("object")))
                 .Add("shieldGeoRock", spec => new ShieldGeoRockStep(spec.Arg("object")))
                 .Add("expectGeoRock", spec => new ExpectGeoRockStep(spec.Arg("object"), spec.Arg("state")))
+                .Add("touchStart", spec => new TouchStartStep(spec.Arg("how"), spec.Arg("target"), Optional(spec, "fsm"), Optional(spec, "state"), Optional(spec, "event"), List(spec, "gates")))
+                .Add("joinPeer", _ => new JoinPeerStep())
+                .Add("handoverSnapshot", spec => new HandoverSnapshotStep(outputFolder, spec.Arg("case"), spec.Arg("phase"), Flag(spec, "probe")))
+                .Add("nailProbe", spec => new NailProbeStep(outputFolder, spec.Arg("case"), spec.Arg("phase")))
+                .Add("traceDeaths", _ => new TraceDeathsStep(outputFolder))
+                .Add("traceActive", _ => new TraceActiveStep(outputFolder))
+                .Add("traceEvents", spec => new TraceEventsStep(outputFolder, Optional(spec, "names")))
+                .Add("handoverStress", spec => new HandoverStressStep((float) Number(spec, "factor"), Optional(spec, "always") == "true"))
+                .Add("cloneShooters", spec => new CloneShootersStep(Optional(spec, "scene"), Optional(spec, "template"), Int(spec, "count"),
+                    new UnityEngine.Vector2((float) Number(spec, "fromX"), (float) Number(spec, "fromY")),
+                    new UnityEngine.Vector2((float) Number(spec, "toX"), (float) Number(spec, "toY")), Optional(spec, "wake") ?? "ALERT"))
+                .Add("traceBody", spec => new TraceBodyStep(outputFolder, Optional(spec, "name"), (float) Number(spec, "seconds"), Optional(spec, "phase")))
+                .Add("recordStart",spec => new RecordStartStep(outputFolder, spec.Arg("case"), spec.Arg("fight"), spec.Arg("expect"), (float) Number(spec, "seconds")))
                 .Add("enterEncounter", spec => new EnterEncounterStep(spec.Arg("object"), spec.Arg("fsm"), float.Parse(Optional(spec, "offsetY") ?? "0", CultureInfo.InvariantCulture)))
                 .Add("expectEncounter", spec => new ExpectEncounterStep(spec.Arg("object"), spec.Arg("fsm"), spec.Arg("state")))
                 .Add("expectBattleGates", spec => new ExpectBattleGatesStep(Flag(spec, "closed"), List(spec, "objects")))

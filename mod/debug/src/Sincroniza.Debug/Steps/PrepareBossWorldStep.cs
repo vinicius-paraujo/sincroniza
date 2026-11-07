@@ -34,40 +34,10 @@ namespace Sincroniza.Debug.Steps {
                     + data.persistentIntItems.RemoveAll(item => _scenes.Contains(item.sceneName));
                 foreach (var flag in _flags) PlayerData.instance.SetBool(flag, false);
                 foreach (var pair in _numbers) PlayerData.instance.SetInt(pair.Key, pair.Value);
-                if (_server) ResetServer();
+                if (_server) _removed += SharedSave.Forget(_scenes, _flags, _numbers);
                 _done = true;
             }
             return StepResult.Succeeded($"{_removed} stored entries removed in memory; saving disabled");
-        }
-        private static object Field(object owner, string name) => owner.GetType()
-            .GetField(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).GetValue(owner);
-        private static object Property(object owner, string name) => owner.GetType().GetProperty(name).GetValue(owner, null);
-        private void ResetServer() {
-            var mod = ModHooks.GetMod("HKMP");
-            var server = Field(Field(mod, "_gameManager"), "ServerManager");
-            var save = Field(server, "ServerSaveData");
-            var global = (IDictionary) Property(save, "GlobalSaveData");
-            var players = (IDictionary) Property(save, "PlayerSaveData");
-            var stores = new[] { global }.Concat(players.Values.Cast<IDictionary>()).ToArray();
-            var mappingType = mod.GetType().Assembly.GetType("Hkmp.Game.Client.Save.SaveDataMapping", true);
-            var mapping = mappingType.GetProperty("Instance").GetValue(null, null);
-            foreach (var lookupName in new[] { "PersistentBoolIndices", "PersistentIntIndices" }) {
-                foreach (var entry in (IEnumerable) Property(mapping, lookupName)) {
-                    var key = Property(entry, "Key");
-                    if (!_scenes.Contains((string) Property(key, "SceneName"))) continue;
-                    var index = Property(entry, "Value");
-                    foreach (var store in stores) { if (store.Contains(index)) { store.Remove(index); _removed++; } }
-                }
-            }
-            var fields = Property(mapping, "PlayerDataIndices");
-            foreach (var entry in (IEnumerable) fields) {
-                var name = (string) Property(entry, "Key");
-                byte[] value = _flags.Contains(name) ? new byte[] { 0 }
-                    : _numbers.TryGetValue(name, out var number) ? BitConverter.GetBytes(number) : null;
-                if (value == null) continue;
-                var index = Property(entry, "Value");
-                foreach (var store in stores) if (store.Contains(index)) store[index] = value;
-            }
         }
     }
 }

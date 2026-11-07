@@ -6,8 +6,8 @@ using UnityEngine.UI;
 namespace Sincroniza.Debug {
     /// <summary>
     /// The diagnostic shortcuts, which exist only while the development mod is installed. Collection starts on its
-    /// own; F6 pauses or resumes it and F8 marks a problem. A soft orange rim is on screen whenever the copy
-    /// is collecting, so a recording is never silent.
+    /// own; F6 pauses or resumes it and F8 marks a problem. A soft orange rim shows for a moment whenever a
+    /// capture is taken, by F8 or on its own, so a capture is never silent.
     /// </summary>
     public sealed class FlightMarkKey : MonoBehaviour {
         private static readonly Color Orange = new Color(1f, 0.58f, 0.18f, 0.9f);
@@ -35,9 +35,25 @@ namespace Sincroniza.Debug {
             }
 
             if (Input.GetKeyDown(KeyCode.F6)) recorder.Collecting = !recorder.Collecting;
-            if (Input.GetKeyDown(KeyCode.F8) && recorder.Collecting) recorder.MarkProblem();
-            _border.SetActive(recorder.Collecting);
+            if (Input.GetKeyDown(KeyCode.F8) && recorder.Collecting) {
+                recorder.MarkProblem();
+                Flash();
+            }
+            // Captures saved on their own, such as after an exception, show as well.
+            if (recorder.LastCapture != _seen) {
+                _seen = recorder.LastCapture;
+                Flash();
+            }
+            _border.SetActive(Time.unscaledTime < _shownUntil);
         }
+
+        // Collecting goes on the whole session, so a rim kept for it says nothing; it shows the moment a capture
+        // is taken instead, long enough to be noticed.
+        private const float Shown = 2f;
+        private float _shownUntil;
+        private string _seen;
+
+        private void Flash() => _shownUntil = Time.unscaledTime + Shown;
 
         // The same soft rim as the spectator's dream vignette, in orange, so it reads as part of the mod's look.
         private static GameObject Border(Transform parent) {

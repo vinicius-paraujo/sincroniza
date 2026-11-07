@@ -40,5 +40,6 @@
     }
   ],
   "displacement": "None",
-  "areaArrival": true
+  "areaArrival": true,
+  "waitGate": { "exit": "left1", "margin": 3, "gates": ["Battle Gate Hive", "Battle Gate Hive (1)"] }
 }

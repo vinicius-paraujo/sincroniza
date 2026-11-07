@@ -10,13 +10,15 @@
       "object": "Mega Moss Charger",
       "fsm": "Mossy Control",
       "fromState": "Sleep",
-      "event": "WAKE"
+      "event": "WAKE",
+      "sensor": "Wake Range"
     },
     {
       "object": "Mega Moss Charger",
       "fsm": "Mossy Control",
       "fromState": "Hidden",
-      "event": "IN RANGE"
+      "event": "IN RANGE",
+      "sensor": "Wake Range"
     }
   ],
   "end": {

@@ -22,7 +22,12 @@ namespace Sincroniza.Debug.Steps {
         }
 
         /// <summary>Called every frame while the pad is in use.</summary>
-        public void Update(HeroController knight) => _hop.Update(knight, _direction(knight) != 0f);
+        public void Update(HeroController knight) {
+            var direction = _direction(knight);
+            // The run animation and the way the knight faces follow the input, as with a real stick.
+            Sincroniza.Client.Barrier.HeroLock.Steer(knight, direction);
+            _hop.Update(knight, direction != 0f);
+        }
 
         public void Attack(HeroController knight, float towards) {
             if (towards >= 0f) knight.FaceRight(); else knight.FaceLeft();

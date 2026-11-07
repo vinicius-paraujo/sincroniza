@@ -57,15 +57,38 @@ namespace Sincroniza.Debug.Steps {
                 .Where(machine => _objects.Length == 0 || _objects.Contains(machine.gameObject.name))
                 .Select(machine => machine.GetComponent<Collider2D>()).Where(collider => collider != null).ToArray();
             if (gates.Length == 0) return StepResult.Failed("no battle gate colliders found");
-            var detail = string.Join(", ", gates.Select(gate => $"{gate.name}: {gate.enabled}, {gate.GetComponent<PlayMakerFSM>().ActiveStateName}"));
+            var detail = string.Join(", ", gates.Select(gate => $"{gate.name}: {gate.enabled}, {gate.GetComponent<PlayMakerFSM>().ActiveStateName}, {gate.bounds}"))
+                + $"; knight {HeroController.instance.transform.position}";
             return gates.All(gate => gate.enabled == _closed) ? StepResult.Succeeded(detail) : StepResult.Waiting(detail);
         }
     }
 
     public sealed class LeaveEncounterWaitStep : IStep {
+        private float _start, _least, _most, _began;
+        private string _early;
         public string Description => "leave the wait through the barrier's dash input";
-        public void Start() => ReflectionHelper.GetField<BarrierInput, BarrierClient>(Object.FindObjectOfType<BarrierInput>(), "_client").Tick(true);
-        public StepResult Poll() => HeroController.instance.acceptingInput ? StepResult.Succeeded() : StepResult.Failed("input was not restored");
+        public void Start() {
+            _start = _least = _most = HeroController.instance.transform.position.x;
+            _began = Time.unscaledTime;
+            ReflectionHelper.GetField<BarrierInput, BarrierClient>(Object.FindObjectOfType<BarrierInput>(), "_client").Tick(true);
+        }
+        // Behind gates the knight is first walked back without input; control returns when the walk ends.
+        private static object Field(System.Type type, object owner, string name) =>
+            type.GetField(name, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Instance)?.GetValue(owner);
+
+        public StepResult Poll() {
+            var position = (Vector2) HeroController.instance.transform.position;
+            _least = Mathf.Min(_least, position.x);
+            _most = Mathf.Max(_most, position.x);
+            var exit = GameObject.Find("right1");
+            var detail = $"from x {_start:F1} to {position}, x range {_least:F1}..{_most:F1}, right1 at {(exit == null ? "none" : ((Vector2) exit.transform.position).ToString())}"
+                + $", walk target {Field(typeof(HeroWalk), null, "_target") ?? "none"}"
+                + ", solid gates " + Object.FindObjectsOfType<BoxCollider2D>().Count(c => c.name == "Sincroniza Wait Gate" && c.enabled)
+                + $", locked {HeroLock.Locked}, input {HeroController.instance.acceptingInput}, control {!HeroController.instance.controlReqlinquished}";
+            // The state one second in shows what drives or blocks the walk; by the end the walk has been undone.
+            if (_early == null && Time.unscaledTime - _began > 1f) _early = detail;
+            return !HeroLock.Locked && HeroController.instance.acceptingInput ? StepResult.Succeeded("control back; " + detail + "; one second in: " + (_early ?? "-")) : StepResult.Waiting("walking back; " + detail);
+        }
     }
 
     public sealed class DefeatEncounterStep : IStep {

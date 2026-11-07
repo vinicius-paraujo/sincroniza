@@ -17,7 +17,8 @@
       "object": "Hornet Boss 2",
       "fsm": "Control",
       "fromState": "Refight Ready",
-      "event": "WAKE"
+      "event": "WAKE",
+      "sensor": "Refight Range"
     }
   ],
   "end": {
@@ -51,5 +52,6 @@
       ]
     }
   ],
-  "displacement": "None"
+  "displacement": "None",
+  "waitGate": { "exit": "left2", "margin": 3, "gates": ["Battle Gate Outskirts (1)", "Battle Gate Outskirts"] }
 }

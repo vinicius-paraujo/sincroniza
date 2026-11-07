@@ -69,7 +69,7 @@ namespace Sincroniza.Server.Barrier {
             if (packet.Waiting) {
                 if (_room.Waiting(packet.FightId) != 0 && _scenes[packet.FightId] != player.CurrentScene) return;
                 _scenes[packet.FightId] = player.CurrentScene;
-                if (!_room.Arrive(packet.FightId, playerId, new WaitPoint(packet.X, packet.Y)))
+                if (!_room.Arrive(packet.FightId, playerId, new WaitPoint(packet.X, packet.Y), packet.InsideGates))
                     _sender.SendSingleData(PacketId.BarrierStatus, Status(packet.FightId), playerId);
             } else {
                 _room.Leave(packet.FightId, playerId);

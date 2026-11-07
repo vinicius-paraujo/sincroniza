@@ -60,7 +60,13 @@ namespace Sincroniza.Client.Bosses {
             // HKMP can instantiate a fresh template after scene loading, replacing the previously bound FSM.
             var target = _catalog.InScene(fsm.gameObject.scene.name).SelectMany(fight => fight.Targets)
                 .FirstOrDefault(entry => Matches(fsm.gameObject.name, entry.Object) && entry.Fsm == fsm.FsmName);
-            if (target != null) Install(fsm, target);
+            if (target != null) {
+                Install(fsm, target);
+            } else {
+                // Replicas are bound too, as bosses are: their machines do not run, so the binding stays idle there.
+                var ordinary = OrdinaryEnemyTarget.Describe(fsm);
+                if (ordinary != null) _binding.Install(fsm, ordinary, () => ChooseTarget(fsm));
+            }
             _prepared.Add(fsm.Fsm);
         }
 

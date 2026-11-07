@@ -16,7 +16,8 @@ namespace Sincroniza.Debug.Steps {
             .OrderByDescending(enemy => enemy.gameObject.activeInHierarchy).FirstOrDefault();
 
         internal static string Describe(HealthManager enemy) => enemy == null ? "absent"
-            : $"{enemy.name}: hp {enemy.hp}, dead {enemy.isDead}, active {enemy.gameObject.activeInHierarchy}, position {enemy.transform.position}";
+            : $"{enemy.name}: hp {enemy.hp}, dead {enemy.isDead}, active {enemy.gameObject.activeInHierarchy}, position {enemy.transform.position}"
+                + (enemy.GetComponent<Rigidbody2D>() is Rigidbody2D body ? $", kinematic {body.isKinematic}" : "");
     }
 
     public sealed class RecordEnemyStep : IStep {
@@ -53,6 +54,9 @@ namespace Sincroniza.Debug.Steps {
                 // Split damage leaves fractions, so any loss proves the hit reached this copy's health.
                 else if (_kind == "lower") matches = enemy.hp < EnemyObservation.Health[_name];
                 else if (_kind == "moving") matches = Vector2.Distance(EnemyObservation.Positions[_name], enemy.transform.position) >= 0.3f;
+                // An enemy waiting for its fight stays where it was recorded; a body that lost the floor never comes back.
+                else if (_kind == "still") return Vector2.Distance(EnemyObservation.Positions[_name], enemy.transform.position) < 0.5f
+                    ? StepResult.Succeeded(EnemyObservation.Describe(enemy)) : StepResult.Failed(EnemyObservation.Describe(enemy));
                 else return StepResult.Failed($"unknown enemy expectation {_kind}");
             }
             return matches ? StepResult.Succeeded(EnemyObservation.Describe(enemy)) : StepResult.Waiting(EnemyObservation.Describe(enemy));

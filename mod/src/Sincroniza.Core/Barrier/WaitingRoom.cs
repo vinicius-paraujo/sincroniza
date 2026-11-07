@@ -43,9 +43,10 @@ namespace Sincroniza.Core.Barrier {
         /// <summary>Where everyone waits: the settled position of the first player, until the list empties.</summary>
         public WaitPoint? PointOf(string fightId) => _points.TryGetValue(fightId, out var point) ? point : (WaitPoint?) null;
 
-        public bool Arrive(string fightId, ushort playerId, WaitPoint? at = null) {
+        /// <param name="anywhere">The client already checked that the knight is inside the arena's gates.</param>
+        public bool Arrive(string fightId, ushort playerId, WaitPoint? at = null, bool anywhere = false) {
             if (at.HasValue && !at.Value.IsValid) return false;
-            if (_points.TryGetValue(fightId, out var point) && (!at.HasValue || !point.Contains(at.Value))) return false;
+            if (!anywhere && _points.TryGetValue(fightId, out var point) && (!at.HasValue || !point.Contains(at.Value))) return false;
             // The first arrival fixes the point before Changed, so the announcement already carries it.
             if (at.HasValue && Waiting(fightId) == 0) _points[fightId] = at.Value;
 

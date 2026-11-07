@@ -10,7 +10,8 @@
       "object": "Mawlek Body",
       "fsm": "Mawlek Control",
       "fromState": "Dormant",
-      "event": "WAKE"
+      "event": "WAKE",
+      "sensor": "Alert Range New"
     },
     {
       "object": "Battle Scene",
@@ -53,5 +54,6 @@
       ]
     }
   ],
-  "displacement": "None"
+  "displacement": "None",
+  "waitGate": { "exit": "right1", "margin": 3, "gates": ["Battle Gate 1", "Battle Gate"] }
 }

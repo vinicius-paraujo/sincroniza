@@ -40,13 +40,15 @@
       "object": "Mimic Spider",
       "fsm": "Mimic Spider",
       "fromState": "Hollow Idle",
-      "event": "TRANSFORM"
+      "event": "TRANSFORM",
+      "sensor": "Alert Range"
     },
     {
       "object": "Mimic Spider",
       "fsm": "Mimic Spider",
       "fromState": "Encountered",
-      "event": "WAKE"
+      "event": "WAKE",
+      "sensor": "Alert Range Encountered"
     }
   ],
   "end": {

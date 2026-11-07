@@ -42,6 +42,23 @@ namespace Sincroniza.GameFiles.Tests {
 
         [GameIndexTheory]
         [MemberData(nameof(Fights))]
+        public void Every_start_sensor_is_an_area_of_the_room(string id) {
+            var fight = Load(id);
+            foreach (var start in fight.Starts.Where(start => start.Sensor != null))
+                Assert.True(GameIndex.Current.HasObject(fight.Scenes, start.Sensor), $"sensor {start.Sensor} of {start.Object}");
+        }
+
+        [GameIndexTheory]
+        [MemberData(nameof(Fights))]
+        public void Every_wait_gate_is_a_battle_gate_of_the_room(string id) {
+            var fight = Load(id);
+            if (fight.WaitGate == null) return;
+            foreach (var gate in fight.WaitGate.Gates)
+                Assert.True(GameIndex.Current.Fsm(fight.Scenes, gate, "BG Control") != null, $"battle gate {gate}");
+        }
+
+        [GameIndexTheory]
+        [MemberData(nameof(Fights))]
         public void The_end_state_exists(string id) {
             var fight = Load(id);
             if (fight.End.Kind != FightEndKind.FsmState) {

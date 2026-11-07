@@ -32,15 +32,16 @@ namespace Sincroniza.Debug {
             if (moved > limit) return $"knight jumped {moved:F2} units";
             if (hero.GetComponent<Rigidbody2D>().isKinematic) return "knight is kinematic";
             if (!_allowInvincible && PlayerData.instance.GetBool("isInvincible")) return "knight is invincible";
-            if (InsideTerrain(hero.GetComponent<Collider2D>().bounds))
-                return $"knight is inside terrain at {position}";
+            var terrain = InsideTerrain(hero.GetComponent<Collider2D>().bounds);
+            if (terrain != null)
+                return $"knight is inside terrain at {position}: {terrain.name} {terrain.bounds}";
             return null;
         }
 
         // Terrain is made of edge outlines, which have no inside for a point test. A body resting on the ground only
         // touches them, so one that still crosses an outline after shrinking has sunk into it.
-        private static bool InsideTerrain(Bounds body) =>
-            Physics2D.OverlapBox(body.center, (Vector2) body.size - new Vector2(BodyInset, BodyInset), 0f, 1 << TerrainLayer) != null;
+        private static Collider2D InsideTerrain(Bounds body) =>
+            Physics2D.OverlapBox(body.center, (Vector2) body.size - new Vector2(BodyInset, BodyInset), 0f, 1 << TerrainLayer);
 
         private string Reset() {
             _lastTime = -1f;

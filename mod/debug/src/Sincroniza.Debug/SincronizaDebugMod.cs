@@ -15,6 +15,10 @@ namespace Sincroniza.Debug {
 
         public override void Initialize() {
             FlightMarkKey.Install();
+            // The arena trace costs nothing outside a Battle Scene and explains fights that never start.
+            DeathWatch.Install();
+            CopyLog.Install();
+            RetreatRecorderKey.Install();
             if (ScenarioArguments.TryFindSession(Environment.GetCommandLineArgs(), out var folder)) {
                 DeathWatch.Install();
                 ScenarioSession.Listen(folder, Log);

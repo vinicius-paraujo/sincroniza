@@ -51,6 +51,18 @@ namespace Sincroniza.Core.Bosses {
                 problems.Add("an fsmState end needs object, fsm and state");
             }
 
+            if (fight.WaitGate != null) {
+                var paths = new[] { RetreatSide.Single, RetreatSide.Left, RetreatSide.Right }.Select(fight.WaitGate.PathOf).Where(path => path.Count > 0).ToList();
+                if (paths.Count == 0 && string.IsNullOrWhiteSpace(fight.WaitGate.Exit)) problems.Add("a wait gate needs a recorded path or the exit it walks back to");
+                if (paths.Any(path => !path.Exists(point => point.Grounded))) problems.Add("a recorded path needs a point on the ground to begin from");
+                if (fight.WaitGate.Margin <= 0f) problems.Add("a wait gate needs a positive margin from its exit");
+                if (fight.WaitGate.Below < 0f) problems.Add("a wait gate cannot reach a negative distance below its gates");
+                if (fight.WaitGate.Gates == null || fight.WaitGate.Gates.Count(name => !string.IsNullOrWhiteSpace(name)) < 2)
+                    problems.Add("a wait gate needs the two battle gates that enclose the arena");
+                // Players walk in from outside; a fight they must each start themselves has no inside to keep them in.
+                if (!fight.AreaArrival) problems.Add("a wait gate needs area arrival");
+            }
+
             if (fight.Targets == null) {
                 problems.Add("targets must be a list");
             } else {

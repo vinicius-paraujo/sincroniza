@@ -90,6 +90,51 @@ namespace Sincroniza.Barrier.Tests {
             starts.InstallIn(scene, (_, __) => reached++);
             Assert.Single(starts.Held);
         }
+        [Fact]
+        public void An_enemy_of_a_held_arena_cannot_be_hurt_until_the_start_is_released() {
+            var scene = new Scene("room");
+            var starts = new FightStarts(new BossCatalog(new[] { Fight() }), new Log());
+            starts.Register((_, __) => { });
+            starts.InstallIn(scene, (_, __) => { });
+            var fsm = Machine(scene, () => { });
+            var enemy = new HealthManager { gameObject = new GameObject("Spitter", scene), battleScene = fsm.gameObject };
+            var stranger = new HealthManager { gameObject = new GameObject("Spitter", scene), battleScene = new GameObject("Other", scene) };
+            Assert.False(starts.IsHeldBoss(enemy));
+            fsm.SetState("Sleep"); fsm.SendEvent("HIT");
+            Assert.True(starts.IsHeldBoss(enemy));
+            Assert.False(starts.IsHeldBoss(stranger));
+            Assert.Single(starts.Held).Hold.Release();
+            Assert.False(starts.IsHeldBoss(enemy));
+        }
+        [Fact]
+        public void A_wait_begun_in_mid_air_keeps_the_jump_until_the_knight_lands() {
+            var body = new GameObject("Knight", new Scene("room"));
+            HeroController.instance = new HeroController { gameObject = body };
+            HeroController.instance.cState.onGround = false;
+            PlayerData.instance.SetBool("isInvincible", false);
+            var freeze = new HeroFreeze();
+            freeze.Freeze();
+            freeze.Hold();
+            Assert.True(HeroController.instance.acceptingInput);
+            Assert.True(PlayerData.instance.GetBool("isInvincible"));
+            HeroController.instance.cState.onGround = true;
+            freeze.Hold();
+            Assert.False(HeroController.instance.acceptingInput);
+            freeze.Unfreeze();
+        }
+
+        [Fact]
+        public void A_knight_that_never_lands_is_held_once_pinned() {
+            var body = new GameObject("Knight", new Scene("room"));
+            HeroController.instance = new HeroController { gameObject = body };
+            HeroController.instance.cState.onGround = false;
+            var freeze = new HeroFreeze();
+            freeze.Freeze();
+            freeze.Pin();
+            Assert.False(HeroController.instance.acceptingInput);
+            freeze.Unfreeze();
+        }
+
         [Theory]
         [InlineData(false)]
         [InlineData(true)]

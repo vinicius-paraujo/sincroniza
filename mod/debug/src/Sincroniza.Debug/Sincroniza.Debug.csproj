@@ -7,6 +7,7 @@
 
   <ItemGroup>
     <Reference Include="UnityEngine.InputLegacyModule"><HintPath>$(HollowKnightManaged)\UnityEngine.InputLegacyModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="MMHOOK_Assembly-CSharp"><HintPath>$(HollowKnightManaged)\MMHOOK_Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="UnityEngine.AnimationModule">
       <HintPath>$(HollowKnightManaged)\UnityEngine.AnimationModule.dll</HintPath>
       <Private>false</Private>
@@ -35,6 +36,10 @@
     </Reference>
     <Reference Include="UnityEngine.UI">
       <HintPath>$(HollowKnightManaged)\UnityEngine.UI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.IMGUIModule">
+      <HintPath>$(HollowKnightManaged)\UnityEngine.IMGUIModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="UnityEngine.UIModule">
