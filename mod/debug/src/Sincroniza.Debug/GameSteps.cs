@@ -27,7 +27,7 @@ namespace Sincroniza.Debug {
                 .Add("buildStage", _ => new BuildStageStep())
                 .Add("abilityBattery", spec => new AbilityBatteryStep(outputFolder, spec.Arg("courses"), (float) Number(spec, "x"), (float) Number(spec, "y")))
                 .Add("placeKnight", spec => new PlaceKnightStep((float) Number(spec, "x"), (float) Number(spec, "y")))
-                .Add("recordWaysOut", spec => new RecordWaysOutStep(Optional(spec, "plan"), Optional(spec, "copy"), Optional(spec, "role"), Flag(spec, "playNormally")))
+                .Add("recordWaysOut", spec => new RecordWaysOutStep())
                 .Add("expectInsideGates", _ => new ExpectInsideGatesStep())
                 .Add("flightCollection", spec => new FlightCollectionStep(Flag(spec, "value")))
                 .Add("flightRecorder", spec => new FlightRecorderStep(spec.Arg("kind"), Optional(spec, "peers") == null ? 2 : Int(spec, "peers"), outputFolder, Optional(spec, "reason")))

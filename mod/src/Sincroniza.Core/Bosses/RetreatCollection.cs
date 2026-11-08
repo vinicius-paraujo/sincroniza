@@ -17,6 +17,8 @@ namespace Sincroniza.Core.Bosses {
             Starts = (starts ?? Enumerable.Empty<FightStart>()).ToList();
             Fork = gate?.Fork ?? false;
             TwoSided = Fork || (gate?.TwoSided ?? false);
+            Door = gate?.Door ?? "";
+            FalseFields = gate?.FalseFields?.ToList() ?? new List<string>();
         }
 
         /// <summary>
@@ -46,6 +48,9 @@ namespace Sincroniza.Core.Bosses {
 
         /// <summary>Progress flags cleared before travelling, so the room is as a player first meets it.</summary>
         public List<string> FalseFields { get; set; } = new List<string>();
+
+        /// <summary>Where the knight is put on entering the room, for arenas far from every door; null at the door.</summary>
+        public ArenaSpot Arrival { get; set; }
 
         /// <summary>The battle gates that bound the waiting area.</summary>
         public IReadOnlyList<string> Gates { get; }
@@ -85,13 +90,6 @@ namespace Sincroniza.Core.Bosses {
         }
     }
 
-    /// <summary>One line of a recording plan: which fight, through which door, with which flags cleared.</summary>
-    public sealed class RetreatPlanEntry {
-        public string FightId { get; set; }
-        public string Door { get; set; }
-        public List<string> FalseFields { get; set; } = new List<string>();
-    }
-
     /// <summary>
     /// The ways out still to record, walked one after another. Finishing a recording keeps it and moves on;
     /// a recording that went wrong is started over, and the one before can be taken again, so a single bad
@@ -104,22 +102,6 @@ namespace Sincroniza.Core.Bosses {
         public RetreatCollection(IEnumerable<RetreatItem> items) {
             _items = items.ToList();
             Move(0);
-        }
-
-        /// <summary>The fights of a plan, in its order, each brought in through the plan's door.</summary>
-        public static RetreatCollection For(BossCatalog catalog, IEnumerable<RetreatPlanEntry> plan) {
-            var fights = catalog.All.ToDictionary(f => f.Id);
-            var collection = new RetreatCollection(plan.Where(entry => fights.ContainsKey(entry.FightId) && fights[entry.FightId].WaitGate != null)
-                .Select(entry => {
-                    var fight = fights[entry.FightId];
-                    return new RetreatItem(fight.Id, fight.Scenes[0], fight.Starts, fight.WaitGate) {
-                        Door = entry.Door ?? "", FalseFields = entry.FalseFields ?? new List<string>(),
-                    };
-                }));
-            // A way out already stored with its fight is kept from the start, so it is only confirmed or recorded
-            // again instead of walked anew each time the game opens.
-            collection.Keep(fights);
-            return collection;
         }
 
         /// <summary>Every fight with a wait gate, in the catalog's order.</summary>
@@ -156,26 +138,39 @@ namespace Sincroniza.Core.Bosses {
         public List<RetreatPoint> KeptFor(RetreatItem item, RetreatSide side) =>
             _recorded.TryGetValue(Key(item.FightId, side), out var points) ? points : null;
 
+        /// <summary>The whole of what the editor holds for an arena, as it is saved.</summary>
+        public ArenaRecord Snapshot(RetreatItem item) {
+            List<RetreatPoint> Side(RetreatSide side) => item.Sides.Contains(side) ? KeptFor(item, side) : null;
+            return new ArenaRecord {
+                FightId = item.FightId,
+                Mode = item.Fork ? ArenaRecord.ForkMode : item.TwoSided ? ArenaRecord.TwoSidedMode : ArenaRecord.SingleMode,
+                Height = item.Height, Raise = item.Raise, WidenLeft = item.WidenLeft, WidenRight = item.WidenRight,
+                Path = Side(RetreatSide.Single), LeftPath = Side(RetreatSide.Left), RightPath = Side(RetreatSide.Right),
+                Arrival = item.Arrival,
+            };
+        }
+
         /// <summary>
-        /// Puts back a way out saved in an earlier session, so closing the game never loses a recording. Given in
-        /// the order they were saved, the last one wins, its kind included: a two-sided recording after a single
-        /// one turns the arena two-sided and drops the single one, as choosing that mode in the recorder does.
+        /// Replaces everything held for an arena with a saved record, so the editor opens exactly as it was left;
+        /// nothing from the fight's own data is mixed into what the record says.
         /// </summary>
-        public void Restore(string fightId, RetreatSide side, List<RetreatPoint> points, float height, bool fork = false, float raise = 0f, float widenLeft = 0f, float widenRight = 0f) {
-            var item = _items.FirstOrDefault(i => i.FightId == fightId);
-            if (item == null || points == null || points.Count == 0) return;
-            var twoSided = side != RetreatSide.Single;
-            fork = fork && twoSided;
-            if (item.TwoSided != twoSided || item.Fork != fork) {
-                foreach (var old in item.Sides) _recorded.Remove(Key(fightId, old));
-                item.TwoSided = twoSided;
-                item.Fork = fork;
+        public void Load(ArenaRecord record) {
+            var item = record == null ? null : Find(record.FightId);
+            if (item == null) return;
+            foreach (var side in new[] { RetreatSide.Single, RetreatSide.Left, RetreatSide.Right }) _recorded.Remove(Key(item.FightId, side));
+            item.Fork = record.Mode == ArenaRecord.ForkMode;
+            item.TwoSided = item.Fork || record.Mode == ArenaRecord.TwoSidedMode;
+            void Put(RetreatSide side, List<RetreatPoint> points) {
+                if (item.Sides.Contains(side) && points != null && points.Count > 0) _recorded[Key(item.FightId, side)] = points;
             }
-            _recorded[Key(fightId, side)] = points;
-            item.Restore(height);
-            item.Raise = Math.Max(0f, raise);
-            item.WidenLeft = widenLeft;
-            item.WidenRight = widenRight;
+            Put(RetreatSide.Single, record.Path);
+            Put(RetreatSide.Left, record.LeftPath);
+            Put(RetreatSide.Right, record.RightPath);
+            item.Restore(record.Height);
+            item.Raise = Math.Max(0f, record.Raise);
+            item.WidenLeft = record.WidenLeft;
+            item.WidenRight = record.WidenRight;
+            item.Arrival = record.Arrival;
             if (Current == item && Recording == null) Move(Index);
         }
 
@@ -210,7 +205,7 @@ namespace Sincroniza.Core.Bosses {
         public bool Done => Index >= _items.Count;
         public RetreatItem Current => Done ? null : _items[Index];
 
-        /// <summary>The arena of the given fight, or null when the plan does not hold it.</summary>
+        /// <summary>The arena of the given fight, or null when it has no wait gate.</summary>
         public RetreatItem Find(string fightId) => _items.FirstOrDefault(item => item.FightId == fightId);
 
         /// <summary>The recording under way, or null while the knight is being placed.</summary>
@@ -250,7 +245,7 @@ namespace Sincroniza.Core.Bosses {
             if (Current != null) _recorded.Remove(Key(Current.FightId, Side));
         }
 
-        /// <summary>Goes straight to a way out, as another copy of the game collecting the same plan did.</summary>
+        /// <summary>Goes straight to a way out, as another copy of the game collecting the same arenas did.</summary>
         public void Seek(int index) {
             Recording = null;
             Move(Math.Max(0, Math.Min(index, _items.Count)));

@@ -1,0 +1,260 @@
+{
+ "name": "i-hornet-1-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "armNextLoad",
+   "args": {
+    "slot": "4",
+    "scene": "Town",
+    "gate": "bot1",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+    "forget": "Fungus1_04/*",
+    "falseFields": "hornet1Defeated"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "i-hornet-1-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "i-hornet-1-joined"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "prepareBossWorld",
+   "args": {
+    "scenes": "Fungus1_04, Fungus1_04_boss",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+    "server": "true",
+    "falseFields": "hornet1Defeated"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "hornet-1",
+    "active": "false"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "i-hornet-1-clean"
+   }
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus1_04",
+    "gate": "right1"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   }
+  },
+  {
+   "action": "moveHeroTo",
+   "args": {
+    "target": "Battle Gate A",
+    "offsetX": "3"
+   }
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "walk",
+   "args": {
+    "direction": "right",
+    "seconds": "10"
+   }
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "expectWaitingAt",
+   "args": {
+    "fight": "hornet-1"
+   }
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "leaveEncounterWait",
+   "args": {}
+  },
+  {
+   "action": "expectHeroNear",
+   "args": {
+    "x": "40.95",
+    "y": "35.42",
+    "tolerance": "1.5"
+   }
+  },
+  {
+   "action": "expectWaitingAt",
+   "args": {
+    "fight": ""
+   }
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "i-hornet-1-out"
+   }
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "hornet-1",
+    "active": "false"
+   }
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus1_04",
+    "gate": "right1"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "moveHeroTo",
+   "args": {
+    "target": "Battle Gate A",
+    "offsetX": "3"
+   }
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "walk",
+   "args": {
+    "direction": "right",
+    "seconds": "10"
+   }
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "expectWaitingAt",
+   "args": {
+    "fight": "hornet-1"
+   }
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "i-hornet-1-waiting"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "i-hornet-1-g-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "i-hornet-1-s-in"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "5"
+   }
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "hornet-1",
+    "active": "true"
+   }
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "i-hornet-1-started"
+   }
+  }
+ ]
+}

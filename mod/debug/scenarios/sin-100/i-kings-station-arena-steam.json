@@ -1,0 +1,119 @@
+{
+ "name": "i-kings-station-arena-steam",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {}
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "i-kings-station-arena-hosted"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "joinServer",
+   "args": {
+    "username": "Steam"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "getUp",
+   "args": {}
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "i-kings-station-arena-joined"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "i-kings-station-arena-clean"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "i-kings-station-arena-g-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Ruins2_09",
+    "gate": "bot1",
+    "anchor": "Battle Scene"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "enterEncounter",
+   "args": {
+    "object": "Battle Scene",
+    "fsm": "Battle Control"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "expectWaitingAt",
+   "args": {
+    "fight": "kings-station-arena"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "i-kings-station-arena-s-in"
+   }
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "5"
+   }
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "kings-station-arena",
+    "active": "true"
+   }
+  }
+ ]
+}

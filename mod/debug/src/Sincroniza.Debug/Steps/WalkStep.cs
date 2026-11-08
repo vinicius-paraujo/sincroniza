@@ -81,15 +81,8 @@ namespace Sincroniza.Debug.Steps {
 
     /// <summary>Opens the way-out recorder and succeeds once the developer closes it after the last one.</summary>
     public sealed class RecordWaysOutStep : IStep {
-        private readonly string _plan;
-        private readonly string _copy;
-        private readonly string _role;
-        private readonly bool _playNormally;
-        public RecordWaysOutStep(string plan, string copy = null, string role = null, bool playNormally = false) {
-            _plan = plan; _copy = copy; _role = role; _playNormally = playNormally;
-        }
-        public string Description => _plan == null ? "record the ways out of the arenas" : $"record the ways out in {_plan}";
-        public void Start() => RetreatRecorderKey.Open(_plan, _copy, _role, _playNormally);
+        public string Description => "record the ways out of the arenas";
+        public void Start() => RetreatRecorderKey.Open();
         public StepResult Poll() => RetreatRecorderKey.Closed ? StepResult.Succeeded("recorder closed") : StepResult.Waiting("recording");
     }
 

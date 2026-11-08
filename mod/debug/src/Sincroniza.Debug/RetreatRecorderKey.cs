@@ -60,29 +60,26 @@ namespace Sincroniza.Debug {
         }
 
         /// <summary>
-        /// Shows the collection without waiting for the first press, for a recording run. With a plan, only its
-        /// fights are collected, in its order, and the knight is brought to each arena in turn.
+        /// Opens the editor as the panel key does, for a scripted run. There is a single editor with a single way
+        /// of working, so whoever is at the controls has every arena and every option however it was opened.
         /// </summary>
-        public static void Open(string plan = null, string copy = null, string role = null, bool playNormally = false) {
+        public static void Open() {
             _instance._closed = false;
-            _instance._playNormally = playNormally;
-            _instance._plan = plan;
-            _instance._copy = copy;
-            _instance._link = role == "lead" ? RecorderLink.Lead() : role == "follow" ? RecorderLink.Follow() : null;
             _instance.OpenCollection();
+            var hero = HeroController.instance;
+            if (hero != null && _instance._collection != null) _instance.Panel(true, hero);
         }
 
         // With two copies of the game, one leads and the other follows it to the same arena and the same mode, so
         // both knights are always in the same room under the same rules: a fight starts only when every knight can
         // reach it, and the room is run by whichever copy entered it first.
         private RecorderLink _link;
+
+        // Kept apart from any arena: what the knight can do holds everywhere, with the editor open or not.
+        private readonly KnightAbilities _abilities = new KnightAbilities(Folder);
         private bool Following => _link != null && _link.Follows;
 
-        private string _plan;
         private string _travelledTo;
-
-        // Named in each saved file when two copies of the game record at once, so their recordings are told apart.
-        private string _copy;
 
         private readonly Sincroniza.Client.Barrier.WaitRetreat _preview = new Sincroniza.Client.Barrier.WaitRetreat();
         // The room entered as in normal play: the fight is not held, nothing is drawn and the knight can be hurt,
@@ -96,9 +93,7 @@ namespace Sincroniza.Debug {
         private void OpenCollection() {
             if (_collection != null) return;
             var catalog = EmbeddedBossLoader.Load(new ModLog());
-            _collection = string.IsNullOrEmpty(_plan)
-                ? RetreatCollection.For(catalog)
-                : RetreatCollection.For(catalog, JsonConvert.DeserializeObject<System.Collections.Generic.List<RetreatPlanEntry>>(File.ReadAllText(_plan)));
+            _collection = RetreatCollection.For(catalog);
             Reload();
             // A following copy stays where it is until the leading one says where to go.
             _travelledTo = Following && !_collection.Done ? $"{_collection.Index}|{_collection.Current.FightId}" : null;
@@ -137,6 +132,7 @@ namespace Sincroniza.Debug {
                 _text.enabled = false;
                 return;
             }
+            _abilities.Enforce();
 
             if (_collection == null) {
                 // Nothing shows until the first press, so normal debug runs are not covered by the overlay.
@@ -146,13 +142,13 @@ namespace Sincroniza.Debug {
                 Panel(true, hero);
             }
             else if (Following) {
+                if (Input.GetKeyDown(PanelKey)) Panel(!_panel, hero);
                 Follow();
                 LeaveFor();
             }
             else {
                 Keys(hero);
                 Arrive(hero);
-                PlayNormallyOnArrival(hero);
                 if (_link != null) Tell();
             }
 
@@ -160,7 +156,7 @@ namespace Sincroniza.Debug {
             Travel();
             Hold();
             Watch(hero);
-            KeepArea(_collection?.Current);
+            Persist(_collection?.Current);
             if (_collection?.Recording != null) _collection.Recording.Sample(Sample(hero));
             _text.enabled = _collection != null;
             if (_collection != null) _text.text = Screen();
@@ -231,22 +227,8 @@ namespace Sincroniza.Debug {
             _note = _preview.Begin(gate, inside) ? "" : "The preview could not start.";
         }
 
-        // Enters the room anew through the plan's door, which resets it and the boss as on a first visit: in normal
+        // Enters the room anew through its door, which resets it and the boss as on a first visit: in normal
         // play to see how it behaves, or back to recording.
-        // A scripted run presses "Play normally" once the first arena is reached, as a player would after
-        // recording, so the reload into normal play can be reproduced without the panel.
-        private bool _playNormally;
-
-        private void PlayNormallyOnArrival(HeroController hero) {
-            if (!_playNormally || _travelledTo == null || !_loaded || !Steps.Game.InControl) return;
-            if (GameManager.instance.IsInSceneTransition || _untold != null) return;
-            if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != _collection.Current?.Scene) return;
-            _playNormally = false;
-            ApplyKept(_collection.Current);
-            Panel(false, hero);
-            Enter(true);
-        }
-
         private void Enter(bool live) {
             _live = live;
             PlayerData.instance.SetBool("isInvincible", live ? _wasInvincible : true);
@@ -269,7 +251,7 @@ namespace Sincroniza.Debug {
             _untold = null;
         }
 
-        // Somewhere no arena of the plan is, to wait while the leading copy enters on its own.
+        // Somewhere no arena of the collection is, to wait while the leading copy enters on its own.
         private const string Aside = "Town";
         private const string AsideDoor = "left1";
         private RecorderLink.State _leaving;
@@ -367,8 +349,14 @@ namespace Sincroniza.Debug {
         private static readonly Color Dim = new Color(0.61f, 0.56f, 0.61f);
         private static readonly Color Ok = new Color(0.50f, 0.78f, 0.48f);
 
-        private static GUIStyle Style(Color color, int size = 9) {
-            var style = new GUIStyle(GUI.skin.label) { fontSize = size, wordWrap = false, padding = new RectOffset(2, 2, 1, 1) };
+        // A system font drawn at its own size reads far better at the test resolution than the built-in Arial.
+        private static Font _font;
+        private static Font PanelFont => _font != null ? _font : _font = Font.CreateDynamicFontFromOSFont(new[] { "Segoe UI", "Tahoma", "Arial" }, 12);
+
+        private const float RowHeight = 20f;
+
+        private static GUIStyle Style(Color color, int size = 11) {
+            var style = new GUIStyle(GUI.skin.label) { font = PanelFont, fontSize = size, wordWrap = false, padding = new RectOffset(2, 2, 2, 2), alignment = TextAnchor.MiddleLeft };
             style.normal.textColor = color;
             return style;
         }
@@ -381,15 +369,33 @@ namespace Sincroniza.Debug {
             _dim = Style(Dim);
             _ok = Style(Ok);
             _pending = Style(Amber);
-            _head = Style(Amber, 10);
+            _head = Style(Amber, 12);
             _head.fontStyle = FontStyle.Bold;
-            _button = new GUIStyle(GUI.skin.button) { fontSize = 9, padding = new RectOffset(5, 5, 2, 2) };
+            _button = new GUIStyle(GUI.skin.button) { font = PanelFont, fontSize = 11, padding = new RectOffset(8, 8, 3, 3), margin = new RectOffset(2, 2, 2, 2), fixedHeight = RowHeight };
             _button.normal.background = Fill(new Color(0.16f, 0.13f, 0.09f));
             _button.hover.background = Fill(new Color(0.27f, 0.21f, 0.14f));
             _button.normal.textColor = _button.hover.textColor = Light;
             _chosen = new GUIStyle(_button);
             _chosen.normal.background = _chosen.hover.background = Fill(new Color(0.23f, 0.18f, 0.13f));
             _chosen.normal.textColor = _chosen.hover.textColor = Amber;
+            _tab = new GUIStyle(_button) { fontSize = 12, fixedHeight = 22f };
+            _tabChosen = new GUIStyle(_chosen) { fontSize = 12, fixedHeight = 22f };
+        }
+
+        private GUIStyle _tab, _tabChosen;
+
+        // Arenas and abilities each get the whole panel, so nothing is squeezed and every button is large enough to hit.
+        private enum Tab { Arenas, Abilities }
+        private Tab _shown = Tab.Arenas;
+
+        private void Tabs() {
+            GUILayout.BeginHorizontal();
+            foreach (var tab in new[] { Tab.Arenas, Tab.Abilities }) {
+                if (GUILayout.Button(tab.ToString(), tab == _shown ? _tabChosen : _tab, GUILayout.Width(110))) _shown = tab;
+            }
+            GUILayout.FlexibleSpace();
+            GUILayout.EndHorizontal();
+            GUILayout.Space(4);
         }
 
         private static Texture2D Fill(Color color) {
@@ -400,7 +406,7 @@ namespace Sincroniza.Debug {
         }
 
         private void OnGUI() {
-            if (!_panel || _collection == null || Following) return;
+            if (!_panel || _collection == null) return;
             var hero = HeroController.instance;
             if (hero == null) return;
             Styles();
@@ -409,13 +415,20 @@ namespace Sincroniza.Debug {
             GUI.color = new Color(0f, 0f, 0f, 0.45f);
             GUI.DrawTexture(new Rect(0, 0, LayoutWidth, LayoutHeight), Texture2D.whiteTexture);
             GUI.color = Color.white;
-            var area = new Rect(20, 16, LayoutWidth - 40, LayoutHeight - 32);
+            var area = new Rect(8, 8, LayoutWidth - 16, LayoutHeight - 16);
             GUI.Box(area, GUIContent.none, _box);
             GUILayout.BeginArea(new Rect(area.x + 4, area.y + 4, area.width - 8, area.height - 8));
-            GUILayout.BeginHorizontal();
-            FightList(area.width * 0.44f, area.height - 8);
-            FightDetail(hero, area.height - 8);
-            GUILayout.EndHorizontal();
+            Tabs();
+            var height = area.height - 8 - 30;
+            if (_shown == Tab.Abilities) _abilities.Draw(_head, _label, _dim, _button, _chosen);
+            else if (Following) Copies(hero);
+            else {
+                GUILayout.BeginHorizontal();
+                FightList(area.width * 0.36f, height);
+                GUILayout.Space(6);
+                FightDetail(hero, height);
+                GUILayout.EndHorizontal();
+            }
             GUILayout.EndArea();
         }
 
@@ -456,7 +469,7 @@ namespace Sincroniza.Debug {
             var item = _collection.Current;
             GUILayout.Label($"{item.FightId} - {item.Scene}", _head);
             GUILayout.BeginHorizontal();
-            GUILayout.Label("Mode", _dim, GUILayout.Width(56));
+            GUILayout.Label("Mode", _dim, GUILayout.Width(60));
             if (GUILayout.Button("One way out", item.TwoSided ? _button : _chosen) && item.TwoSided) Sided(false);
             var sides = item.TwoSided && !item.Fork;
             if (GUILayout.Button("Two sides", sides ? _chosen : _button) && !sides) Sided(true);
@@ -467,37 +480,41 @@ namespace Sincroniza.Debug {
             foreach (var side in item.Sides) Exit(hero, item, side);
             GUILayout.Space(4);
             GUILayout.BeginHorizontal();
-            GUILayout.Label("Area", _dim, GUILayout.Width(56));
-            if (Held(GUILayout.RepeatButton("-", _button, GUILayout.Width(20)), "h-")) item.Adjust(-1);
+            GUILayout.Label("Area", _dim, GUILayout.Width(60));
+            if (Held(GUILayout.RepeatButton("-", _button, GUILayout.Width(26)), "h-")) item.Adjust(-1);
             GUILayout.Label(item.Height < 0f ? "no height limit" : $"height {item.Height:0.0}", _label);
-            if (Held(GUILayout.RepeatButton("+", _button, GUILayout.Width(20)), "h+")) item.Adjust(1);
+            if (Held(GUILayout.RepeatButton("+", _button, GUILayout.Width(26)), "h+")) item.Adjust(1);
             GUILayout.Label("(num -/+)", _dim);
             GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
-            GUILayout.Label("", _dim, GUILayout.Width(56));
-            if (Held(GUILayout.RepeatButton("-", _button, GUILayout.Width(20)), "b-")) item.Lift(-1);
+            GUILayout.Label("", _dim, GUILayout.Width(60));
+            if (Held(GUILayout.RepeatButton("-", _button, GUILayout.Width(26)), "b-")) item.Lift(-1);
             GUILayout.Label($"base +{item.Raise:0.0}", _label);
-            if (Held(GUILayout.RepeatButton("+", _button, GUILayout.Width(20)), "b+")) item.Lift(1);
+            if (Held(GUILayout.RepeatButton("+", _button, GUILayout.Width(26)), "b+")) item.Lift(1);
             GUILayout.Label("(PgDn/PgUp)", _dim);
             GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
             // The left edge on the left of the row and the right edge on the right, each moved outwards by "+".
             GUILayout.BeginHorizontal();
-            GUILayout.Label("", _dim, GUILayout.Width(56));
-            if (Held(GUILayout.RepeatButton("-", _button, GUILayout.Width(20)), "l-")) item.SpreadLeft(-1);
+            GUILayout.Label("", _dim, GUILayout.Width(60));
+            if (Held(GUILayout.RepeatButton("-", _button, GUILayout.Width(26)), "l-")) item.SpreadLeft(-1);
             GUILayout.Label($"left edge {item.WidenLeft:+0.0;-0.0;0.0}", _label);
-            if (Held(GUILayout.RepeatButton("+", _button, GUILayout.Width(20)), "l+")) item.SpreadLeft(1);
+            if (Held(GUILayout.RepeatButton("+", _button, GUILayout.Width(26)), "l+")) item.SpreadLeft(1);
             GUILayout.Label("(Del/Ins)", _dim);
             GUILayout.FlexibleSpace();
-            if (Held(GUILayout.RepeatButton("-", _button, GUILayout.Width(20)), "r-")) item.SpreadRight(-1);
+            GUILayout.EndHorizontal();
+            // Each edge on a row of its own: side by side they run past the panel at the test resolution.
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("", _dim, GUILayout.Width(60));
+            if (Held(GUILayout.RepeatButton("-", _button, GUILayout.Width(26)), "r-")) item.SpreadRight(-1);
             GUILayout.Label($"right edge {item.WidenRight:+0.0;-0.0;0.0}", _label);
-            if (Held(GUILayout.RepeatButton("+", _button, GUILayout.Width(20)), "r+")) item.SpreadRight(1);
+            if (Held(GUILayout.RepeatButton("+", _button, GUILayout.Width(26)), "r+")) item.SpreadRight(1);
             GUILayout.Label("(Home/End)", _dim);
             GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
-            GUILayout.Label("Room", _dim, GUILayout.Width(56));
+            GUILayout.Label("Room", _dim, GUILayout.Width(60));
             if (item.Door.Length > 0 && GUILayout.Button("Go to the fight", _button)) {
                 StopPreview();
                 _travelledTo = null;
@@ -515,18 +532,44 @@ namespace Sincroniza.Debug {
             }
             GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
+            Copies(hero);
             GUILayout.FlexibleSpace();
             if (_note.Length > 0) GUILayout.Label(_note, _pending);
-            GUILayout.Label($"{PanelKey}: close the panel - {Record}: start and stop recording" + (_link != null ? " - this copy leads" : ""), _dim);
+            GUILayout.Label($"{PanelKey}: close the panel - {Record}: start and stop recording - saved as it changes", _dim);
             GUILayout.EndVertical();
+        }
+
+        // With two copies of the game on this computer, one leads and the other follows; chosen here, from the
+        // same panel, never by how the editor was opened.
+        private void Copies(HeroController hero) {
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("Copies", _dim, GUILayout.Width(60));
+            if (GUILayout.Button("Alone", _link == null ? _chosen : _button) && _link != null) Link(null, hero);
+            var leads = _link != null && !_link.Follows;
+            if (GUILayout.Button("Lead the other", leads ? _chosen : _button) && !leads) Link(RecorderLink.Lead(), hero);
+            if (GUILayout.Button("Follow the other", Following ? _chosen : _button) && !Following) Link(RecorderLink.Follow(), hero);
+            GUILayout.FlexibleSpace();
+            GUILayout.EndHorizontal();
+        }
+
+        private void Link(RecorderLink link, HeroController hero) {
+            StopPreview();
+            _link = link;
+            _untold = null;
+            _leaving = null;
+            _askedFor = null;
+            // Following waits where it stands for the leading copy; leading or alone, the current arena is entered.
+            _travelledTo = Following && !_collection.Done ? $"{_collection.Index}|{_collection.Current.FightId}" : null;
+            _note = "";
+            if (Following) Panel(false, hero);
         }
 
         private void Exit(HeroController hero, RetreatItem item, RetreatSide side) {
             var kept = _collection.KeptFor(item, side);
             GUILayout.BeginHorizontal();
             var name = side == RetreatSide.Left ? "Left" : side == RetreatSide.Right ? "Right" : "Way out";
-            GUILayout.Label(name, _dim, GUILayout.Width(56));
-            GUILayout.Label(kept != null ? $"kept, {kept.Count} points" : "missing", kept != null ? _ok : _pending, GUILayout.Width(96));
+            GUILayout.Label(name, _dim, GUILayout.Width(60));
+            GUILayout.Label(kept != null ? $"kept, {kept.Count} points" : "missing", kept != null ? _ok : _pending, GUILayout.Width(110));
             if (kept != null && GUILayout.Button("Preview", _button)) {
                 StopPreview();
                 _collection.Choose(side);
@@ -571,7 +614,7 @@ namespace Sincroniza.Debug {
         private System.Collections.Generic.List<RetreatPoint> Kept(RetreatItem item, RetreatSide side) =>
             item.Sides.Contains(side) ? _collection.KeptFor(item, side) : null;
 
-        // Brings the knight to the current arena once per way out, through the plan's door, with the room and the
+        // Brings the knight to the current arena once per way out, through its door, with the room and the
         // boss as a player first meets them. Going back to the previous way out brings it there again.
         private void Travel() {
             var item = _collection?.Current;
@@ -796,8 +839,6 @@ namespace Sincroniza.Debug {
         // walking in would be.
         private string _arrivedAt;
 
-        private static string ArrivalFile(RetreatItem item) => Path.Combine(Folder, "arrival", item.FightId + ".json");
-
         private void Arrive(HeroController hero) {
             var item = _collection?.Current;
             var visit = $"{_travelledTo}|{_visit}";
@@ -805,21 +846,12 @@ namespace Sincroniza.Debug {
             if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != item.Scene) return;
             if (!Steps.Game.InControl || GameManager.instance.IsInSceneTransition) return;
             _arrivedAt = visit;
-            var file = ArrivalFile(item);
-            if (!File.Exists(file)) return;
-            try {
-                var spot = JsonConvert.DeserializeObject<Vector2Data>(File.ReadAllText(file));
-                Put(hero, spot.X, spot.Y);
-            }
-            catch (Exception error) {
-                Modding.Logger.LogWarn($"[Sincroniza Debug] Arrival of {item.FightId} unread: {error.GetType().Name}");
-            }
+            if (item.Arrival != null) Put(hero, item.Arrival.X, item.Arrival.Y);
         }
 
         private void KeepArrival(RetreatItem item, HeroController hero) {
             var position = hero.transform.position;
-            Directory.CreateDirectory(Path.GetDirectoryName(ArrivalFile(item)));
-            File.WriteAllText(ArrivalFile(item), JsonConvert.SerializeObject(new Vector2Data { X = position.x, Y = position.y }));
+            item.Arrival = new ArenaSpot { X = position.x, Y = position.y };
             _note = $"Arrival of {item.FightId} kept at {position.x:0.0}, {position.y:0.0}.";
         }
 
@@ -870,94 +902,48 @@ namespace Sincroniza.Debug {
             if (body != null) body.velocity = Vector2.zero;
         }
 
-        private sealed class Vector2Data {
-            public float X { get; set; }
-            public float Y { get; set; }
-        }
+        // One file per arena holds everything the editor changes in it, written whole as soon as anything changes:
+        // the mode, the area, each way out and the arrival. Opening the editor reads those files and nothing else
+        // over the fight's own data, so what was on screen when the game closed is what comes back.
+        private static string ArenaFolder => Path.Combine(Folder, "arenas");
+        private static string ArenaFile(string fightId) => Path.Combine(ArenaFolder, fightId + ".json");
+        private static readonly JsonSerializerSettings Json = new JsonSerializerSettings {
+            ContractResolver = new CamelCasePropertyNamesContractResolver(), Formatting = Formatting.Indented,
+            NullValueHandling = NullValueHandling.Ignore,
+        };
+        private readonly System.Collections.Generic.Dictionary<string, string> _written = new System.Collections.Generic.Dictionary<string, string>();
 
-        // The area's limits are kept the moment they change, apart from the ways out: set without recording a new
-        // way out, they would otherwise be lost when the game closes.
-        private static string AreaFile(string fightId) => Path.Combine(Folder, "area", fightId + ".json");
-        private string _keptArea;
-
-        private void KeepArea(RetreatItem item) {
-            if (item == null) return;
-            var area = new SavedArea { Height = item.Height, Raise = item.Raise, WidenLeft = item.WidenLeft, WidenRight = item.WidenRight };
-            var text = JsonConvert.SerializeObject(area);
-            var key = item.FightId + text;
-            if (_keptArea == null) { _keptArea = key; return; }
-            if (_keptArea == key) return;
-            var first = !_keptArea.StartsWith(item.FightId + "{");
-            _keptArea = key;
-            // Arriving at another arena is not a change to keep.
-            if (first) return;
+        private void Persist(RetreatItem item) {
+            // The following copy only mirrors the leading one, which writes the same folder; a recording under way
+            // is saved when it ends.
+            if (item == null || Following || _collection.Recording != null) return;
+            var text = JsonConvert.SerializeObject(_collection.Snapshot(item), Json);
+            if (_written.TryGetValue(item.FightId, out var last) && last == text) return;
             try {
-                Directory.CreateDirectory(Path.GetDirectoryName(AreaFile(item.FightId)));
-                File.WriteAllText(AreaFile(item.FightId), text);
+                Directory.CreateDirectory(ArenaFolder);
+                File.WriteAllText(ArenaFile(item.FightId), text);
+                _written[item.FightId] = text;
             }
             catch (Exception error) {
-                Modding.Logger.LogWarn($"[Sincroniza Debug] The area of {item.FightId} was not kept: {error.GetType().Name}");
+                _note = $"Could not save {item.FightId}: {error.GetType().Name}.";
+                Modding.Logger.LogError($"[Sincroniza Debug] {item.FightId} was not saved: {error}");
             }
         }
 
-        // Read after the ways out, so limits set later than the last recording win.
-        private void ReloadAreas() {
-            var folder = Path.Combine(Folder, "area");
-            if (!Directory.Exists(folder)) return;
-            foreach (var file in Directory.GetFiles(folder, "*.json")) {
-                var item = _collection.Find(Path.GetFileNameWithoutExtension(file));
-                if (item == null) continue;
-                try {
-                    var area = JsonConvert.DeserializeObject<SavedArea>(File.ReadAllText(file));
-                    item.Restore(area.Height);
-                    item.Raise = Mathf.Max(0f, area.Raise);
-                    item.WidenLeft = area.WidenLeft;
-                    item.WidenRight = area.WidenRight;
-                    Modding.Logger.Log($"[Sincroniza Debug] Area of {item.FightId}: height {item.Height}, base +{item.Raise}, left {item.WidenLeft}, right {item.WidenRight}.");
-                }
-                catch (Exception error) {
-                    Modding.Logger.LogWarn($"[Sincroniza Debug] Skipped the area in {Path.GetFileName(file)}: {error.GetType().Name}");
-                }
-            }
-        }
-
-        private sealed class SavedArea {
-            public float Height { get; set; } = -1f;
-            public float Raise { get; set; }
-            public float WidenLeft { get; set; }
-            public float WidenRight { get; set; }
-        }
-
-        // Every recording is a file of its own, named with the moment it was made; the newest of each arena and
-        // side is the one in play, so a session goes on from where the last one stopped.
         private void Reload() {
-            if (!Directory.Exists(Folder)) return;
-            var restored = 0;
-            foreach (var file in Directory.GetFiles(Folder, "*.json").OrderBy(File.GetLastWriteTimeUtc)) {
-                SavedWayOut saved;
-                try { saved = JsonConvert.DeserializeObject<SavedWayOut>(File.ReadAllText(file)); }
-                catch (Exception error) {
-                    Modding.Logger.LogWarn($"[Sincroniza Debug] Skipped {Path.GetFileName(file)}: {error.GetType().Name}");
-                    continue;
+            _written.Clear();
+            foreach (var item in _collection.Items) {
+                var file = ArenaFile(item.FightId);
+                if (!File.Exists(file)) continue;
+                try {
+                    _collection.Load(JsonConvert.DeserializeObject<ArenaRecord>(File.ReadAllText(file), Json));
+                    _written[item.FightId] = JsonConvert.SerializeObject(_collection.Snapshot(item), Json);
                 }
-                if (saved?.FightId == null || saved.Path == null || saved.Path.Count == 0) continue;
-                var side = saved.Side == "left" ? RetreatSide.Left : saved.Side == "right" ? RetreatSide.Right : RetreatSide.Single;
-                _collection.Restore(saved.FightId, side, saved.Path, saved.Height, saved.Fork, saved.Raise, saved.WidenLeft, saved.WidenRight);
-                restored++;
+                catch (Exception error) {
+                    _note = $"Could not read {item.FightId}; its fight data is shown.";
+                    Modding.Logger.LogError($"[Sincroniza Debug] Could not read {file}: {error}");
+                }
             }
-            Modding.Logger.Log($"[Sincroniza Debug] Restored {restored} saved way(s) out from {Folder}.");
-            ReloadAreas();
-        }
-
-        private sealed class SavedWayOut {
-            public string FightId { get; set; }
-            public string Side { get; set; }
-            public float Height { get; set; } = -1f;
-            public bool Fork { get; set; }
-            public float Raise { get; set; }
-            public float WidenLeft { get; set; }
-            public float WidenRight { get; set; }
-            public System.Collections.Generic.List<RetreatPoint> Path { get; set; }
         }
 
         private void Save(HeroController hero) {
@@ -972,13 +958,7 @@ namespace Sincroniza.Debug {
             }
             var position = hero.transform.position;
             var path = _collection.Finish(position.x, position.y, hero.cState.onGround);
-            Directory.CreateDirectory(Folder);
-            var copy = string.IsNullOrEmpty(_copy) ? "" : $"-{_copy}";
-            var sideName = _collection.Side == RetreatSide.Single ? "" : "-" + _collection.Side.ToString().ToLowerInvariant();
-            var file = Path.Combine(Folder, $"{item.FightId}{sideName}{copy}-{DateTime.Now:yyyyMMdd-HHmmss}.json");
-            var settings = new JsonSerializerSettings { ContractResolver = new CamelCasePropertyNamesContractResolver(), Formatting = Formatting.Indented };
-            File.WriteAllText(file, JsonConvert.SerializeObject(new { fightId = item.FightId, scene = item.Scene, side = _collection.Side.ToString().ToLowerInvariant(), height = item.Height, fork = item.Fork, raise = item.Raise, widenLeft = item.WidenLeft, widenRight = item.WidenRight, path }, settings));
-            Modding.Logger.Log($"[Sincroniza Debug] Way out of {item.FightId} recorded: {path.Count} points in {file}");
+            Modding.Logger.Log($"[Sincroniza Debug] Way out of {item.FightId} recorded: {path.Count} points.");
             _note = $"Saved the {SideName(_collection.Side)} of {item.FightId}: {path.Count} points.";
         }
 

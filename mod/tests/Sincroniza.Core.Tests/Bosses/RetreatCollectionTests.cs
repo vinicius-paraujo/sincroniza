@@ -30,20 +30,45 @@ namespace Sincroniza.Core.Tests.Bosses {
         }
 
         [Fact]
-        public void Ways_out_saved_earlier_come_back_and_the_last_saved_kind_wins() {
+        public void A_saved_record_gives_back_exactly_what_the_editor_held() {
             var collection = Two();
-            var single = new List<RetreatPoint> { new RetreatPoint { X = 1f, Grounded = true } };
-            var left = new List<RetreatPoint> { new RetreatPoint { X = 2f, Grounded = true } };
-            collection.Restore("a", RetreatSide.Single, single, 3.5f);
-            Assert.Same(single, collection.Kept);
-            Assert.Equal(3.5f, collection.Current.Height);
-            collection.Restore("a", RetreatSide.Left, left, -1f);
+            collection.SetFork();
+            Walk(collection, 1f);
+            collection.Finish(1f, 0f, true);
+            var item = collection.Current;
+            item.Adjust(4);
+            item.Lift(2);
+            item.SpreadLeft(-1);
+            item.SpreadRight(3);
+            item.Arrival = new ArenaSpot { X = 5f, Y = 6f };
+            var saved = collection.Snapshot(item);
+
+            var reopened = Two();
+            reopened.Load(saved);
+            var back = reopened.Current;
+            Assert.True(back.Fork);
+            Assert.Equal(2f, back.Height);
+            Assert.Equal(1f, back.Raise);
+            Assert.Equal(-0.5f, back.WidenLeft);
+            Assert.Equal(1.5f, back.WidenRight);
+            Assert.Equal(5f, back.Arrival.X);
+            Assert.Equal(1f, reopened.KeptFor(back, RetreatSide.Left)[1].X);
+            Assert.Null(reopened.KeptFor(back, RetreatSide.Right));
+            Assert.Equal(RetreatSide.Right, reopened.Side);
+        }
+
+        [Fact]
+        public void A_saved_record_replaces_what_the_fight_data_held() {
+            var stored = new List<RetreatPoint> { new RetreatPoint { X = 1f, Grounded = true } };
+            var catalog = new BossCatalog(new List<BossFight> {
+                new BossFight { Id = "a", Scenes = new List<string> { "Room_A" }, WaitGate = new WaitGateSettings { Path = stored, Height = 3f } },
+            });
+            var collection = RetreatCollection.For(catalog);
+            collection.Load(new ArenaRecord { FightId = "a", Mode = ArenaRecord.TwoSidedMode });
             Assert.True(collection.Current.TwoSided);
-            Assert.Null(collection.KeptFor(collection.Current, RetreatSide.Single));
-            Assert.Same(left, collection.KeptFor(collection.Current, RetreatSide.Left));
-            Assert.Equal(RetreatSide.Right, collection.Side);
-            collection.Restore("missing", RetreatSide.Single, single, -1f);
-            Assert.Single(collection.Recorded);
+            Assert.Empty(collection.Recorded);
+            Assert.Equal(-1f, collection.Current.Height);
+            collection.Load(new ArenaRecord { FightId = "missing" });
         }
 
         [Fact]
@@ -140,21 +165,17 @@ namespace Sincroniza.Core.Tests.Bosses {
         }
 
         [Fact]
-        public void A_plan_keeps_its_own_order_and_doors_and_skips_fights_without_a_wait_gate() {
+        public void Every_fight_with_a_wait_gate_is_collected_with_the_door_and_flags_of_its_own_data() {
             var catalog = new BossCatalog(new List<BossFight> {
-                new BossFight { Id = "a", Scenes = new List<string> { "Room_A" }, WaitGate = new WaitGateSettings() },
+                new BossFight { Id = "a", Scenes = new List<string> { "Room_A" }, WaitGate = new WaitGateSettings { Door = "left1", FalseFields = new List<string> { "killedA" } } },
                 new BossFight { Id = "b", Scenes = new List<string> { "Room_B" }, WaitGate = new WaitGateSettings() },
                 new BossFight { Id = "frozen", Scenes = new List<string> { "Room_C" } },
             });
-            var collection = RetreatCollection.For(catalog, new[] {
-                new RetreatPlanEntry { FightId = "b", Door = "left1", FalseFields = new List<string> { "killedB" } },
-                new RetreatPlanEntry { FightId = "frozen", Door = "right1" },
-                new RetreatPlanEntry { FightId = "a", Door = "bot1" },
-            });
+            var collection = RetreatCollection.For(catalog);
             Assert.Equal(2, collection.Count);
-            Assert.Equal("b", collection.Current.FightId);
+            Assert.Equal("a", collection.Current.FightId);
             Assert.Equal("left1", collection.Current.Door);
-            Assert.Equal(new[] { "killedB" }, collection.Current.FalseFields);
+            Assert.Equal(new[] { "killedA" }, collection.Current.FalseFields);
         }
 
         [Fact]
@@ -164,9 +185,7 @@ namespace Sincroniza.Core.Tests.Bosses {
                 new BossFight { Id = "a", Scenes = new List<string> { "Room_A" }, WaitGate = new WaitGateSettings { Path = stored } },
                 new BossFight { Id = "b", Scenes = new List<string> { "Room_B" }, WaitGate = new WaitGateSettings() },
             });
-            var collection = RetreatCollection.For(catalog, new[] {
-                new RetreatPlanEntry { FightId = "a" }, new RetreatPlanEntry { FightId = "b" },
-            });
+            var collection = RetreatCollection.For(catalog);
             Assert.Same(stored, collection.Kept);
             collection.Restart();
             Assert.Null(collection.Kept);
@@ -216,14 +235,6 @@ namespace Sincroniza.Core.Tests.Bosses {
             collection.SetTwoSided(true);
             Assert.False(collection.Current.Fork);
             Assert.Empty(collection.Recorded);
-        }
-
-        [Fact]
-        public void A_saved_forked_way_out_comes_back_forked() {
-            var collection = Two();
-            collection.Restore(collection.Current.FightId, RetreatSide.Left, new List<RetreatPoint> { new RetreatPoint { X = 1f } }, -1f, true);
-            Assert.True(collection.Current.Fork);
-            Assert.True(collection.Current.TwoSided);
         }
 
         [Fact]

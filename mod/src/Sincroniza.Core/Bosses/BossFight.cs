@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
 namespace Sincroniza.Core.Bosses {
     /// <summary>
@@ -100,6 +100,15 @@ namespace Sincroniza.Core.Bosses {
         /// It knows nothing of the ground, so it only suits rooms whose entrance is on the arena's floor.
         /// </summary>
         public string Exit { get; set; }
+
+        /// <summary>
+        /// The door the arena editor brings the knight in through, so every arena can be reached from the editor
+        /// alone; empty when the knight is walked there by hand.
+        /// </summary>
+        public string Door { get; set; } = "";
+
+        /// <summary>Progress flags the arena editor clears before travelling, so the room is as a player first meets it.</summary>
+        public List<string> FalseFields { get; set; } = new List<string>();
 
         /// <summary>How far inside the room from that entrance the knight stops, so it leaves through no door.</summary>
         public float Margin { get; set; } = 3f;

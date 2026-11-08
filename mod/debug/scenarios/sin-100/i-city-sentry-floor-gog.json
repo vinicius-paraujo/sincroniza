@@ -1,0 +1,238 @@
+{
+ "name": "i-city-sentry-floor-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "armNextLoad",
+   "args": {
+    "slot": "4",
+    "scene": "Town",
+    "gate": "bot1",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+    "forget": "Ruins1_05/*"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "i-city-sentry-floor-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "i-city-sentry-floor-joined"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "prepareBossWorld",
+   "args": {
+    "scenes": "Ruins1_05",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+    "server": "true"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "city-sentry-arena",
+    "active": "false"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "i-city-sentry-floor-clean"
+   }
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Ruins1_05",
+    "gate": "right1",
+    "anchor": "Battle Scene v2"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   }
+  },
+  {
+   "action": "enterEncounter",
+   "args": {
+    "object": "Battle Scene v2",
+    "fsm": "Battle Control",
+    "offsetY": "-9.5"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "expectWaitingAt",
+   "args": {
+    "fight": "city-sentry-arena"
+   }
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "leaveEncounterWait",
+   "args": {}
+  },
+  {
+   "action": "expectHeroNear",
+   "args": {
+    "x": "38.14",
+    "y": "151.41",
+    "tolerance": "1.5"
+   }
+  },
+  {
+   "action": "expectWaitingAt",
+   "args": {
+    "fight": ""
+   }
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "i-city-sentry-floor-out"
+   }
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "city-sentry-arena",
+    "active": "false"
+   }
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Ruins1_05",
+    "gate": "right1",
+    "anchor": "Battle Scene v2"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "enterEncounter",
+   "args": {
+    "object": "Battle Scene v2",
+    "fsm": "Battle Control",
+    "offsetY": "-9.5"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "expectWaitingAt",
+   "args": {
+    "fight": "city-sentry-arena"
+   }
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "i-city-sentry-floor-waiting"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "i-city-sentry-floor-g-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "i-city-sentry-floor-s-in"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "5"
+   }
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "city-sentry-arena",
+    "active": "true"
+   }
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "i-city-sentry-floor-started"
+   }
+  }
+ ]
+}
