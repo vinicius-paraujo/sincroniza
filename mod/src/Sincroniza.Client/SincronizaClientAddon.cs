@@ -58,6 +58,7 @@ namespace Sincroniza.Client {
             new SaveBackupService(log).Register();
             SharedInventoryRefresh.Attach(log);
             new BenchRestSync(sender, clientApi.NetClient, log).Register(receiver);
+            Helper.HelperDirector.Attach(clientApi.NetClient, sender, receiver, log);
             var seats = new SeatRequester(sender, clientApi.NetClient);
             seats.Register(receiver);
             BenchSeating.Attach(seats, log);

@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Reflection;
+using Sincroniza.Client.Helper;
 using Sincroniza.Core.Bosses;
+using Sincroniza.Core.Helper;
 using UnityEngine;
 
 namespace Sincroniza.Client.Barrier {
@@ -53,6 +55,13 @@ namespace Sincroniza.Client.Barrier {
 
         public bool Active => _path != null;
 
+        // The Helper first sets the knight down on the point of the way nearest to it, wherever the knight is: in
+        // the air, on another floor or behind a wall. From there the knight walks the way on its own; a knight that
+        // gets stuck is carried once more, to the way's end.
+        private HelperJourney _helper;
+        private int _closest;
+        private bool _carried;
+
         /// <summary>False when the fight has neither a recorded path nor an entrance in this room.</summary>
         public bool Begin(WaitGateSettings gate, Func<Vector2, bool> inside) => Begin(gate, inside, Entered(gate));
 
@@ -90,6 +99,13 @@ namespace Sincroniza.Client.Barrier {
             // The knight must keep accepting input to move at all; the lock takes the player's actions instead.
             hero.AcceptInput();
             HeroLock.Lock();
+            var at = hero.transform.position;
+            _closest = RetreatPath.Closest(path, at.x, at.y);
+            var nearest = path[Math.Max(0, _closest)];
+            var end = path[path.Count - 1];
+            _helper = new HelperJourney(at.x, at.y, nearest.X, nearest.Y, end.X, end.Y);
+            _carried = true;
+            HelperDirector.Begin(_helper);
             return true;
         }
 
@@ -98,7 +114,9 @@ namespace Sincroniza.Client.Barrier {
             var hero = HeroController.instance;
             if (_path == null) return false;
             _elapsed += Time.unscaledDeltaTime;
-            if (hero == null || _elapsed >= TimeLimit) return Done();
+            if (hero == null) return Done();
+            if (Carry(hero, out var gaveBack)) return gaveBack;
+            if (_elapsed >= TimeLimit) return Stuck(hero);
             // Sent back to safe ground by a hazard, the knight rejoins the way from where it stands again.
             if (hero.cState.hazardRespawning) {
                 _index = -1;
@@ -109,7 +127,7 @@ namespace Sincroniza.Client.Barrier {
                 _lastIndex = _index;
                 _stalled = 0f;
             } else if ((_stalled += Time.unscaledDeltaTime) >= StallLimit) {
-                return Done();
+                return Stuck(hero);
             }
 
             var position = hero.transform.position;
@@ -170,7 +188,52 @@ namespace Sincroniza.Client.Barrier {
                 HeroWalk.Towards(position.x + away * Beyond);
                 return false;
             }
-            return hero.cState.onGround && Done();
+            if (!hero.cState.onGround) return false;
+            _helper?.KnightArrived();
+            return Done();
+        }
+
+        // While the Helper holds the knight, the knight goes only where it is carried; once let go, it starts on
+        // the point it was set down on. True when this frame is spent on the carry; gaveBack then says whether the
+        // knight was given back to the player, after a rescue.
+        private bool Carry(HeroController hero, out bool gaveBack) {
+            gaveBack = false;
+            if (_helper == null) return false;
+            if (!HelperDirector.Plays) _helper.Advance(Time.deltaTime);
+            var carrying = _helper.Stage == HelperStage.Carrying || _helper.Stage == HelperStage.Rescuing;
+            if (carrying) {
+                var pose = _helper.Pose;
+                hero.AffectedByGravity(false);
+                var body = hero.GetComponent<Rigidbody2D>();
+                if (body != null) body.velocity = Vector2.zero;
+                hero.transform.position = new Vector3(pose.KnightX, pose.KnightY, hero.transform.position.z);
+                _stalled = 0f;
+                _carried = true;
+                return true;
+            }
+            if (!_carried) return false;
+            _carried = false;
+            hero.AffectedByGravity(true);
+            if (_helper.Rescued) {
+                gaveBack = Done();
+                return true;
+            }
+            _index = Math.Max(0, _closest);
+            _lastIndex = _index;
+            _stalled = 0f;
+            return false;
+        }
+
+        // A knight that gets nowhere on its own is carried once more, to the way's end; one that got stuck after
+        // that is given back where it is.
+        private bool Stuck(HeroController hero) {
+            if (_helper == null || _helper.Rescued || _helper.Stage != HelperStage.Watching) return Done();
+            HeroWalk.Stop();
+            var at = hero.transform.position;
+            _helper.KnightStuck(at.x, at.y);
+            _stalled = 0f;
+            _elapsed = 0f;
+            return false;
         }
 
         // The game's physics carry a knight in the air while it stays near the recorded way; one that strays, such
@@ -231,6 +294,11 @@ namespace Sincroniza.Client.Barrier {
             _path = null;
             HeroWalk.Stop();
             HeroLock.Unlock();
+            var hero = HeroController.instance;
+            if (hero != null && _carried) hero.AffectedByGravity(true);
+            _carried = false;
+            _helper?.Abandon();
+            _helper = null;
         }
 
         private bool Done() {

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using Hkmp.Networking.Packet;
 using Hkmp.Networking.Packet.Data;
 
@@ -55,6 +55,7 @@ namespace Sincroniza.Protocol {
                 case PacketId.FlightReport: return new FlightReportPacket();
                 case PacketId.FlightClock: return new FlightClockPacket();
                 case PacketId.FlightCapture: return new FlightCapturePacket();
+                case PacketId.Helper: return new HelperPacket();
                 default:
                     throw new ArgumentOutOfRangeException(nameof(id), id, "Unknown packet identifier.");
             }

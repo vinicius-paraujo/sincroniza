@@ -1,4 +1,4 @@
-namespace Sincroniza.Protocol {
+﻿namespace Sincroniza.Protocol {
     /// <summary>
     /// Identifiers of the packets exchanged between the Sincroniza client and server addons.
     /// Values are part of the protocol: never reorder or reuse them within a major version.
@@ -29,5 +29,6 @@ namespace Sincroniza.Protocol {
         FlightReport = 22,
         FlightClock = 23,
         FlightCapture = 24,
+        Helper = 25,
     }
 }

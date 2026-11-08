@@ -93,6 +93,15 @@ namespace Sincroniza.Core.Bosses {
         /// The nearest grounded point on the knight's floor; failing that, the nearest grounded point anywhere,
         /// so a knight off the recording is still taken somewhere; -1 for an empty path.
         /// </summary>
+        /// <summary>
+        /// The point on the ground nearest to the knight in any direction, where the Helper sets it down: it flies
+        /// there through anything in the way, so the floor the knight stands on does not matter.
+        /// </summary>
+        public static int Closest(IList<RetreatPoint> path, float x, float y) {
+            var best = Nearest(path, x, y, point => point.Grounded);
+            return best >= 0 ? best : Nearest(path, x, y, point => true);
+        }
+
         public static int Start(IList<RetreatPoint> path, float x, float y) {
             var best = Nearest(path, x, y, point => point.Grounded && Math.Abs(point.Y - y) <= SameFloor);
             return best >= 0 ? best : Nearest(path, x, y, point => point.Grounded);

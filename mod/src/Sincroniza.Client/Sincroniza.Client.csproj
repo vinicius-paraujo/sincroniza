@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <RootNamespace>Sincroniza.Client</RootNamespace>
@@ -80,6 +80,7 @@
     <EmbeddedResource Include="Bosses\Data\*.json" LogicalName="Sincroniza.Bosses.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Difficulty\Data\*.json" LogicalName="Sincroniza.Difficulty.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Loading\Art\*.png" LogicalName="Sincroniza.Art.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Helper\Art\*.png" LogicalName="Sincroniza.Helper.%(Filename)%(Extension)" />
     <EmbeddedResource Include="$(SincronizaVisualArt)\bobao\Knight.png;$(SincronizaVisualArt)\bobao\Sprint.png"
                       Condition="Exists('$(SincronizaVisualArt)\bobao\Knight.png') and Exists('$(SincronizaVisualArt)\bobao\Sprint.png')"
                       LogicalName="Sincroniza.Visuals.bobao.%(Filename)%(Extension)" />
