@@ -23,6 +23,7 @@ namespace Sincroniza.Debug {
                 .Add("surveyArena", spec => new SurveyArenaStep(outputFolder, Optional(spec, "triggers")))
                 .Add("abilityCourse", spec => new AbilityCourseStep(outputFolder, spec.Arg("name"), spec.Arg("script")))
                 .Add("buttons", spec => new ButtonsStep(spec.Arg("script")))
+                .Add("setWayOut", spec => new SetWayOutStep(spec.Arg("fight"), spec.Arg("side"), spec.Arg("file")))
                 .Add("setWaitArea", spec => new SetWaitAreaStep(spec.Arg("fight"), (float) Number(spec, "height"), (float) Number(spec, "raise"), (float) Number(spec, "left"), (float) Number(spec, "right")))
                 .Add("buildStage", _ => new BuildStageStep())
                 .Add("abilityBattery", spec => new AbilityBatteryStep(outputFolder, spec.Arg("courses"), (float) Number(spec, "x"), (float) Number(spec, "y")))
