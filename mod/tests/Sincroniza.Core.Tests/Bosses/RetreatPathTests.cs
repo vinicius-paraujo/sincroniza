@@ -5,6 +5,18 @@ using Xunit;
 
 namespace Sincroniza.Core.Tests.Bosses {
     public class RetreatPathTests {
+        [Fact]
+        public void A_way_out_that_goes_on_into_the_next_room_ends_at_its_last_point_in_this_one() {
+            var path = new List<RetreatPoint> {
+                new RetreatPoint { X = 30f, Y = 6f }, new RetreatPoint { X = 7f, Y = 6f },
+                new RetreatPoint { X = 122f, Y = 24f }, new RetreatPoint { X = 20f, Y = 6f },
+            };
+            var kept = RetreatPath.InRoom(path, 40f, 30f);
+            Assert.Equal(2, kept.Count);
+            Assert.Equal(7f, kept[1].X);
+            Assert.Empty(RetreatPath.InRoom(new List<RetreatPoint> { new RetreatPoint { X = -1f, Y = 0f } }, 40f, 30f));
+        }
+
         // A floor at height 0 from x 0 to 10, then a platform at height 5 above x 4 to 6.
         private static readonly List<RetreatPoint> Path = new List<RetreatPoint> {
             new RetreatPoint { X = 0f, Y = 0f, Grounded = true },

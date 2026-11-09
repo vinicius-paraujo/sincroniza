@@ -97,6 +97,20 @@ namespace Sincroniza.Core.Bosses {
         /// The point on the ground nearest to the knight in any direction, where the Helper sets it down: it flies
         /// there through anything in the way, so the floor the knight stands on does not matter.
         /// </summary>
+        /// <summary>
+        /// The part of a recorded way that lies in the room being left. A way out that goes through a door keeps
+        /// being recorded in the next room, whose points mean nothing here; walking or carrying a knight towards
+        /// them leaves it stranded. The way ends at its last point before it first leaves the room's bounds.
+        /// </summary>
+        public static List<RetreatPoint> InRoom(IList<RetreatPoint> path, float width, float height) {
+            var kept = new List<RetreatPoint>();
+            foreach (var point in path) {
+                if (point.X < 0f || point.X > width || point.Y < 0f || point.Y > height) break;
+                kept.Add(point);
+            }
+            return kept;
+        }
+
         public static int Closest(IList<RetreatPoint> path, float x, float y) {
             var best = Nearest(path, x, y, point => point.Grounded);
             return best >= 0 ? best : Nearest(path, x, y, point => true);
