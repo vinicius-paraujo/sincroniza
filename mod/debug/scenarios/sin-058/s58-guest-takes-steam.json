@@ -1,0 +1,159 @@
+{
+ "name": "s58-guest-takes-steam",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {}
+  },
+  {
+   "action": "traceModLog",
+   "args": {}
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s58-guest-takes-hosted"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "joinServer",
+   "args": {
+    "username": "Steam"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s58-guest-takes-joined"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s58-guest-takes-clean"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s58-guest-takes-g-in"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Ruins1_24",
+    "gate": "right1"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "enterEncounter",
+   "args": {
+    "object": "Start Range",
+    "fsm": "FSM"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "soul-master",
+    "active": "true"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "freeKnight",
+   "args": {}
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "s58-guest-takes-steam-started"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s58-guest-takes-spell-shown"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "expectEncounter",
+   "args": {
+    "object": "Quake Fake",
+    "fsm": "Quake Fake",
+    "state": "Idle"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "fightFsm",
+   "args": {
+    "object": "Quake Fake",
+    "fsm": "Quake Fake",
+    "event": "GOT"
+   },
+   "phase": "act",
+   "timeoutSeconds": 20
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s58-guest-takes-taken"
+   }
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "14"
+   }
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "s58-guest-takes-steam-fallen"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s58-guest-takes-ended"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "soul-master",
+    "active": "false"
+   },
+   "timeoutSeconds": 30
+  }
+ ]
+}

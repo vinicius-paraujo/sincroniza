@@ -1,0 +1,122 @@
+{
+ "name": "s58h-first-third",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {}
+  },
+  {
+   "action": "traceModLog",
+   "args": {}
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s58h-first-steam-joined"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "joinServer",
+   "args": {
+    "username": "Third"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s58h-first-third-joined"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s58h-first-clean"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s58h-first-g-in"
+   },
+   "timeoutSeconds": 150
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Ruins1_24",
+    "gate": "right1"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "enterEncounter",
+   "args": {
+    "object": "Start Range",
+    "fsm": "FSM"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "soul-master",
+    "active": "true"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "freeKnight",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s58h-first-taken"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "14"
+   }
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "s58h-first-third-fallen"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s58h-first-ended"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "soul-master",
+    "active": "false"
+   },
+   "timeoutSeconds": 30
+  }
+ ]
+}

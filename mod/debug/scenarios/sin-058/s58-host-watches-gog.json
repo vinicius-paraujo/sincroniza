@@ -1,0 +1,198 @@
+{
+ "name": "s58-host-watches-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "traceModLog",
+   "args": {}
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "armNextLoad",
+   "args": {
+    "slot": "4",
+    "scene": "Town",
+    "gate": "bot1",
+    "falseFields": "mageLordDefeated, mageLordEncountered, mageLordEncountered_2",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9, quakeLevel=0",
+    "forget": "Ruins1_24/*, Ruins1_24_boss/*"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s58-host-watches-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s58-host-watches-joined"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "prepareBossWorld",
+   "args": {
+    "scenes": "Ruins1_24, Ruins1_24_boss",
+    "falseFields": "mageLordDefeated, mageLordEncountered, mageLordEncountered_2",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9, quakeLevel=0",
+    "server": "true"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "soul-master",
+    "active": "false"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s58-host-watches-clean"
+   }
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Ruins1_24",
+    "gate": "right1"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   }
+  },
+  {
+   "action": "enterEncounter",
+   "args": {
+    "object": "Start Range",
+    "fsm": "FSM"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "0.5"
+   }
+  },
+  {
+   "action": "expectWaitingAt",
+   "args": {
+    "fight": "soul-master"
+   }
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "s58-host-watches-waiting"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s58-host-watches-g-in"
+   }
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "soul-master",
+    "active": "true"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "freeKnight",
+   "args": {}
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "4"
+   }
+  },
+  {
+   "action": "die",
+   "args": {},
+   "phase": "act"
+  },
+  {
+   "action": "assertSpectator",
+   "args": {
+    "expected": "watching"
+   },
+   "timeoutSeconds": 40
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s58-host-watches-watching"
+   }
+  },
+  {
+   "action": "assertSpectator",
+   "args": {
+    "expected": "bench"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "soul-master",
+    "active": "false"
+   }
+  }
+ ]
+}

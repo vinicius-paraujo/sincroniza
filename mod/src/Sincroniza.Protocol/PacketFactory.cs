@@ -56,6 +56,7 @@ namespace Sincroniza.Protocol {
                 case PacketId.FlightClock: return new FlightClockPacket();
                 case PacketId.FlightCapture: return new FlightCapturePacket();
                 case PacketId.Helper: return new HelperPacket();
+                case PacketId.FalseSpell: return new FalseSpellPacket();
                 default:
                     throw new ArgumentOutOfRangeException(nameof(id), id, "Unknown packet identifier.");
             }

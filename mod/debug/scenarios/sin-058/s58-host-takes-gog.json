@@ -1,0 +1,258 @@
+{
+ "name": "s58-host-takes-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "traceModLog",
+   "args": {}
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "armNextLoad",
+   "args": {
+    "slot": "4",
+    "scene": "Town",
+    "gate": "bot1",
+    "falseFields": "mageLordDefeated, mageLordEncountered, mageLordEncountered_2",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9, quakeLevel=0",
+    "forget": "Ruins1_24/*, Ruins1_24_boss/*"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s58-host-takes-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s58-host-takes-joined"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "prepareBossWorld",
+   "args": {
+    "scenes": "Ruins1_24, Ruins1_24_boss",
+    "falseFields": "mageLordDefeated, mageLordEncountered, mageLordEncountered_2",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9, quakeLevel=0",
+    "server": "true"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "soul-master",
+    "active": "false"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s58-host-takes-clean"
+   }
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Ruins1_24",
+    "gate": "right1"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   }
+  },
+  {
+   "action": "enterEncounter",
+   "args": {
+    "object": "Start Range",
+    "fsm": "FSM"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "0.5"
+   }
+  },
+  {
+   "action": "expectWaitingAt",
+   "args": {
+    "fight": "soul-master"
+   }
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "s58-host-takes-waiting"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s58-host-takes-g-in"
+   }
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "soul-master",
+    "active": "true"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "freeKnight",
+   "args": {}
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "6"
+   }
+  },
+  {
+   "action": "defeatBoss",
+   "args": {
+    "boss": "Mage Lord"
+   },
+   "phase": "act",
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "soul-master",
+    "active": "true"
+   }
+  },
+  {
+   "action": "expectEncounter",
+   "args": {
+    "object": "Quake Fake",
+    "fsm": "Quake Fake",
+    "state": "Idle"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "s58-host-takes-spell-shown"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s58-host-takes-spell-shown"
+   }
+  },
+  {
+   "action": "fightFsm",
+   "args": {
+    "object": "Quake Fake",
+    "fsm": "Quake Fake",
+    "event": "GOT"
+   },
+   "phase": "act",
+   "timeoutSeconds": 20
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "14"
+   }
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "s58-host-takes-gog-fallen"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s58-host-takes-fallen"
+   }
+  },
+  {
+   "action": "defeatBoss",
+   "args": {
+    "boss": "Mage Lord Phase2"
+   },
+   "phase": "act",
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "soul-master",
+    "active": "false"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "s58-host-takes-end"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s58-host-takes-ended"
+   }
+  }
+ ]
+}

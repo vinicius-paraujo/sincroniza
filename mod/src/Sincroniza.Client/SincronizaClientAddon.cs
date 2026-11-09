@@ -72,6 +72,7 @@ namespace Sincroniza.Client {
             CombatPlayers.Fight = fight.Roster;
             new DifficultyScaler(Bosses, scene => fight.Roster.InScene(scene) ? fight.Roster.InitialCount : PlayerCount.Count, log).Register();
             new TraitorLordLanding(log).Register();
+            new SoulMasterDescent(sender, receiver, clientApi.ClientManager, CombatPlayers, log).Register();
             var targeting = new BossTargeting(Bosses, new TargetPlayers(clientApi.ClientManager, CombatPlayers), clientApi.NetClient, log);
             targeting.Register();
             fight.RosterChanged += targeting.Refresh;

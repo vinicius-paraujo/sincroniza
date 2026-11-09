@@ -30,5 +30,6 @@
         FlightClock = 23,
         FlightCapture = 24,
         Helper = 25,
+        FalseSpell = 26,
     }
 }

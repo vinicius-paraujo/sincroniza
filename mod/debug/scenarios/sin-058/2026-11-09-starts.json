@@ -1,0 +1,61 @@
+{
+ "card": "SIN-058",
+ "cases": [
+  {
+   "id": "s58r-1",
+   "purpose": "Three players start the fight together.",
+   "gog": "s58r-1-gog.json",
+   "steam": "s58r-1-steam.json",
+   "third": "s58r-1-third.json"
+  },
+  {
+   "id": "s58r-2",
+   "purpose": "Three players start the fight together.",
+   "gog": "s58r-2-gog.json",
+   "steam": "s58r-2-steam.json",
+   "third": "s58r-2-third.json"
+  },
+  {
+   "id": "s58r-3",
+   "purpose": "Three players start the fight together.",
+   "gog": "s58r-3-gog.json",
+   "steam": "s58r-3-steam.json",
+   "third": "s58r-3-third.json"
+  },
+  {
+   "id": "s58r-4",
+   "purpose": "Three players start the fight together.",
+   "gog": "s58r-4-gog.json",
+   "steam": "s58r-4-steam.json",
+   "third": "s58r-4-third.json"
+  },
+  {
+   "id": "s58r-5",
+   "purpose": "Three players start the fight together.",
+   "gog": "s58r-5-gog.json",
+   "steam": "s58r-5-steam.json",
+   "third": "s58r-5-third.json"
+  },
+  {
+   "id": "s58r-6",
+   "purpose": "Three players start the fight together.",
+   "gog": "s58r-6-gog.json",
+   "steam": "s58r-6-steam.json",
+   "third": "s58r-6-third.json"
+  },
+  {
+   "id": "s58r-7",
+   "purpose": "Three players start the fight together.",
+   "gog": "s58r-7-gog.json",
+   "steam": "s58r-7-steam.json",
+   "third": "s58r-7-third.json"
+  },
+  {
+   "id": "s58r-8",
+   "purpose": "Three players start the fight together.",
+   "gog": "s58r-8-gog.json",
+   "steam": "s58r-8-steam.json",
+   "third": "s58r-8-third.json"
+  }
+ ]
+}

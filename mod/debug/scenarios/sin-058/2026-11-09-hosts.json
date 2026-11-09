@@ -1,0 +1,19 @@
+{
+ "card": "SIN-058",
+ "cases": [
+  {
+   "id": "s58h-first",
+   "purpose": "The host dies in the first form; the room changes hands and the other two fall and end the fight.",
+   "gog": "s58h-first-gog.json",
+   "steam": "s58h-first-steam.json",
+   "third": "s58h-first-third.json"
+  },
+  {
+   "id": "s58h-second",
+   "purpose": "All three fall; the host dies in the second form and the new host ends the fight.",
+   "gog": "s58h-second-gog.json",
+   "steam": "s58h-second-steam.json",
+   "third": "s58h-second-third.json"
+  }
+ ]
+}

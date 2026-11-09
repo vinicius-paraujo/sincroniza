@@ -40,6 +40,7 @@ namespace Sincroniza.Server {
 
             new BenchRestService(serverApi.ServerManager, sender, log).Register(receiver);
             new HelperService(serverApi.ServerManager, sender).Register(receiver);
+            new FalseSpellService(serverApi.ServerManager, sender).Register(receiver);
             new SeatService(sender).Register(serverApi.ServerManager, receiver);
             var visuals = new VisualService(sender);
             visuals.Register(serverApi.ServerManager, receiver);

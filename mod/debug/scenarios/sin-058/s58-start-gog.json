@@ -1,0 +1,217 @@
+{
+ "name": "s58-start-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "traceModLog",
+   "args": {}
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "armNextLoad",
+   "args": {
+    "slot": "4",
+    "scene": "Town",
+    "gate": "bot1",
+    "falseFields": "mageLordDefeated, mageLordEncountered, mageLordEncountered_2",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9, quakeLevel=0",
+    "forget": "Ruins1_24/*, Ruins1_24_boss/*"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s58-start-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s58-start-joined"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "prepareBossWorld",
+   "args": {
+    "scenes": "Ruins1_24, Ruins1_24_boss",
+    "falseFields": "mageLordDefeated, mageLordEncountered, mageLordEncountered_2",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9, quakeLevel=0",
+    "server": "true"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "soul-master",
+    "active": "false"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s58-start-clean"
+   }
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Ruins1_24",
+    "gate": "right1"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   }
+  },
+  {
+   "action": "enterEncounter",
+   "args": {
+    "object": "Start Range",
+    "fsm": "FSM"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "0.5"
+   }
+  },
+  {
+   "action": "expectWaitingAt",
+   "args": {
+    "fight": "soul-master"
+   }
+  },
+  {
+   "action": "expectWaitPoint",
+   "args": {}
+  },
+  {
+   "action": "expectEncounter",
+   "args": {
+    "object": "Mage Lord",
+    "fsm": "Mage Lord",
+    "state": "waiting"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "s58-start-waiting"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s58-start-g-in"
+   }
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "soul-master",
+    "active": "true"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "freeKnight",
+   "args": {}
+  },
+  {
+   "action": "expectBattleGates",
+   "args": {
+    "closed": "true",
+    "objects": "Ruins1_24/Battle Gate, Ruins1_24/Battle Gate (1)"
+   },
+   "timeoutSeconds": 20
+  },
+  {
+   "action": "placeForTargeting",
+   "args": {
+    "boss": "Mage Lord",
+    "offset": "14"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s58-start-s-near"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "assertBossTarget",
+   "args": {
+    "object": "Mage Lord",
+    "fsm": "Mage Lord",
+    "state": "Idle",
+    "expected": "remote",
+    "remoteStatus": "Alive"
+   },
+   "timeoutSeconds": 40
+  },
+  {
+   "action": "freeKnight",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s58-start-ended"
+   }
+  }
+ ]
+}
