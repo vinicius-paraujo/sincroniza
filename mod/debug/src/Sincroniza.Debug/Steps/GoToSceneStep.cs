@@ -1,4 +1,4 @@
-using Sincroniza.Debug.Core;
+﻿using Sincroniza.Debug.Core;
 using System.Linq;
 
 namespace Sincroniza.Debug.Steps {
@@ -11,17 +11,22 @@ namespace Sincroniza.Debug.Steps {
         private readonly string _scene;
         private readonly string _gate;
         private readonly string _anchor;
+        private readonly string _from;
         private float _readySince;
 
-        public GoToSceneStep(string scene, string gate, string anchor = null) {
+        public GoToSceneStep(string scene, string gate, string anchor = null, string from = null) {
             _scene = scene;
             _gate = gate;
             _anchor = anchor;
+            _from = from;
         }
 
         public string Description => $"go to {_scene} through {_gate}";
 
         public void Start() {
+            // Some rooms load their boss only for a knight that walked in through a given passage of the room
+            // before; the passage is what the game remembers of the walk.
+            if (_from != null) TransitionPoint.lastEntered = _from;
             GameManager.instance.BeginSceneTransition(new GameManager.SceneLoadInfo {
                 SceneName = _scene,
                 EntryGateName = _gate,

@@ -1,0 +1,131 @@
+{
+  "id": "watcher-knights",
+  "name": "Watcher Knights",
+  "scenes": [
+    "Ruins2_03",
+    "Ruins2_03_boss"
+  ],
+  "starts": [
+    {
+      "object": "Battle Control",
+      "fsm": "Battle Control",
+      "fromState": "Idle",
+      "event": "ENTER"
+    },
+    {
+      "object": "Gate L Control",
+      "fsm": "Control",
+      "fromState": "Idle",
+      "event": "ENTER"
+    }
+  ],
+  "end": {
+    "kind": "FsmState",
+    "object": "Battle Control",
+    "fsm": "Battle Control",
+    "state": "End"
+  },
+  "bosses": [
+    "Black Knight 1",
+    "Black Knight 2",
+    "Black Knight 3",
+    "Black Knight 4",
+    "Black Knight 5",
+    "Black Knight 6"
+  ],
+  "locks": [
+    {
+      "object": "chandelier",
+      "event": "HIT",
+      "until": "Start"
+    }
+  ],
+  "targets": [
+    {
+      "object": "Black Knight 1",
+      "fsm": "Black Knight",
+      "variables": [
+        "Hero"
+      ],
+      "selectStates": [
+        "Idle",
+        "Move Choice",
+        "In Range Choice"
+      ]
+    },
+    {
+      "object": "Black Knight 2",
+      "fsm": "Black Knight",
+      "variables": [
+        "Hero"
+      ],
+      "selectStates": [
+        "Idle",
+        "Move Choice",
+        "In Range Choice"
+      ]
+    },
+    {
+      "object": "Black Knight 3",
+      "fsm": "Black Knight",
+      "variables": [
+        "Hero"
+      ],
+      "selectStates": [
+        "Idle",
+        "Move Choice",
+        "In Range Choice"
+      ]
+    },
+    {
+      "object": "Black Knight 4",
+      "fsm": "Black Knight",
+      "variables": [
+        "Hero"
+      ],
+      "selectStates": [
+        "Idle",
+        "Move Choice",
+        "In Range Choice"
+      ]
+    },
+    {
+      "object": "Black Knight 5",
+      "fsm": "Black Knight",
+      "variables": [
+        "Hero"
+      ],
+      "selectStates": [
+        "Idle",
+        "Move Choice",
+        "In Range Choice"
+      ]
+    },
+    {
+      "object": "Black Knight 6",
+      "fsm": "Black Knight",
+      "variables": [
+        "Hero"
+      ],
+      "selectStates": [
+        "Idle",
+        "Move Choice",
+        "In Range Choice"
+      ]
+    }
+  ],
+  "displacement": "None",
+  "areaArrival": true,
+  "waitGate": {
+    "door": "bot1",
+    "falseFields": [],
+    "exit": "bot1",
+    "margin": 3,
+    "gates": [
+      "Ruins2_03_boss/Battle Gate",
+      "Ruins2_03_boss/Battle Gate (1)"
+    ],
+    "path": [],
+    "from": "top1"
+  }
+}

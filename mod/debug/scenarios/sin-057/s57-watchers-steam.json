@@ -1,0 +1,172 @@
+{
+ "name": "s57-watchers-steam",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {}
+  },
+  {
+   "action": "traceModLog",
+   "args": {}
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s57-watchers-hosted"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "joinServer",
+   "args": {
+    "username": "Steam"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s57-watchers-joined"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s57-watchers-clean"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s57-watchers-g-in"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Ruins2_03",
+    "gate": "bot1",
+    "from": "top1"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "enterEncounter",
+   "args": {
+    "object": "Battle Control",
+    "fsm": "Battle Control",
+    "offsetY": "-0.4"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "watcher-knights",
+    "active": "true"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "s57-watchers-steam-started"
+   }
+  },
+  {
+   "action": "placeForTargeting",
+   "args": {
+    "boss": "Black Knight 1",
+    "offset": "2"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s57-watchers-s-near"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s57-watchers-watching"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "freeKnight",
+   "args": {}
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "defeatEncounter",
+   "args": {
+    "object": "Battle Control",
+    "fsm": "Battle Control",
+    "end": "End",
+    "everyEnemy": "true"
+   },
+   "phase": "act",
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "expectEncounter",
+   "args": {
+    "object": "Battle Control",
+    "fsm": "Battle Control",
+    "state": "End"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "watcher-knights",
+    "active": "false"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectBattleGates",
+   "args": {
+    "closed": "false",
+    "objects": "Ruins2_03_boss/Battle Gate, Ruins2_03_boss/Battle Gate (1)"
+   },
+   "timeoutSeconds": 15
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "s57-watchers-end"
+   }
+  }
+ ]
+}

@@ -1,0 +1,262 @@
+{
+ "name": "s57-watchers-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "armNextLoad",
+   "args": {
+    "slot": "4",
+    "scene": "Town",
+    "gate": "bot1",
+    "falseFields": "killedBlackKnight, watcherChandelier",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9, screamLevel=0",
+    "forget": "Ruins2_03/*, Ruins2_03_boss/*"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s57-watchers-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s57-watchers-joined"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "prepareBossWorld",
+   "args": {
+    "scenes": "Ruins2_03, Ruins2_03_boss",
+    "falseFields": "killedBlackKnight, watcherChandelier",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9, screamLevel=0",
+    "server": "true"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "watcher-knights",
+    "active": "false"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s57-watchers-clean"
+   }
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Ruins2_03",
+    "gate": "bot1",
+    "from": "top1"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   }
+  },
+  {
+   "action": "enterEncounter",
+   "args": {
+    "object": "Battle Control",
+    "fsm": "Battle Control",
+    "offsetY": "-0.4"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "0.5"
+   }
+  },
+  {
+   "action": "expectWaitingAt",
+   "args": {
+    "fight": "watcher-knights"
+   }
+  },
+  {
+   "action": "expectWaitPoint",
+   "args": {}
+  },
+  {
+   "action": "hitBoss",
+   "args": {
+    "boss": "Black Knight 1",
+    "held": "true",
+    "fsm": "Black Knight",
+    "readyState": "Rest"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "s57-watchers-waiting"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s57-watchers-g-in"
+   }
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "watcher-knights",
+    "active": "true"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectBattleGates",
+   "args": {
+    "closed": "true",
+    "objects": "Ruins2_03_boss/Battle Gate, Ruins2_03_boss/Battle Gate (1)"
+   },
+   "timeoutSeconds": 15
+  },
+  {
+   "action": "placeForTargeting",
+   "args": {
+    "boss": "Black Knight 1",
+    "offset": "14"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s57-watchers-s-near"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "assertBossTarget",
+   "args": {
+    "object": "Black Knight 1",
+    "fsm": "Black Knight",
+    "state": "Idle",
+    "expected": "remote",
+    "remoteStatus": "Alive"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "freeKnight",
+   "args": {}
+  },
+  {
+   "action": "killEnemies",
+   "args": {
+    "prefix": "Black Knight",
+    "seconds": "6",
+    "controller": "Battle Control",
+    "watched": "Black Knight 2"
+   },
+   "phase": "act",
+   "timeoutSeconds": 40
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "watcher-knights",
+    "active": "true"
+   }
+  },
+  {
+   "action": "die",
+   "args": {},
+   "phase": "act"
+  },
+  {
+   "action": "assertSpectator",
+   "args": {
+    "expected": "watching"
+   },
+   "timeoutSeconds": 40
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "s57-watchers-watching"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s57-watchers-watching"
+   }
+  },
+  {
+   "action": "assertSpectator",
+   "args": {
+    "expected": "bench"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "watcher-knights",
+    "active": "false"
+   }
+  }
+ ]
+}

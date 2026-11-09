@@ -1,0 +1,407 @@
+{
+ "name": "s57-chandelier-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "armNextLoad",
+   "args": {
+    "slot": "4",
+    "scene": "Town",
+    "gate": "bot1",
+    "falseFields": "killedBlackKnight, watcherChandelier",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9, screamLevel=0",
+    "forget": "Ruins2_03/*, Ruins2_03_boss/*"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s57-chandelier-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s57-chandelier-joined"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "prepareBossWorld",
+   "args": {
+    "scenes": "Ruins2_03, Ruins2_03_boss",
+    "falseFields": "killedBlackKnight, watcherChandelier",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9, screamLevel=0",
+    "server": "true"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "watcher-knights",
+    "active": "false"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s57-chandelier-clean"
+   }
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Ruins2_03",
+    "gate": "bot1",
+    "from": "top1"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   }
+  },
+  {
+   "action": "enterEncounter",
+   "args": {
+    "object": "Battle Control",
+    "fsm": "Battle Control",
+    "offsetY": "-0.4"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "0.5"
+   }
+  },
+  {
+   "action": "expectWaitingAt",
+   "args": {
+    "fight": "watcher-knights"
+   }
+  },
+  {
+   "action": "fightFsm",
+   "args": {
+    "object": "chandelier",
+    "fsm": "Control",
+    "event": "HIT"
+   }
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "0.3"
+   }
+  },
+  {
+   "action": "fightFsm",
+   "args": {
+    "object": "chandelier",
+    "fsm": "Control",
+    "event": "HIT"
+   }
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "0.3"
+   }
+  },
+  {
+   "action": "fightFsm",
+   "args": {
+    "object": "chandelier",
+    "fsm": "Control",
+    "event": "HIT"
+   }
+  },
+  {
+   "action": "expectEncounter",
+   "args": {
+    "object": "chandelier",
+    "fsm": "Control",
+    "state": "Idle"
+   },
+   "timeoutSeconds": 5
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s57-chandelier-g-in"
+   }
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "watcher-knights",
+    "active": "true"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "fightFsm",
+   "args": {
+    "object": "chandelier",
+    "fsm": "Control",
+    "event": "HIT"
+   }
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "0.4"
+   }
+  },
+  {
+   "action": "fightFsm",
+   "args": {
+    "object": "chandelier",
+    "fsm": "Control",
+    "event": "HIT"
+   }
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "0.4"
+   }
+  },
+  {
+   "action": "fightFsm",
+   "args": {
+    "object": "chandelier",
+    "fsm": "Control",
+    "event": "HIT"
+   }
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "0.4"
+   }
+  },
+  {
+   "action": "fightFsm",
+   "args": {
+    "object": "chandelier",
+    "fsm": "Control",
+    "event": "HIT"
+   }
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "0.4"
+   }
+  },
+  {
+   "action": "fightFsm",
+   "args": {
+    "object": "chandelier",
+    "fsm": "Control",
+    "event": "HIT"
+   }
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "0.4"
+   }
+  },
+  {
+   "action": "fightFsm",
+   "args": {
+    "object": "chandelier",
+    "fsm": "Control",
+    "event": "HIT"
+   }
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "0.4"
+   }
+  },
+  {
+   "action": "fightFsm",
+   "args": {
+    "object": "chandelier",
+    "fsm": "Control",
+    "event": "HIT"
+   }
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "0.4"
+   }
+  },
+  {
+   "action": "fightFsm",
+   "args": {
+    "object": "chandelier",
+    "fsm": "Control",
+    "event": "HIT"
+   }
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "0.4"
+   }
+  },
+  {
+   "action": "fightFsm",
+   "args": {
+    "object": "chandelier",
+    "fsm": "Control",
+    "event": "HIT"
+   }
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "0.4"
+   }
+  },
+  {
+   "action": "fightFsm",
+   "args": {
+    "object": "chandelier",
+    "fsm": "Control",
+    "event": "HIT"
+   }
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "0.4"
+   }
+  },
+  {
+   "action": "fightFsm",
+   "args": {
+    "object": "chandelier",
+    "fsm": "Control",
+    "event": "HIT"
+   }
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "0.4"
+   }
+  },
+  {
+   "action": "fightFsm",
+   "args": {
+    "object": "chandelier",
+    "fsm": "Control",
+    "event": "HIT"
+   }
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "0.4"
+   }
+  },
+  {
+   "action": "expectEncounter",
+   "args": {
+    "object": "chandelier",
+    "fsm": "Control",
+    "state": "Slam"
+   },
+   "timeoutSeconds": 20
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "s57-chandelier-fallen"
+   }
+  },
+  {
+   "action": "defeatEncounter",
+   "args": {
+    "object": "Battle Control",
+    "fsm": "Battle Control",
+    "end": "End",
+    "everyEnemy": "true"
+   },
+   "phase": "act",
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "watcher-knights",
+    "active": "false"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s57-chandelier-ended"
+   }
+  }
+ ]
+}
