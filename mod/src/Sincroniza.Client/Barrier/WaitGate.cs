@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
@@ -24,6 +24,8 @@ namespace Sincroniza.Client.Barrier {
         /// their base. The way into a room can pass beneath the arena, and a knight there has not arrived.
         /// </summary>
         public bool Encloses(Vector2 position, Sincroniza.Core.Bosses.WaitGateSettings settings) {
+            if (Anchored(settings))
+                return Sincroniza.Core.Bosses.WaitArea.Contains(settings.Anchor.X, settings.Anchor.X, settings.Anchor.Y, settings.Height, position.x, position.y, settings.Below, settings.Raise, settings.WidenLeft, settings.WidenRight);
             var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
             var key = scene.name + "|" + string.Join("|", settings.Gates.ToArray());
             if (_measured != key) Measure(scene, settings.Gates, key);
@@ -34,26 +36,41 @@ namespace Sincroniza.Client.Barrier {
         /// The left and right of the named gates and their base, for tools that draw the waiting area; null when
         /// the room holds none of them.
         /// </summary>
+        /// <summary>As <see cref="Span(IList{string})"/>, from the anchor when no gates bound the area.</summary>
+        public static Rect? Span(Sincroniza.Core.Bosses.WaitGateSettings settings) =>
+            Anchored(settings) ? new Rect(settings.Anchor.X, settings.Anchor.Y, 0f, 0f) : Span(settings.Gates);
+
+        // A room the arena closes without gates has its area set from a marked point that stands for them.
+        private static bool Anchored(Sincroniza.Core.Bosses.WaitGateSettings settings) =>
+            settings.Anchor != null && (settings.Gates == null || settings.Gates.Count == 0);
+
         public static Rect? Span(IList<string> names) {
             var gates = Gates(UnityEngine.SceneManagement.SceneManager.GetActiveScene(), names).ToList();
             if (gates.Count == 0) return null;
-            var sides = Sides(gates);
-            var bottom = gates.Min(gate => gate.yMin);
-            return new Rect(sides.x, bottom, sides.y - sides.x, 0f);
+            var bounds = Bounds(gates);
+            return new Rect(bounds.x, bounds.z, bounds.y - bounds.x, 0f);
         }
 
         // Measured once per room: the gates never move, and searching every frame would cost too much.
+        private string _told;
+
         private void Measure(UnityEngine.SceneManagement.Scene scene, IList<string> gates, string key) {
-            _measured = key;
             _left = _bottom = float.MaxValue;
             _right = float.MinValue;
             var found = Gates(scene, gates).ToList();
+            // A boss part of the room loads after the room itself, with its gates; measured before then, the area
+            // would stay without them for good, so it is measured again until every gate is there.
+            _measured = found.Count >= gates.Count ? key : null;
             if (found.Count > 0) {
-                var sides = Sides(found);
-                _left = sides.x;
-                _right = sides.y;
-                _bottom = found.Min(gate => gate.yMin);
+                var bounds = Bounds(found);
+                _left = bounds.x;
+                _right = bounds.y;
+                _bottom = bounds.z;
             }
+            // Measured again every frame while gates are missing; told only when what is found changes.
+            var told = key + "#" + found.Count;
+            if (_told == told) return;
+            _told = told;
             Modding.Logger.Log($"[Sincroniza] Wait area measured in {scene.name}: {found.Count} of {gates.Count} gates, x {_left:F2} to {_right:F2}, base {_bottom:F2}. {Describe(scene, gates)}");
         }
 
@@ -67,12 +84,16 @@ namespace Sincroniza.Client.Barrier {
         /// when the room holds none of the gates.
         /// </summary>
         public static Rect? Area(Sincroniza.Core.Bosses.WaitGateSettings settings) {
-            var gates = Gates(UnityEngine.SceneManagement.SceneManager.GetActiveScene(), settings.Gates).ToList();
-            if (gates.Count == 0) return null;
-            var sides = Sides(gates);
-            var left = sides.x - settings.WidenLeft;
-            var right = sides.y + settings.WidenRight;
-            var floor = gates.Min(gate => gate.yMin) + settings.Raise;
+            Vector3 bounds;
+            if (Anchored(settings)) bounds = new Vector3(settings.Anchor.X, settings.Anchor.X, settings.Anchor.Y);
+            else {
+                var gates = Gates(UnityEngine.SceneManagement.SceneManager.GetActiveScene(), settings.Gates).ToList();
+                if (gates.Count == 0) return null;
+                bounds = Bounds(gates);
+            }
+            var left = bounds.x - settings.WidenLeft;
+            var right = bounds.y + settings.WidenRight;
+            var floor = bounds.z + settings.Raise;
             var bottom = floor - settings.Below;
             // With no limit any height counts as inside, so the walls reach well above anything to stand on.
             var top = settings.Height < 0f ? floor + Unlimited : floor + settings.Height;
@@ -81,11 +102,31 @@ namespace Sincroniza.Client.Barrier {
 
         private const float Unlimited = 30f;
 
+        // How thick the walls are around an area with no gates to take their thickness from.
+        private const float AnchoredWall = 0.5f;
+
         // A gate standing up closes the arena at its middle; one lying across, such as a lid over a hole in the
         // floor, spans the arena's floor, so it is the ends of it that bound the arena.
         // A wall on one side of the arena is where it ends there, even where the lid reaches past it; a side with no
         // wall ends where the lid does.
         private static bool Lying(Rect gate) => gate.width > gate.height;
+
+        // Left, right and base of the area before the fight's own settings. Two or more gates bound the arena
+        // themselves; a single one is only one end of it, or a lid above it, and needs a starting area of its own.
+        private static Vector3 Bounds(IList<Rect> gates) {
+            if (gates.Count == 1) {
+                var gate = gates[0];
+                var below = Physics2D.Raycast(new Vector2(gate.center.x, gate.yMin - 0.1f), Vector2.down, FloorSearch, 1 << TerrainLayer);
+                var floor = below.collider != null ? below.point.y : (float?) null;
+                var single = Sincroniza.Core.Bosses.WaitArea.SingleGate(gate.xMin, gate.xMax, gate.yMin, gate.yMax, floor);
+                return new Vector3(single.Left, single.Right, single.Bottom);
+            }
+            var sides = Sides(gates);
+            return new Vector3(sides.x, sides.y, gates.Min(gate => gate.yMin));
+        }
+
+        // A lid can stand well above the floor of the arena it closes.
+        private const float FloorSearch = 20f;
 
         private static Vector2 Sides(IList<Rect> gates) {
             var standing = gates.Where(gate => !Lying(gate)).ToList();
@@ -113,8 +154,8 @@ namespace Sincroniza.Client.Barrier {
             var gates = Gates(scene, settings.Gates).ToList();
             var shown = Area(settings);
             Modding.Logger.Log($"[Sincroniza] Wait gates of {fightId}: area {(shown is Rect r ? $"x {r.xMin:F2}-{r.xMax:F2}, y {r.yMin:F2}-{r.yMax:F2}" : "none")}; base +{settings.Raise:F2}, left {settings.WidenLeft:F2}, right {settings.WidenRight:F2}, height {settings.Height:F2}. {Describe(scene, settings.Gates)}");
-            if (shown is Rect area && gates.Count > 0) {
-                var width = gates.Average(gate => Mathf.Min(gate.width, gate.height));
+            if (shown is Rect area && (gates.Count > 0 || Anchored(settings))) {
+                var width = gates.Count > 0 ? gates.Average(gate => Mathf.Min(gate.width, gate.height)) : AnchoredWall;
                 // The area counts the knight by its middle, which stands this far above its feet: the floor is put
                 // where the feet of a knight at the area's base are, and the ceiling where its head is at the top.
                 var floor = area.yMin - Feet;
@@ -143,10 +184,12 @@ namespace Sincroniza.Client.Barrier {
             Found(scene, names).Select(pair => pair.Value);
 
         private static IEnumerable<KeyValuePair<string, Rect>> Found(UnityEngine.SceneManagement.Scene scene, IList<string> names) {
-            foreach (var machine in Object.FindObjectsOfType<PlayMakerFSM>()) {
+            // Inactive gates count too: on a guest's game HKMP switches off the arena that holds them, since the
+            // arena only runs on the scene host, yet they still stand where the area is.
+            foreach (var machine in Object.FindObjectsOfType<PlayMakerFSM>(true)) {
                 // A boss room loaded over its main room keeps some of the arena's gates in the boss part.
                 var own = machine.gameObject.scene;
-                if (machine.FsmName != GateFsm || (own != scene && own.name != scene.name + "_boss") || !names.Contains(Name(machine.gameObject))) continue;
+                if (machine.FsmName != GateFsm || (own != scene && own.name != scene.name + "_boss") || !Sincroniza.Core.Bosses.WaitArea.Names(names, own.name, Name(machine.gameObject))) continue;
                 var area = machine.GetComponent<BoxCollider2D>();
                 if (area == null) continue;
                 // The collider's own bounds are empty while the gate is open, so the area is rebuilt from its corners.
@@ -228,7 +271,7 @@ namespace Sincroniza.Client.Barrier {
             var any = false;
             foreach (var machine in Object.FindObjectsOfType<PlayMakerFSM>()) {
                 var own = machine.gameObject.scene;
-                if (machine.FsmName != GateFsm || (own != scene && own.name != scene.name + "_boss") || !settings.Gates.Contains(Name(machine.gameObject))) continue;
+                if (machine.FsmName != GateFsm || (own != scene && own.name != scene.name + "_boss") || !Sincroniza.Core.Bosses.WaitArea.Names(settings.Gates, own.name, Name(machine.gameObject))) continue;
                 any = true;
                 if (!ClosedStates.Contains(machine.ActiveStateName)) return false;
             }

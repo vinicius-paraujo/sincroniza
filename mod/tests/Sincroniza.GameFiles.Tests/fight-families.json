@@ -1,0 +1,142 @@
+{
+  "families": [
+    {
+      "key": "area-da-arena | arena | ondas | sem-extras | fechada",
+      "baseCase": "shaman-trial",
+      "members": [
+        "city-sentry-arena",
+        "crossroads-aspid-arena",
+        "crossroads-charm-arena",
+        "deepnest-arena",
+        "fog-canyon-arena",
+        "fungal-ogre-arena",
+        "kings-station-arena",
+        "queens-gardens-arena",
+        "shaman-trial",
+        "waterways-arena"
+      ]
+    },
+    {
+      "key": "ferrao-dos-sonhos | arena | bosses-derrotados | cria-objetos | aberta",
+      "baseCase": "gorb",
+      "members": [
+        "galien",
+        "gorb",
+        "markoth",
+        "no-eyes"
+      ]
+    },
+    {
+      "key": "area-da-arena+sensor-do-corpo | corpo-e-arena | contagem | cria-objetos | fechada",
+      "baseCase": "soul-warrior",
+      "members": [
+        "brooding-mawlek",
+        "soul-warrior",
+        "soul-warrior-rematch"
+      ]
+    },
+    {
+      "key": "area-da-arena | arena | estado | cria-objetos | fechada",
+      "baseCase": "collector",
+      "members": [
+        "collector",
+        "dung-defender",
+        "hive-knight"
+      ]
+    },
+    {
+      "key": "ferrao-dos-sonhos | arena | bosses-derrotados | sem-extras | aberta",
+      "baseCase": "xero",
+      "members": [
+        "elder-hu",
+        "marmu",
+        "xero"
+      ]
+    },
+    {
+      "key": "area-da-arena+sensor-do-corpo | corpo-e-arena | bosses-derrotados | cria-objetos | fechada",
+      "baseCase": "broken-vessel",
+      "members": [
+        "broken-vessel",
+        "nosk"
+      ]
+    },
+    {
+      "key": "area-da-arena | arena | estado | sem-extras | fechada",
+      "baseCase": "soul-sanctum-twister",
+      "members": [
+        "city-house-encounter",
+        "soul-sanctum-twister"
+      ]
+    },
+    {
+      "key": "golpe | corpo | bosses-derrotados | cria-objetos | aberta",
+      "baseCase": "vengefly-king",
+      "members": [
+        "flukemarm",
+        "vengefly-king"
+      ]
+    },
+    {
+      "key": "encontro-separado+sensor-do-corpo | corpo-e-arena | bosses-derrotados | cria-objetos | fechada",
+      "baseCase": "hornet-1",
+      "members": [
+        "hornet-1",
+        "hornet-2"
+      ]
+    },
+    {
+      "key": "area-da-arena | arena | contagem | cria-objetos+varios-corpos | fechada",
+      "baseCase": "false-knight",
+      "members": [
+        "false-knight"
+      ]
+    },
+    {
+      "key": "area-da-arena | arena | contagem | sem-extras | fechada",
+      "baseCase": "greenpath-moss-knight",
+      "members": [
+        "greenpath-moss-knight"
+      ]
+    },
+    {
+      "key": "area-da-arena+golpe | corpo-e-arena | contagem | cria-objetos+inimigos-adicionais | fechada",
+      "baseCase": "gruz-mother",
+      "members": [
+        "gruz-mother"
+      ]
+    },
+    {
+      "key": "desafio | arena | contagem | cria-objetos+varios-corpos | aberta",
+      "baseCase": "mantis-lords",
+      "members": [
+        "mantis-lords"
+      ]
+    },
+    {
+      "key": "sensor-do-corpo | corpo | bosses-derrotados | cria-objetos | aberta",
+      "baseCase": "massive-moss-charger",
+      "members": [
+        "massive-moss-charger"
+      ]
+    },
+    {
+      "key": "area-da-arena | arena | ondas | cria-objetos | fechada",
+      "baseCase": "traitor-lord",
+      "members": [
+        "traitor-lord"
+      ]
+    }
+  ],
+  "reservedScenes": [
+    "Fungus3_archive_02_boss",
+    "Grimm_Main_Tent",
+    "Mines_18_boss",
+    "Mines_32",
+    "Ruins1_24_boss",
+    "Ruins2_03_boss"
+  ],
+  "ownCards": [
+    "watcher-knights"
+  ]
+}

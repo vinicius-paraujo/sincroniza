@@ -1,0 +1,10 @@
+Scenario: s79-new-save
+Result: PASSED
+Fidelity: undeclared (0 forced steps)
+Steps: 5 of 5 run
+
+ 1. [ok] wait for the main menu (0.00 s)
+ 2. [ok] wait 3 s (3.01 s)
+ 3. [ok] host a server as Gog with a new game in slot 4 (100.86 s) - hosting in Tutorial_01
+ 4. [ok] wait 5 s (5.00 s)
+ 5. [ok] save the game as a bench does (0.28 s) - saved to profile 4

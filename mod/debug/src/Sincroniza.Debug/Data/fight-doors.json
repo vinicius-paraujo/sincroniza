@@ -1,0 +1,81 @@
+{
+  "Abyss_19": [
+    "left1",
+    "right1",
+    "bot1",
+    "bot2"
+  ],
+  "Crossroads_22": [
+    "bot1"
+  ],
+  "Deepnest_33": [
+    "bot1",
+    "top1",
+    "top2"
+  ],
+  "Waterways_05": [
+    "bot1",
+    "bot2",
+    "right1"
+  ],
+  "Fungus2_32": [
+    "left1"
+  ],
+  "Waterways_12": [
+    "right1"
+  ],
+  "Deepnest_40": [
+    "right1"
+  ],
+  "Cliffs_02": [
+    "bot1",
+    "bot2",
+    "left1",
+    "left2",
+    "right1"
+  ],
+  "Crossroads_04": [
+    "left1",
+    "right1",
+    "top1"
+  ],
+  "Fungus2_15": [
+    "left1",
+    "right1",
+    "top1",
+    "top2",
+    "top3"
+  ],
+  "Deepnest_East_10": [
+    "left1"
+  ],
+  "Fungus3_40": [
+    "right1",
+    "top1"
+  ],
+  "Fungus1_29": [
+    "left1",
+    "right1"
+  ],
+  "Fungus1_35": [
+    "left1",
+    "right1"
+  ],
+  "Deepnest_32": [
+    "left1"
+  ],
+  "Room_Fungus_Shaman": [
+    "left1"
+  ],
+  "Fungus1_20_v02": [
+    "bot1",
+    "bot2",
+    "right1"
+  ],
+  "RestingGrounds_02": [
+    "bot1",
+    "left1",
+    "right1",
+    "top1"
+  ]
+}

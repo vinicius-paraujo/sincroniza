@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 
@@ -42,6 +42,8 @@ namespace Sincroniza.Core.Bosses {
                     }
                     if (!start.CountsArrival && string.IsNullOrWhiteSpace(start.RearmState))
                         problems.Add($"start {i + 1} without arrival needs a native cleanup state");
+                    if (start.EarlyEnd != null && (string.IsNullOrWhiteSpace(start.EarlyEnd) || start.EarlyEnd == start.Event))
+                        problems.Add($"start {i + 1} has an early end that is empty or the start itself");
                 }
             }
 
@@ -50,6 +52,12 @@ namespace Sincroniza.Core.Bosses {
             } else if (fight.End.Kind == FightEndKind.FsmState && Missing(fight.End.Object, fight.End.Fsm, fight.End.State)) {
                 problems.Add("an fsmState end needs object, fsm and state");
             }
+            if (fight.Locks?.Any(entry => entry.Until == LockUntil.End) == true && fight.End?.Kind != FightEndKind.FsmState)
+                problems.Add("objects locked until the end need an fsmState end");
+            if (fight.Locks?.Any(entry => entry == null || Missing(entry.Object, entry.Event)) == true)
+                problems.Add("a lock needs an object and an event");
+            if (fight.ArenaEnemies?.Any(string.IsNullOrWhiteSpace) ?? false)
+                problems.Add("arena enemies need a name");
 
             if (fight.WaitGate != null) {
                 var paths = new[] { RetreatSide.Single, RetreatSide.Left, RetreatSide.Right }.Select(fight.WaitGate.PathOf).Where(path => path.Count > 0).ToList();
@@ -57,8 +65,10 @@ namespace Sincroniza.Core.Bosses {
                 if (paths.Any(path => !path.Exists(point => point.Grounded))) problems.Add("a recorded path needs a point on the ground to begin from");
                 if (fight.WaitGate.Margin <= 0f) problems.Add("a wait gate needs a positive margin from its exit");
                 if (fight.WaitGate.Below < 0f) problems.Add("a wait gate cannot reach a negative distance below its gates");
-                if (fight.WaitGate.Gates == null || fight.WaitGate.Gates.Count(name => !string.IsNullOrWhiteSpace(name)) < 2)
-                    problems.Add("a wait gate needs the two battle gates that enclose the arena");
+                // Most arenas lie between two gates; a room shut by one gate and its walls is measured from that
+                // gate, and the arena editor widens and moves the area out to where the fight really ends.
+                if (fight.WaitGate.Anchor == null && (fight.WaitGate.Gates == null || fight.WaitGate.Gates.Count(name => !string.IsNullOrWhiteSpace(name)) < 1))
+                    problems.Add("a wait gate needs the battle gates that close the arena or an anchor for its area");
                 // Players walk in from outside; a fight they must each start themselves has no inside to keep them in.
                 if (!fight.AreaArrival) problems.Add("a wait gate needs area arrival");
             }

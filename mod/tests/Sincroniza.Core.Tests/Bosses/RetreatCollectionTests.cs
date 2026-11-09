@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Linq;
 using Sincroniza.Core.Bosses;
 using Xunit;
 
@@ -30,6 +31,38 @@ namespace Sincroniza.Core.Tests.Bosses {
         }
 
         [Fact]
+        public void Fights_are_grouped_by_family_with_the_base_case_first_and_enter_through_a_known_door() {
+            var catalog = new BossCatalog(new List<BossFight> {
+                new BossFight { Id = "loose", Scenes = new List<string> { "Room_L" } },
+                new BossFight { Id = "b", Scenes = new List<string> { "Room_B" }, WaitGate = new WaitGateSettings { Door = "right1" } },
+                new BossFight { Id = "a", Scenes = new List<string> { "Room_A" }, AreaArrival = true },
+                new BossFight { Id = "c", Scenes = new List<string> { "Room_C" } },
+            });
+            var families = new[] {
+                new FightFamily { BaseCase = "c", Members = new List<string> { "a", "c" } },
+                new FightFamily { BaseCase = "b", Members = new List<string> { "b" } },
+            };
+            var doors = new Dictionary<string, List<string>> { ["Room_A"] = new List<string> { "left1" }, ["Room_B"] = new List<string> { "left1" } };
+            var collection = RetreatCollection.For(catalog, families, doors);
+            Assert.Equal(new[] { "c", "a", "b", "loose" }, collection.Items.Select(item => item.FightId));
+            Assert.True(collection.Items[0].BaseCase);
+            Assert.Equal("c", collection.Items[1].Family);
+            Assert.Equal("", collection.Items[3].Family);
+            Assert.Equal("left1", collection.Find("a").Door);
+            Assert.Equal("right1", collection.Find("b").Door);
+            Assert.True(collection.Find("a").HasArea);
+        }
+
+        [Fact]
+        public void The_base_can_be_lowered_below_the_gates_without_limit() {
+            var item = Two().Current;
+            item.Lift(-3);
+            Assert.Equal(-1.5f, item.Raise);
+            item.Lift(-100);
+            Assert.Equal(-51.5f, item.Raise);
+        }
+
+        [Fact]
         public void A_saved_record_gives_back_exactly_what_the_editor_held() {
             var collection = Two();
             collection.SetFork();
@@ -37,10 +70,11 @@ namespace Sincroniza.Core.Tests.Bosses {
             collection.Finish(1f, 0f, true);
             var item = collection.Current;
             item.Adjust(4);
-            item.Lift(2);
+            item.Lift(-2);
             item.SpreadLeft(-1);
             item.SpreadRight(3);
             item.Arrival = new ArenaSpot { X = 5f, Y = 6f };
+            item.Anchor = new ArenaSpot { X = 7f, Y = 8f };
             var saved = collection.Snapshot(item);
 
             var reopened = Two();
@@ -48,10 +82,11 @@ namespace Sincroniza.Core.Tests.Bosses {
             var back = reopened.Current;
             Assert.True(back.Fork);
             Assert.Equal(2f, back.Height);
-            Assert.Equal(1f, back.Raise);
+            Assert.Equal(-1f, back.Raise);
             Assert.Equal(-0.5f, back.WidenLeft);
             Assert.Equal(1.5f, back.WidenRight);
             Assert.Equal(5f, back.Arrival.X);
+            Assert.Equal(7f, back.Anchor.X);
             Assert.Equal(1f, reopened.KeptFor(back, RetreatSide.Left)[1].X);
             Assert.Null(reopened.KeptFor(back, RetreatSide.Right));
             Assert.Equal(RetreatSide.Right, reopened.Side);
@@ -136,7 +171,7 @@ namespace Sincroniza.Core.Tests.Bosses {
         }
 
         [Fact]
-        public void Every_fight_with_a_wait_gate_is_collected_in_its_first_room() {
+        public void Every_fight_is_collected_in_its_first_room_and_one_without_an_area_has_no_way_out() {
             var catalog = new BossCatalog(new List<BossFight> {
                 new BossFight {
                     Id = "gated", Scenes = new List<string> { "Room_A" }, WaitGate = new WaitGateSettings(),
@@ -145,9 +180,17 @@ namespace Sincroniza.Core.Tests.Bosses {
                 new BossFight { Id = "frozen", Scenes = new List<string> { "Room_B" } },
             });
             var collection = RetreatCollection.For(catalog);
-            Assert.Equal(1, collection.Count);
+            Assert.Equal(2, collection.Count);
             Assert.Equal("Room_A", collection.Current.Scene);
             Assert.Equal("Battle Scene", collection.Current.Starts[0].Object);
+            var frozen = collection.Find("frozen");
+            Assert.False(frozen.HasArea);
+            Assert.Empty(frozen.Sides);
+            collection.Seek(1);
+            collection.Begin();
+            Assert.Null(collection.Recording);
+            collection.Next();
+            Assert.True(collection.Done);
         }
 
         [Fact]
@@ -172,7 +215,7 @@ namespace Sincroniza.Core.Tests.Bosses {
                 new BossFight { Id = "frozen", Scenes = new List<string> { "Room_C" } },
             });
             var collection = RetreatCollection.For(catalog);
-            Assert.Equal(2, collection.Count);
+            Assert.Equal(3, collection.Count);
             Assert.Equal("a", collection.Current.FightId);
             Assert.Equal("left1", collection.Current.Door);
             Assert.Equal(new[] { "killedA" }, collection.Current.FalseFields);

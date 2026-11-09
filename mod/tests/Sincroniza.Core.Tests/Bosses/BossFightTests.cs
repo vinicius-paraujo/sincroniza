@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -82,6 +82,42 @@ namespace Sincroniza.Core.Tests.Bosses {
             var start = Assert.Single(fight.Starts);
             Assert.Equal("Can Talk?", start.FromState); Assert.Equal("FINISHED", start.Event);
             Assert.Equal("Idle 2", start.RearmState);
+        }
+
+        [Theory]
+        [InlineData("")]
+        [InlineData("HIT")]
+        public void An_early_end_must_be_another_event_than_the_start(string earlyEnd) {
+            var fight = Valid(); fight.Starts[0].Event = "HIT"; fight.Starts[0].EarlyEnd = earlyEnd;
+            Assert.Contains(BossFightValidator.Problems(fight), problem => problem.Contains("early end"));
+            fight.Starts[0].EarlyEnd = "KILLED"; Assert.Empty(BossFightValidator.Problems(fight));
+        }
+
+        [Fact]
+        public void A_lock_needs_its_object_and_event_and_one_until_the_end_needs_an_end_state() {
+            var fight = Valid();
+            fight.Locks.Add(new FightLock { Object = "Grub Bottle", Event = "NAIL HIT", Until = LockUntil.End });
+            fight.End = new FightEnd { Kind = FightEndKind.BossesDefeated };
+            Assert.Contains(BossFightValidator.Problems(fight), problem => problem.Contains("locked until the end"));
+            fight.End = new FightEnd { Kind = FightEndKind.FsmState, Object = "Battle Scene", Fsm = "Control", State = "Open" };
+            Assert.Empty(BossFightValidator.Problems(fight));
+            fight.Locks.Add(new FightLock { Object = "chandelier", Until = LockUntil.Start });
+            Assert.Contains(BossFightValidator.Problems(fight), problem => problem.Contains("object and an event"));
+            fight.Locks[1].Event = "HIT";
+            Assert.Empty(BossFightValidator.Problems(fight));
+            fight.ArenaEnemies.Add(" ");
+            Assert.Contains(BossFightValidator.Problems(fight), problem => problem.Contains("need a name"));
+        }
+
+        [Fact]
+        public void A_wait_gate_needs_at_least_one_battle_gate() {
+            var fight = Valid(); fight.AreaArrival = true;
+            fight.WaitGate = new WaitGateSettings { Exit = "left1", Gates = new List<string>() };
+            Assert.Contains(BossFightValidator.Problems(fight), problem => problem.Contains("battle gates"));
+            fight.WaitGate.Gates.Add("Battle Gate"); Assert.Empty(BossFightValidator.Problems(fight));
+            // A room the arena closes without gates has its area set from an anchor instead.
+            fight.WaitGate.Gates.Clear(); fight.WaitGate.Anchor = new ArenaSpot { X = 10f, Y = 5f };
+            Assert.Empty(BossFightValidator.Problems(fight));
         }
 
         [Fact]

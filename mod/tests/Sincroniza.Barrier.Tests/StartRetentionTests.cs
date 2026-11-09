@@ -55,6 +55,38 @@ namespace Sincroniza.Barrier.Tests {
             fsm.SendEvent("STUN"); Assert.Equal(2, wakes);
         }
 
+        private static PlayMakerFSM ArenaWithEarlyEnd(Action opened) {
+            var fsm = Machine(new Scene("room"), () => { });
+            var killed = new FsmState(fsm.Fsm) { Name = "Enemy Killed", Actions = new FsmStateAction[] { new Run(opened) } };
+            var sleep = fsm.Fsm.GetState("Sleep");
+            sleep.Transitions = sleep.Transitions.Concat(new[] { new FsmTransition { FsmEvent = FsmEvent.GetFsmEvent("KILLED"), ToState = "Enemy Killed", ToFsmState = killed } }).ToArray();
+            fsm.Fsm.States = fsm.Fsm.States.Concat(new[] { killed }).ToArray();
+            return fsm;
+        }
+
+        [Fact]
+        public void The_declared_early_end_passes_the_hold_and_ends_the_wait() {
+            var opened = 0; var ended = new List<string>();
+            var fsm = ArenaWithEarlyEnd(() => opened++);
+            var fight = Fight(); fight.Starts[0].EarlyEnd = "KILLED";
+            var starts = new FightStarts(new BossCatalog(new[] { fight }), new Log()) { EndedEarly = ended.Add };
+            starts.Register((_, __) => { });
+            fsm.SetState("Sleep"); fsm.SendEvent("HIT"); Assert.True(starts.Held.First().Hold.IsHeld);
+            fsm.SendEvent("KILLED");
+            Assert.Equal("Enemy Killed", fsm.ActiveStateName); Assert.Equal(1, opened); Assert.Equal(new[] { "test" }, ended);
+            starts.Held.First().Hold.Release(); Assert.Equal("Enemy Killed", fsm.ActiveStateName);
+        }
+
+        [Fact]
+        public void An_undeclared_early_end_is_still_swallowed_by_the_hold() {
+            var opened = 0; var ended = new List<string>();
+            var fsm = ArenaWithEarlyEnd(() => opened++);
+            var starts = new FightStarts(new BossCatalog(new[] { Fight() }), new Log()) { EndedEarly = ended.Add };
+            starts.Register((_, __) => { });
+            fsm.SetState("Sleep"); fsm.SendEvent("HIT"); fsm.SendEvent("KILLED");
+            Assert.True(starts.Held.First().Hold.IsHeld); Assert.Equal(0, opened); Assert.Empty(ended);
+        }
+
         [Fact]
         public void A_native_start_is_retained_before_wake_side_effects_and_released_once() {
             var wakes = 0; var reached = 0;

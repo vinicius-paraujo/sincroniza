@@ -1,4 +1,4 @@
-using System.Linq;
+﻿using System.Linq;
 using Modding;
 using Sincroniza.Client.Barrier;
 using Sincroniza.Debug.Core;
@@ -53,8 +53,12 @@ namespace Sincroniza.Debug.Steps {
         public string Description => $"expect battle gates {(_closed ? "closed" : "open")}";
         public void Start() { }
         public StepResult Poll() {
-            var gates = Object.FindObjectsOfType<PlayMakerFSM>().Where(machine => machine.gameObject.scene.name == Game.Scene && machine.FsmName == "BG Control")
-                .Where(machine => _objects.Length == 0 || _objects.Contains(machine.gameObject.name))
+            // Named gates may live in the boss part of the room and be named with their scene, as the fights name them.
+            var gates = Object.FindObjectsOfType<PlayMakerFSM>().Where(machine => machine.FsmName == "BG Control")
+                .Where(machine => _objects.Length == 0
+                    ? machine.gameObject.scene.name == Game.Scene
+                    : (machine.gameObject.scene.name == Game.Scene || machine.gameObject.scene.name == Game.Scene + "_boss")
+                        && Sincroniza.Core.Bosses.WaitArea.Names(_objects, machine.gameObject.scene.name, machine.gameObject.name))
                 .Select(machine => machine.GetComponent<Collider2D>()).Where(collider => collider != null).ToArray();
             if (gates.Length == 0) return StepResult.Failed("no battle gate colliders found");
             var detail = string.Join(", ", gates.Select(gate => $"{gate.name}: {gate.enabled}, {gate.GetComponent<PlayMakerFSM>().ActiveStateName}, {gate.bounds}"))

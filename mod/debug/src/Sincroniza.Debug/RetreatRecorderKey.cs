@@ -13,8 +13,9 @@ using UnityEngine.UI;
 namespace Sincroniza.Debug {
     /// <summary>
     /// Records the ways out of the arenas as the developer walks them, for the knights that give up waiting to
-    /// follow. F3 opens a panel listing every fight with a wait gate and what is kept for it, where a fight is
-    /// chosen, given one way out or one for each side, previewed, played as in normal play or recorded again;
+    /// follow. F3 opens a panel listing every fight Sincroniza supports, grouped by family, and what is kept for
+    /// each, where a fight is chosen and visited; one whose knights wait in an area is also given one way out or
+    /// one for each side, previewed, played as in normal play or recorded again;
     /// closed, the game plays as usual under a line saying what is being collected. F7 starts and stops a
     /// recording without opening the panel, so a way out is walked in one go.
     /// </summary>
@@ -93,7 +94,9 @@ namespace Sincroniza.Debug {
         private void OpenCollection() {
             if (_collection != null) return;
             var catalog = EmbeddedBossLoader.Load(new ModLog());
-            _collection = RetreatCollection.For(catalog);
+            _collection = RetreatCollection.For(catalog, Resource<FamilyList>("fight-families.json")?.Families,
+                Resource<System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<string>>>("fight-doors.json"));
+            _defeats = Resource<System.Collections.Generic.Dictionary<string, Defeat>>("fight-defeats.json");
             Reload();
             // A following copy stays where it is until the leading one says where to go.
             _travelledTo = Following && !_collection.Done ? $"{_collection.Index}|{_collection.Current.FightId}" : null;
@@ -104,6 +107,37 @@ namespace Sincroniza.Debug {
             PlayerData.instance.SetBool("isInvincible", true);
             _live = false;
             if (_collection.Done) Close();
+        }
+
+        // What the save keeps of each won fight beyond the room itself, cleared on every visit so a fight is
+        // always met as on a first one, whichever way it is entered.
+        private sealed class Defeat {
+            public System.Collections.Generic.List<string> Bools { get; set; } = new System.Collections.Generic.List<string>();
+            public System.Collections.Generic.List<string> Ints { get; set; } = new System.Collections.Generic.List<string>();
+        }
+
+        private System.Collections.Generic.Dictionary<string, Defeat> _defeats;
+
+        private Defeat DefeatOf(RetreatItem item) =>
+            _defeats != null && _defeats.TryGetValue(item.FightId, out var defeat) ? defeat : new Defeat();
+
+        private sealed class FamilyList {
+            public System.Collections.Generic.List<FightFamily> Families { get; set; }
+        }
+
+        // The families and the doors of the rooms travel with this mod, so the panel can group every fight and
+        // enter the rooms of fights that keep no door of their own.
+        private static T Resource<T>(string name) where T : class {
+            try {
+                using (var stream = typeof(RetreatRecorderKey).Assembly.GetManifestResourceStream("Sincroniza.Debug." + name)) {
+                    if (stream == null) return null;
+                    using (var reader = new StreamReader(stream)) return JsonConvert.DeserializeObject<T>(reader.ReadToEnd());
+                }
+            }
+            catch (Exception error) {
+                Modding.Logger.LogError($"[Sincroniza Debug] Could not read {name}: {error}");
+                return null;
+            }
         }
 
         private void Close() {
@@ -166,6 +200,7 @@ namespace Sincroniza.Debug {
             if (Input.GetKeyDown(PanelKey)) Panel(!_panel, hero);
             // The base is moved with the room in view, where the drawn area shows where the arena really is.
             var item = _collection?.Current;
+            if (item != null && !item.HasArea) item = null;
             // Held keys keep changing the area, a step at a time, so a large arena needs no long run of presses.
             if (item != null && Repeats(KeyCode.PageUp)) item.Lift(1);
             if (item != null && Repeats(KeyCode.PageDown)) item.Lift(-1);
@@ -178,7 +213,8 @@ namespace Sincroniza.Debug {
             if (item != null && Repeats(KeyCode.End)) item.SpreadRight(1);
             if (item != null && Input.GetKeyDown(KeyCode.F8)) KeepArrival(item, hero);
             if (item != null && Input.GetKeyDown(KeyCode.F9)) ToArena(item, hero);
-            if (!Input.GetKeyDown(Record) || _live || _preview.Active || _collection.Done) return;
+            if (item != null && item.Anchored && Input.GetKeyDown(KeyCode.F10)) MarkAnchor(item, hero);
+            if (!Input.GetKeyDown(Record) || _live || _preview.Active || _collection.Done || !_collection.Current.HasArea) return;
             if (_collection.Recording != null) Save(hero);
             else {
                 Panel(false, hero);
@@ -219,9 +255,9 @@ namespace Sincroniza.Debug {
             hero.transform.position = new Vector3(start.X, start.Y, hero.transform.position.z);
             var body = hero.GetComponent<Rigidbody2D>();
             if (body != null) body.velocity = Vector2.zero;
-            var gates = new System.Collections.Generic.List<string>(item.Gates);
-            var gate = new WaitGateSettings { Path = path, Gates = gates, Height = item.Height, Below = item.Below, Raise = item.Raise, WidenLeft = item.WidenLeft, WidenRight = item.WidenRight };
-            var span = Sincroniza.Client.Barrier.WaitGate.Span(gates);
+            var gate = Settings(item);
+            gate.Path = path;
+            var span = Sincroniza.Client.Barrier.WaitGate.Span(gate);
             System.Func<Vector2, bool> inside = position => span != null
                 && WaitArea.Contains(span.Value.xMin, span.Value.xMax, span.Value.yMin, item.Height, position.x, position.y, item.Below, item.Raise, item.WidenLeft, item.WidenRight);
             _note = _preview.Begin(gate, inside) ? "" : "The preview could not start.";
@@ -282,7 +318,7 @@ namespace Sincroniza.Debug {
                 return;
             }
             _collection.Seek(state.Index);
-            if (state.Live) Apply(state.FightId, state.Path, state.LeftPath, state.RightPath, state.Height, state.Fork, state.Raise, state.WidenLeft, state.WidenRight);
+            if (state.Live) Apply(state.FightId, state.Path, state.LeftPath, state.RightPath, state.Height, state.Fork, state.Raise, state.WidenLeft, state.WidenRight, state.Anchor);
             Enter(state.Live);
         }
 
@@ -290,12 +326,17 @@ namespace Sincroniza.Debug {
         // knight giving up there would be walked straight at the door instead. The kept one is put in their place
         // for the rest of the session.
         private static void Apply(string fightId, System.Collections.Generic.List<RetreatPoint> path,
-            System.Collections.Generic.List<RetreatPoint> left, System.Collections.Generic.List<RetreatPoint> right, float height, bool fork, float raise, float widenLeft, float widenRight) {
+            System.Collections.Generic.List<RetreatPoint> left, System.Collections.Generic.List<RetreatPoint> right, float height, bool fork, float raise, float widenLeft, float widenRight,
+            ArenaSpot anchor = null) {
             var client = Steps.BarrierProbe.Client;
             if (client == null) return;
             var starts = Modding.ReflectionHelper.GetField<Sincroniza.Client.Barrier.BarrierClient, Sincroniza.Client.Barrier.FightStarts>(client, "_starts");
-            var gate = starts?.Fight(fightId)?.WaitGate;
+            var fight = starts?.Fight(fightId);
+            // A fight whose area is only being marked has no wait gate in the mod yet; it plays with the one marked.
+            if (fight != null && fight.WaitGate == null && anchor != null) fight.WaitGate = new WaitGateSettings();
+            var gate = fight?.WaitGate;
             if (gate == null) return;
+            if (anchor != null) gate.Anchor = anchor;
             gate.Path = path ?? new System.Collections.Generic.List<RetreatPoint>();
             gate.LeftPath = left ?? new System.Collections.Generic.List<RetreatPoint>();
             gate.RightPath = right ?? new System.Collections.Generic.List<RetreatPoint>();
@@ -435,15 +476,19 @@ namespace Sincroniza.Debug {
         private void FightList(float width, float height) {
             GUILayout.BeginVertical(GUILayout.Width(width), GUILayout.Height(height));
             var items = _collection.Items;
-            var ready = items.Count(item => item.Sides.All(side => _collection.KeptFor(item, side) != null));
-            GUILayout.Label($"Fights with a wait: {ready} of {items.Count} ready", _head);
+            var waits = items.Where(item => item.HasArea).ToList();
+            var ready = waits.Count(item => item.Sides.All(side => _collection.KeptFor(item, side) != null));
+            GUILayout.Label($"{items.Count} fights - waits ready: {ready} of {waits.Count}", _head);
             _scroll = GUILayout.BeginScrollView(_scroll);
             for (var i = 0; i < items.Count; i++) {
                 var item = items[i];
                 var chosen = i == _collection.Index;
+                if (i == 0 || items[i - 1].Family != item.Family)
+                    GUILayout.Label(item.Family.Length > 0 ? $"Family of {item.Family}" : "No family", _dim);
                 GUILayout.BeginHorizontal();
-                if (GUILayout.Button(item.FightId, chosen ? _chosen : _button, GUILayout.Width(width * 0.6f))) Pick(i);
+                if (GUILayout.Button(item.BaseCase ? item.FightId + " (base)" : item.FightId, chosen ? _chosen : _button, GUILayout.Width(width * 0.6f))) Pick(i);
                 GUILayout.FlexibleSpace();
+                if (!item.HasArea) GUILayout.Label("no area", _dim);
                 foreach (var side in item.Sides) {
                     var kept = _collection.KeptFor(item, side) != null;
                     var name = side == RetreatSide.Left ? "left" : side == RetreatSide.Right ? "right" : kept ? "single" : "missing";
@@ -468,6 +513,49 @@ namespace Sincroniza.Debug {
             }
             var item = _collection.Current;
             GUILayout.Label($"{item.FightId} - {item.Scene}", _head);
+            if (item.HasArea) AreaRows(hero, item);
+            else {
+                GUILayout.Label("Each player begins this fight on their own; it has no waiting area or way out.", _dim);
+                GUILayout.Space(4);
+            }
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("Room", _dim, GUILayout.Width(60));
+            if (item.Door.Length > 0 && GUILayout.Button("Go to the fight", _button)) {
+                StopPreview();
+                _travelledTo = null;
+            }
+            if (_live) {
+                if (GUILayout.Button("Back to recording", _chosen)) Enter(false);
+            }
+            else if (!item.HasArea || item.Sides.Any(side => _collection.KeptFor(item, side) != null)) {
+                if (GUILayout.Button("Play normally", _button)) {
+                    StopPreview();
+                    ApplyKept(item);
+                    Panel(false, hero);
+                    Enter(true);
+                }
+            }
+            GUILayout.FlexibleSpace();
+            GUILayout.EndHorizontal();
+            Copies(hero);
+            GUILayout.FlexibleSpace();
+            if (_note.Length > 0) GUILayout.Label(_note, _pending);
+            GUILayout.Label($"{PanelKey}: close the panel - {Record}: start and stop recording - saved as it changes", _dim);
+            GUILayout.EndVertical();
+        }
+
+        // The mode, the ways out and the area of an arena whose knights wait in it.
+        private void AreaRows(HeroController hero, RetreatItem item) {
+            if (item.Anchored) {
+                GUILayout.BeginHorizontal();
+                GUILayout.Label("Anchor", _dim, GUILayout.Width(60));
+                GUILayout.Label(item.Anchor == null ? "not marked: no gates bound this arena" : $"x {item.Anchor.X:0.0}, y {item.Anchor.Y:0.0}",
+                    item.Anchor == null ? _pending : _label);
+                if (GUILayout.Button("Mark here", _button)) MarkAnchor(item, hero);
+                GUILayout.Label("(F10)", _dim);
+                GUILayout.FlexibleSpace();
+                GUILayout.EndHorizontal();
+            }
             GUILayout.BeginHorizontal();
             GUILayout.Label("Mode", _dim, GUILayout.Width(60));
             if (GUILayout.Button("One way out", item.TwoSided ? _button : _chosen) && item.TwoSided) Sided(false);
@@ -513,30 +601,6 @@ namespace Sincroniza.Debug {
             GUILayout.Label("(Home/End)", _dim);
             GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
-            GUILayout.BeginHorizontal();
-            GUILayout.Label("Room", _dim, GUILayout.Width(60));
-            if (item.Door.Length > 0 && GUILayout.Button("Go to the fight", _button)) {
-                StopPreview();
-                _travelledTo = null;
-            }
-            if (_live) {
-                if (GUILayout.Button("Back to recording", _chosen)) Enter(false);
-            }
-            else if (item.Sides.Any(side => _collection.KeptFor(item, side) != null)) {
-                if (GUILayout.Button("Play normally", _button)) {
-                    StopPreview();
-                    ApplyKept(item);
-                    Panel(false, hero);
-                    Enter(true);
-                }
-            }
-            GUILayout.FlexibleSpace();
-            GUILayout.EndHorizontal();
-            Copies(hero);
-            GUILayout.FlexibleSpace();
-            if (_note.Length > 0) GUILayout.Label(_note, _pending);
-            GUILayout.Label($"{PanelKey}: close the panel - {Record}: start and stop recording - saved as it changes", _dim);
-            GUILayout.EndVertical();
         }
 
         // With two copies of the game on this computer, one leads and the other follows; chosen here, from the
@@ -609,7 +673,7 @@ namespace Sincroniza.Debug {
 
         // The ways out kept for an arena, as normal play will read them.
         private void ApplyKept(RetreatItem item) => Apply(item.FightId, Kept(item, RetreatSide.Single),
-            Kept(item, RetreatSide.Left), Kept(item, RetreatSide.Right), item.Height, item.Fork, item.Raise, item.WidenLeft, item.WidenRight);
+            Kept(item, RetreatSide.Left), Kept(item, RetreatSide.Right), item.Height, item.Fork, item.Raise, item.WidenLeft, item.WidenRight, item.Anchor);
 
         private System.Collections.Generic.List<RetreatPoint> Kept(RetreatItem item, RetreatSide side) =>
             item.Sides.Contains(side) ? _collection.KeptFor(item, side) : null;
@@ -624,12 +688,16 @@ namespace Sincroniza.Debug {
             if (!Steps.Game.InControl || GameManager.instance.IsInSceneTransition) return;
             if (!FollowerOut(key, item)) return;
             _travelledTo = key;
-            foreach (var field in item.FalseFields) PlayerData.instance.SetBool(field, false);
+            var defeat = DefeatOf(item);
+            var cleared = item.FalseFields.Concat(defeat.Bools).Distinct().ToList();
+            var zeroed = defeat.Ints.ToDictionary(name => name, name => 0);
+            foreach (var field in cleared) PlayerData.instance.SetBool(field, false);
+            foreach (var field in zeroed.Keys) PlayerData.instance.SetInt(field, 0);
             _forgetting = item;
             // The copy that runs the server also clears what the session's shared save holds of the room.
             if (_link == null || !_link.Follows) {
                 try {
-                    Steps.SharedSave.Forget(new[] { item.Scene, item.Scene + "_boss" }, item.FalseFields, new System.Collections.Generic.Dictionary<string, int>());
+                    Steps.SharedSave.Forget(new[] { item.Scene, item.Scene + "_boss" }, cleared, zeroed);
                 }
                 catch (System.Exception error) {
                     Modding.Logger.LogWarn($"[Sincroniza Debug] The shared save kept {item.Scene}: {error.GetType().Name}");
@@ -638,12 +706,14 @@ namespace Sincroniza.Debug {
             Release();
             _visit++;
             _loaded = false;
+            // Some rooms load their arena only for a knight that walked in through a given passage of the room before.
+            if (item.From.Length > 0) TransitionPoint.lastEntered = item.From;
             if (_link != null && !_link.Follows)
                 _untold = (new RecorderLink.State {
                     Index = _collection.Index, FightId = item.FightId, Live = _live, Visit = _visit,
                     Path = _live ? Kept(item, RetreatSide.Single) : null, Height = item.Height,
                     LeftPath = _live ? Kept(item, RetreatSide.Left) : null, RightPath = _live ? Kept(item, RetreatSide.Right) : null,
-                    Fork = item.Fork, Raise = item.Raise, WidenLeft = item.WidenLeft, WidenRight = item.WidenRight,
+                    Fork = item.Fork, Raise = item.Raise, WidenLeft = item.WidenLeft, WidenRight = item.WidenRight, Anchor = item.Anchor,
                 });
             Go(item.Scene, item.Door);
         }
@@ -736,7 +806,8 @@ namespace Sincroniza.Debug {
                 Release();
                 return;
             }
-            DrawWaitArea(item);
+            if (item.Anchored && item.Anchor == null) StartAnchor(item);
+            if (item.HasArea) DrawWaitArea(item);
             foreach (var start in item.Starts) {
                 var obj = GameObject.Find(start.Object);
                 if (obj == null) continue;
@@ -769,10 +840,7 @@ namespace Sincroniza.Debug {
         // arena when there is no limit, so the height can be set by eye against the platforms.
         private void DrawWaitArea(RetreatItem item) {
             // The same area the game's waiting gates are put around, so what is drawn is what blocks.
-            var area = Sincroniza.Client.Barrier.WaitGate.Area(new WaitGateSettings {
-                Gates = new System.Collections.Generic.List<string>(item.Gates), Height = item.Height, Below = item.Below,
-                Raise = item.Raise, WidenLeft = item.WidenLeft, WidenRight = item.WidenRight,
-            });
+            var area = Sincroniza.Client.Barrier.WaitGate.Area(Settings(item));
             if (area == null) return;
             if (_waitArea == null) {
                 _waitArea = new GameObject("Sincroniza Debug Waiting Area");
@@ -784,6 +852,51 @@ namespace Sincroniza.Debug {
             var rect = area.Value;
             _waitArea.transform.position = new Vector3(rect.center.x, rect.center.y, -0.1f);
             _waitArea.transform.localScale = new Vector3(rect.width, rect.height, 1f);
+        }
+
+        // The area as the game will measure it: from the gates, or from the marked anchor where there are none.
+        private static WaitGateSettings Settings(RetreatItem item) => new WaitGateSettings {
+            Gates = new System.Collections.Generic.List<string>(item.Gates), Height = item.Height, Below = item.Below,
+            Raise = item.Raise, WidenLeft = item.WidenLeft, WidenRight = item.WidenRight, Anchor = item.Anchor,
+        };
+
+        // An arena with no gates has its area marked where the knight stands, on the floor; a first mark starts it
+        // a few steps wide so it can be seen and then fitted.
+        private const float FirstHalfWidth = 4f;
+
+        // An arena without gates starts with its area where the fight is woken: over the area that starts it, as wide
+        // and as high as that area, or around the knight when the start has no area of its own.
+        private void StartAnchor(RetreatItem item) {
+            var hero = HeroController.instance;
+            if (hero == null || !Steps.Game.InControl || GameManager.instance.IsInSceneTransition) return;
+            foreach (var start in item.Starts) {
+                var trigger = GameObject.Find(start.Object);
+                var box = trigger == null ? null : trigger.GetComponent<BoxCollider2D>();
+                if (box == null) continue;
+                var bounds = box.bounds;
+                if (bounds.size.x <= 0f) {
+                    var centre = (Vector2) trigger.transform.TransformPoint(box.offset);
+                    var size = Vector2.Scale(box.size, trigger.transform.lossyScale);
+                    bounds = new Bounds(centre, new Vector3(Mathf.Abs(size.x), Mathf.Abs(size.y), 1f));
+                }
+                item.Anchor = new ArenaSpot { X = bounds.center.x, Y = bounds.min.y };
+                if (item.WidenLeft == 0f && item.WidenRight == 0f) item.WidenLeft = item.WidenRight = bounds.extents.x;
+                if (item.Height < 0f) item.Restore(bounds.size.y);
+                _note = $"Area of {item.FightId} started over its start area; fit it, or F10 to mark it where you stand.";
+                return;
+            }
+            MarkAnchor(item, hero);
+        }
+
+        private void MarkAnchor(RetreatItem item, HeroController hero) {
+            var feet = hero.GetComponent<Collider2D>()?.bounds.min.y ?? hero.transform.position.y;
+            var first = item.Anchor == null;
+            item.Anchor = new ArenaSpot { X = hero.transform.position.x, Y = feet };
+            if (first && item.WidenLeft == 0f && item.WidenRight == 0f) {
+                item.WidenLeft = FirstHalfWidth;
+                item.WidenRight = FirstHalfWidth;
+            }
+            _note = $"Area of {item.FightId} anchored at {item.Anchor.X:0.0}, {item.Anchor.Y:0.0}.";
         }
 
         private static Sprite Square() {
@@ -849,6 +962,7 @@ namespace Sincroniza.Debug {
             if (item.Arrival != null) Put(hero, item.Arrival.X, item.Arrival.Y);
         }
 
+
         private void KeepArrival(RetreatItem item, HeroController hero) {
             var position = hero.transform.position;
             item.Arrival = new ArenaSpot { X = position.x, Y = position.y };
@@ -870,7 +984,7 @@ namespace Sincroniza.Debug {
                 _note = $"Brought to where {item.FightId} starts. F8 keeps this spot as the arrival.";
                 return;
             }
-            var span = Sincroniza.Client.Barrier.WaitGate.Span(new System.Collections.Generic.List<string>(item.Gates));
+            var span = Sincroniza.Client.Barrier.WaitGate.Span(Settings(item));
             if (span == null) return;
             Put(hero, span.Value.center.x, span.Value.yMin + item.Raise + 1f);
         }
@@ -916,7 +1030,7 @@ namespace Sincroniza.Debug {
         private void Persist(RetreatItem item) {
             // The following copy only mirrors the leading one, which writes the same folder; a recording under way
             // is saved when it ends.
-            if (item == null || Following || _collection.Recording != null) return;
+            if (item == null || !item.HasArea || Following || _collection.Recording != null) return;
             var text = JsonConvert.SerializeObject(_collection.Snapshot(item), Json);
             if (_written.TryGetValue(item.FightId, out var last) && last == text) return;
             try {
@@ -988,7 +1102,7 @@ namespace Sincroniza.Debug {
             return text;
         }
 
-        private sealed class ModLog : ILog {
+        internal sealed class ModLog : ILog {
             public void Debug(string message) { }
             public void Info(string message) { }
             public void Warn(string message) => Modding.Logger.LogWarn("[Sincroniza Debug] " + message);

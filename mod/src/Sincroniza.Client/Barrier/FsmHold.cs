@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using HutongGames.PlayMaker;
 
@@ -16,9 +17,12 @@ namespace Sincroniza.Client.Barrier {
         private readonly PlayMakerFSM _fsm;
         private readonly FsmState _waitState;
 
-        private FsmHold(PlayMakerFSM fsm, FsmState waitState) {
+        private readonly string _earlyEnd;
+
+        private FsmHold(PlayMakerFSM fsm, FsmState waitState, string earlyEnd) {
             _fsm = fsm;
             _waitState = waitState;
+            _earlyEnd = earlyEnd;
         }
 
         public bool IsHeld => _fsm != null && _fsm.ActiveStateName == _waitState.Name;
@@ -32,7 +36,8 @@ namespace Sincroniza.Client.Barrier {
         /// Redirects the transition leaving <paramref name="fromState"/> through <paramref name="eventName"/>.
         /// Returns null when the state machine does not have that transition.
         /// </summary>
-        public static FsmHold Install(PlayMakerFSM fsm, string fromState, string eventName, Action reached, string rearmState = null) {
+        public static FsmHold Install(PlayMakerFSM fsm, string fromState, string eventName, Action reached, string rearmState = null,
+            string earlyEnd = null) {
             var state = fsm.Fsm.GetState(fromState);
             var transition = state?.Transitions.FirstOrDefault(t => t.EventName == eventName);
             if (transition == null) {
@@ -47,22 +52,35 @@ namespace Sincroniza.Client.Barrier {
             if (existing != null) {
                 // A clone must report its own arrival, never call a delegate copied from the original body.
                 existing.Actions = new FsmStateAction[] { new ReachedAction(reached) };
-                return new FsmHold(fsm, existing);
+                return new FsmHold(fsm, existing, EarlyEndOf(existing, earlyEnd));
+            }
+            var transitions = new List<FsmTransition> {
+                new FsmTransition { FsmEvent = ReleaseEvent, ToState = target.Name, ToFsmState = target },
+                new FsmTransition { FsmEvent = RearmEvent, ToState = rearm.Name, ToFsmState = rearm },
+            };
+            // The native way out of the start that ends the encounter stays open while held.
+            var early = earlyEnd == null ? null : state.Transitions.FirstOrDefault(t => t.EventName == earlyEnd);
+            if (early != null) {
+                var to = early.ToFsmState ?? fsm.Fsm.GetState(early.ToState);
+                transitions.Add(new FsmTransition { FsmEvent = early.FsmEvent ?? FsmEvent.GetFsmEvent(earlyEnd), ToState = to.Name, ToFsmState = to });
             }
             var wait = new FsmState(fsm.Fsm) {
                 Name = name,
                 Actions = new FsmStateAction[] { new ReachedAction(reached) },
-                Transitions = new[] {
-                    new FsmTransition { FsmEvent = ReleaseEvent, ToState = target.Name, ToFsmState = target },
-                    new FsmTransition { FsmEvent = RearmEvent, ToState = rearm.Name, ToFsmState = rearm },
-                },
+                Transitions = transitions.ToArray(),
             };
 
             fsm.Fsm.States = fsm.Fsm.States.Concat(new[] { wait }).ToArray();
             transition.ToState = wait.Name;
             transition.ToFsmState = wait;
-            return new FsmHold(fsm, wait);
+            return new FsmHold(fsm, wait, early != null ? earlyEnd : null);
         }
+
+        private static string EarlyEndOf(FsmState wait, string earlyEnd) =>
+            earlyEnd != null && wait.Transitions.Any(t => t.EventName == earlyEnd) ? earlyEnd : null;
+
+        /// <summary>Whether this event ends the encounter from the held start, so it must reach the game.</summary>
+        public bool EndsEarly(FsmEvent evt) => _earlyEnd != null && evt != null && evt.Name == _earlyEnd;
 
         /// <summary>Lets the held transition continue, so the fight begins.</summary>
         public void Release() {

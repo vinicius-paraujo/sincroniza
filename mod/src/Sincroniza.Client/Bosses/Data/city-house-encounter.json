@@ -19,7 +19,27 @@
     "state": "Open"
   },
   "bosses": [],
+  "arenaEnemies": [
+    "Great Shield Zombie"
+  ],
+  "locks": [
+    {
+      "object": "Grub Bottle",
+      "event": "NAIL HIT",
+      "until": "End"
+    }
+  ],
   "targets": [],
   "displacement": "None",
-  "areaArrival": true
+  "areaArrival": true,
+  "waitGate": {
+    "door": "left1",
+    "falseFields": [],
+    "exit": "left1",
+    "margin": 3,
+    "gates": [
+      "Battle Gate"
+    ],
+    "path": []
+  }
 }

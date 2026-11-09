@@ -9,7 +9,8 @@
       "object": "Battle Scene",
       "fsm": "Battle Control",
       "fromState": "Detect",
-      "event": "HIT"
+      "event": "HIT",
+      "earlyEnd": "KILLED"
     }
   ],
   "end": {
@@ -21,5 +22,15 @@
   "bosses": [],
   "targets": [],
   "displacement": "None",
-  "areaArrival": true
+  "areaArrival": true,
+  "waitGate": {
+    "door": "left1",
+    "falseFields": [],
+    "exit": "left1",
+    "margin": 3,
+    "gates": [
+      "Battle Gate"
+    ],
+    "path": []
+  }
 }

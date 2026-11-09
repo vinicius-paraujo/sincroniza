@@ -1,0 +1,152 @@
+{
+  "broken-vessel": {
+    "bools": [
+      "infectedKnightEncountered",
+      "infectedKnightOrbsCollected",
+      "killedInfectedKnight"
+    ],
+    "ints": []
+  },
+  "brooding-mawlek": {
+    "bools": [
+      "mawlekDefeated"
+    ],
+    "ints": []
+  },
+  "collector": {
+    "bools": [
+      "collectorDefeated",
+      "killedJarCollector"
+    ],
+    "ints": []
+  },
+  "dung-defender": {
+    "bools": [
+      "defeatedDungDefender"
+    ],
+    "ints": []
+  },
+  "elder-hu": {
+    "bools": [],
+    "ints": [
+      "elderHuDefeated"
+    ]
+  },
+  "false-knight": {
+    "bools": [
+      "falseKnightDefeated",
+      "falseKnightOrbsCollected",
+      "falseKnightWallBroken",
+      "killedFalseKnight"
+    ],
+    "ints": []
+  },
+  "flukemarm": {
+    "bools": [
+      "flukeMotherDefeated",
+      "flukeMotherEncountered"
+    ],
+    "ints": []
+  },
+  "galien": {
+    "bools": [],
+    "ints": [
+      "galienDefeated"
+    ]
+  },
+  "gorb": {
+    "bools": [],
+    "ints": [
+      "aladarSlugDefeated"
+    ]
+  },
+  "gruz-mother": {
+    "bools": [
+      "giantFlyDefeated"
+    ],
+    "ints": []
+  },
+  "hive-knight": {
+    "bools": [
+      "killedHiveKnight"
+    ],
+    "ints": []
+  },
+  "hornet-1": {
+    "bools": [
+      "hornet1Defeated"
+    ],
+    "ints": []
+  },
+  "hornet-2": {
+    "bools": [
+      "encounteredHornet",
+      "hornetOutskirtsDefeated"
+    ],
+    "ints": []
+  },
+  "mantis-lords": {
+    "bools": [
+      "defeatedMantisLords",
+      "killedMantisLord"
+    ],
+    "ints": []
+  },
+  "markoth": {
+    "bools": [],
+    "ints": [
+      "markothDefeated"
+    ]
+  },
+  "marmu": {
+    "bools": [],
+    "ints": [
+      "mumCaterpillarDefeated"
+    ]
+  },
+  "massive-moss-charger": {
+    "bools": [
+      "megaMossChargerDefeated",
+      "megaMossChargerEncountered"
+    ],
+    "ints": []
+  },
+  "no-eyes": {
+    "bools": [],
+    "ints": [
+      "noEyesDefeated"
+    ]
+  },
+  "nosk": {
+    "bools": [
+      "encounteredMimicSpider",
+      "killedMimicSpider"
+    ],
+    "ints": []
+  },
+  "traitor-lord": {
+    "bools": [
+      "killedTraitorLord"
+    ],
+    "ints": []
+  },
+  "vengefly-king": {
+    "bools": [
+      "giantBuzzerDefeated"
+    ],
+    "ints": []
+  },
+  "watcher-knights": {
+    "bools": [
+      "killedBlackKnight",
+      "watcherChandelier"
+    ],
+    "ints": []
+  },
+  "xero": {
+    "bools": [],
+    "ints": [
+      "xeroDefeated"
+    ]
+  }
+}

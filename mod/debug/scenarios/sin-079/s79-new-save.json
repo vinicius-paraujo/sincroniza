@@ -1,0 +1,37 @@
+{
+ "name": "s79-new-save",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog",
+    "newGame": "true"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "5"
+   }
+  },
+  {
+   "action": "saveGame",
+   "args": {},
+   "timeoutSeconds": 30
+  }
+ ]
+}

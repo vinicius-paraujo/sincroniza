@@ -1,0 +1,23 @@
+{
+ "card": "SIN-079",
+ "cases": [
+  {
+   "id": "s79-twister-killed-in-wait",
+   "purpose": "Arena enemy dies while the start is held: the room opens natively and the wait ends.",
+   "gog": "s79-twister-killed-in-wait-gog.json",
+   "steam": "s79-twister-killed-in-wait-steam.json"
+  },
+  {
+   "id": "s79-twister",
+   "purpose": "Arena start, wait, host death, spectator and end at Open.",
+   "gog": "s79-twister-gog.json",
+   "steam": "s79-twister-steam.json"
+  },
+  {
+   "id": "s79-twister-early",
+   "purpose": "Enemy killed before the trigger: arena opens with no wait for both players.",
+   "gog": "s79-twister-early-gog.json",
+   "steam": "s79-twister-early-steam.json"
+  }
+ ]
+}

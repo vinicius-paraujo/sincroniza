@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Linq;
 
 namespace Sincroniza.Core.Bosses {
     /// <summary>
@@ -31,6 +32,19 @@ namespace Sincroniza.Core.Bosses {
 
         /// <summary>The objects whose damage is divided by N.</summary>
         public List<string> Bosses { get; set; } = new List<string>();
+
+        /// <summary>
+        /// Enemies that already stand in the arena before it begins but are not tied to it by the game, so nothing
+        /// else marks them as part of the fight. They cannot be hurt while the start is held.
+        /// </summary>
+        public List<string> ArenaEnemies { get; set; } = new List<string>();
+
+        /// <summary>
+        /// Objects of the room that ignore one event until a moment of the fight: a prize that would let a player
+        /// take it and leave without fighting, or a trap a player could spring on the enemies before the others
+        /// arrive.
+        /// </summary>
+        public List<FightLock> Locks { get; set; } = new List<FightLock>();
 
         public List<BossTarget> Targets { get; set; } = new List<BossTarget>();
 
@@ -145,6 +159,19 @@ namespace Sincroniza.Core.Bosses {
 
         /// <summary>How far past the right gate the waiting area's right edge stands; see <see cref="WidenLeft"/>.</summary>
         public float WidenRight { get; set; }
+
+        /// <summary>
+        /// Where the waiting area is set when no gates bound it: a point on its floor that stands for the gates,
+        /// with the edges, base and height measured from it as they would be from the gates. Null when gates bound
+        /// the area.
+        /// </summary>
+        public ArenaSpot Anchor { get; set; }
+
+        /// <summary>
+        /// The passage of the room before that a knight comes in through, for rooms that load their arena only
+        /// for a knight that walked in that way; empty when the arena loads whatever the way in.
+        /// </summary>
+        public string From { get; set; } = "";
     }
 
     /// <summary>Which way out of an arena: the only one, or the one for knights that came in from a side.</summary>
@@ -162,6 +189,30 @@ namespace Sincroniza.Core.Bosses {
 
         public static bool Contains(float left, float right, float bottom, float height, float x, float y, float below = Floor, float raise = 0f, float widenLeft = 0f, float widenRight = 0f) =>
             Inside(left - widenLeft, right + widenRight, bottom + raise, height, x, y, below);
+
+        /// <summary>How far each side of a single standing gate the area begins, before the editor widens it.</summary>
+        public const float SingleGateHalfWidth = 4f;
+
+        /// <summary>
+        /// Whether a gate is one of those listed. A name alone matches a gate of that name in the room or its boss
+        /// part; "scene/name" matches only the one in that scene, for rooms that hold another gate of the same name
+        /// elsewhere, such as a grub's.
+        /// </summary>
+        public static bool Names(IEnumerable<string> listed, string scene, string name) =>
+            listed.Any(entry => entry == name || entry == scene + "/" + name);
+
+        /// <summary>
+        /// The starting left, right and base of an arena shut by one gate and its walls. A standing gate is only one
+        /// end of the arena, so the area begins as a span around it for the editor to move and widen. A lid over
+        /// the arena spans it, but the knights wait on the floor beneath, which is where the base belongs.
+        /// </summary>
+        public static (float Left, float Right, float Bottom) SingleGate(float xMin, float xMax, float yMin, float yMax, float? floorBelow) {
+            if (xMax - xMin <= yMax - yMin) {
+                var middle = (xMin + xMax) / 2f;
+                return (middle - SingleGateHalfWidth, middle + SingleGateHalfWidth, yMin);
+            }
+            return (xMin, xMax, floorBelow ?? yMin);
+        }
 
         private static bool Inside(float left, float right, float bottom, float height, float x, float y, float below) =>
             left < right && x > left && x < right && y > bottom - below && (height < 0f || y < bottom + height);
@@ -189,12 +240,38 @@ namespace Sincroniza.Core.Bosses {
         public bool CountsArrival { get; set; } = true;
 
         /// <summary>
+        /// An event that leaves the same state as the start and ends the encounter without a fight, such as the
+        /// arena's enemy dying before anyone walks in. It passes the hold so the room resolves as the game would;
+        /// otherwise it would be swallowed and the released fight would wait for an enemy that is already gone.
+        /// </summary>
+        public string EarlyEnd { get; set; }
+
+        /// <summary>
         /// The trigger area that wakes this start, when it belongs to a boss HKMP keeps on the scene host only.
         /// Elsewhere the boss is a copy whose state machine never runs, so no other player could set it off; and on
         /// the scene host another player's body sets it off too. A start with a sensor counts a player as arrived
         /// only when that player's own knight stands in the area.
         /// </summary>
         public string Sensor { get; set; }
+    }
+
+    /// <summary>When a lock lets its event through again.</summary>
+    public enum LockUntil {
+        /// <summary>Once the fight has begun for everyone: its start has left its first state and is no longer held.</summary>
+        Start,
+
+        /// <summary>Once the fight's end state has been reached.</summary>
+        End,
+    }
+
+    public sealed class FightLock {
+        /// <summary>The object whose state machines ignore the event.</summary>
+        public string Object { get; set; }
+
+        /// <summary>The event that is dropped, such as the hit that breaks the object.</summary>
+        public string Event { get; set; }
+
+        public LockUntil Until { get; set; }
     }
 
     public enum FightEndKind {

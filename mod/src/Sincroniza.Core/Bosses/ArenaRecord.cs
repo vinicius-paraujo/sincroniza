@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
 namespace Sincroniza.Core.Bosses {
     /// <summary>
@@ -24,6 +24,9 @@ namespace Sincroniza.Core.Bosses {
 
         /// <summary>Where the knight is put on entering the room, or null to stay at the door.</summary>
         public ArenaSpot Arrival { get; set; }
+
+        /// <summary>Where the waiting area is set in a room without gates; see <see cref="WaitGateSettings.Anchor"/>.</summary>
+        public ArenaSpot Anchor { get; set; }
     }
 
     public sealed class ArenaSpot {

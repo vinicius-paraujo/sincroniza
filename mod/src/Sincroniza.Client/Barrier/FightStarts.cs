@@ -79,7 +79,7 @@ namespace Sincroniza.Client.Barrier {
         public Func<HeldStart, bool> Counts { get; set; }
 
         public bool IsHeldBoss(HealthManager health) => _catalog.InScene(health.gameObject.scene.name)
-            .Any(fight => fight.Bosses.Any(name => health.gameObject.name == name || health.gameObject.name == name + "(Clone)")
+            .Any(fight => fight.Bosses.Concat(fight.ArenaEnemies).Any(name => health.gameObject.name == name || health.gameObject.name == name + "(Clone)")
                 && Of(fight.Id).Any(start => start.Hold.IsHeld)) || IsHeldArenaEnemy(health);
 
         // An arena counts its enemies down as they die, and some of them already stand in the room before the
@@ -103,8 +103,19 @@ namespace Sincroniza.Client.Barrier {
                 (Action<Action<Fsm, FsmEvent, FsmEventData>, Fsm, FsmEvent, FsmEventData>) OnEvent);
         }
 
+        /// <summary>Called with the fight id when its encounter ended natively while its start was held.</summary>
+        public Action<string> EndedEarly { get; set; }
+
         private void OnEvent(Action<Fsm, FsmEvent, FsmEventData> original, Fsm fsm, FsmEvent evt, FsmEventData data) {
-            if (!FsmHold.IsControlEvent(evt) && _held.Any(start => start.Machine == fsm && start.Hold.IsHeld)) return;
+            if (_locks.Count > 0 && evt != null && _locks.Any(entry => entry.Holds(fsm, evt.Name))) return;
+            var held = _held.FirstOrDefault(start => start.Machine == fsm && start.Hold.IsHeld);
+            if (held != null && !FsmHold.IsControlEvent(evt)) {
+                if (!held.Hold.EndsEarly(evt)) return;
+                original(fsm, evt, data);
+                _log.Info($"Fight {held.FightId}: {evt.Name} ended the encounter while its start was held.");
+                EndedEarly?.Invoke(held.FightId);
+                return;
+            }
             original(fsm, evt, data);
         }
 
@@ -125,7 +136,9 @@ namespace Sincroniza.Client.Barrier {
         /// <summary>Holds the starts that live in a scene that was just loaded.</summary>
         /// <param name="reached">Called with the fight id when the game tries to begin that fight.</param>
         public void InstallIn(Scene scene, Action<string, bool> reached) {
+            if (_catalog.InScene(scene.name).Any() && !_scenes.Contains(scene)) _scenes.Add(scene);
             foreach (var fight in _catalog.InScene(scene.name)) {
+                LockIn(scene, fight);
                 foreach (var start in fight.Starts) {
                     foreach (var fsm in FindFsms(scene, start.Object, start.Fsm)) {
                         Install(fsm, fight.Id, start, reached);
@@ -143,7 +156,7 @@ namespace Sincroniza.Client.Barrier {
                 HeldStart entry = null;
                 var hold = FsmHold.Install(fsm, start.FromState, start.Event, () => {
                     if (!_beginning && (Counts == null || entry == null || Counts(entry))) reached(fightId, start.CountsArrival);
-                }, start.RearmState);
+                }, start.RearmState, start.EarlyEnd);
                 if (hold == null) {
                     _log.Warn($"Fight {fightId}: {start.Object} / {start.Fsm} has no {start.Event} from {start.FromState}.");
                     return;
@@ -157,7 +170,47 @@ namespace Sincroniza.Client.Barrier {
             }
         }
 
+        private readonly List<RoomLock> _locks = new List<RoomLock>();
+
+        /// <summary>Whether the server released a fight's start to everyone; set by the barrier.</summary>
+        public Func<string, bool> Released { get; set; }
+
+        // A fight has begun once the server released it, or, with nobody to wait for, once a start left its first
+        // state on its own.
+        private bool Begun(string fightId) => Released?.Invoke(fightId) == true
+            || Of(fightId).Any(start => !start.Hold.IsHeld && start.NativeRunning && !start.AtSource);
+
+        // Found when the lock is checked, not when the room loads: the end machine may live in the boss scene,
+        // loaded after the room that holds the locked object. A guest's copy is moved to the end state when the
+        // victory is announced, so the state is read on every player's game.
+        private bool Ended(BossFight fight) {
+            if (fight.End?.Kind != FightEndKind.FsmState) return false;
+            var machine = FindAll(fight.End.Object, fight.End.Fsm).FirstOrDefault();
+            return machine != null && machine.ActiveStateName == fight.End.State;
+        }
+
+        private void LockIn(Scene scene, BossFight fight) {
+            foreach (var entry in fight.Locks) {
+                var machines = scene.GetRootGameObjects()
+                    .SelectMany(root => root.GetComponentsInChildren<PlayMakerFSM>(true))
+                    .Where(fsm => fsm.gameObject.name == entry.Object || fsm.gameObject.name == entry.Object + "(Clone)")
+                    .Select(fsm => fsm.Fsm).ToList();
+                if (machines.Count == 0) continue;
+                Func<bool> open = entry.Until == LockUntil.Start ? (Func<bool>) (() => Begun(fight.Id)) : () => Ended(fight);
+                foreach (var machine in machines) _locks.Add(new RoomLock(scene, machine, entry.Event, open));
+                _log.Info($"Fight {fight.Id}: {entry.Object} ignores {entry.Event} until the fight's {entry.Until.ToString().ToLowerInvariant()}.");
+            }
+        }
+
+        // The scenes of known fights that are loaded now, where an end machine may be looked for.
+        private readonly List<Scene> _scenes = new List<Scene>();
+
+        private IEnumerable<PlayMakerFSM> FindAll(string objectName, string fsmName) =>
+            _scenes.SelectMany(scene => FindFsms(scene, objectName, fsmName));
+
         public void RemoveScene(Scene scene) {
+            _locks.RemoveAll(entry => entry.Scene == scene);
+            _scenes.Remove(scene);
             _held.RemoveAll(start => start.Scene == scene);
             _prepared.RemoveWhere(fsm => fsm.Owner == null || fsm.GameObject.scene == scene);
         }
@@ -169,6 +222,32 @@ namespace Sincroniza.Client.Barrier {
             scene.GetRootGameObjects()
                 .SelectMany(root => root.GetComponentsInChildren<PlayMakerFSM>(true))
                 .Where(fsm => Matches(fsm, objectName, fsmName));
+    }
+
+    /// <summary>An object that ignores one event until a moment of its fight has come once.</summary>
+    internal sealed class RoomLock {
+        private readonly Fsm _locked;
+        private readonly string _event;
+        private readonly Func<bool> _opens;
+        private bool _open;
+
+        public RoomLock(Scene scene, Fsm locked, string evt, Func<bool> opens) {
+            Scene = scene;
+            _locked = locked;
+            _event = evt;
+            _opens = opens;
+        }
+
+        public Scene Scene { get; }
+
+        // Once open the lock stays open, even if the fight moves on to another state afterwards. Only the one
+        // event is dropped: the object's own setup events must still run, or a prize already taken would not
+        // remove itself when the room loads.
+        public bool Holds(Fsm fsm, string evt) {
+            if (_open || fsm != _locked || evt != _event) return false;
+            _open = _opens();
+            return !_open;
+        }
     }
 
     /// <summary>

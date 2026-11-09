@@ -1,4 +1,4 @@
-using Hkmp.Api.Client;
+﻿using Hkmp.Api.Client;
 using Hkmp.Api.Client.Networking;
 using Sincroniza.Core.Barrier;
 using Sincroniza.Core.Bosses;
@@ -66,6 +66,11 @@ namespace Sincroniza.Client.Barrier {
         public void Register(IClientAddonNetworkReceiver<PacketId> receiver) {
             receiver.RegisterPacketHandler<BarrierStatusPacket>(PacketId.BarrierStatus, OnStatus);
             _starts.Register(TransitionReached);
+            // The encounter is over without a fight, so nobody is left to wait for: the knight is let go.
+            _starts.Released = fightId => _session.HasReleased(fightId);
+            _starts.EndedEarly = fightId => {
+                if (_session.WaitingAt == fightId) Apply(_session.LeaveRequested(), fightId);
+            };
             // Another player's body in a boss's area wakes it on the scene host; only this knight is an arrival here.
             _starts.Counts = start => start.Sensor == null || !Connected || HeroController.instance == null
                 || start.Holds(HeroController.instance.GetComponent<Collider2D>());
@@ -107,6 +112,7 @@ namespace Sincroniza.Client.Barrier {
                 HideIndicator();
                 _gate.Hide();
                 _retreat.Finish();
+                _retreat.CancelCrossing();
                 Apply(_session.Disconnected(), null);
                 // A cancelled wait still owns a held boss even though the knight is no longer frozen.
                 foreach (var start in _starts.Held.ToArray()) start.Hold.Release();
@@ -183,7 +189,6 @@ namespace Sincroniza.Client.Barrier {
                     StartReached(fight.Id);
                 }
                 Sense(hero);
-                Landed(hero);
             }
 
             foreach (var group in _starts.Held.ToArray().GroupBy(start => start.FightId)) {
@@ -343,22 +348,6 @@ namespace Sincroniza.Client.Barrier {
             StartReached(fightId, countsArrival);
         }
 
-        // Starts reached in the air behind gates, counted once the knight lands, and only if it lands in the area or
-        // still in what started it; one that falls back away from the arena has not arrived.
-        private readonly HashSet<string> _airborne = new HashSet<string>();
-
-        private void Landed(HeroController hero) {
-            if (_airborne.Count == 0 || !hero.cState.onGround) return;
-            var knight = hero.GetComponent<Collider2D>();
-            foreach (var fightId in _airborne.ToArray()) {
-                _airborne.Remove(fightId);
-                var inside = Arrived(fightId, hero.transform.position)
-                    || _starts.Of(fightId).Any(start => start.Sensor != null && start.Holds(knight));
-                _log.Info($"Fight {fightId}: landed at {(Vector2) hero.transform.position} after reaching the start in the air; {(inside ? "counting its arrival" : "away from the arena, not counted")}.");
-                if (inside) StartReached(fightId);
-            }
-        }
-
         private void StartReached(string fightId, bool countsArrival = true) {
             if (_spectating?.Invoke() == true || _activeFight?.Invoke(fightId) == true) {
                 _log.Info($"Fight {fightId}: start reached during {(_spectating?.Invoke() == true ? "spectating" : "an active fight")}; letting it run.");
@@ -371,10 +360,8 @@ namespace Sincroniza.Client.Barrier {
                 foreach (var start in _starts.Of(fightId).Where(start => !start.CountsArrival).ToArray()) start.Hold.Rearm();
                 return;
             }
-            if (Connected && Gated(fightId) && HeroController.instance != null && !HeroController.instance.cState.onGround) {
-                if (_airborne.Add(fightId)) _log.Info($"Fight {fightId}: start reached in the air at {(Vector2) HeroController.instance.transform.position}; waiting for the knight to land.");
-                return;
-            }
+            // A start passed in the air counts at once: waiting for a landing would let a knight jump or fall
+            // through it into the next room without ever waiting for the fight.
             // Behind gates the knight is walked in once it waits, so a start reached outside them counts at once.
             if (Connected && !Gated(fightId) && HeroController.instance != null && !Arrived(fightId, HeroController.instance.transform.position)) {
                 _log.Info($"Fight {fightId}: start reached away from the waiting point; approaching.");

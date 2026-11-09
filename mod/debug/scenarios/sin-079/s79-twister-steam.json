@@ -1,0 +1,174 @@
+{
+ "name": "s79-twister-steam",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {}
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s79-twister-hosted"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "joinServer",
+   "args": {
+    "username": "Steam"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s79-twister-joined"
+   }
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "soul-sanctum-twister",
+    "active": "false"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s79-twister-clean"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s79-twister-g-in"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Ruins1_09",
+    "gate": "left1"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "enterEncounter",
+   "args": {
+    "object": "Battle Scene",
+    "fsm": "Battle Control",
+    "offsetY": "-0.4"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "s79-twister-steam-entered"
+   }
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "0.5"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s79-twister-s-in"
+   }
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "soul-sanctum-twister",
+    "active": "true"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "s79-twister-steam-started"
+   }
+  },
+  {
+   "action": "expectBattleGates",
+   "args": {
+    "closed": "true"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s79-twister-watching"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "defeatEncounter",
+   "args": {
+    "object": "Battle Scene",
+    "fsm": "Battle Control",
+    "end": "Open",
+    "everyEnemy": "true"
+   },
+   "phase": "act",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "soul-sanctum-twister",
+    "active": "false"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectEncounter",
+   "args": {
+    "object": "Battle Scene",
+    "fsm": "Battle Control",
+    "state": "Open"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectBattleGates",
+   "args": {
+    "closed": "false"
+   },
+   "timeoutSeconds": 15
+  }
+ ]
+}

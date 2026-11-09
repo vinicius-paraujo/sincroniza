@@ -213,6 +213,7 @@ namespace Sincroniza.Client.Barrier {
         // The walk back ends on the next frame; where it ends is set by each test.
         public bool Tick() { var was = Active; Active = false; return was; }
         public void Finish() => Active = false;
+        public void CancelCrossing() { }
     }
     public static class HeroWalk {
         public const float Tolerance = 0.4f;

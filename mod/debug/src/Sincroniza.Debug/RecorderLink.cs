@@ -35,6 +35,7 @@ namespace Sincroniza.Debug {
         /// <summary>Where the leading copy went and in which mode; every journey counts a new visit.</summary>
         public sealed class State {
             public int Index { get; set; }
+            public Sincroniza.Core.Bosses.ArenaSpot Anchor { get; set; }
             public string FightId { get; set; }
             public bool Live { get; set; }
             public int Visit { get; set; }

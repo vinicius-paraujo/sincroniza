@@ -1,0 +1,181 @@
+{
+ "name": "s79-twister-early-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "armNextLoad",
+   "args": {
+    "slot": "4",
+    "scene": "Town",
+    "gate": "bot1",
+    "falseFields": "",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9, screamLevel=0",
+    "forget": "Ruins1_09/*"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s79-twister-early-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s79-twister-early-joined"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "prepareBossWorld",
+   "args": {
+    "scenes": "Ruins1_09",
+    "falseFields": "",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9, screamLevel=0",
+    "server": "true"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "soul-sanctum-twister",
+    "active": "false"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s79-twister-early-clean"
+   }
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Ruins1_09",
+    "gate": "left1"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   }
+  },
+  {
+   "action": "expectEncounter",
+   "args": {
+    "object": "Battle Scene",
+    "fsm": "Battle Control",
+    "state": "Detect"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "killEnemies",
+   "args": {
+    "prefix": "Mage",
+    "seconds": "3",
+    "controller": "Battle Scene",
+    "watched": "Mage"
+   },
+   "phase": "act"
+  },
+  {
+   "action": "expectEnemy",
+   "args": {
+    "enemy": "Mage",
+    "kind": "dead"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "expectEncounter",
+   "args": {
+    "object": "Battle Scene",
+    "fsm": "Battle Control",
+    "state": "Open"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectBattleGates",
+   "args": {
+    "closed": "false"
+   },
+   "timeoutSeconds": 15
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "soul-sanctum-twister",
+    "active": "false"
+   }
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "s79-twister-early-open"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s79-twister-early-opened"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s79-twister-early-s-seen"
+   },
+   "timeoutSeconds": 90
+  }
+ ]
+}

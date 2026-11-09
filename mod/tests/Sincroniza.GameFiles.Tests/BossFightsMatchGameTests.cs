@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -53,8 +53,12 @@ namespace Sincroniza.GameFiles.Tests {
         public void Every_wait_gate_is_a_battle_gate_of_the_room(string id) {
             var fight = Load(id);
             if (fight.WaitGate == null) return;
-            foreach (var gate in fight.WaitGate.Gates)
-                Assert.True(GameIndex.Current.Fsm(fight.Scenes, gate, "BG Control") != null, $"battle gate {gate}");
+            foreach (var gate in fight.WaitGate.Gates) {
+                var cut = gate.IndexOf('/');
+                var scenes = cut < 0 ? fight.Scenes : new System.Collections.Generic.List<string> { gate.Substring(0, cut) };
+                Assert.True(cut < 0 || fight.Scenes.Contains(scenes[0]), $"battle gate {gate} names a scene of another fight");
+                Assert.True(GameIndex.Current.Fsm(scenes, cut < 0 ? gate : gate.Substring(cut + 1), "BG Control") != null, $"battle gate {gate}");
+            }
         }
 
         [GameIndexTheory]

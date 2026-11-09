@@ -5,8 +5,9 @@ using System.Linq;
 namespace Sincroniza.Core.Bosses {
     /// <summary>One way out to record: the fight it belongs to and the room where it is walked.</summary>
     public sealed class RetreatItem {
-        public RetreatItem(string fightId, string scene, IEnumerable<FightStart> starts = null, WaitGateSettings gate = null) {
+        public RetreatItem(string fightId, string scene, IEnumerable<FightStart> starts = null, WaitGateSettings gate = null, bool hasArea = true) {
             FightId = fightId;
+            HasArea = hasArea || gate != null;
             Scene = scene;
             Gates = gate?.Gates?.ToList() ?? new List<string>();
             Height = gate?.Height ?? -1f;
@@ -19,7 +20,18 @@ namespace Sincroniza.Core.Bosses {
             TwoSided = Fork || (gate?.TwoSided ?? false);
             Door = gate?.Door ?? "";
             FalseFields = gate?.FalseFields?.ToList() ?? new List<string>();
+            Anchor = gate?.Anchor;
+            From = gate?.From ?? "";
         }
+
+        /// <summary>Where the area is set when no gates bound it; null until it is marked, or when gates bound it.</summary>
+        public ArenaSpot Anchor { get; set; }
+
+        /// <summary>Whether the area is set from an anchor, because the arena has no gates to measure it from.</summary>
+        public bool Anchored => HasArea && Gates.Count == 0;
+
+        /// <summary>The passage of the room before that the knight is brought in through; see <see cref="WaitGateSettings.From"/>.</summary>
+        public string From { get; }
 
         /// <summary>
         /// The arena's single entrance splits into two ways; its left and right ways out are kept for the halves of
@@ -30,8 +42,21 @@ namespace Sincroniza.Core.Bosses {
         /// <summary>The arena is reached from both sides, so a way out is recorded for each.</summary>
         public bool TwoSided { get; set; }
 
-        /// <summary>The ways out this arena needs: the single one, or one for each side.</summary>
-        public IReadOnlyList<RetreatSide> Sides => TwoSided ? new[] { RetreatSide.Left, RetreatSide.Right } : new[] { RetreatSide.Single };
+        /// <summary>
+        /// Whether knights wait in an area of this arena. Fights where each player acts on their own, by a hit,
+        /// a challenge or the dream nail, have no area and no way out to record; they are only visited.
+        /// </summary>
+        public bool HasArea { get; }
+
+        /// <summary>The family this fight belongs to, named by its base case; empty when it is in none.</summary>
+        public string Family { get; set; } = "";
+
+        /// <summary>Whether this fight is its family's base case.</summary>
+        public bool BaseCase { get; set; }
+
+        /// <summary>The ways out this arena needs: the single one, or one for each side, and none without an area.</summary>
+        public IReadOnlyList<RetreatSide> Sides => !HasArea ? new RetreatSide[0]
+            : TwoSided ? new[] { RetreatSide.Left, RetreatSide.Right } : new[] { RetreatSide.Single };
 
         public string FightId { get; }
         public string Scene { get; }
@@ -66,8 +91,8 @@ namespace Sincroniza.Core.Bosses {
         /// <summary>How far above the gates' base the waiting area starts; see <see cref="WaitGateSettings.Raise"/>.</summary>
         public float Raise { get; set; }
 
-        /// <summary>Moves the area's base by steps, never below the gates' base.</summary>
-        public void Lift(int steps) => Raise = Math.Max(0f, Raise + steps * HeightStep);
+        /// <summary>Moves the area's base by steps, up or down without limit: a lid, a single gate or an anchor can stand well above the floor.</summary>
+        public void Lift(int steps) => Raise += steps * HeightStep;
 
         /// <summary>Where the area's left and right edges stand past the gates; see <see cref="WaitGateSettings.WidenLeft"/>.</summary>
         public float WidenLeft { get; set; }
@@ -90,6 +115,13 @@ namespace Sincroniza.Core.Bosses {
         }
     }
 
+    /// <summary>Fights that share how they begin, wait and end, named by the one they are checked against.</summary>
+    public sealed class FightFamily {
+        public string Key { get; set; }
+        public string BaseCase { get; set; }
+        public List<string> Members { get; set; } = new List<string>();
+    }
+
     /// <summary>
     /// The ways out still to record, walked one after another. Finishing a recording keeps it and moves on;
     /// a recording that went wrong is started over, and the one before can be taken again, so a single bad
@@ -104,16 +136,39 @@ namespace Sincroniza.Core.Bosses {
             Move(0);
         }
 
-        /// <summary>Every fight with a wait gate, in the catalog's order.</summary>
-        public static RetreatCollection For(BossCatalog catalog) {
-            var fights = catalog.All.Where(f => f.WaitGate != null && f.Scenes.Count > 0).ToList();
-            var collection = new RetreatCollection(fights.Select(f => new RetreatItem(f.Id, f.Scenes[0], f.Starts, f.WaitGate)));
+        /// <summary>
+        /// Every fight of the catalog, grouped by family in the families' order with each base case first; fights
+        /// in no family come last, in the catalog's order. A fight with no door of its own is entered through the
+        /// first door the room is known to have.
+        /// </summary>
+        public static RetreatCollection For(BossCatalog catalog, IEnumerable<FightFamily> families = null,
+            IDictionary<string, List<string>> doors = null) {
+            var fights = catalog.All.Where(f => f.Scenes.Count > 0).ToList();
+            var order = new List<KeyValuePair<BossFight, FightFamily>>();
+            foreach (var family in families ?? Enumerable.Empty<FightFamily>()) {
+                var members = family.Members.OrderBy(id => id == family.BaseCase ? 0 : 1).ThenBy(id => id, StringComparer.Ordinal);
+                foreach (var id in members) {
+                    var fight = fights.FirstOrDefault(f => f.Id == id);
+                    if (fight != null && order.All(entry => entry.Key != fight)) order.Add(new KeyValuePair<BossFight, FightFamily>(fight, family));
+                }
+            }
+            order.AddRange(fights.Where(f => order.All(entry => entry.Key != f)).Select(f => new KeyValuePair<BossFight, FightFamily>(f, null)));
+            var items = order.Select(entry => {
+                var fight = entry.Key;
+                var item = new RetreatItem(fight.Id, fight.Scenes[0], fight.Starts, fight.WaitGate, fight.AreaArrival) {
+                    Family = entry.Value?.BaseCase ?? "", BaseCase = entry.Value?.BaseCase == fight.Id,
+                };
+                if (item.Door.Length == 0 && doors != null && doors.TryGetValue(item.Scene, out var known) && known.Count > 0) item.Door = known[0];
+                return item;
+            });
+            var collection = new RetreatCollection(items);
             collection.Keep(fights.ToDictionary(f => f.Id));
             return collection;
         }
 
         private void Keep(IDictionary<string, BossFight> fights) {
             foreach (var item in _items) {
+                if (fights[item.FightId].WaitGate == null) continue;
                 foreach (var side in new[] { RetreatSide.Single, RetreatSide.Left, RetreatSide.Right }) {
                     var path = fights[item.FightId].WaitGate.PathOf(side);
                     if (path.Count > 0) _recorded[Key(item.FightId, side)] = path;
@@ -146,7 +201,7 @@ namespace Sincroniza.Core.Bosses {
                 Mode = item.Fork ? ArenaRecord.ForkMode : item.TwoSided ? ArenaRecord.TwoSidedMode : ArenaRecord.SingleMode,
                 Height = item.Height, Raise = item.Raise, WidenLeft = item.WidenLeft, WidenRight = item.WidenRight,
                 Path = Side(RetreatSide.Single), LeftPath = Side(RetreatSide.Left), RightPath = Side(RetreatSide.Right),
-                Arrival = item.Arrival,
+                Arrival = item.Arrival, Anchor = item.Anchor,
             };
         }
 
@@ -156,7 +211,7 @@ namespace Sincroniza.Core.Bosses {
         /// </summary>
         public void Load(ArenaRecord record) {
             var item = record == null ? null : Find(record.FightId);
-            if (item == null) return;
+            if (item == null || !item.HasArea) return;
             foreach (var side in new[] { RetreatSide.Single, RetreatSide.Left, RetreatSide.Right }) _recorded.Remove(Key(item.FightId, side));
             item.Fork = record.Mode == ArenaRecord.ForkMode;
             item.TwoSided = item.Fork || record.Mode == ArenaRecord.TwoSidedMode;
@@ -167,10 +222,11 @@ namespace Sincroniza.Core.Bosses {
             Put(RetreatSide.Left, record.LeftPath);
             Put(RetreatSide.Right, record.RightPath);
             item.Restore(record.Height);
-            item.Raise = Math.Max(0f, record.Raise);
+            item.Raise = record.Raise;
             item.WidenLeft = record.WidenLeft;
             item.WidenRight = record.WidenRight;
             item.Arrival = record.Arrival;
+            if (record.Anchor != null) item.Anchor = record.Anchor;
             if (Current == item && Recording == null) Move(Index);
         }
 
@@ -192,7 +248,7 @@ namespace Sincroniza.Core.Bosses {
 
         private void SetKind(bool twoSided, bool fork) {
             var item = Current;
-            if (item == null || (item.TwoSided == twoSided && item.Fork == fork)) return;
+            if (item == null || !item.HasArea || (item.TwoSided == twoSided && item.Fork == fork)) return;
             Recording = null;
             foreach (var side in item.Sides) _recorded.Remove(Key(item.FightId, side));
             item.TwoSided = twoSided;
@@ -205,7 +261,7 @@ namespace Sincroniza.Core.Bosses {
         public bool Done => Index >= _items.Count;
         public RetreatItem Current => Done ? null : _items[Index];
 
-        /// <summary>The arena of the given fight, or null when it has no wait gate.</summary>
+        /// <summary>The arena of the given fight, or null when the catalog has no such fight.</summary>
         public RetreatItem Find(string fightId) => _items.FirstOrDefault(item => item.FightId == fightId);
 
         /// <summary>The recording under way, or null while the knight is being placed.</summary>
@@ -215,7 +271,7 @@ namespace Sincroniza.Core.Bosses {
 
         /// <summary>Starts recording the current way out where the knight stands.</summary>
         public void Begin() {
-            if (!Done) Recording = new RetreatRecording();
+            if (!Done && Current.HasArea) Recording = new RetreatRecording();
         }
 
         /// <summary>
@@ -234,9 +290,9 @@ namespace Sincroniza.Core.Bosses {
         /// <summary>The way out kept for the current fight, or null while it has none.</summary>
         public List<RetreatPoint> Kept => Current == null ? null : KeptFor(Current, Side);
 
-        /// <summary>Moves on to the next way out once the current one is kept.</summary>
+        /// <summary>Moves on to the next way out once the current one is kept, or at once from a fight without an area.</summary>
         public void Next() {
-            if (Kept != null) Move(Index + 1);
+            if (Kept != null || (Current != null && !Current.HasArea)) Move(Index + 1);
         }
 
         /// <summary>Drops the recording under way, or the one kept, so this way out is taken again.</summary>
@@ -262,6 +318,10 @@ namespace Sincroniza.Core.Bosses {
             Index = index;
             var item = Current;
             if (item == null) return;
+            if (!item.HasArea) {
+                Side = RetreatSide.Single;
+                return;
+            }
             Side = item.Sides.FirstOrDefault(side => KeptFor(item, side) == null);
             if (!item.Sides.Contains(Side)) Side = item.Sides[0];
         }

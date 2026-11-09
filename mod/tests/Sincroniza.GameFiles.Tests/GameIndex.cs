@@ -22,6 +22,10 @@ namespace Sincroniza.GameFiles.Tests {
         [JsonProperty("healthObjects")]
         public Dictionary<string, List<string>> HealthObjects { get; set; }
 
+        /// <summary>Facts read from FSM actions, per scene, that the event names alone cannot show.</summary>
+        [JsonProperty("signatureFacts")]
+        public Dictionary<string, SceneFacts> SignatureFacts { get; set; }
+
         public static string Path =>
             typeof(GameIndex).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
                 .FirstOrDefault(a => a.Key == "GameIndex")?.Value;
@@ -55,5 +59,27 @@ namespace Sincroniza.GameFiles.Tests {
 
         public bool HasHealth(IEnumerable<string> scenes, string obj) => HealthObjects != null
             && scenes.Any(scene => HealthObjects.TryGetValue(scene, out var objects) && objects.Contains(obj));
+    }
+}
+
+namespace Sincroniza.GameFiles.Tests {
+    /// <summary>What a scene's FSM actions reveal about a fight: whether the room shuts and what each FSM does.</summary>
+    public sealed class SceneFacts {
+        /// <summary>True when the scene has a battle gate or an FSM that sends BG CLOSE.</summary>
+        [JsonProperty("closesRoom")]
+        public bool ClosesRoom { get; set; }
+
+        [JsonProperty("fsms")]
+        public Dictionary<string, Dictionary<string, FsmFacts>> Fsms { get; set; } = new Dictionary<string, Dictionary<string, FsmFacts>>();
+    }
+
+    public sealed class FsmFacts {
+        /// <summary>The enemy count the arena sets when it starts, or null when it is not a fixed number.</summary>
+        [JsonProperty("battleEnemies")]
+        public int? BattleEnemies { get; set; }
+
+        /// <summary>Active actions that create objects, as "state:action".</summary>
+        [JsonProperty("spawns")]
+        public List<string> Spawns { get; set; } = new List<string>();
     }
 }

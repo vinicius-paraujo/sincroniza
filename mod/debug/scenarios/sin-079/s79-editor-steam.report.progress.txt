@@ -1,0 +1,11 @@
+Scenario: s79-editor-steam
+Result: RUNNING
+Fidelity: undeclared (0 forced steps)
+Steps: 6 of 7 run
+
+ 1. [ok] disconnect and return to the main menu without saving (0.00 s) - session reset; process retained
+ 2. [ok] wait for the main menu (0.00 s)
+ 3. [ok] wait for signal s79-editor-hosted (0.00 s)
+ 4. [ok] join the server at 127.0.0.1 as Steam (29.64 s) - joined after 1 attempt(s), in Tutorial_01
+ 5. [ok] expect to stay connected with 1 other player(s) for 3 s (2.98 s) - connected with 1 other player(s)
+ 6. [ok] write signal s79-editor-joined (0.00 s)

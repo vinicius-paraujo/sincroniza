@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <!-- Development tool only: never part of the installer or of a release. -->
   <PropertyGroup>
@@ -74,6 +74,12 @@
       <HintPath>$(HollowKnightManaged)\Newtonsoft.Json.dll</HintPath>
       <Private>false</Private>
     </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\..\tests\Sincroniza.GameFiles.Tests\fight-families.json" LogicalName="Sincroniza.Debug.fight-families.json" />
+    <EmbeddedResource Include="Data\fight-doors.json" LogicalName="Sincroniza.Debug.fight-doors.json" />
+    <EmbeddedResource Include="Data\fight-defeats.json" LogicalName="Sincroniza.Debug.fight-defeats.json" />
   </ItemGroup>
 
 </Project>

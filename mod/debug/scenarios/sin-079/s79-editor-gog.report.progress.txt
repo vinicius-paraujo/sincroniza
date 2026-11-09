@@ -1,0 +1,14 @@
+Scenario: s79-editor-gog
+Result: RUNNING
+Fidelity: undeclared (0 forced steps)
+Steps: 9 of 10 run
+
+ 1. [ok] disconnect and return to the main menu without saving (0.00 s) - session reset; process retained
+ 2. [ok] wait for the main menu (0.00 s)
+ 3. [ok] wait 3 s (3.02 s)
+ 4. [ok] prepare save slot 4 for Town through bot1 (0.00 s)
+ 5. [ok] host a server as Gog with save slot 4 (19.21 s) - hosting in Tutorial_01
+ 6. [ok] get up from the bench (2.40 s) - already standing
+ 7. [ok] write signal s79-editor-hosted (0.00 s)
+ 8. [ok] wait for signal s79-editor-joined (0.00 s)
+ 9. [ok] expect to stay connected with 1 other player(s) for 3 s (4.07 s) - connected with 1 other player(s)

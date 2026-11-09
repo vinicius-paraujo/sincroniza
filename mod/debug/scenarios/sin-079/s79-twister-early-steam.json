@@ -1,0 +1,135 @@
+{
+ "name": "s79-twister-early-steam",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {}
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s79-twister-early-hosted"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "joinServer",
+   "args": {
+    "username": "Steam"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s79-twister-early-joined"
+   }
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "soul-sanctum-twister",
+    "active": "false"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s79-twister-early-clean"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s79-twister-early-opened"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Ruins1_09",
+    "gate": "left1"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "enterEncounter",
+   "args": {
+    "object": "Battle Scene",
+    "fsm": "Battle Control",
+    "offsetY": "-0.4"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "expectEncounter",
+   "args": {
+    "object": "Battle Scene",
+    "fsm": "Battle Control",
+    "state": "Activated"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "expectBattleGates",
+   "args": {
+    "closed": "false"
+   },
+   "timeoutSeconds": 15
+  },
+  {
+   "action": "expectEnemy",
+   "args": {
+    "enemy": "Mage",
+    "kind": "dead"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "soul-sanctum-twister",
+    "active": "false"
+   }
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "s79-twister-early-steam-open"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s79-twister-early-s-seen"
+   }
+  }
+ ]
+}
