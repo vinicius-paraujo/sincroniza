@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -81,7 +81,7 @@ namespace Sincroniza.Debug.Steps {
         /// Whether the enemy still waits inside a summon that has not released it. It is already active but no
         /// player could reach it; killing it there leaves its wave waiting for an enemy that never arrives.
         /// </summary>
-        private static bool Carried(GameObject body) {
+        internal static bool Carried(GameObject body) {
             for (var parent = body.transform.parent; parent != null; parent = parent.parent) {
                 if (parent.GetComponents<PlayMakerFSM>().Any(fsm => fsm.FsmName == "summon")) return true;
             }

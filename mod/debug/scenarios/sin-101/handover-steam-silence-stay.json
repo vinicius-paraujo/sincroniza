@@ -1,0 +1,224 @@
+{
+ "name": "handover-steam-silence-stay",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {}
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "traceDeaths",
+   "args": {}
+  },
+  {
+   "action": "traceScenes",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ho-hosted"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "joinServer",
+   "args": {
+    "username": "Steam"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "getUp",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ho-joined"
+   }
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Town",
+    "gate": "bot1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "prepareBossWorld",
+   "args": {
+    "scenes": "Fungus3_10",
+    "falseFields": "",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+    "server": "false"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "silence-stay-ready-h"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus3_10",
+    "gate": "bot1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "silence-stay-steam-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "silence-stay-gog-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "touchStart",
+   "args": {
+    "how": "area",
+    "target": "Battle Scene"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "silence-stay-touched"
+   }
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "14"
+   }
+  },
+  {
+   "action": "handoverSnapshot",
+   "args": {
+    "case": "silence-stay",
+    "phase": "before"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "silence-stay-before"
+   }
+  },
+  {
+   "action": "silenceConnection",
+   "args": {
+    "seconds": "6.5"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "false"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "handoverSnapshot",
+   "args": {
+    "case": "silence-stay",
+    "phase": "after-0s"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "silence-stay-after-0s"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "silence-stay-after-6s"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "handoverSnapshot",
+   "args": {
+    "case": "silence-stay",
+    "phase": "after-6s"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "silence-stay-after-6s-g"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "silence-stay-after-probe"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "handoverSnapshot",
+   "args": {
+    "case": "silence-stay",
+    "phase": "after-probe"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "silence-stay-done"
+   }
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Town",
+    "gate": "bot1"
+   },
+   "timeoutSeconds": 90
+  }
+ ]
+}

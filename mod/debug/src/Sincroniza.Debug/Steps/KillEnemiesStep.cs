@@ -1,4 +1,4 @@
-using System.Linq;
+﻿using System.Linq;
 using Sincroniza.Debug.Core;
 using UnityEngine;
 
@@ -16,8 +16,12 @@ namespace Sincroniza.Debug.Steps {
         private float _since;
         private string _last;
 
-        public KillEnemiesStep(string prefix, float seconds, string controller, string watched) {
-            _prefix = prefix;
+        private readonly bool _onlyFighting;
+
+        public KillEnemiesStep(string prefix, float seconds, string controller, string watched, bool onlyFighting = false) {
+            _onlyFighting = onlyFighting;
+            // "*" stands for every enemy of the room, whatever its name.
+            _prefix = prefix == "*" ? "" : prefix;
             _seconds = seconds;
             _controller = controller;
             _watched = watched;
@@ -29,7 +33,10 @@ namespace Sincroniza.Debug.Steps {
 
         public StepResult Poll() {
             foreach (var enemy in Object.FindObjectsOfType<HealthManager>()
-                         .Where(enemy => enemy.gameObject.activeInHierarchy && !enemy.isDead && enemy.hp > 0 && !enemy.IsInvincible && enemy.name.StartsWith(_prefix))) {
+                         .Where(enemy => enemy.gameObject.activeInHierarchy && !enemy.isDead && enemy.hp > 0 && !enemy.IsInvincible && enemy.name.StartsWith(_prefix))
+                         // Only enemies that have joined the fight: one still carried in by a summon, or buried with
+                         // its body untouchable, is one the arena waits to see arrive, and killing it first stalls the waves.
+                         .Where(enemy => !_onlyFighting || (!NailProbeStep.Carried(enemy.gameObject) && enemy.GetComponents<Collider2D>().Any(collider => collider.enabled && !collider.isTrigger)))) {
                 Modding.Logger.Log($"[Sincroniza Debug] Killing {enemy.name} at {(Vector2) enemy.transform.position}.");
                 // A hit, not Die: a boss's own death, such as one that waits for an ally, only runs from a hit.
                 enemy.Hit(new HitInstance {

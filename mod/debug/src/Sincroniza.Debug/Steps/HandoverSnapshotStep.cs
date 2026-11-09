@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
@@ -90,6 +90,11 @@ namespace Sincroniza.Debug.Steps {
             var replica = (GameObject) pair.GetType().GetProperty("Client").GetValue(pair, null);
             var controlled = (bool) Field(type, "_isControlled").GetValue(entity);
             var running = controlled ? replica : original;
+            if (replica != null && replica.GetComponent<ReplicaWatch>() == null) {
+                var watch = replica.AddComponent<ReplicaWatch>();
+                watch.Folder = _folder;
+                watch.Id = id;
+            }
             var replicaActive = replica != null && replica.activeInHierarchy;
             var originalActive = original != null && original.activeInHierarchy;
             // A replica shown while this copy runs the original has nothing driving it.
@@ -101,7 +106,27 @@ namespace Sincroniza.Debug.Steps {
                 controlled ? "replica" : "original", Name(original), Active(original), Name(replica), Active(replica),
                 Position(running), Health(running), Machines(running), Hitboxes(running),
                 _probe && !controlled ? Probe(original) : "-", orphan, duplicate,
+                // Held inside a summon that brings it in later: kept out of sight on every copy until let go.
+                running != null && NailProbeStep.Carried(running) ? "CARRIED" : "",
+                // What the replica hangs from: destroying that object takes the replica with it.
+                replica == null ? "-" : replica.transform.parent == null ? "root" : replica.transform.parent.name,
             }.Select(value => (value ?? "").Replace('\t', ' ')));
+        }
+
+        // Unity names no caller for a destruction; the moment and the parent, beside this copy's mod log, tell what took it.
+        private sealed class ReplicaWatch : MonoBehaviour {
+            public string Folder;
+            public ushort Id;
+
+            private void OnDestroy() {
+                try {
+                    File.AppendAllText(Path.Combine(Folder, "replicas.txt"), string.Format(CultureInfo.InvariantCulture,
+                        "{0:HH:mm:ss.fff} REPLICA DESTROYED {1} {2} parent {3} active {4}{5}", DateTime.Now, Id, name,
+                        transform.parent == null ? "root" : transform.parent.name, gameObject.activeSelf, Environment.NewLine));
+                } catch (Exception) {
+                    // Tracing must never stop the destruction itself.
+                }
+            }
         }
 
         private static string Name(GameObject body) => body == null ? "null" : body.name;

@@ -1,0 +1,444 @@
+{
+ "name": "handover-steam-waves",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {}
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "traceDeaths",
+   "args": {}
+  },
+  {
+   "action": "traceScenes",
+   "args": {}
+  },
+  {
+   "action": "traceModLog",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ho-hosted"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "joinServer",
+   "args": {
+    "username": "Steam"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "getUp",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ho-joined"
+   }
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Town",
+    "gate": "bot1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "prepareBossWorld",
+   "args": {
+    "scenes": "Fungus3_10",
+    "falseFields": "",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+    "server": "false"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "waves-ready-h"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus3_10",
+    "gate": "bot1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "waves-steam-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "waves-gog-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "touchStart",
+   "args": {
+    "how": "area",
+    "target": "Battle Scene"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "waves-touched"
+   }
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "10"
+   }
+  },
+  {
+   "action": "killEnemies",
+   "args": {
+    "prefix": "*",
+    "seconds": "3",
+    "controller": "Battle Scene",
+    "watched": "Mantis Heavy Flyer",
+    "onlyFighting": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "handoverSnapshot",
+   "args": {
+    "case": "waves",
+    "phase": "steam-0"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "waves-steam-0"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "waves-steam-0-g"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "killEnemies",
+   "args": {
+    "prefix": "*",
+    "seconds": "3",
+    "controller": "Battle Scene",
+    "watched": "Mantis Heavy Flyer",
+    "onlyFighting": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "handoverSnapshot",
+   "args": {
+    "case": "waves",
+    "phase": "steam-1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "waves-steam-1"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "waves-steam-1-g"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "killEnemies",
+   "args": {
+    "prefix": "*",
+    "seconds": "3",
+    "controller": "Battle Scene",
+    "watched": "Mantis Heavy Flyer",
+    "onlyFighting": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "handoverSnapshot",
+   "args": {
+    "case": "waves",
+    "phase": "steam-2"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "waves-steam-2"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "waves-steam-2-g"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "silenceConnection",
+   "args": {
+    "seconds": "6.5"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "false"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "waves-silent"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "waves-taken"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "handoverSnapshot",
+   "args": {
+    "case": "waves",
+    "phase": "taken"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "waves-gog-0"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "handoverSnapshot",
+   "args": {
+    "case": "waves",
+    "phase": "gog-0"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "waves-gog-0-g"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "waves-gog-1"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "handoverSnapshot",
+   "args": {
+    "case": "waves",
+    "phase": "gog-1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "waves-gog-1-g"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "waves-gog-2"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "handoverSnapshot",
+   "args": {
+    "case": "waves",
+    "phase": "gog-2"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "waves-gog-2-g"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "waves-gog-3"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "handoverSnapshot",
+   "args": {
+    "case": "waves",
+    "phase": "gog-3"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "waves-gog-3-g"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "waves-gog-4"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "handoverSnapshot",
+   "args": {
+    "case": "waves",
+    "phase": "gog-4"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "waves-gog-4-g"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "waves-gog-5"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "handoverSnapshot",
+   "args": {
+    "case": "waves",
+    "phase": "gog-5"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "waves-gog-5-g"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "waves-gog-6"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "handoverSnapshot",
+   "args": {
+    "case": "waves",
+    "phase": "gog-6"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "waves-gog-6-g"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "waves-gog-7"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "handoverSnapshot",
+   "args": {
+    "case": "waves",
+    "phase": "gog-7"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "waves-gog-7-g"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "waves-done"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Town",
+    "gate": "bot1"
+   },
+   "timeoutSeconds": 90
+  }
+ ]
+}

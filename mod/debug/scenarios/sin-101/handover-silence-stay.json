@@ -1,0 +1,11 @@
+{
+ "card": "SIN-101",
+ "cases": [
+  {
+   "id": "handover-silence-stay",
+   "purpose": "silence-stay",
+   "gog": "handover-gog-silence-stay.json",
+   "steam": "handover-steam-silence-stay.json"
+  }
+ ]
+}
