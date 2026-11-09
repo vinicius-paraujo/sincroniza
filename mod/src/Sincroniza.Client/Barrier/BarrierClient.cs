@@ -100,7 +100,14 @@ namespace Sincroniza.Client.Barrier {
                 }
             });
             receiver.RegisterPacketHandler<BarrierReleasePacket>(PacketId.BarrierRelease, packet => {
-                if (Here(packet.FightId)) Apply(_session.ReleaseReceived(packet.FightId), packet.FightId);
+                // Logged before any check, so a release that arrives and is not applied can be told from a lost one.
+                var here = Here(packet.FightId);
+                _log.Info($"Fight {packet.FightId}: release received in {UnitySceneManager.GetActiveScene().name}, here {here}, waiting at {_session.WaitingAt ?? "none"}.");
+                if (here) {
+                    var decision = _session.ReleaseReceived(packet.FightId);
+                    if (decision != BarrierDecision.Release) _log.Info($"Fight {packet.FightId}: release not applied ({decision}).");
+                    Apply(decision, packet.FightId);
+                }
                 _pending.Remove(packet.FightId);
             });
             _clientManager.DisconnectEvent += () => {

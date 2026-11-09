@@ -1,4 +1,4 @@
-using Hkmp.Api.Server.Networking;
+﻿using Hkmp.Api.Server.Networking;
 using Hkmp.Api.Server;
 using System.Collections.Generic;
 using Sincroniza.Core.Barrier;
@@ -109,7 +109,9 @@ namespace Sincroniza.Server.Barrier {
 
         private void Release(string fightId) {
             FightStarted?.Invoke(fightId);
-            _log.Info($"Fight {fightId}: the countdown ended, releasing.");
+            // Every player is named, so a game that never starts can be told apart from one the release never reached.
+            var players = string.Join(", ", System.Linq.Enumerable.Select(_manager.Players, player => $"{player.Id} in {player.CurrentScene}"));
+            _log.Info($"Fight {fightId}: the countdown ended, releasing to {players}.");
             _sender.BroadcastSingleData(PacketId.BarrierRelease, new BarrierReleasePacket { FightId = fightId });
         }
     }
