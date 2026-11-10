@@ -2,7 +2,7 @@ using System;
 
 namespace Sincroniza.Core.Difficulty {
     /// <summary>
-    /// Divides the damage one entity receives by a difficulty factor, usually N. The fractions that do not make a
+    /// Divides the damage one entity receives by a difficulty factor that grows with the number of players. The fractions that do not make a
     /// whole point are carried to the next hit, so the total over a fight is the full damage divided by the factor.
     /// </summary>
     public sealed class DamageShare {

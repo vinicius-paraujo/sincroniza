@@ -1,0 +1,11 @@
+{
+ "card": "SIN-023",
+ "cases": [
+  {
+   "id": "s23-real-damage",
+   "purpose": "Host nail, other player nail, spell and charm extra damage on the False Knight, each divided by the factor for two players.",
+   "gog": "s23-real-damage-gog.json",
+   "steam": "s23-real-damage-steam.json"
+  }
+ ]
+}

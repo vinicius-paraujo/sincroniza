@@ -29,24 +29,38 @@ namespace Sincroniza.Client.Difficulty {
 
         public void Register() {
             On.HealthManager.TakeDamage += OnTakeDamage;
+            // Charm clouds and similar effects lower health through their own path, which skips TakeDamage and the
+            // enemy's invincibility; without this they would hit every adjusted enemy at full strength.
+            On.HealthManager.ApplyExtraDamage += OnApplyExtraDamage;
             // A new scene brings new enemy instances, and the carried fractions belong to the old ones.
             UnityEngine.SceneManagement.SceneManager.activeSceneChanged += (_, __) => _shares.Clear();
         }
 
         private void OnTakeDamage(On.HealthManager.orig_TakeDamage orig, HealthManager self, HitInstance hit) {
-            var profile = _catalog.For(self.gameObject.scene.name, self.gameObject.name);
-            var curve = profile?.Curve(Adjustment.DamageTaken);
-            if (curve != null) {
-                // The game rounds damage times multiplier; dividing that total keeps nail arts and charms intact.
-                var full = Mathf.RoundToInt(hit.DamageDealt * hit.Multiplier);
-                var factor = curve.Factor(_players(self.gameObject.scene.name));
-                hit.DamageDealt = ShareOf(self).Apply(full, factor);
+            // The game rounds damage times multiplier; dividing that total keeps nail arts and charms intact.
+            var full = Mathf.RoundToInt(hit.DamageDealt * hit.Multiplier);
+            if (Scaled(self, full, $"{hit.AttackType} from {(hit.Source != null ? hit.Source.name : "nothing")}", out var share)) {
+                hit.DamageDealt = share;
                 hit.Multiplier = 1f;
-                _log.Debug($"{self.name} ({profile.Name}): {hit.AttackType} from {(hit.Source != null ? hit.Source.name : "nothing")}, " +
-                           $"{full} damage divided by {factor} = {hit.DamageDealt}, health {self.hp}.");
             }
 
             orig(self, hit);
+        }
+
+        private void OnApplyExtraDamage(On.HealthManager.orig_ApplyExtraDamage orig, HealthManager self, int damage) {
+            orig(self, Scaled(self, damage, "extra damage", out var share) ? share : damage);
+        }
+
+        /// <summary>The damage left after the entity's profile divides it; false when the entity has no profile.</summary>
+        private bool Scaled(HealthManager self, int full, string origin, out int share) {
+            share = full;
+            var profile = _catalog.For(self.gameObject.scene.name, self.gameObject.name);
+            var curve = profile?.Curve(Adjustment.DamageTaken);
+            if (curve == null) return false;
+            var factor = curve.Factor(_players(self.gameObject.scene.name));
+            share = ShareOf(self).Apply(full, factor);
+            _log.Debug($"{self.name} ({profile.Name}): {origin}, {full} damage divided by {factor} = {share}, health {self.hp}.");
+            return true;
         }
 
         private DamageShare ShareOf(HealthManager health) {

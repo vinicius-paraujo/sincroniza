@@ -30,7 +30,7 @@ namespace Sincroniza.Core.Bosses {
 
         public FightEnd End { get; set; }
 
-        /// <summary>The objects whose damage is divided by N.</summary>
+        /// <summary>The objects whose damage is divided by the difficulty factor, which grows with the number of players.</summary>
         public List<string> Bosses { get; set; } = new List<string>();
 
         /// <summary>

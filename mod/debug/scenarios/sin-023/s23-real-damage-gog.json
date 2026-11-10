@@ -1,0 +1,248 @@
+{
+ "name": "s23-real-damage-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "traceModLog",
+   "args": {}
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "armNextLoad",
+   "args": {
+    "slot": "4",
+    "scene": "Town",
+    "gate": "bot1",
+    "falseFields": "falseKnightDefeated, killedFalseKnight, crossroadsInfected",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9, fireballLevel=1",
+    "forget": "Crossroads_10/*, Crossroads_10_boss/*"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "setPlayerBool",
+   "args": {
+    "field": "gotCharm_10",
+    "value": "true"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "setPlayerBool",
+   "args": {
+    "field": "equippedCharm_10",
+    "value": "true"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s23-real-damage-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s23-real-damage-joined"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "prepareBossWorld",
+   "args": {
+    "scenes": "Crossroads_10",
+    "falseFields": "falseKnightDefeated, killedFalseKnight, crossroadsInfected",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9, fireballLevel=1",
+    "server": "true"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "false-knight",
+    "active": "false"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s23-real-damage-clean"
+   }
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Crossroads_10",
+    "gate": "right1"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   }
+  },
+  {
+   "action": "enterEncounter",
+   "args": {
+    "object": "Battle Scene",
+    "fsm": "Battle Control"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "0.5"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s23-real-damage-g-in"
+   }
+  },
+  {
+   "action": "expectWaitingAt",
+   "args": {
+    "fight": "false-knight"
+   }
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "false-knight",
+    "active": "true"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "recordDamage",
+   "args": {
+    "enemy": "False Knight New"
+   }
+  },
+  {
+   "action": "setPlayerBool",
+   "args": {
+    "field": "isInvincible",
+    "value": "true"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "6"
+   }
+  },
+  {
+   "action": "nailSwings",
+   "args": {
+    "enemy": "False Knight New",
+    "count": "5"
+   },
+   "phase": "act",
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s23-real-damage-host-nailed"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s23-real-damage-remote-nailed"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "castSpell",
+   "args": {
+    "enemy": "False Knight New"
+   },
+   "phase": "act",
+   "timeoutSeconds": 20
+  },
+  {
+   "action": "stayBeside",
+   "args": {
+    "enemy": "False Knight New",
+    "seconds": "3"
+   },
+   "phase": "act",
+   "timeoutSeconds": 20
+  },
+  {
+   "action": "expectDamageShare",
+   "args": {
+    "players": "2",
+    "kinds": "nail-local, nail-remote, spell, extra"
+   }
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "s23-real-damage-end"
+   }
+  },
+  {
+   "action": "freeKnight",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s23-real-damage-done"
+   }
+  }
+ ]
+}
