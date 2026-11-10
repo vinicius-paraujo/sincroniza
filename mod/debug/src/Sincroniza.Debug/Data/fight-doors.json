@@ -1,7 +1,7 @@
 {
   "Abyss_19": [
-    "left1",
     "right1",
+    "left1",
     "bot1",
     "bot2"
   ],
@@ -77,5 +77,11 @@
     "left1",
     "right1",
     "top1"
+  ],
+  "Fungus3_archive_02": [
+    "top1"
+  ],
+  "Mines_32": [
+    "bot1"
   ]
 }

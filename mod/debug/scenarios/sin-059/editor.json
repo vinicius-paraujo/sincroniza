@@ -1,0 +1,11 @@
+{
+ "card": "SIN-059-editor",
+ "cases": [
+  {
+   "id": "s59-editor",
+   "purpose": "Two linked copies with the arena editor open, for recording the Uumuu, Enraged Guardian, Nosk and Broken Vessel arenas.",
+   "gog": "s59-editor-gog.json",
+   "steam": "s59-editor-steam.json"
+  }
+ ]
+}

@@ -12,7 +12,7 @@ namespace Sincroniza.Debug.Steps {
     /// </summary>
     internal static class SharedSave {
         /// <summary>Removes the rooms' stored items and sets the given flags and numbers; returns how many items went.</summary>
-        public static int Forget(ICollection<string> scenes, ICollection<string> flags, IDictionary<string, int> numbers) {
+        public static int Forget(ICollection<string> scenes, ICollection<string> flags, IDictionary<string, int> numbers, ICollection<string> trues = null) {
             var removed = 0;
             var mod = ModHooks.GetMod("HKMP");
             var server = Field(Field(mod, "_gameManager"), "ServerManager");
@@ -37,6 +37,7 @@ namespace Sincroniza.Debug.Steps {
             foreach (var entry in (IEnumerable) Property(mapping, "PlayerDataIndices")) {
                 var name = (string) Property(entry, "Key");
                 byte[] value = flags.Contains(name) ? new byte[] { 0 }
+                    : trues != null && trues.Contains(name) ? new byte[] { 1 }
                     : numbers.TryGetValue(name, out var number) ? BitConverter.GetBytes(number) : null;
                 if (value == null) continue;
                 var index = Property(entry, "Value");

@@ -1,0 +1,252 @@
+{
+ "name": "s59-core-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "traceModLog",
+   "args": {}
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "armNextLoad",
+   "args": {
+    "slot": "4",
+    "scene": "Town",
+    "gate": "bot1",
+    "falseFields": "defeatedMegaJelly, encounteredMegaJelly",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+    "forget": "Fungus3_archive_02/*, Fungus3_archive_02_boss/*"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "setPlayerBool",
+   "args": {
+    "field": "gotCharm_10",
+    "value": "true"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "setPlayerBool",
+   "args": {
+    "field": "equippedCharm_10",
+    "value": "true"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s59-core-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s59-core-joined"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "prepareBossWorld",
+   "args": {
+    "scenes": "Fungus3_archive_02, Fungus3_archive_02_boss",
+    "falseFields": "defeatedMegaJelly, encounteredMegaJelly",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+    "server": "true"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "uumuu",
+    "active": "false"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s59-core-clean"
+   }
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus3_archive_02",
+    "gate": "top1"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   }
+  },
+  {
+   "action": "enterEncounter",
+   "args": {
+    "object": "Battle Scene",
+    "fsm": "Control"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "0.5"
+   }
+  },
+  {
+   "action": "expectWaitingAt",
+   "args": {
+    "fight": "uumuu"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s59-core-g-in"
+   }
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "uumuu",
+    "active": "true"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "setPlayerBool",
+   "args": {
+    "field": "isInvincible",
+    "value": "true"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "recordDamage",
+   "args": {
+    "enemy": "Mega Jellyfish"
+   }
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "7"
+   }
+  },
+  {
+   "action": "nailSwings",
+   "args": {
+    "enemy": "Mega Jellyfish",
+    "count": "3",
+    "shut": "true"
+   },
+   "phase": "act",
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "nailSwings",
+   "args": {
+    "enemy": "Mega Jellyfish",
+    "count": "4"
+   },
+   "phase": "act",
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s59-core-host-done"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s59-core-guest-done"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "stayBeside",
+   "args": {
+    "enemy": "Mega Jellyfish",
+    "seconds": "4",
+    "gap": "-3"
+   },
+   "phase": "act",
+   "timeoutSeconds": 20
+  },
+  {
+   "action": "expectDamageShare",
+   "args": {
+    "players": "2",
+    "kinds": "nail-local, nail-remote, extra",
+    "refused": "nail-local, nail-remote"
+   }
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "s59-core-end"
+   }
+  },
+  {
+   "action": "freeKnight",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s59-core-ended"
+   }
+  }
+ ]
+}

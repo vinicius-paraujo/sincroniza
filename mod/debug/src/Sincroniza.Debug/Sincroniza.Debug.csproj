@@ -78,8 +78,10 @@
 
   <ItemGroup>
     <EmbeddedResource Include="..\..\..\tests\Sincroniza.GameFiles.Tests\fight-families.json" LogicalName="Sincroniza.Debug.fight-families.json" />
-    <EmbeddedResource Include="Data\fight-doors.json" LogicalName="Sincroniza.Debug.fight-doors.json" />
+    <EmbeddedResource Include="Data\fight-doors.json" LogicalName="Sincroniza.Debug.fight-doors.json" />
+
     <EmbeddedResource Include="Data\fight-defeats.json" LogicalName="Sincroniza.Debug.fight-defeats.json" />
+    <EmbeddedResource Include="Data\pending-fights.json" LogicalName="Sincroniza.Debug.pending-fights.json" />
   </ItemGroup>
 
 </Project>

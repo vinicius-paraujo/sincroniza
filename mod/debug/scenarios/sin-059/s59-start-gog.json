@@ -1,0 +1,237 @@
+{
+ "name": "s59-start-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "traceModLog",
+   "args": {}
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "armNextLoad",
+   "args": {
+    "slot": "4",
+    "scene": "Town",
+    "gate": "bot1",
+    "falseFields": "defeatedMegaJelly, encounteredMegaJelly",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+    "forget": "Fungus3_archive_02/*, Fungus3_archive_02_boss/*"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s59-start-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s59-start-joined"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "prepareBossWorld",
+   "args": {
+    "scenes": "Fungus3_archive_02, Fungus3_archive_02_boss",
+    "falseFields": "defeatedMegaJelly, encounteredMegaJelly",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+    "server": "true"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "uumuu",
+    "active": "false"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s59-start-clean"
+   }
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus3_archive_02",
+    "gate": "top1"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   }
+  },
+  {
+   "action": "placeKnight",
+   "args": {
+    "x": "63.29",
+    "y": "107.5"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "freeKnight",
+   "args": {}
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "expectWaitingAt",
+   "args": {
+    "fight": "uumuu"
+   }
+  },
+  {
+   "action": "expectEncounter",
+   "args": {
+    "object": "Mega Jellyfish",
+    "fsm": "Mega Jellyfish",
+    "state": "Sleep"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "expectWaitPoint",
+   "args": {}
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "s59-start-waiting"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s59-start-g-in"
+   }
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "uumuu",
+    "active": "true"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "setPlayerBool",
+   "args": {
+    "field": "isInvincible",
+    "value": "true"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "expectBattleGates",
+   "args": {
+    "closed": "true",
+    "objects": "Fungus3_archive_02_boss/Battle Gate Archives (2)"
+   },
+   "timeoutSeconds": 20
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "7"
+   }
+  },
+  {
+   "action": "placeForTargeting",
+   "args": {
+    "boss": "Mega Jellyfish",
+    "offset": "14"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s59-start-s-near"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "assertBossTarget",
+   "args": {
+    "object": "Mega Jellyfish",
+    "fsm": "Mega Jellyfish",
+    "state": "Idle",
+    "expected": "remote",
+    "remoteStatus": "Alive"
+   },
+   "timeoutSeconds": 40
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "s59-start-fight"
+   }
+  },
+  {
+   "action": "freeKnight",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s59-start-ended"
+   }
+  }
+ ]
+}

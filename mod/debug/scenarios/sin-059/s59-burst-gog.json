@@ -1,0 +1,270 @@
+{
+ "name": "s59-burst-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "traceModLog",
+   "args": {}
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "armNextLoad",
+   "args": {
+    "slot": "4",
+    "scene": "Town",
+    "gate": "bot1",
+    "falseFields": "defeatedMegaJelly, encounteredMegaJelly",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+    "forget": "Fungus3_archive_02/*, Fungus3_archive_02_boss/*"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s59-burst-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s59-burst-joined"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "prepareBossWorld",
+   "args": {
+    "scenes": "Fungus3_archive_02, Fungus3_archive_02_boss",
+    "falseFields": "defeatedMegaJelly, encounteredMegaJelly",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+    "server": "true"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "uumuu",
+    "active": "false"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s59-burst-clean"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s59-burst-s-in"
+   },
+   "timeoutSeconds": 150
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus3_archive_02",
+    "gate": "top1"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "placeKnight",
+   "args": {
+    "x": "63.29",
+    "y": "107.5"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "freeKnight",
+   "args": {}
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "false"
+   }
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "uumuu",
+    "active": "true"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "setPlayerBool",
+   "args": {
+    "field": "isInvincible",
+    "value": "true"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "traceColliders",
+   "args": {
+    "enemy": "Mega Jellyfish",
+    "seconds": "12"
+   }
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "recordEnemy",
+   "args": {
+    "enemy": "Mega Jellyfish"
+   }
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "s59-burst-taken-over"
+   }
+  },
+  {
+   "action": "recordDamage",
+   "args": {
+    "enemy": "Mega Jellyfish"
+   }
+  },
+  {
+   "action": "nailSwings",
+   "args": {
+    "enemy": "Mega Jellyfish",
+    "count": "2",
+    "shut": "true"
+   },
+   "phase": "act",
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "nailSwings",
+   "args": {
+    "enemy": "Mega Jellyfish",
+    "count": "3"
+   },
+   "phase": "act",
+   "timeoutSeconds": 150
+  },
+  {
+   "action": "expectDamageShare",
+   "args": {
+    "players": "2",
+    "kinds": "nail-local",
+    "refused": "nail-local"
+   }
+  },
+  {
+   "action": "recordEnemy",
+   "args": {
+    "enemy": "Mega Jellyfish"
+   }
+  },
+  {
+   "action": "defeatBoss",
+   "args": {
+    "boss": "Mega Jellyfish"
+   },
+   "phase": "act",
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "uumuu",
+    "active": "false"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectPlayerBool",
+   "args": {
+    "field": "defeatedMegaJelly",
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectBattleGates",
+   "args": {
+    "closed": "false",
+    "objects": "Fungus3_archive_02_boss/Battle Gate Archives (2)"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "s59-burst-won"
+   }
+  },
+  {
+   "action": "freeKnight",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s59-burst-ended"
+   }
+  }
+ ]
+}

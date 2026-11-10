@@ -1,0 +1,141 @@
+{
+ "name": "s59-core-steam",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {}
+  },
+  {
+   "action": "traceModLog",
+   "args": {}
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s59-core-hosted"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "joinServer",
+   "args": {
+    "username": "Steam"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s59-core-joined"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s59-core-clean"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s59-core-g-in"
+   },
+   "timeoutSeconds": 150
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus3_archive_02",
+    "gate": "top1"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "enterEncounter",
+   "args": {
+    "object": "Battle Scene",
+    "fsm": "Control"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "uumuu",
+    "active": "true"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "setPlayerBool",
+   "args": {
+    "field": "isInvincible",
+    "value": "true"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s59-core-host-done"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "nailSwings",
+   "args": {
+    "enemy": "Mega Jellyfish",
+    "count": "2",
+    "shut": "true"
+   },
+   "phase": "act",
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "nailSwings",
+   "args": {
+    "enemy": "Mega Jellyfish",
+    "count": "3"
+   },
+   "phase": "act",
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s59-core-guest-done"
+   }
+  },
+  {
+   "action": "freeKnight",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s59-core-ended"
+   },
+   "timeoutSeconds": 120
+  }
+ ]
+}

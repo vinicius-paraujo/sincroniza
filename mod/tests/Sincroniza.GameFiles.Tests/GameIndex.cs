@@ -26,6 +26,25 @@ namespace Sincroniza.GameFiles.Tests {
         [JsonProperty("signatureFacts")]
         public Dictionary<string, SceneFacts> SignatureFacts { get; set; }
 
+        /// <summary>
+        /// The active actions of each state, per scene, object and FSM, with their literal boolean parameters, such
+        /// as "SetInvincible Invincible=false", for facts the events alone cannot show.
+        /// </summary>
+        [JsonProperty("stateActions")]
+        public Dictionary<string, Dictionary<string, Dictionary<string, Dictionary<string, List<string>>>>> StateActions { get; set; }
+
+        /// <summary>The actions of a state of an FSM in any of the given scenes, or null when the index lacks them.</summary>
+        public List<string> Actions(IEnumerable<string> scenes, string obj, string fsm, string state) {
+            foreach (var scene in scenes) {
+                if (StateActions != null && StateActions.TryGetValue(scene, out var objects) && objects.TryGetValue(obj, out var fsms)
+                    && fsms.TryGetValue(fsm, out var states) && states.TryGetValue(state, out var actions)) {
+                    return actions;
+                }
+            }
+
+            return null;
+        }
+
         public static string Path =>
             typeof(GameIndex).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
                 .FirstOrDefault(a => a.Key == "GameIndex")?.Value;

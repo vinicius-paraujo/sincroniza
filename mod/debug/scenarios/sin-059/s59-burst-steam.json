@@ -1,0 +1,150 @@
+{
+ "name": "s59-burst-steam",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {}
+  },
+  {
+   "action": "traceModLog",
+   "args": {}
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s59-burst-hosted"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "joinServer",
+   "args": {
+    "username": "Steam"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s59-burst-joined"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s59-burst-clean"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus3_archive_02",
+    "gate": "top1"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "placeKnight",
+   "args": {
+    "x": "63.29",
+    "y": "107.5"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "freeKnight",
+   "args": {}
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   }
+  },
+  {
+   "action": "expectWaitingAt",
+   "args": {
+    "fight": "uumuu"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s59-burst-s-in"
+   }
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "uumuu",
+    "active": "true"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "setPlayerBool",
+   "args": {
+    "field": "isInvincible",
+    "value": "true"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "silenceConnection",
+   "args": {
+    "seconds": "6.5",
+    "allowDrop": "true"
+   },
+   "phase": "act",
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "false"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s59-burst-ended"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "uumuu",
+    "active": "false"
+   },
+   "timeoutSeconds": 30
+  }
+ ]
+}

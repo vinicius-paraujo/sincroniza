@@ -1,0 +1,46 @@
+{
+ "name": "s59-editor-steam",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {}
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s59-editor-hosted"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "joinServer",
+   "args": {
+    "username": "Steam"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s59-editor-joined"
+   }
+  },
+  {
+   "action": "recordWaysOut",
+   "args": {},
+   "timeoutSeconds": 14400
+  }
+ ]
+}

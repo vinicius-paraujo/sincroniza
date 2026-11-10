@@ -93,7 +93,7 @@ namespace Sincroniza.Debug {
 
         private void OpenCollection() {
             if (_collection != null) return;
-            var catalog = EmbeddedBossLoader.Load(new ModLog());
+            var catalog = WithPending(EmbeddedBossLoader.Load(new ModLog()));
             _collection = RetreatCollection.For(catalog, Resource<FamilyList>("fight-families.json")?.Families,
                 Resource<System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<string>>>("fight-doors.json"));
             _defeats = Resource<System.Collections.Generic.Dictionary<string, Defeat>>("fight-defeats.json");
@@ -114,12 +114,25 @@ namespace Sincroniza.Debug {
         private sealed class Defeat {
             public System.Collections.Generic.List<string> Bools { get; set; } = new System.Collections.Generic.List<string>();
             public System.Collections.Generic.List<string> Ints { get; set; } = new System.Collections.Generic.List<string>();
+
+            // Some rooms only hold their fight once another is won, such as a rematch, so those flags are set.
+            public System.Collections.Generic.List<string> Trues { get; set; } = new System.Collections.Generic.List<string>();
+
+            // Counters that must keep a value other than zero for the fight to be there, such as kills still owed.
+            public System.Collections.Generic.Dictionary<string, int> Values { get; set; } = new System.Collections.Generic.Dictionary<string, int>();
         }
 
         private System.Collections.Generic.Dictionary<string, Defeat> _defeats;
 
         private Defeat DefeatOf(RetreatItem item) =>
             _defeats != null && _defeats.TryGetValue(item.FightId, out var defeat) ? defeat : new Defeat();
+
+        // Fights whose card has not given them a fight file yet are listed too, so every arena still to come can be
+        // recorded in one session; the editor holds their start itself, since the mod does not know them.
+        private static BossCatalog WithPending(BossCatalog catalog) {
+            var pending = Resource<System.Collections.Generic.List<BossFight>>("pending-fights.json") ?? new System.Collections.Generic.List<BossFight>();
+            return new BossCatalog(catalog.All.Concat(pending.Where(fight => catalog.All.All(known => known.Id != fight.Id))));
+        }
 
         private sealed class FamilyList {
             public System.Collections.Generic.List<FightFamily> Families { get; set; }
@@ -691,13 +704,15 @@ namespace Sincroniza.Debug {
             var defeat = DefeatOf(item);
             var cleared = item.FalseFields.Concat(defeat.Bools).Distinct().ToList();
             var zeroed = defeat.Ints.ToDictionary(name => name, name => 0);
+            foreach (var value in defeat.Values) zeroed[value.Key] = value.Value;
             foreach (var field in cleared) PlayerData.instance.SetBool(field, false);
-            foreach (var field in zeroed.Keys) PlayerData.instance.SetInt(field, 0);
+            foreach (var field in defeat.Trues) PlayerData.instance.SetBool(field, true);
+            foreach (var field in zeroed) PlayerData.instance.SetInt(field.Key, field.Value);
             _forgetting = item;
             // The copy that runs the server also clears what the session's shared save holds of the room.
             if (_link == null || !_link.Follows) {
                 try {
-                    Steps.SharedSave.Forget(new[] { item.Scene, item.Scene + "_boss" }, cleared, zeroed);
+                    Steps.SharedSave.Forget(new[] { item.Scene, item.Scene + "_boss" }, cleared, zeroed, defeat.Trues);
                 }
                 catch (System.Exception error) {
                     Modding.Logger.LogWarn($"[Sincroniza Debug] The shared save kept {item.Scene}: {error.GetType().Name}");

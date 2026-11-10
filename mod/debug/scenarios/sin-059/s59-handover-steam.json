@@ -1,0 +1,193 @@
+{
+ "name": "s59-handover-steam",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {}
+  },
+  {
+   "action": "traceModLog",
+   "args": {}
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s59-handover-hosted"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "joinServer",
+   "args": {
+    "username": "Steam"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s59-handover-joined"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s59-handover-clean"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s59-handover-g-in"
+   },
+   "timeoutSeconds": 150
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus3_archive_02",
+    "gate": "top1"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "enterEncounter",
+   "args": {
+    "object": "Battle Scene",
+    "fsm": "Control"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "uumuu",
+    "active": "true"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "setPlayerBool",
+   "args": {
+    "field": "isInvincible",
+    "value": "true"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s59-handover-watching"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "recordDamage",
+   "args": {
+    "enemy": "Mega Jellyfish"
+   }
+  },
+  {
+   "action": "nailSwings",
+   "args": {
+    "enemy": "Mega Jellyfish",
+    "count": "2",
+    "shut": "true"
+   },
+   "phase": "act",
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "nailSwings",
+   "args": {
+    "enemy": "Mega Jellyfish",
+    "count": "3"
+   },
+   "phase": "act",
+   "timeoutSeconds": 150
+  },
+  {
+   "action": "expectDamageShare",
+   "args": {
+    "players": "2",
+    "kinds": "nail-local",
+    "refused": "nail-local"
+   }
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "s59-handover-new-host"
+   }
+  },
+  {
+   "action": "defeatBoss",
+   "args": {
+    "boss": "Mega Jellyfish"
+   },
+   "phase": "act",
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "uumuu",
+    "active": "false"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectPlayerBool",
+   "args": {
+    "field": "defeatedMegaJelly",
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectBattleGates",
+   "args": {
+    "closed": "false",
+    "objects": "Fungus3_archive_02_boss/Battle Gate Archives (2)"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "s59-handover-won"
+   }
+  },
+  {
+   "action": "freeKnight",
+   "args": {}
+  }
+ ]
+}

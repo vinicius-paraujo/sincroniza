@@ -16,6 +16,8 @@ namespace Sincroniza.GameFiles.Tests {
         private sealed class Defeat {
             public List<string> Bools { get; set; } = new List<string>();
             public List<string> Ints { get; set; } = new List<string>();
+            public List<string> Trues { get; set; } = new List<string>();
+            public Dictionary<string, int> Values { get; set; } = new Dictionary<string, int>();
         }
 
         private static string Managed => typeof(GameIndex).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
@@ -27,11 +29,15 @@ namespace Sincroniza.GameFiles.Tests {
                 File.ReadAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "fight-defeats.json")));
             var ids = Directory.GetFiles(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Bosses"), "*.json")
                 .Select(path => JsonConvert.DeserializeObject<Sincroniza.Core.Bosses.BossFight>(File.ReadAllText(path)).Id).ToList();
+            // Arenas listed in the editor before their card adds a fight file count as known fights too.
+            ids.AddRange(JsonConvert.DeserializeObject<List<Sincroniza.Core.Bosses.BossFight>>(
+                File.ReadAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "pending-fights.json"))).Select(fight => fight.Id));
             using (var assembly = AssemblyDefinition.ReadAssembly(Path.Combine(Managed, "Assembly-CSharp.dll"))) {
                 var fields = assembly.MainModule.Types.Single(type => type.Name == "PlayerData").Fields
                     .ToDictionary(field => field.Name, field => field.FieldType.FullName);
                 var wrong = defeats.SelectMany(entry =>
-                    entry.Value.Bools.Where(name => !fields.TryGetValue(name, out var type) || type != "System.Boolean")
+                    entry.Value.Bools.Concat(entry.Value.Trues).Where(name => !fields.TryGetValue(name, out var type) || type != "System.Boolean")
+                        .Concat(entry.Value.Values.Keys.Where(name => !fields.TryGetValue(name, out var type) || type != "System.Int32"))
                         .Concat(entry.Value.Ints.Where(name => !fields.TryGetValue(name, out var type) || type != "System.Int32"))
                         .Concat(ids.Contains(entry.Key) ? Enumerable.Empty<string>() : new[] { "unknown fight" })
                         .Select(name => $"{entry.Key}: {name}")).ToArray();

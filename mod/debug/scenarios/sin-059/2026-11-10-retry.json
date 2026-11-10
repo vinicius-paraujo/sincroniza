@@ -1,0 +1,11 @@
+{
+ "card": "SIN-059",
+ "cases": [
+  {
+   "id": "s59-quirrel",
+   "purpose": "What each game draws of Quirrel in his visits, with the guest that does not run the boss.",
+   "gog": "s59-quirrel-gog.json",
+   "steam": "s59-quirrel-steam.json"
+  }
+ ]
+}

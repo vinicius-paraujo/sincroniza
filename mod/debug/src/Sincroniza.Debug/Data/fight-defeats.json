@@ -32,6 +32,18 @@
       "elderHuDefeated"
     ]
   },
+  "enraged-guardian": {
+    "bools": [
+      "defeatedMegaBeamMiner2"
+    ],
+    "ints": [],
+    "trues": [
+      "defeatedMegaBeamMiner"
+    ],
+    "values": {
+      "killsMegaBeamMiner": 2
+    }
+  },
   "false-knight": {
     "bools": [
       "falseKnightDefeated",
@@ -127,6 +139,13 @@
   "traitor-lord": {
     "bools": [
       "killedTraitorLord"
+    ],
+    "ints": []
+  },
+  "uumuu": {
+    "bools": [
+      "defeatedMegaJelly",
+      "encounteredMegaJelly"
     ],
     "ints": []
   },

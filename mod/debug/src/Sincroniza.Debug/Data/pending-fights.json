@@ -1,0 +1,38 @@
+[
+  {
+    "id": "enraged-guardian",
+    "name": "Enraged Guardian",
+    "scenes": [
+      "Mines_32"
+    ],
+    "starts": [
+      {
+        "object": "Zombie Beam Miner Rematch",
+        "fsm": "Beam Miner",
+        "fromState": "Hero Range?",
+        "event": "ATTACK"
+      }
+    ],
+    "end": {
+      "kind": "BossesDefeated"
+    },
+    "bosses": [
+      "Zombie Beam Miner Rematch"
+    ],
+    "targets": [],
+    "displacement": "None",
+    "areaArrival": true,
+    "waitGate": {
+      "door": "bot1",
+      "falseFields": [
+        "defeatedMegaBeamMiner2"
+      ],
+      "exit": "bot1",
+      "margin": 3,
+      "gates": [
+        "Battle Gate",
+        "Battle Gate (1)"
+      ]
+    }
+  }
+]

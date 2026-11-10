@@ -29,6 +29,7 @@
     <Content Include="..\..\debug\scenarios\sin-026\*-gog.json;..\..\debug\scenarios\sin-026\*-steam.json;..\..\debug\scenarios\sin-026\*-third.json" Link="Scenarios\sin-026\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="fight-families.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\debug\src\Sincroniza.Debug\Data\fight-defeats.json" Link="fight-defeats.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\debug\src\Sincroniza.Debug\Data\pending-fights.json" Link="pending-fights.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\debug\scenarios\boss-waits-*.json" Link="Scenarios\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
