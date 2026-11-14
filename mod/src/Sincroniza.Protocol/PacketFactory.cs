@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Hkmp.Networking.Packet;
 using Hkmp.Networking.Packet.Data;
 
@@ -57,6 +57,11 @@ namespace Sincroniza.Protocol {
                 case PacketId.FlightCapture: return new FlightCapturePacket();
                 case PacketId.Helper: return new HelperPacket();
                 case PacketId.FalseSpell: return new FalseSpellPacket();
+                case PacketId.MimicRequest: return new MimicRequestPacket();
+                case PacketId.MimicAssign: return new PacketDataCollection<MimicAssignPacket>();
+                case PacketId.MimicAppear: return new PacketDataCollection<MimicAppearPacket>();
+                case PacketId.CorridorPass: return new CorridorPassPacket();
+                case PacketId.CorridorState: return new CorridorStatePacket();
                 default:
                     throw new ArgumentOutOfRangeException(nameof(id), id, "Unknown packet identifier.");
             }

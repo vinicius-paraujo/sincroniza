@@ -51,8 +51,6 @@ namespace Sincroniza.Core.Tests.Bosses {
         [InlineData("brooding-mawlek", "Mawlek Body", "Dormant", "Alert Range New")]
         [InlineData("massive-moss-charger", "Mega Moss Charger", "Sleep", "Wake Range")]
         [InlineData("massive-moss-charger", "Mega Moss Charger", "Hidden", "Wake Range")]
-        [InlineData("nosk", "Mimic Spider", "Hollow Idle", "Alert Range")]
-        [InlineData("nosk", "Mimic Spider", "Encountered", "Alert Range Encountered")]
         public void A_boss_woken_by_its_own_area_names_that_area(string id, string boss, string state, string sensor) {
             var path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Bosses", id + ".json");
             var fight = JsonConvert.DeserializeObject<BossFight>(File.ReadAllText(path));
@@ -91,6 +89,53 @@ namespace Sincroniza.Core.Tests.Bosses {
             var fight = Valid(); fight.Starts[0].Event = "HIT"; fight.Starts[0].EarlyEnd = earlyEnd;
             Assert.Contains(BossFightValidator.Problems(fight), problem => problem.Contains("early end"));
             fight.Starts[0].EarlyEnd = "KILLED"; Assert.Empty(BossFightValidator.Problems(fight));
+        }
+
+        // Nosk's room shuts gate after gate behind whoever goes first, so every gate on the way waits for everyone to
+        // pass it, and the group waits for the fight in front of the boss, which wakes as a knight comes near.
+        [Fact]
+        public void Nosk_waits_in_front_of_the_boss_and_keeps_its_corridor_open() {
+            var path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Bosses", "nosk.json");
+            var fight = JsonConvert.DeserializeObject<BossFight>(File.ReadAllText(path));
+            Assert.Equal(new[] { "Hollow Idle TRANSFORM Alert Range", "Encountered WAKE Alert Range Encountered" },
+                fight.Starts.Select(start => $"{start.FromState} {start.Event} {start.Sensor}"));
+            Assert.All(fight.Starts, start => Assert.Equal("Mimic Spider", start.Object));
+            Assert.True(fight.AreaArrival);
+            Assert.Equal(new[] { "Battle Gate Deepnest (4)", "Battle Gate Deepnest (5)" }, fight.WaitGate.Gates);
+            Assert.Equal(5, fight.Mimics.Count);
+            Assert.Equal(new[] { "Gate Closer", "Gate Closer (1)", "Gate Closer (2)", "Gate Closer (3)", "Gate Closer (4)" }, fight.Corridor);
+            Assert.Equal(new[] { "Mimic Spider/Climb" }, fight.LateMachines.Select(late => late.Object + "/" + late.Fsm));
+        }
+
+        [Fact]
+        public void A_late_machine_needs_its_object_and_machine() {
+            var fight = Valid();
+            fight.LateMachines.Add(new LateMachine { Object = "Mimic Spider", Fsm = "Climb" });
+            Assert.Empty(BossFightValidator.Problems(fight));
+            fight.LateMachines[0].Fsm = "";
+            Assert.Contains(BossFightValidator.Problems(fight), problem => problem.Contains("late machine"));
+        }
+
+        [Fact]
+        public void A_corridor_trigger_needs_a_name_once() {
+            var fight = Valid();
+            fight.Corridor.Add("Gate Closer (1)");
+            Assert.Empty(BossFightValidator.Problems(fight));
+            fight.Corridor.Add("Gate Closer (1)");
+            Assert.Contains(BossFightValidator.Problems(fight), problem => problem.Contains("more than once"));
+            fight.Corridor[1] = " ";
+            Assert.Contains(BossFightValidator.Problems(fight), problem => problem.Contains("needs a name"));
+        }
+
+        [Fact]
+        public void A_mimic_needs_its_scene_and_object_once() {
+            var fight = Valid();
+            fight.Mimics.Add(new MimicSpot { Scene = "Deepnest_31", Object = "Mimic Spider Fake1" });
+            Assert.Empty(BossFightValidator.Problems(fight));
+            fight.Mimics.Add(new MimicSpot { Scene = "Deepnest_31", Object = "Mimic Spider Fake1" });
+            Assert.Contains(BossFightValidator.Problems(fight), problem => problem.Contains("more than once"));
+            fight.Mimics[1] = new MimicSpot { Scene = "", Object = "Knight Idle" };
+            Assert.Contains(BossFightValidator.Problems(fight), problem => problem.Contains("scene and an object"));
         }
 
         [Fact]

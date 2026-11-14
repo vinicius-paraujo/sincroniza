@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using HutongGames.PlayMaker;
@@ -24,6 +24,9 @@ namespace Sincroniza.Client.Barrier {
             _waitState = waitState;
             _earlyEnd = earlyEnd;
         }
+
+        /// <summary>The state the held transition leads to once released.</summary>
+        public string Target => _waitState.Transitions.FirstOrDefault(t => t.FsmEvent == ReleaseEvent)?.ToState;
 
         public bool IsHeld => _fsm != null && _fsm.ActiveStateName == _waitState.Name;
 

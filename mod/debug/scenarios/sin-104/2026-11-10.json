@@ -1,0 +1,41 @@
+{
+ "card": "SIN-104",
+ "cases": [
+  {
+   "id": "s104-trace",
+   "purpose": "Trace of Nosk through a fight, with what its body touches, to find what stops a charge.",
+   "gog": "s104-trace-gog.json",
+   "steam": "s104-trace-steam.json"
+  },
+  {
+   "id": "s104-corridor",
+   "purpose": "Walking: one player runs ahead to the bait and the other stays behind; no gate shuts and the boss keeps still until both are in, then the gates shut and the boss sets off.",
+   "gog": "s104-corridor-gog.json",
+   "steam": "s104-corridor-steam.json"
+  },
+  {
+   "id": "s104-first",
+   "purpose": "First encounter: the wait at the first trigger, giving up, a disconnection stopping the countdown, the start for both, the boss setting off at the bait and the win for both.",
+   "gog": "s104-first-gog.json",
+   "steam": "s104-first-steam.json"
+  },
+  {
+   "id": "s104-refight",
+   "purpose": "Rematch: the same wait at the first trigger, the boss awake in the arena and the win for both.",
+   "gog": "s104-refight-gog.json",
+   "steam": "s104-refight-steam.json"
+  },
+  {
+   "id": "s104-damage",
+   "purpose": "Real nail hits from both players on the awake boss are divided by the factor.",
+   "gog": "s104-damage-gog.json",
+   "steam": "s104-damage-steam.json"
+  },
+  {
+   "id": "s104-roar-handover",
+   "purpose": "The room host dies during the transformation; the other player takes the room over, the boss finishes roaring, takes divided damage and the fight ends for both.",
+   "gog": "s104-roar-handover-gog.json",
+   "steam": "s104-roar-handover-steam.json"
+  }
+ ]
+}

@@ -1,0 +1,228 @@
+{
+ "name": "s104-corridor-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "traceModLog",
+   "args": {}
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "armNextLoad",
+   "args": {
+    "slot": "4",
+    "scene": "Town",
+    "gate": "bot1",
+    "falseFields": "encounteredMimicSpider, killedMimicSpider",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+    "forget": "Deepnest_32/*, Deepnest_31/*"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s104-corridor-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s104-corridor-joined"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "prepareBossWorld",
+   "args": {
+    "scenes": "Deepnest_32, Deepnest_31",
+    "falseFields": "encounteredMimicSpider, killedMimicSpider",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+    "server": "true"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "nosk",
+    "active": "false"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s104-corridor-clean"
+   }
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Deepnest_32",
+    "gate": "left1"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   }
+  },
+  {
+   "action": "enterEncounter",
+   "args": {
+    "object": "Gate Closer",
+    "fsm": "Close"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "0.5"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s104-corridor-g-in"
+   }
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "nosk",
+    "active": "true"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "setPlayerBool",
+   "args": {
+    "field": "isInvincible",
+    "value": "true"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "walk",
+   "args": {
+    "direction": "right",
+    "seconds": "10",
+    "through": "true"
+   },
+   "phase": "act"
+  },
+  {
+   "action": "expectHeroNear",
+   "args": {
+    "x": "92",
+    "y": "4.4",
+    "tolerance": "10"
+   }
+  },
+  {
+   "action": "expectBattleGates",
+   "args": {
+    "closed": "false",
+    "objects": "Battle Gate Deepnest (1), Battle Gate Deepnest (2), Battle Gate Deepnest (3), Battle Gate Deepnest (4)"
+   }
+  },
+  {
+   "action": "expectEncounter",
+   "args": {
+    "object": "Mimic Spider",
+    "fsm": "Mimic Spider",
+    "state": "Sincroniza Wait Hollow Idle TRANSFORM"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "s104-corridor-ahead"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s104-corridor-g-ahead"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s104-corridor-s-in"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectBattleGates",
+   "args": {
+    "closed": "true",
+    "objects": "Battle Gate Deepnest (1), Battle Gate Deepnest (2), Battle Gate Deepnest (3), Battle Gate Deepnest (4)"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "expectEncounter",
+   "args": {
+    "object": "Mimic Spider",
+    "fsm": "Mimic Spider",
+    "state": "not:Init|Hollow Idle|Trans 1|Trans 2|Trans 3|Trans 4|Trans 5|Roar End|Encountered|Wake|Init R|Init L|GG Pause|GG Activate|Sincroniza Wait Hollow Idle TRANSFORM|Sincroniza Wait Encountered WAKE"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "s104-corridor-awake"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s104-corridor-ended"
+   }
+  }
+ ]
+}

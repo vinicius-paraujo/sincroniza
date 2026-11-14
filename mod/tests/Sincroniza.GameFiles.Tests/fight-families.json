@@ -57,8 +57,7 @@
       "key": "area-da-arena+sensor-do-corpo | corpo-e-arena | bosses-derrotados | cria-objetos | fechada",
       "baseCase": "broken-vessel",
       "members": [
-        "broken-vessel",
-        "nosk"
+        "broken-vessel"
       ]
     },
     {
@@ -139,6 +138,7 @@
   "ownCards": [
     "watcher-knights",
     "soul-master",
-    "uumuu"
+    "uumuu",
+    "nosk"
   ]
 }

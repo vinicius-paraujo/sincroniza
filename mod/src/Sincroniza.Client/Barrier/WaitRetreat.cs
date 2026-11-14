@@ -69,9 +69,8 @@ namespace Sincroniza.Client.Barrier {
         // A knight that never reaches the next room, such as one stopped by a closed door, is not waited for.
         private const float CrossingLimit = 10f;
 
-        // The Helper first sets the knight down on the point of the way nearest to it, wherever the knight is: in
-        // the air, on another floor or behind a wall. From there the knight walks the way on its own; a knight that
-        // gets stuck is carried once more, to the way's end.
+        // The Helper carries the knight to the way's end at once, wherever the knight is: in the air, on another
+        // floor or behind a wall. A knight that still gets stuck from there is carried once more.
         private HelperJourney _helper;
         private int _closest;
         private bool _carried;
@@ -120,10 +119,11 @@ namespace Sincroniza.Client.Barrier {
             hero.AcceptInput();
             HeroLock.Lock();
             var at = hero.transform.position;
-            _closest = RetreatPath.Closest(path, at.x, at.y);
-            var nearest = path[Math.Max(0, _closest)];
+            // Carried straight to where the way ends: set down partway, a knight can catch on what the recording
+            // passes by and need a second carry.
+            _closest = path.Count - 1;
             var end = path[path.Count - 1];
-            _helper = new HelperJourney(at.x, at.y, nearest.X, nearest.Y, end.X, end.Y);
+            _helper = new HelperJourney(at.x, at.y, end.X, end.Y, end.X, end.Y);
             _carried = true;
             HelperDirector.Begin(_helper);
             return true;

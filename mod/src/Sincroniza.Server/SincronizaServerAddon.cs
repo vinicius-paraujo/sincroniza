@@ -37,6 +37,7 @@ namespace Sincroniza.Server {
             fights.Register(receiver, playerCount);
             barrier.FightStarted += fights.Start;
             combat.StateChanged += fights.Report;
+            new CorridorService(serverApi.ServerManager, sender, log).Register(receiver);
 
             new BenchRestService(serverApi.ServerManager, sender, log).Register(receiver);
             new HelperService(serverApi.ServerManager, sender).Register(receiver);
@@ -44,6 +45,7 @@ namespace Sincroniza.Server {
             new SeatService(sender).Register(serverApi.ServerManager, receiver);
             var visuals = new VisualService(sender);
             visuals.Register(serverApi.ServerManager, receiver);
+            new MimicService(serverApi.ServerManager, sender, visuals).Register(receiver);
             var wallet = new WalletService(serverApi.ServerManager, sender, log);
             wallet.Register(receiver);
             new EnemyCoinService(serverApi.ServerManager, sender, wallet).Register(receiver);

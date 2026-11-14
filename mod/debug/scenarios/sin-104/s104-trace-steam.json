@@ -1,0 +1,186 @@
+{
+ "name": "s104-trace-steam",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {}
+  },
+  {
+   "action": "traceModLog",
+   "args": {}
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s104-trace-hosted"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "joinServer",
+   "args": {
+    "username": "Steam"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s104-trace-joined"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s104-trace-clean"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s104-trace-g-in"
+   },
+   "timeoutSeconds": 150
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Deepnest_32",
+    "gate": "left1"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "walk",
+   "args": {
+    "direction": "right",
+    "seconds": "3",
+    "through": "true"
+   },
+   "phase": "act"
+  },
+  {
+   "action": "walk",
+   "args": {
+    "direction": "right",
+    "seconds": "3",
+    "through": "true"
+   },
+   "phase": "act"
+  },
+  {
+   "action": "walk",
+   "args": {
+    "direction": "right",
+    "seconds": "3",
+    "through": "true"
+   },
+   "phase": "act"
+  },
+  {
+   "action": "walk",
+   "args": {
+    "direction": "right",
+    "seconds": "3",
+    "through": "true"
+   },
+   "phase": "act"
+  },
+  {
+   "action": "walk",
+   "args": {
+    "direction": "right",
+    "seconds": "3",
+    "through": "true"
+   },
+   "phase": "act"
+  },
+  {
+   "action": "walk",
+   "args": {
+    "direction": "right",
+    "seconds": "3",
+    "through": "true"
+   },
+   "phase": "act"
+  },
+  {
+   "action": "walk",
+   "args": {
+    "direction": "right",
+    "seconds": "3",
+    "through": "true"
+   },
+   "phase": "act"
+  },
+  {
+   "action": "walk",
+   "args": {
+    "direction": "right",
+    "seconds": "3",
+    "through": "true"
+   },
+   "phase": "act"
+  },
+  {
+   "action": "walk",
+   "args": {
+    "direction": "right",
+    "seconds": "3",
+    "through": "true"
+   },
+   "phase": "act"
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "nosk",
+    "active": "true"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "setPlayerBool",
+   "args": {
+    "field": "isInvincible",
+    "value": "true"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "placeKnight",
+   "args": {
+    "x": "91.1",
+    "y": "7.4"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s104-trace-ended"
+   },
+   "timeoutSeconds": 200
+  }
+ ]
+}

@@ -1,4 +1,4 @@
-﻿namespace Sincroniza.Protocol {
+namespace Sincroniza.Protocol {
     /// <summary>
     /// Identifiers of the packets exchanged between the Sincroniza client and server addons.
     /// Values are part of the protocol: never reorder or reuse them within a major version.
@@ -31,5 +31,10 @@
         FlightCapture = 24,
         Helper = 25,
         FalseSpell = 26,
+        MimicRequest = 27,
+        MimicAssign = 28,
+        MimicAppear = 29,
+        CorridorPass = 30,
+        CorridorState = 31,
     }
 }

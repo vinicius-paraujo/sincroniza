@@ -1,0 +1,147 @@
+{
+ "name": "s104-refight-steam",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {}
+  },
+  {
+   "action": "traceModLog",
+   "args": {}
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s104-refight-hosted"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "joinServer",
+   "args": {
+    "username": "Steam"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s104-refight-joined"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s104-refight-clean"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "setPlayerBool",
+   "args": {
+    "field": "encounteredMimicSpider",
+    "value": "true"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s104-refight-g-in"
+   },
+   "timeoutSeconds": 150
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Deepnest_32",
+    "gate": "left1"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "enterEncounter",
+   "args": {
+    "object": "Gate Closer",
+    "fsm": "Close"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "0.5"
+   }
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "nosk",
+    "active": "true"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "setPlayerBool",
+   "args": {
+    "field": "isInvincible",
+    "value": "true"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s104-refight-ended"
+   },
+   "timeoutSeconds": 200
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "nosk",
+    "active": "false"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectPlayerBool",
+   "args": {
+    "field": "killedMimicSpider",
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectBattleGates",
+   "args": {
+    "closed": "false",
+    "objects": "Battle Gate Deepnest, Battle Gate Deepnest (1)"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "freeKnight",
+   "args": {}
+  }
+ ]
+}

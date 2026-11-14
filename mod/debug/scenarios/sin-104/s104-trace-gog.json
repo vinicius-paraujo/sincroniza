@@ -1,0 +1,237 @@
+{
+ "name": "s104-trace-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "traceModLog",
+   "args": {}
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "armNextLoad",
+   "args": {
+    "slot": "4",
+    "scene": "Town",
+    "gate": "bot1",
+    "falseFields": "encounteredMimicSpider, killedMimicSpider",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+    "forget": "Deepnest_32/*, Deepnest_31/*"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s104-trace-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s104-trace-joined"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "prepareBossWorld",
+   "args": {
+    "scenes": "Deepnest_32, Deepnest_31",
+    "falseFields": "encounteredMimicSpider, killedMimicSpider",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+    "server": "true"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "nosk",
+    "active": "false"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s104-trace-clean"
+   }
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Deepnest_32",
+    "gate": "left1"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s104-trace-g-in"
+   }
+  },
+  {
+   "action": "walk",
+   "args": {
+    "direction": "right",
+    "seconds": "3",
+    "through": "true"
+   },
+   "phase": "act"
+  },
+  {
+   "action": "walk",
+   "args": {
+    "direction": "right",
+    "seconds": "3",
+    "through": "true"
+   },
+   "phase": "act"
+  },
+  {
+   "action": "walk",
+   "args": {
+    "direction": "right",
+    "seconds": "3",
+    "through": "true"
+   },
+   "phase": "act"
+  },
+  {
+   "action": "walk",
+   "args": {
+    "direction": "right",
+    "seconds": "3",
+    "through": "true"
+   },
+   "phase": "act"
+  },
+  {
+   "action": "walk",
+   "args": {
+    "direction": "right",
+    "seconds": "3",
+    "through": "true"
+   },
+   "phase": "act"
+  },
+  {
+   "action": "walk",
+   "args": {
+    "direction": "right",
+    "seconds": "3",
+    "through": "true"
+   },
+   "phase": "act"
+  },
+  {
+   "action": "walk",
+   "args": {
+    "direction": "right",
+    "seconds": "3",
+    "through": "true"
+   },
+   "phase": "act"
+  },
+  {
+   "action": "walk",
+   "args": {
+    "direction": "right",
+    "seconds": "3",
+    "through": "true"
+   },
+   "phase": "act"
+  },
+  {
+   "action": "walk",
+   "args": {
+    "direction": "right",
+    "seconds": "3",
+    "through": "true"
+   },
+   "phase": "act"
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "nosk",
+    "active": "true"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "setPlayerBool",
+   "args": {
+    "field": "isInvincible",
+    "value": "true"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "placeKnight",
+   "args": {
+    "x": "92.3",
+    "y": "7.4"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "traceBoss",
+   "args": {
+    "boss": "Mimic Spider",
+    "fsm": "Mimic Spider",
+    "seconds": "120"
+   },
+   "timeoutSeconds": 150
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s104-trace-ended"
+   }
+  }
+ ]
+}

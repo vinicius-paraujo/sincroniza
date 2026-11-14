@@ -290,7 +290,7 @@ namespace Sincroniza.Client.Barrier {
         private const float Feet = 1.3f;
 
         // A gate is drawn standing; one laid across is the same gate turned, so it looks the same.
-        private static BoxCollider2D Block(Vector2 centre, Vector2 size, bool across) {
+        internal static BoxCollider2D Block(Vector2 centre, Vector2 size, bool across) {
             var block = new GameObject("Sincroniza Wait Gate") { layer = TerrainLayer };
             block.transform.position = new Vector3(centre.x, centre.y, 0f);
             if (across) block.transform.rotation = Quaternion.Euler(0f, 0f, 90f);

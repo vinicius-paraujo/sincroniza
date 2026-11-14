@@ -1,0 +1,187 @@
+{
+ "name": "s104-mimics-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "traceModLog",
+   "args": {}
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "armNextLoad",
+   "args": {
+    "slot": "4",
+    "scene": "Town",
+    "gate": "bot1",
+    "falseFields": "encounteredMimicSpider, killedMimicSpider",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+    "forget": "Deepnest_32/*, Deepnest_31/*"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s104-mimics-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s104-mimics-joined"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "prepareBossWorld",
+   "args": {
+    "scenes": "Deepnest_32, Deepnest_31",
+    "falseFields": "encounteredMimicSpider, killedMimicSpider",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+    "server": "true"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "nosk",
+    "active": "false"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s104-mimics-clean"
+   }
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Deepnest_31",
+    "gate": "right2"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s104-mimics-g-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s104-mimics-s-here"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "s104-mimics-dressed"
+   }
+  },
+  {
+   "action": "enterEncounter",
+   "args": {
+    "object": "Mimic Spider Fake2",
+    "fsm": "Control"
+   },
+   "phase": "act"
+  },
+  {
+   "action": "expectEncounter",
+   "args": {
+    "object": "Mimic Spider Fake2",
+    "fsm": "Control",
+    "state": "Disappear"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s104-mimics-g-fake2"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s104-mimics-s-fake3"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectEncounter",
+   "args": {
+    "object": "Mimic Spider Fake3",
+    "fsm": "Control",
+    "state": "Run"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "s104-mimics-followed"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s104-mimics-ended"
+   }
+  }
+ ]
+}

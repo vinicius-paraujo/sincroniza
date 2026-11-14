@@ -63,6 +63,18 @@ namespace Sincroniza.Client.Barrier {
 
         private bool Connected => _netClient.IsConnected;
 
+        /// <summary>Called with the fight id when the player gives up waiting by their own choice.</summary>
+        public event System.Action<string> GaveUp;
+
+        /// <summary>
+        /// Ends this knight's wait, if it waits, and has the Helper carry it out the way a knight giving up is; one
+        /// already on its way out goes on as it is.
+        /// </summary>
+        public void CarryOut(string fightId) {
+            if (_session.WaitingAt == fightId) Apply(_session.LeaveRequested(), fightId);
+            if (!_retreat.Active && Gate(fightId) != null) Retreat(fightId);
+        }
+
         public void Register(IClientAddonNetworkReceiver<PacketId> receiver) {
             receiver.RegisterPacketHandler<BarrierStatusPacket>(PacketId.BarrierStatus, OnStatus);
             _starts.Register(TransitionReached);
@@ -166,6 +178,7 @@ namespace Sincroniza.Client.Barrier {
                 var fightId = _session.WaitingAt;
                 Apply(_session.LeaveRequested(), fightId);
                 if (fightId != null && Gate(fightId) != null) Retreat(fightId);
+                if (fightId != null) GaveUp?.Invoke(fightId);
             }
 
             var hero = HeroController.instance;
@@ -245,8 +258,10 @@ namespace Sincroniza.Client.Barrier {
             }
             // A fight can begin while the knight is still outside the gates, such as on a ledge beside them. It is
             // walked inwards, never out, and the gates turn solid only once it is inside.
-            if (Gated(_settling) && elapsed < WalkLimit && !Arrived(_settling, hero.transform.position)
-                && WaitGate.Area(Gate(_settling)) is Rect span) {
+            // Once walking in, it goes on until its whole body is past the gate it crossed: stopped as soon as its
+            // middle counts as inside, half of it would stand in the gate as it turns solid.
+            if (Gated(_settling) && elapsed < WalkLimit && WaitGate.Area(Gate(_settling)) is Rect span
+                && (!Arrived(_settling, hero.transform.position) || (_inward && !Clear(span, hero.transform.position.x)))) {
                 if (!_inward) _log.Info($"Fight {_settling}: the knight starts outside the gates at {(Vector2) hero.transform.position}; walking it in towards x {span.center.x:F1}.");
                 _inward = true;
                 // Where the walk in takes the knight, twice a second, so a walk that never ends can be followed.
@@ -331,6 +346,11 @@ namespace Sincroniza.Client.Barrier {
             if (_retreat.Begin(gate, position => _gate.Encloses(position, gate))) _log.Info(gate.PathFor(RetreatSide.Single) != null ? "Giving up the wait: following the recorded way out of the side the knight came in from." : $"Giving up the wait: walking back towards {gate.Exit}.");
             else _log.Warn($"Wait gate exit {gate.Exit} not found; the knight stays where it gave up.");
         }
+
+        // Far enough from the sides of the area for the knight's body and the gate's half to stay apart.
+        private const float ClearOfGate = 1.2f;
+
+        private static bool Clear(Rect span, float x) => x >= span.x + ClearOfGate && x <= span.x + span.width - ClearOfGate;
 
         private bool Here(string fightId) => _starts.InScene(UnitySceneManager.GetActiveScene().name).Any(fight => fight.Id == fightId);
 

@@ -21,6 +21,9 @@ namespace Sincroniza.Server.Session {
             manager.PlayerDisconnectEvent += player => { _roster.Remove(player.Id); _reported.Remove(player.Id); };
         }
 
+        /// <summary>The look a player chose, or the game's own knight when none was announced.</summary>
+        public byte VisualOf(ushort player) => _roster.Get(player);
+
         public void SendTo(ushort player) {
             foreach (var choice in _roster.Players)
                 // Several players share this packet ID in one tick; single-data sends overwrite each other.

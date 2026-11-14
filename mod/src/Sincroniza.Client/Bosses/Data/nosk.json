@@ -7,36 +7,6 @@
   "areaArrival": true,
   "starts": [
     {
-      "object": "Gate Closer (1)",
-      "fsm": "Close",
-      "fromState": "Detect",
-      "event": "HIT"
-    },
-    {
-      "object": "Gate Closer",
-      "fsm": "Close",
-      "fromState": "Detect",
-      "event": "HIT"
-    },
-    {
-      "object": "Gate Closer (2)",
-      "fsm": "Close",
-      "fromState": "Detect",
-      "event": "HIT"
-    },
-    {
-      "object": "Gate Closer (4)",
-      "fsm": "Close",
-      "fromState": "Detect",
-      "event": "HIT"
-    },
-    {
-      "object": "Gate Closer (3)",
-      "fsm": "Close",
-      "fromState": "Detect",
-      "event": "HIT"
-    },
-    {
       "object": "Mimic Spider",
       "fsm": "Mimic Spider",
       "fromState": "Hollow Idle",
@@ -74,5 +44,53 @@
       ]
     }
   ],
-  "displacement": "None"
+  "displacement": "None",
+  "waitGate": {
+    "door": "left1",
+    "falseFields": [
+      "encounteredMimicSpider"
+    ],
+    "exit": "left1",
+    "margin": 3,
+    "gates": [
+      "Battle Gate Deepnest (4)",
+      "Battle Gate Deepnest (5)"
+    ],
+    "widenLeft": -14
+  },
+  "corridor": [
+    "Gate Closer",
+    "Gate Closer (1)",
+    "Gate Closer (2)",
+    "Gate Closer (3)",
+    "Gate Closer (4)"
+  ],
+  "mimics": [
+    {
+      "scene": "Deepnest_30",
+      "object": "Mimic Spider Fake4"
+    },
+    {
+      "scene": "Deepnest_31",
+      "object": "Mimic Spider Fake1"
+    },
+    {
+      "scene": "Deepnest_31",
+      "object": "Mimic Spider Fake2"
+    },
+    {
+      "scene": "Deepnest_31",
+      "object": "Mimic Spider Fake3"
+    },
+    {
+      "scene": "Deepnest_32",
+      "object": "Knight Idle"
+    }
+  ],
+  "lateMachines": [
+    {
+      "object": "Mimic Spider",
+      "fsm": "Climb"
+    }
+  ]
 }

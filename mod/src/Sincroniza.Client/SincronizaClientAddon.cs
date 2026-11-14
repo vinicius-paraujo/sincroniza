@@ -48,7 +48,7 @@ namespace Sincroniza.Client {
 
             Diagnostics.FlightRecorder.Attach(clientApi, sender, receiver, log);
             new HelloSender(sender, log).Register(clientApi.ClientManager);
-            VisualClient.Attach(clientApi, sender, receiver, SincronizaMod.Visuals, Texts, log);
+            var visuals = VisualClient.Attach(clientApi, sender, receiver, SincronizaMod.Visuals, Texts, log);
 
             PlayerCount = new PlayerCountReceiver(log);
             PlayerCount.Register(receiver, clientApi.ClientManager);
@@ -73,6 +73,8 @@ namespace Sincroniza.Client {
             new DifficultyScaler(Bosses, scene => fight.Roster.InScene(scene) ? fight.Roster.InitialCount : PlayerCount.Count, log).Register();
             new TraitorLordLanding(log).Register();
             new SoulMasterDescent(sender, receiver, clientApi.ClientManager, CombatPlayers, log).Register();
+            LateMachines.Attach(Bosses, log);
+            new MimicDisguise(Bosses, sender, receiver, clientApi.NetClient, visuals?.Sheets, log).Register();
             var targeting = new BossTargeting(Bosses, new TargetPlayers(clientApi.ClientManager, CombatPlayers), clientApi.NetClient, log);
             targeting.Register();
             fight.RosterChanged += targeting.Refresh;
@@ -80,10 +82,12 @@ namespace Sincroniza.Client {
             clientApi.ClientManager.PlayerLeaveSceneEvent += _ => targeting.Refresh();
             clientApi.ClientManager.PlayerDisconnectEvent += _ => targeting.Refresh();
 
-            new BarrierClient(new FightStarts(Bosses, log), WaitingIndicator.Create(Texts), sender,
+            var barrier = new BarrierClient(new FightStarts(Bosses, log), WaitingIndicator.Create(Texts), sender,
                 clientApi.ClientManager, clientApi.NetClient, () => PlayerCount.Count, log,
                 () => CombatPlayers.LocalStatus == Sincroniza.Core.Session.CombatStatus.Spectating,
-                id => fight.State?.FightId == id && fight.ActiveIn(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name)).Register(receiver);
+                id => fight.State?.FightId == id && fight.ActiveIn(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name));
+            barrier.Register(receiver);
+            CorridorHolds.Attach(Bosses, barrier, sender, receiver, clientApi.NetClient, log);
             new FightEndObserver(fight, () => clientApi.ClientManager.IsSceneHost, log).Register();
             SpectatorClient.Attach(clientApi.ClientManager, CombatPlayers, fight, Texts, log);
             ReconnectionClient.Attach(clientApi.ClientManager, Texts, log);

@@ -40,7 +40,10 @@ namespace Sincroniza.Debug.Steps {
         public StepResult Poll() {
             var machine = EncounterObjects.Find(_name, _fsm);
             var current = machine?.ActiveStateName;
-            var matches = _state == "waiting" ? current?.StartsWith("Sincroniza Wait ") == true : current == _state;
+            // "not:A|B" waits for any state outside the list, for bosses whose fighting states pass too quickly to name one.
+            var matches = _state == "waiting" ? current?.StartsWith("Sincroniza Wait ") == true
+                : _state.StartsWith("not:") ? current != null && !_state.Substring(4).Split('|').Contains(current)
+                : current == _state;
             return matches ? StepResult.Succeeded($"state {current}, input {HeroController.instance.acceptingInput}")
                 : StepResult.Waiting($"state {current}");
         }

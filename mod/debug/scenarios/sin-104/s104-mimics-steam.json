@@ -1,0 +1,138 @@
+{
+ "name": "s104-mimics-steam",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {}
+  },
+  {
+   "action": "traceModLog",
+   "args": {}
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s104-mimics-hosted"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "joinServer",
+   "args": {
+    "username": "Steam"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s104-mimics-joined"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s104-mimics-clean"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s104-mimics-g-in"
+   },
+   "timeoutSeconds": 150
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Deepnest_31",
+    "gate": "right2"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s104-mimics-s-here"
+   }
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "s104-mimics-dressed"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s104-mimics-g-fake2"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectEncounter",
+   "args": {
+    "object": "Mimic Spider Fake2",
+    "fsm": "Control",
+    "state": "Disappear"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "enterEncounter",
+   "args": {
+    "object": "Mimic Spider Fake3",
+    "fsm": "Control"
+   },
+   "phase": "act"
+  },
+  {
+   "action": "expectEncounter",
+   "args": {
+    "object": "Mimic Spider Fake3",
+    "fsm": "Control",
+    "state": "Run"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s104-mimics-s-fake3"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s104-mimics-ended"
+   },
+   "timeoutSeconds": 60
+  }
+ ]
+}

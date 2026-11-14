@@ -17,13 +17,14 @@ namespace Sincroniza.Client.Visuals {
         public VisualSheets Sheets { get; private set; }
         public byte Selected => Sheets.Resolve(_settings.Selected);
 
-        public static void Attach(IClientApi api, IClientAddonNetworkSender<PacketId> sender,
+        /// <returns>The client, or null when another skin mod owns the knight's look.</returns>
+        public static VisualClient Attach(IClientApi api, IClientAddonNetworkSender<PacketId> sender,
             IClientAddonNetworkReceiver<PacketId> receiver, VisualSettings settings, Localizer texts, ILog log) {
             // Another skin mod owns the knight's texture here, so nothing of this system may touch it. The server
             // still broadcasts other players' choices, which this client ignores.
             if (!settings.SkinsEnabled) {
                 receiver.RegisterPacketHandler<VisualStatePacket>(PacketId.VisualState, _ => { });
-                return;
+                return null;
             }
 
             var host = new GameObject("Sincroniza Visuals");
@@ -42,6 +43,7 @@ namespace Sincroniza.Client.Visuals {
             // HKMP publishes this event after assigning the pooled body and its animation library.
             api.ClientManager.PlayerEnterSceneEvent += client.Bind;
             VisualMenu.Attach(client, texts, log);
+            return client;
         }
 
         public void Choose(byte visual) {

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -21,7 +21,7 @@ namespace Sincroniza.Barrier.Tests {
     public class ActionConfirmationTests {
         [Theory]
         [InlineData("hornet-1", "Refight Ready", "WAKE")]
-        [InlineData("nosk", "Encountered", "WAKE")]
+        [InlineData("massive-moss-charger", "Sleep", "WAKE")]
         [InlineData("broken-vessel", "Waiting", "BATTLE START")]
         public void Replica_without_a_running_wait_blocks_contact_and_received_damage_until_release(string id, string state, string evt) {
             var test = new Client(id, install: false, state: state, eventName: evt);
@@ -112,7 +112,7 @@ namespace Sincroniza.Barrier.Tests {
         }
 
         [Theory]
-        [InlineData("nosk", "Encountered", "WAKE")]
+        [InlineData("broken-vessel", "Waiting", "BATTLE START")]
         public void Room_presence_waits_for_voluntary_approach_then_walks_to_the_waiting_knight(string id, string state, string eventName) {
             var test = new Client(id, state: state, eventName: eventName);
             test.Receive(new BarrierStatusPacket { FightId = id, Waiting = 1, Required = 2, HasPoint = true, X = 20f, Y = 0f });

@@ -26,6 +26,21 @@ namespace Sincroniza.Debug.Steps {
         public string Description => $"trace {_boss} for {_seconds:F0} s and keep it inside the room";
         public void Start() => Directory.CreateDirectory(_folder);
 
+        // Every state machine on the boss with its state and its true flags, since helpers such as a climb run beside the main one.
+        private static string Machines(GameObject boss) =>
+            string.Join(" ", boss.GetComponents<PlayMakerFSM>().Select(fsm => fsm.FsmName + "=" + fsm.ActiveStateName
+                + (fsm.enabled ? "" : "(off)") + string.Concat(fsm.FsmVariables.BoolVariables.Where(flag => flag.Value).Select(flag => "+" + flag.Name).ToArray())).ToArray());
+
+        // Solid colliders just around the boss's body, so a boss that stops moving shows what it ran into.
+        private static string Touching(Collider2D body) {
+            if (body == null) return "";
+            var bounds = body.bounds;
+            var near = Physics2D.OverlapBoxAll(bounds.center, (Vector2) bounds.size + new Vector2(0.4f, 0.1f), 0f)
+                .Where(other => other != null && !other.isTrigger && other.attachedRigidbody != body.attachedRigidbody);
+            return string.Join(" ", near.Select(other => string.Format(CultureInfo.InvariantCulture, "{0}[{1}]@{2:F1}..{3:F1}",
+                other.gameObject.name, LayerMask.LayerToName(other.gameObject.layer), other.bounds.min.x, other.bounds.max.x)).ToArray());
+        }
+
         public StepResult Poll() {
             if (!Game.InGame) return StepResult.Waiting(Game.Describe());
             var boss = BarrierProbe.Boss(_boss);
@@ -39,8 +54,8 @@ namespace Sincroniza.Debug.Steps {
             if (!_states.EndsWith(state ?? "", StringComparison.Ordinal)) _states += (_states.Length > 0 ? ">" : "") + state;
             _min = Vector2.Min(_min, position); _max = Vector2.Max(_max, position);
             File.AppendAllText(Path.Combine(_folder, "boss-trace.csv"), string.Format(CultureInfo.InvariantCulture,
-                "{0:F3},{1},{2},{3:F2},{4:F2},{5:F2},{6:F2},{7},{8}\n", Time.unscaledTime, _boss, state, position.x, position.y,
-                velocity.x, velocity.y, host, boss.hp));
+                "{0:F3},{1},{2},{3:F2},{4:F2},{5:F2},{6:F2},{7},{8},{9}\n", Time.unscaledTime, _boss, state, position.x, position.y,
+                velocity.x, velocity.y, host, boss.hp, Touching(boss.GetComponent<Collider2D>()) + " | " + Machines(boss.gameObject)));
             // Every copy of the boss, original and HKMP clone, with its physics; a handover swaps which one is active.
             var copies = UnityEngine.Object.FindObjectsOfType<HealthManager>(true)
                 .Where(h => h.gameObject.name == _boss || h.gameObject.name == _boss + "(Clone)")
