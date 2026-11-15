@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using Sincroniza.Core.Bosses;
+using Sincroniza.Core.Bosses.Retreat;
 using Xunit;
 
 namespace Sincroniza.Core.Tests.Bosses {

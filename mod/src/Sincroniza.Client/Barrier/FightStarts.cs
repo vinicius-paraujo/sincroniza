@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using HutongGames.PlayMaker;
 using MonoMod.RuntimeDetour;
+using Sincroniza.Client.StateMachines;
 using Sincroniza.Core.Bosses;
 using Sincroniza.Core.Logging;
 using UnityEngine;
@@ -222,95 +223,5 @@ namespace Sincroniza.Client.Barrier {
             scene.GetRootGameObjects()
                 .SelectMany(root => root.GetComponentsInChildren<PlayMakerFSM>(true))
                 .Where(fsm => Matches(fsm, objectName, fsmName));
-    }
-
-    /// <summary>An object that ignores one event until a moment of its fight has come once.</summary>
-    internal sealed class RoomLock {
-        private readonly Fsm _locked;
-        private readonly string _event;
-        private readonly Func<bool> _opens;
-        private bool _open;
-
-        public RoomLock(Scene scene, Fsm locked, string evt, Func<bool> opens) {
-            Scene = scene;
-            _locked = locked;
-            _event = evt;
-            _opens = opens;
-        }
-
-        public Scene Scene { get; }
-
-        // Once open the lock stays open, even if the fight moves on to another state afterwards. Only the one
-        // event is dropped: the object's own setup events must still run, or a prize already taken would not
-        // remove itself when the room loads.
-        public bool Holds(Fsm fsm, string evt) {
-            if (_open || fsm != _locked || evt != _event) return false;
-            _open = _opens();
-            return !_open;
-        }
-    }
-
-    /// <summary>
-    /// A held start and the object whose area marks it.
-    /// </summary>
-    public sealed class HeldStart {
-        // How far the knight must move from a start without its own area before it counts as away.
-        private const float AwayDistance = 4f;
-
-        private readonly GameObject _marker;
-
-        public HeldStart(string fightId, FsmHold hold, PlayMakerFSM fsm, FightStart start) {
-            FightId = fightId;
-            Hold = hold;
-            _marker = fsm.gameObject;
-            Scene = _marker.scene;
-            Machine = fsm.Fsm;
-            FromState = start.FromState;
-            Event = start.Event;
-            CountsArrival = start.CountsArrival;
-            Sensor = start.Sensor;
-            if (Sensor != null) _area = new StartArea(Sensor, _marker.name);
-        }
-
-        public string FightId { get; }
-        public FsmHold Hold { get; }
-        public Scene Scene { get; }
-        public Fsm Machine { get; }
-        public string FromState { get; }
-        public string Event { get; }
-        public bool CountsArrival { get; }
-        public string Sensor { get; }
-
-        private readonly StartArea _area;
-
-        /// <summary>Whether this player's own knight stands in the start's area.</summary>
-        public bool Holds(Collider2D knight) => _area != null && _area.Holds(knight);
-
-        public bool NativeRunning => _marker != null && _marker.activeInHierarchy
-            && Machine.Owner is PlayMakerFSM owner && owner.enabled;
-
-        public bool AtSource => _marker != null && Machine.ActiveStateName == FromState;
-
-        /// <summary>
-        /// Whether a knight standing in the start's area still sets it off: the machine waits at the start, or is held
-        /// there; or the original is switched off because HKMP runs the boss on the scene host. A machine stopped
-        /// on a live object, or one already past its start, begins nothing.
-        /// </summary>
-        public bool Armed => _marker != null && (!_marker.activeInHierarchy
-            || (Machine.Owner is PlayMakerFSM owner && owner.enabled && (AtSource || Hold.IsHeld)));
-
-        public bool MatchesObject(string name) => _marker != null
-            && (_marker.name == name || _marker.name == name + "(Clone)");
-
-        public bool IsAway(Vector2 knight) {
-            if (_marker == null) {
-                return true;
-            }
-
-            var area = _marker.GetComponent<Collider2D>();
-            return area != null
-                ? !area.OverlapPoint(knight)
-                : Vector2.Distance(knight, _marker.transform.position) > AwayDistance;
-        }
     }
 }

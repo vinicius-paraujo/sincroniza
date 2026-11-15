@@ -6,6 +6,7 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 using Sincroniza.Client.Bosses;
 using Sincroniza.Core.Bosses;
+using Sincroniza.Core.Bosses.Retreat;
 using Sincroniza.Core.Logging;
 using UnityEngine;
 using UnityEngine.UI;

@@ -2,7 +2,7 @@ using System.Collections;
 using System.Linq;
 using HutongGames.PlayMaker;
 using Modding;
-using Sincroniza.Client.Barrier;
+using Sincroniza.Client.StateMachines;
 using Sincroniza.Core.Benches;
 using Sincroniza.Core.Logging;
 using UnityEngine;

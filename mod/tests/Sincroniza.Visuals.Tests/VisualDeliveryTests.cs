@@ -11,7 +11,7 @@ using Hkmp.Networking.Packet;
 using Hkmp.Networking.Packet.Data;
 using Sincroniza.Core.Visuals;
 using Sincroniza.Protocol;
-using Sincroniza.Server.Session;
+using Sincroniza.Server.Visuals;
 using Xunit;
 
 namespace Sincroniza.Visuals.Tests {

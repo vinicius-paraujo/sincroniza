@@ -2,7 +2,9 @@
 using System.Collections.Generic;
 using System.Reflection;
 using Sincroniza.Client.Helper;
+using Sincroniza.Client.Hero;
 using Sincroniza.Core.Bosses;
+using Sincroniza.Core.Bosses.Retreat;
 using Sincroniza.Core.Helper;
 using UnityEngine;
 

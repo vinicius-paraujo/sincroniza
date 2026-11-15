@@ -14,7 +14,7 @@
     <Project Path="src/Sincroniza.Server/Sincroniza.Server.csproj" />
   </Folder>
   <Folder Name="/tests/">
-    <Project Path="tests/Sincroniza.Barrier.Tests/Sincroniza.Barrier.Tests.csproj" />
+    <Project Path="tests/Sincroniza.Client.Tests/Sincroniza.Client.Tests.csproj" />
     <Project Path="tests/Sincroniza.Core.Tests/Sincroniza.Core.Tests.csproj" />
     <Project Path="tests/Sincroniza.GameFiles.Tests/Sincroniza.GameFiles.Tests.csproj" />
     <Project Path="tests/Sincroniza.Visuals.Tests/Sincroniza.Visuals.Tests.csproj" />

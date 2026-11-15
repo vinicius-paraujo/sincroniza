@@ -35,7 +35,7 @@ namespace Sincroniza.Debug {
         /// <summary>Where the leading copy went and in which mode; every journey counts a new visit.</summary>
         public sealed class State {
             public int Index { get; set; }
-            public Sincroniza.Core.Bosses.ArenaSpot Anchor { get; set; }
+            public Sincroniza.Core.Bosses.Retreat.ArenaSpot Anchor { get; set; }
             public string FightId { get; set; }
             public bool Live { get; set; }
             public int Visit { get; set; }
@@ -52,11 +52,11 @@ namespace Sincroniza.Debug {
             public string Scene { get; set; }
 
             /// <summary>In normal play, the way out kept for the fight, so a knight giving up here walks it too.</summary>
-            public System.Collections.Generic.List<Sincroniza.Core.Bosses.RetreatPoint> Path { get; set; }
+            public System.Collections.Generic.List<Sincroniza.Core.Bosses.Retreat.RetreatPoint> Path { get; set; }
 
             /// <summary>In normal play, the ways out kept for each side of an arena reached from both.</summary>
-            public System.Collections.Generic.List<Sincroniza.Core.Bosses.RetreatPoint> LeftPath { get; set; }
-            public System.Collections.Generic.List<Sincroniza.Core.Bosses.RetreatPoint> RightPath { get; set; }
+            public System.Collections.Generic.List<Sincroniza.Core.Bosses.Retreat.RetreatPoint> LeftPath { get; set; }
+            public System.Collections.Generic.List<Sincroniza.Core.Bosses.Retreat.RetreatPoint> RightPath { get; set; }
             public float Height { get; set; }
 
             /// <summary>The left and right ways out are for the halves of the room, not for its doors.</summary>

@@ -1,21 +1,4 @@
 namespace Sincroniza.Core.Helper {
-    /// <summary>Where a Helper's journey stands.</summary>
-    public enum HelperStage {
-        /// <summary>Carrying the knight to the nearest point of the way out.</summary>
-        Carrying,
-        /// <summary>
-        /// The knight walks the way out on its own; the Helper, having set it down, has flown away, and comes back
-        /// only for a knight that gets stuck.
-        /// </summary>
-        Watching,
-        /// <summary>Carrying a knight that got stuck to the end of the way out.</summary>
-        Rescuing,
-        /// <summary>Flying away.</summary>
-        Departing,
-        /// <summary>Gone.</summary>
-        Done,
-    }
-
     /// <summary>
     /// The Helper's part in one knight's way out of a wait: it first sets the knight down on the nearest point of
     /// the recorded way and flies away, leaving the knight to walk on alone; only a knight that gets stuck is
@@ -131,21 +114,5 @@ namespace Sincroniza.Core.Helper {
                 ? new HelperMessage { Kind = kind, FromX = Flight.FromX, FromY = Flight.FromY, ToX = Flight.ToX, ToY = Flight.ToY, StartX = Flight.StartX, StartY = Flight.StartY }
                 : new HelperMessage { Kind = kind, FromX = _departX, FromY = _departY };
         }
-    }
-
-    public enum HelperMessageKind : byte {
-        /// <summary>A carry begins: the Helper flies from its start to the knight and takes it to the destination.</summary>
-        Carry = 0,
-        /// <summary>The Helper flies away from where it is.</summary>
-        Depart = 1,
-    }
-
-    /// <summary>
-    /// What other players need to draw a Helper's change on their own: the flight is fully determined by these
-    /// points, so nothing is sent while it plays.
-    /// </summary>
-    public struct HelperMessage {
-        public HelperMessageKind Kind;
-        public float FromX, FromY, ToX, ToY, StartX, StartY;
     }
 }

@@ -6,7 +6,7 @@ namespace Sincroniza.Protocol {
     /// that player's client to the server, and by the server to everyone else with the player filled in. A carry
     /// is fully described by its points, so each change is sent once and every game plays it on its own.
     /// </summary>
-    public sealed class HelperPacket : IPacketData {
+    public sealed class HelperPacket : ReliablePacket {
         /// <summary>The player whose knight is carried; set by the server.</summary>
         public ushort Player { get; set; }
         public string Scene { get; set; } = "";
@@ -20,15 +20,12 @@ namespace Sincroniza.Protocol {
         public float StartX { get; set; }
         public float StartY { get; set; }
 
-        public bool IsReliable => true;
-        public bool DropReliableDataIfNewerExists => false;
-
-        public void WriteData(IPacket packet) {
+        public override void WriteData(IPacket packet) {
             packet.Write(Player); packet.Write(Scene); packet.Write(Kind);
             packet.Write(FromX); packet.Write(FromY); packet.Write(ToX); packet.Write(ToY); packet.Write(StartX); packet.Write(StartY);
         }
 
-        public void ReadData(IPacket packet) {
+        public override void ReadData(IPacket packet) {
             Player = packet.ReadUShort(); Scene = packet.ReadString(); Kind = packet.ReadByte();
             FromX = packet.ReadFloat(); FromY = packet.ReadFloat(); ToX = packet.ReadFloat(); ToY = packet.ReadFloat();
             StartX = packet.ReadFloat(); StartY = packet.ReadFloat();

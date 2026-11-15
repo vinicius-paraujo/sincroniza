@@ -2,6 +2,8 @@
 using Sincroniza.Client.Barrier;
 using Sincroniza.Client.Benches;
 using Sincroniza.Client.Bosses;
+using Sincroniza.Client.Bosses.Fights;
+using Sincroniza.Client.Bosses.Targeting;
 using Sincroniza.Client.Connection;
 using Sincroniza.Client.Currency;
 using Sincroniza.Client.Difficulty;
@@ -70,7 +72,7 @@ namespace Sincroniza.Client {
             var fight = new FightClient(Bosses, sender);
             fight.Register(clientApi.ClientManager, receiver);
             CombatPlayers.Fight = fight.Roster;
-            new DifficultyScaler(Bosses, scene => fight.Roster.InScene(scene) ? fight.Roster.InitialCount : PlayerCount.Count, log).Register();
+            new DifficultyScaler(Bosses, scene => fight.BalancedPlayers(scene, PlayerCount.Count), log).Register();
             new TraitorLordLanding(log).Register();
             new SoulMasterDescent(sender, receiver, clientApi.ClientManager, CombatPlayers, log).Register();
             LateMachines.Attach(Bosses, log);
@@ -84,8 +86,7 @@ namespace Sincroniza.Client {
 
             var barrier = new BarrierClient(new FightStarts(Bosses, log), WaitingIndicator.Create(Texts), sender,
                 clientApi.ClientManager, clientApi.NetClient, () => PlayerCount.Count, log,
-                () => CombatPlayers.LocalStatus == Sincroniza.Core.Session.CombatStatus.Spectating,
-                id => fight.State?.FightId == id && fight.ActiveIn(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name));
+                () => CombatPlayers.LocalSpectates, fight.ActiveHere);
             barrier.Register(receiver);
             CorridorHolds.Attach(Bosses, barrier, sender, receiver, clientApi.NetClient, log);
             new FightEndObserver(fight, () => clientApi.ClientManager.IsSceneHost, log).Register();

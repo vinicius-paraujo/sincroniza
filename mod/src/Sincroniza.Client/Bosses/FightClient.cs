@@ -42,6 +42,13 @@ namespace Sincroniza.Client.Bosses {
 
         public bool ActiveIn(string scene) => State != null && State.Active && State.Scene == scene;
 
+        /// <summary>Whether this is the fight under way in the room the local knight stands in.</summary>
+        public bool ActiveHere(string fightId) =>
+            State?.FightId == fightId && ActiveIn(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+
+        /// <summary>How many players a fight in this room is balanced for: those who began it; outside a fight, everyone connected.</summary>
+        public int BalancedPlayers(string scene, int connected) => Roster.InScene(scene) ? Roster.InitialCount : connected;
+
         public void ReportEnd() {
             if (State == null || !State.Active || _endReported) return;
             _endReported = true;

@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using Newtonsoft.Json;
 using Sincroniza.Core.Bosses;
+using Sincroniza.Core.Bosses.Retreat;
 using Xunit;
 
 namespace Sincroniza.Core.Tests.Bosses {

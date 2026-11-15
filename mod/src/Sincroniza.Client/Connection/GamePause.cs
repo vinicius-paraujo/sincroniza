@@ -1,4 +1,4 @@
-using Sincroniza.Client.Barrier;
+using Sincroniza.Client.Hero;
 using UnityEngine;
 
 namespace Sincroniza.Client.Connection {

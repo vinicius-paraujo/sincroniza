@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using HutongGames.PlayMaker;
 using MonoMod.RuntimeDetour;
-using Sincroniza.Client.Barrier;
+using Sincroniza.Client.StateMachines;
 using Sincroniza.Core.Currency;
 using Sincroniza.Core.Logging;
 using UnityEngine;

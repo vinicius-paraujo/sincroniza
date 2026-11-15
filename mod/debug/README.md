@@ -219,7 +219,7 @@ With three copies at once, a scene transition occasionally stalls under the load
 
 ## Fight start checks
 
-Run `run-boss-waits.ps1 -GogGame "<GOG executable>" -SteamGame "<Steam executable>"` after the cheaper Core, game-file and [retention tests](../tests/Sincroniza.Barrier.Tests/README.md). The pair uses 640 × 360 windows, 30 FPS, no vertical sync or antialiasing, separate Unity logs and disabled saving. It closes only its own processes on failure. On success Steam quits and GOG remains open for inspection.
+Run `run-boss-waits.ps1 -GogGame "<GOG executable>" -SteamGame "<Steam executable>"` after the cheaper Core, game-file and [retention tests](../tests/Sincroniza.Client.Tests/README.md). The pair uses 640 × 360 windows, 30 FPS, no vertical sync or antialiasing, separate Unity logs and disabled saving. It closes only its own processes on failure. On success Steam quits and GOG remains open for inspection.
 
 The hand-over step releases the scenario input isolation before returning control.
 

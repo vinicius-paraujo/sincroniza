@@ -29,6 +29,9 @@ namespace Sincroniza.Client.Session {
             }
         }
 
+        /// <summary>Whether the local knight only watches: in the spectator flow, or barred from the fight in its room.</summary>
+        public bool LocalSpectates => LocalStatus == CombatStatus.Spectating;
+
         public CombatStatus StatusOf(ushort id) {
             var status = _remote.StatusOf(id);
             if (status != CombatStatus.Dead && Fight?.Active == true

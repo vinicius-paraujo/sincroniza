@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using Sincroniza.Core.Bosses;
+using Sincroniza.Core.Bosses.Retreat;
 using Sincroniza.Core.Helper;
 using Xunit;
 

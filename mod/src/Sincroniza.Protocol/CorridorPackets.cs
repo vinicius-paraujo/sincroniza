@@ -5,7 +5,7 @@ namespace Sincroniza.Protocol {
     /// Where a player's knight is along the corridor of a fight: the stretch it stands in, or that it gave up and
     /// sends everyone back to the start.
     /// </summary>
-    public sealed class CorridorPassPacket : IPacketData {
+    public sealed class CorridorPassPacket : ReliablePacket {
         public string FightId { get; set; } = "";
         public string Scene { get; set; } = "";
         /// <summary>How many gates the corridor has, so the server needs no catalogue of its own.</summary>
@@ -14,14 +14,11 @@ namespace Sincroniza.Protocol {
         public sbyte Stretch { get; set; }
         public bool GaveUp { get; set; }
 
-        public bool IsReliable => true;
-        public bool DropReliableDataIfNewerExists => false;
-
-        public void WriteData(IPacket packet) {
+        public override void WriteData(IPacket packet) {
             packet.Write(FightId); packet.Write(Scene); packet.Write(Gates); packet.Write((byte) Stretch); packet.Write(GaveUp);
         }
 
-        public void ReadData(IPacket packet) {
+        public override void ReadData(IPacket packet) {
             FightId = packet.ReadString(); Scene = packet.ReadString(); Gates = packet.ReadByte();
             Stretch = (sbyte) packet.ReadByte(); GaveUp = packet.ReadBool();
         }

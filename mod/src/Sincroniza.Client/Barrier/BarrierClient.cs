@@ -1,5 +1,6 @@
 ﻿using Hkmp.Api.Client;
 using Hkmp.Api.Client.Networking;
+using Sincroniza.Client.Hero;
 using Sincroniza.Core.Barrier;
 using Sincroniza.Core.Bosses;
 using Sincroniza.Core.Logging;
@@ -32,8 +33,8 @@ namespace Sincroniza.Client.Barrier {
         private string _queriedScene;
         private readonly System.Func<string, bool> _activeFight;
         private readonly Dictionary<string, Vector2> _points = new Dictionary<string, Vector2>();
-        private string _settling;
-        private float _settlingFor;
+        private readonly WaitSettling _settling;
+        private readonly WaitDamageGuard _damage;
         private bool _pinned;
         private readonly WaitGate _gate = new WaitGate();
         private readonly WaitRetreat _retreat = new WaitRetreat();
@@ -52,6 +53,10 @@ namespace Sincroniza.Client.Barrier {
             _log = log;
             _spectating = spectating;
             _activeFight = activeFight;
+            _damage = new WaitDamageGuard(starts, _hitStarts, IsPreparing, () => _retreat.Active);
+            _settling = new WaitSettling(() => _session.WaitingAt,
+                fightId => _points.TryGetValue(fightId, out var point) ? point : (Vector2?) null,
+                Gate, Arrived, _freeze, _gate, log, Settled, RetryArrival);
         }
 
         public int RequiredPlayers => _playerCount();
@@ -87,20 +92,7 @@ namespace Sincroniza.Client.Barrier {
             _starts.Counts = start => start.Sensor == null || !Connected || HeroController.instance == null
                 || start.Holds(HeroController.instance.GetComponent<Collider2D>());
             _hitStarts.Register();
-            On.HeroController.TakeDamage += (original, hero, source, side, damage, hazard) => {
-                // A knight walked out after giving up is not hurt by enemies, but hazards still send it to safe ground.
-                if (_retreat.Active && hazard <= 1) return;
-                var health = source != null ? source.GetComponentInParent<HealthManager>() : null;
-                // Replicas do not run the host's waiting FSM; use encounter readiness for both directions of damage.
-                if (health == null || !BlocksDamage(health)) original(hero, source, side, damage, hazard);
-            };
-            // DamageEnemies emits the native waking event before applying damage. A retained hit must not kill the boss.
-            On.HealthManager.TakeDamage += (original, health, hit) => {
-                if (!BlocksDamage(health)) original(health, hit);
-            };
-            On.HealthManager.ApplyExtraDamage += (original, health, damage) => {
-                if (!BlocksDamage(health)) original(health, damage);
-            };
+            _damage.Register();
             receiver.RegisterPacketHandler<BarrierCountdownPacket>(PacketId.BarrierCountdown, packet => {
                 var running = packet.Seconds > 0f;
                 if (!_session.CountdownReceived(packet.FightId, running)) return;
@@ -186,7 +178,7 @@ namespace Sincroniza.Client.Barrier {
                 return;
             }
 
-            Settle(hero);
+            _settling.Tick(hero);
             var scene = UnitySceneManager.GetActiveScene().name;
             if (Connected && hero.acceptingInput && !hero.cState.transitioning && _spectating?.Invoke() != true) {
                 if (_queriedScene != scene) {
@@ -242,45 +234,7 @@ namespace Sincroniza.Client.Barrier {
             }
         }
 
-        // Reported only once settled, so the first report is a grounded, still point for everyone.
-        private void Settle(HeroController hero) {
-            if (_settling == null) return;
-            if (_session.WaitingAt != _settling) { _settling = null; HeroWalk.Stop(); EndInward(); return; }
-            var elapsed = _settlingFor;
-            _settlingFor += Time.unscaledDeltaTime;
-            // The area around the waiting knight can reach past a battle gate. Whoever arrives walks to the waiting
-            // knight first, so the gates never close between them.
-            // Behind gates the area itself is the meeting place, so nobody walks to the waiting knight.
-            if (!Gated(_settling) && _points.TryGetValue(_settling, out var shared) && elapsed < WalkLimit
-                && System.Math.Abs(hero.transform.position.x - shared.x) > HeroWalk.Tolerance) {
-                HeroWalk.Towards(shared.x);
-                if (System.Math.Abs(hero.transform.position.x - shared.x) > HeroWalk.Tolerance) return;
-            }
-            // A fight can begin while the knight is still outside the gates, such as on a ledge beside them. It is
-            // walked inwards, never out, and the gates turn solid only once it is inside.
-            // Once walking in, it goes on until its whole body is past the gate it crossed: stopped as soon as its
-            // middle counts as inside, half of it would stand in the gate as it turns solid.
-            if (Gated(_settling) && elapsed < WalkLimit && WaitGate.Area(Gate(_settling)) is Rect span
-                && (!Arrived(_settling, hero.transform.position) || (_inward && !Clear(span, hero.transform.position.x)))) {
-                if (!_inward) _log.Info($"Fight {_settling}: the knight starts outside the gates at {(Vector2) hero.transform.position}; walking it in towards x {span.center.x:F1}.");
-                _inward = true;
-                // Where the walk in takes the knight, twice a second, so a walk that never ends can be followed.
-                if ((int) (elapsed * 2f) != (int) (_settlingFor * 2f)) _log.Info($"Fight {_settling}: walking in at {(Vector2) hero.transform.position}, grounded {hero.cState.onGround}, area from x {span.x:F2}, width {span.width:F2}, from y {span.y:F2}, height {span.height:F2}.");
-                _freeze.Steer();
-                HeroWalk.Towards(span.center.x);
-                return;
-            }
-            if (_inward) _log.Info($"Fight {_settling}: walked in {(Arrived(_settling, hero.transform.position) ? "to" : "towards")} {(Vector2) hero.transform.position} after {elapsed:F2} s.");
-            EndInward();
-            HeroWalk.Stop();
-            _freeze.Hold();
-            if (!SettleRule.IsSettled(hero.cState.onGround, GroundProbe.Beneath(hero.transform.position), hero.cState.dashing, hero.cState.attacking,
-                    hero.cState.recoiling, elapsed)) return;
-            var fightId = _settling;
-            _settling = null;
-            _log.Info($"Fight {fightId}: settled after {elapsed:F2} s, grounded {hero.cState.onGround}.");
-            var point = (Vector2) hero.transform.position;
-            if (!Arrived(fightId, point)) { RetryArrival(fightId); return; }
+        private void Settled(string fightId, Vector2 point) {
             if (Gated(fightId)) {
                 // The gates keep the knight inside, so it waits on its feet instead of held in place.
                 _freeze.Loosen();
@@ -294,24 +248,11 @@ namespace Sincroniza.Client.Barrier {
                 new BarrierUpdatePacket { FightId = fightId, Waiting = true, X = point.x, Y = point.y, InsideGates = Gated(fightId) });
         }
 
-        // A knight that cannot reach the point, such as one blocked by a wall, still waits where it stopped.
-        private const float WalkLimit = 4f;
-
-        private bool _inward;
-
-        private void EndInward() {
-            if (!_inward) return;
-            _inward = false;
-            HeroWalk.Stop();
-            HeroLock.Unlock();
-            if (_settling != null && Gated(_settling)) _gate.Solid(true);
-        }
-
         private void ClearPoint() {
             HeroWalk.Stop();
             _points.Clear();
             _approaching.Clear();
-            _settling = null;
+            _settling.Cancel();
             _pinned = false;
         }
 
@@ -329,7 +270,7 @@ namespace Sincroniza.Client.Barrier {
 
         private void RetryArrival(string fightId) {
             _session.ArrivalRejected();
-            _settling = null;
+            _settling.Cancel();
             _pinned = false;
             _approaching.Add(fightId);
             _freeze.Unfreeze();
@@ -347,20 +288,10 @@ namespace Sincroniza.Client.Barrier {
             else _log.Warn($"Wait gate exit {gate.Exit} not found; the knight stays where it gave up.");
         }
 
-        // Far enough from the sides of the area for the knight's body and the gate's half to stay apart.
-        private const float ClearOfGate = 1.2f;
-
-        private static bool Clear(Rect span, float x) => x >= span.x + ClearOfGate && x <= span.x + span.width - ClearOfGate;
-
         private bool Here(string fightId) => _starts.InScene(UnitySceneManager.GetActiveScene().name).Any(fight => fight.Id == fightId);
 
         private bool IsPreparing(string fightId) => Connected && !_session.HasReleased(fightId)
             && (_activeFight?.Invoke(fightId) != true || _pending.Contains(fightId) || WaitingAt == fightId);
-
-        private bool BlocksDamage(HealthManager health) {
-            var fight = _hitStarts.FightFor(health.gameObject);
-            return _starts.IsHeldBoss(health) || (fight != null && IsPreparing(fight.Id));
-        }
 
         private void ConfirmHit(string fightId) => StartReached(fightId);
 
@@ -451,16 +382,15 @@ namespace Sincroniza.Client.Barrier {
                         // Solid only around a knight already inside; one outside is walked in first.
                         _gate.Solid(HeroController.instance != null && Arrived(fightId, HeroController.instance.transform.position));
                     }
-                    _settling = fightId;
-                    _settlingFor = 0f;
+                    _settling.Begin(fightId);
                     _pinned = false;
                     // A grounded, idle knight is already settled and reports in the same frame.
-                    if (HeroController.instance != null) Settle(HeroController.instance);
+                    if (HeroController.instance != null) _settling.Tick(HeroController.instance);
                     break;
 
                 case BarrierDecision.Release:
                     _log.Info($"Fight {fightId ?? "held"}: starting.");
-                    _settling = null;
+                    _settling.Cancel();
                     _pinned = false;
                     HeroWalk.Stop();
                     _freeze.Unfreeze();
@@ -484,7 +414,7 @@ namespace Sincroniza.Client.Barrier {
                 case BarrierDecision.Leave:
                     _approaching.Remove(fightId);
                     _log.Info($"Fight {fightId}: the player left the wait.");
-                    _settling = null;
+                    _settling.Cancel();
                     _pinned = false;
                     HeroWalk.Stop();
                     _freeze.Unfreeze();
