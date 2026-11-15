@@ -21,7 +21,7 @@ namespace Sincroniza.Installer.Core.Packages
 
         private static readonly IReadOnlyDictionary<string, string> Pinned = new Dictionary<string, string>
         {
-            ["HKMP.dll"] = "0d556e89a70189cdae2c747065c9b74adff98faec4c8711e0d9f7cc50583616d",
+            ["HKMP.dll"] = "255095e20424bf76689f69fe637543bae9e686d5041699f2727e1b74bb97cc24",
             ["BouncyCastle.Cryptography.dll"] = "3d7ced058d7264036323f8cfd87d3203761b5fe45dfddf1ebce069c1e36b81b8",
         };
 
@@ -57,7 +57,9 @@ namespace Sincroniza.Installer.Core.Packages
             "99c764addcddfca551d0fd204907322ed9c8b3d8eba5588f4db3ec506d30ebc7",
             "616a50595e2560eef7b627079499023a79b2cf38598e5c52290c4205947e8ea3",
             "74461a6ed01b634de896303cc8a379836a883c4607e29481663f19a7c9f34dc3",
-            "618c264366ad79584846fd7310542a6b7a50d5eb520c0b38961ad6ba0a4cd334"
+            "618c264366ad79584846fd7310542a6b7a50d5eb520c0b38961ad6ba0a4cd334",
+            "0d556e89a70189cdae2c747065c9b74adff98faec4c8711e0d9f7cc50583616d",
+            "3178d001dff577278313dcaaa233e1eebf8180fe0cf8b8b4264a6f83cd3e66b3"
         };
 
         public static IReadOnlyList<string> Files { get; } = Pinned.Keys.ToArray();

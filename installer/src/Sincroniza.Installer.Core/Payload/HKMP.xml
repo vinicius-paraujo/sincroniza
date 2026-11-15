@@ -5742,6 +5742,40 @@
             Enumeration of entity types. The entries more closely resemble the canonical name rather than the internal naming.
             </summary>
         </member>
+        <member name="T:Hkmp.Game.Client.Entity.FsmReferenceName">
+            <summary>
+            What an empty object reference of a resumed machine should hold, judged by its name.
+            </summary>
+        </member>
+        <member name="T:Hkmp.Game.Client.Entity.FsmReferenceName.Kind">
+            <summary>
+            What a reference holds.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.FsmReferenceName.Kind.Unknown">
+            <summary>Nothing the handover can fill.</summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.FsmReferenceName.Kind.Self">
+            <summary>The machine's own object.</summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.FsmReferenceName.Kind.Hero">
+            <summary>The knight the machine chases.</summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.FsmReferenceName.HeroNames">
+            <summary>
+            Names under which machines keep the knight they chase.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.FsmReferenceName.SelfNames">
+            <summary>
+            Names under which machines keep their own object.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.FsmReferenceName.Of(System.String)">
+            <summary>
+            What the reference with the given name holds; machines differ only in the case of these names.
+            </summary>
+        </member>
         <member name="T:Hkmp.Game.Client.Entity.FsmSnapshot">
             <summary>
             Snapshot of FSM that includes current state and current values for all FSM variables.
@@ -5783,6 +5817,25 @@
             Dictionary of names of vector3 variables and corresponding (current/last) value.
             </summary>
         </member>
+        <member name="T:Hkmp.Game.Client.Entity.HandoverActivity">
+            <summary>
+            Chooses whether the original object is switched on when this client becomes its scene host.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.HandoverActivity.OriginalActive(System.Boolean,System.Boolean,System.Nullable{System.Boolean},System.Nullable{System.Boolean},System.Boolean,System.Boolean)">
+            <summary>
+            The previous host's last report is the truth, since the replica can be switched off on this copy alone, for
+            example by an event of the host that was leaving. The replica's own state is used only when no report arrived.
+            A replica dies only when the host announced the death, so a dead replica keeps the original off, even if the
+            host left before reporting it inactive.
+            </summary>
+            <param name="keepsOriginalRunning">Whether the original ran all along, as for objects that are never replaced.</param>
+            <param name="originalActive">Whether the original is switched on now.</param>
+            <param name="reportedShown">Whether the previous host last showed the object, or null without a report.</param>
+            <param name="reportedAlive">Whether the previous host last had the object alive, or null without a report.</param>
+            <param name="replicaActive">Whether the replica is switched on.</param>
+            <param name="replicaDead">Whether the replica died by the host's announcement.</param>
+        </member>
         <member name="T:Hkmp.Game.Client.Entity.HandoverBody">
             <summary>
             Chooses whether the body of an original object is kinematic when this client becomes its scene host.
@@ -5807,16 +5860,6 @@
             the hero, usually run once at the start. A machine resumed mid-fight would keep them empty and stop at the
             first action that needs them, or fall back to its idle state.
             </remarks>
-        </member>
-        <member name="F:Hkmp.Game.Client.Entity.HandoverFsmReferences.HeroNames">
-            <summary>
-            Names under which machines keep the knight they chase.
-            </summary>
-        </member>
-        <member name="F:Hkmp.Game.Client.Entity.HandoverFsmReferences.SelfNames">
-            <summary>
-            Names under which machines keep their own object.
-            </summary>
         </member>
         <member name="M:Hkmp.Game.Client.Entity.HandoverFsmReferences.Fill(PlayMakerFSM,System.String)">
             <summary>
@@ -10170,6 +10213,42 @@
             </summary>
             <param name="cancellationToken">The cancellation token to cancel the loop.</param>
         </member>
+        <member name="T:Hkmp.Networking.Client.HeldUpdates`1">
+            <summary>
+            The update packets that arrive between the server accepting the connection and the client registering its packet
+            handlers. Those handlers are registered on the main thread a frame or more later, while the network thread
+            already reads and acknowledges every packet, so the server never resends one that finds no handler. Holding them
+            and handing them over in order, once the handlers exist, keeps a change made while someone joins, such as a door
+            opened in the same moment, from being lost for that player.
+            </summary>
+            <typeparam name="T">The type of the update packet.</typeparam>
+        </member>
+        <member name="P:Hkmp.Networking.Client.HeldUpdates`1.Count">
+            <summary>The number of packets waiting to be handed over.</summary>
+        </member>
+        <member name="M:Hkmp.Networking.Client.HeldUpdates`1.Hold">
+            <summary>
+            Start holding: a connection was just accepted and its handlers are not registered yet.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Networking.Client.HeldUpdates`1.Keep(`0)">
+            <summary>
+            Keep the packet for later while holding.
+            </summary>
+            <returns>True if the packet was kept; false if it can be handled now.</returns>
+        </member>
+        <member name="M:Hkmp.Networking.Client.HeldUpdates`1.Release(System.Action{`0})">
+            <summary>
+            Stop holding and hand over the kept packets in the order they arrived. They are handed over while still locked,
+            so a packet arriving meanwhile waits and cannot overtake an older one.
+            </summary>
+            <returns>The number of packets handed over.</returns>
+        </member>
+        <member name="M:Hkmp.Networking.Client.HeldUpdates`1.Clear">
+            <summary>
+            Forget the kept packets and stop holding, because the connection they belong to is gone.
+            </summary>
+        </member>
         <member name="T:Hkmp.Networking.Client.NetClient">
             <summary>
             The networking client that manages the UDP client for sending and receiving data. This only
@@ -10247,6 +10326,11 @@
         <member name="F:Hkmp.Networking.Client.NetClient._fragments">
             <summary>
             The fragments received from the server so far.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Networking.Client.NetClient._heldUpdates">
+            <summary>
+            The update packets received after the connection was accepted and before the handlers for them exist.
             </summary>
         </member>
         <member name="M:Hkmp.Networking.Client.NetClient.#ctor(Hkmp.Networking.Packet.PacketManager)">
@@ -15772,6 +15856,38 @@
             <param name="texture">The Texture2D.</param>
             <returns>The sprite.</returns>
         </member>
+        <member name="T:Hkmp.Ui.SaveSlotSelection">
+            <summary>
+            Tracks one save slot selection from the multiplayer menu, so that its callback runs exactly once no matter how
+            the selection ends.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Ui.SaveSlotSelection._callback">
+            <summary>
+            The callback of the selection that is open, or null if none is.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Ui.SaveSlotSelection.IsOpen">
+            <summary>
+            Whether a selection is open.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Ui.SaveSlotSelection.Open(System.Action{System.Boolean})">
+            <summary>
+            Opens a selection with the given callback.
+            </summary>
+            <param name="callback">Receives whether a save was selected. Can be null.</param>
+            <returns>False if a selection was already open, in which case it is left as it was. A second selection on
+            top of the first would run the hosting or joining a second time.</returns>
+        </member>
+        <member name="M:Hkmp.Ui.SaveSlotSelection.End(System.Boolean)">
+            <summary>
+            Ends the open selection and runs its callback. Does nothing if no selection is open, because the game can
+            report the end of a selection more than once.
+            </summary>
+            <param name="saveSelected">Whether a save was selected.</param>
+            <returns>Whether a selection was open and has now ended.</returns>
+        </member>
         <member name="T:Hkmp.Ui.SettingsEntryInterface">
             <summary>
             Class for a settings entry in the UI.
@@ -15960,10 +16076,15 @@
             stored when they are override to get back to our connection menu.
             </summary>
         </member>
-        <member name="F:Hkmp.Ui.UiManager._saveSlotSelectedAction">
+        <member name="F:Hkmp.Ui.UiManager._overriddenBackTrigger">
             <summary>
-            Callback action to execute when save slot selection is finished. The boolean parameter indicates whether a
-            save slot was selected (true) or the menu was exited through the back button (false). 
+            The event trigger of the back button on the save selection screen whose triggers were overridden, or null if
+            they are the game's own.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Ui.UiManager._saveSlotSelection">
+            <summary>
+            The save slot selection opened from the multiplayer menu.
             </summary>
         </member>
         <member name="P:Hkmp.Ui.UiManager.ChatBox">
@@ -15993,6 +16114,13 @@
             <param name="callback">The action to execute when save slot selection is finished. The boolean parameter
             indicates whether a save slot is selected (true) or the back button was pressed (false). Can be null, in which
             case no callback is executed.</param>
+        </member>
+        <member name="M:Hkmp.Ui.UiManager.EndSaveSlotSelection(System.Boolean)">
+            <summary>
+            Ends the open save slot selection, if any: removes its hooks, gives the back button its own triggers back and
+            runs its callback.
+            </summary>
+            <param name="saveSelected">Whether a save was selected.</param>
         </member>
         <member name="M:Hkmp.Ui.UiManager.OnStartNewGame(On.GameManager.orig_StartNewGame,GameManager,System.Boolean,System.Boolean)">
             <summary>
