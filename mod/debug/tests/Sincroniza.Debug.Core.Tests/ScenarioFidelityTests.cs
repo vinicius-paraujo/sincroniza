@@ -45,6 +45,21 @@ namespace Sincroniza.Debug.Core.Tests {
         }
 
         [Fact]
+        public void A_known_failure_stops_a_waiting_step_at_once() {
+            string reason = null;
+            var later = new FakeStep("later");
+            var runner = new ScenarioRunner(new[] {
+                new ScheduledStep(new FakeStep("fight", StepResult.Running), timeoutSeconds: 420, phase: StepPhase.Act), new ScheduledStep(later),
+            }, () => 0, abort: () => reason);
+            runner.Tick();
+            Assert.False(runner.IsFinished);
+            reason = "boss stuck";
+            runner.Tick();
+            Assert.True(runner.Failed); Assert.Equal(0, later.Starts);
+            Assert.Contains("stopped early: boss stuck", runner.Records.Single().Result.Message);
+        }
+
+        [Fact]
         public void Fidelity_follows_the_action_steps() {
             Assert.Equal("undeclared", Runner(null, new ScheduledStep(new ForcedStep())).Fidelity);
             Assert.Equal("native", Runner(null, new ScheduledStep(new ForcedStep(), phase: StepPhase.Arrange),

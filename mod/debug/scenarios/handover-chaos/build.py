@@ -1,0 +1,134 @@
+"""Handover chaos battery: how often a fight stops making progress after changes of scene host.
+
+GOG runs the server and hosts the room first. Both copies record every change of scene host and whether the bodies
+they run keep making progress (watchHandovers). Steam fights the boss with aimed native nail swings until the fight
+ends, as does GOG, while both knights stay invincible so the fight lasts as long as the boss does.
+
+  control-N   the room keeps its first host for the whole fight, to calibrate how long each state lasts
+  chaos-N     the server moves the role between the two copies at seeded random instants of 1.5 to 4.5 s
+  state-N     the server moves the role when the boss holds one of the given states (directed handovers)
+
+Usage: python build.py [pilot|pilot-rerun|fix-check]   (writes the scenario pairs and <batch>.json for run-card-tests.ps1)
+"""
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+# Massive Moss Charger: it burrows, leaps at the knights and burrows again; a handover in any of those moments can
+# leave it stuck, which makes it the pilot.
+MOSS = {
+    "id": "moss",
+    "fight": "massive-moss-charger",
+    "boss": "Mega Moss Charger",
+    "fsm": "Mossy Control",
+    # The native sensor that wakes the boss; standing in it is how a player enters the encounter.
+    "sensor": ("Wake Range", "FSM"),
+    "scene": "Fungus1_29",
+    "gate": "right1",
+    "scenes": "Fungus1_29, Fungus1_29_boss",
+    "falseFields": "megaMossChargerDefeated, megaMossChargerEncountered",
+    # Low damage keeps the fight long enough for many changes of host.
+    "intFields": "nailDamage=1, health=9, maxHealth=9, maxHealthBase=9",
+    "forget": "Fungus1_29/*, Fungus1_29_boss/*",
+    # The pilot's first failure: a change of host in the last frames of a dive left the boss hidden for good.
+    "directed": "Submerge 4",
+}
+
+FIGHT_SECONDS = 420
+# A boss reported without progress that stays so this much longer has failed for good; waiting longer only costs time.
+STOP_AFTER = 20
+
+
+def step(action, timeout=None, phase=None, **args):
+    s = {"action": action, "args": {k: str(v) for k, v in args.items()}}
+    if timeout:
+        s["timeoutSeconds"] = timeout
+    if phase:
+        s["phase"] = phase
+    return s
+
+
+def case(fight, kind, n, seed=None):
+    k = f"{fight['id']}-{kind}-{n}"
+    sig = lambda name: f"{k}-{name}"
+    gog = [
+        step("resetSession", host="true"), step("waitForMenu"), step("wait", seconds=3),
+        step("armNextLoad", phase="arrange", slot=4, scene="Town", gate="bot1", falseFields=fight["falseFields"],
+             intFields=fight["intFields"], forget=fight["forget"]),
+        step("hostServer", 90, "arrange", slot=4, username="Gog"), step("getUp", phase="arrange"), step("wait", seconds=1),
+        step("signal", name=sig("hosted")), step("waitForSignal", 180, name=sig("joined")), step("expectConnected", others=1),
+        step("prepareBossWorld", 60, "arrange", scenes=fight["scenes"], falseFields=fight["falseFields"],
+             intFields=fight["intFields"], server="true"),
+        step("expectFightActive", fight=fight["fight"], active="false"), step("signal", name=sig("clean")),
+        step("traceDeaths"), step("watchHandovers", bosses=fight["boss"], stopAfter=STOP_AFTER),
+        # The fight starts the current way: each player enters the encounter and waits; the second one starts it.
+        step("goToScene", 90, "arrange", scene=fight["scene"], gate=fight["gate"], anchor=fight["boss"]),
+        step("expectSceneHost", 90, value="true"),
+        step("enterEncounter", 30, "act", object=fight["sensor"][0], fsm=fight["sensor"][1]),
+        step("wait", seconds=1),
+        step("expectWaitingAt", 30, fight=fight["fight"]),
+        step("signal", name=sig("held")),
+        step("waitForSignal", 180, name=sig("guest-in")),
+        step("expectFightActive", 60, fight=fight["fight"], active="true"),
+        step("keepInvincible", phase="arrange"),
+    ]
+    if kind == "chaos":
+        gog.append(step("forceHandover", seed=seed, min=1.5, max=4.5))
+    elif kind == "state":
+        gog.append(step("forceHandover", seed=seed, object=fight["boss"], fsm=fight["fsm"], states=fight["directed"]))
+    # Both knights fight, so whichever copy runs the boss has its own knight near enough to draw it out.
+    gog += [
+        step("aimedNail", FIGHT_SECONDS, "act", boss=fight["boss"]),
+        step("expectFightActive", 60, fight=fight["fight"], active="false"),
+        step("stopHandovers"), step("keepInvincible", value="false"), step("wait", seconds=3), step("handoverVerdict"),
+        step("waitForSignal", 60, name=sig("done")),
+    ]
+    steam = [
+        step("resetSession"), step("waitForMenu"), step("waitForSignal", 90, name=sig("hosted")),
+        # The fresh test save starts in a room without a bench, so the guest has nothing to get up from.
+        step("joinServer", 90, "arrange", username="Steam"), step("wait", seconds=1),
+        step("expectConnected", others=1), step("signal", name=sig("joined")),
+        step("expectFightActive", fight=fight["fight"], active="false"), step("waitForSignal", 90, name=sig("clean")),
+        step("traceDeaths"), step("watchHandovers", bosses=fight["boss"], stopAfter=STOP_AFTER),
+        step("waitForSignal", 180, name=sig("held")),
+        step("goToScene", 90, "arrange", scene=fight["scene"], gate=fight["gate"], anchor=fight["boss"]),
+        step("wait", seconds=1),
+        step("enterEncounter", 30, "act", object=fight["sensor"][0], fsm=fight["sensor"][1]),
+        step("wait", seconds=1),
+        step("expectWaitingAt", 30, fight=fight["fight"]),
+        step("signal", name=sig("guest-in")),
+        step("expectFightActive", 60, fight=fight["fight"], active="true"),
+        step("keepInvincible", phase="arrange"),
+        step("aimedNail", FIGHT_SECONDS, "act", boss=fight["boss"]),
+        step("expectFightActive", 60, fight=fight["fight"], active="false"),
+        step("keepInvincible", value="false"), step("wait", seconds=3), step("handoverVerdict"), step("signal", name=sig("done")),
+    ]
+    for side, steps in (("gog", gog), ("steam", steam)):
+        with open(os.path.join(HERE, f"{k}-{side}.json"), "w", encoding="utf-8") as out:
+            json.dump({"name": f"{k}-{side}", "allowInvincible": True, "steps": steps}, out, indent=1)
+    return {"id": k, "gog": f"{k}-gog.json", "steam": f"{k}-steam.json"}
+
+
+def main():
+    batch = sys.argv[1] if len(sys.argv) > 1 else "pilot"
+    batches = {
+        "pilot": lambda: [case(MOSS, "control", 1), case(MOSS, "control", 2), case(MOSS, "chaos", 1, seed=1),
+                          case(MOSS, "state", 1, seed=1)],
+        # The directed case, which the pilot could not start, and a second random seed.
+        "pilot-rerun": lambda: [case(MOSS, "state", 1, seed=1), case(MOSS, "chaos", 2, seed=2)],
+        # After the one-time initialization fix: the seeds that stuck, the directed case and a control.
+        "fix-check": lambda: [case(MOSS, "chaos", 1, seed=1), case(MOSS, "chaos", 2, seed=2), case(MOSS, "state", 1, seed=1),
+                              case(MOSS, "control", 1)],
+    }
+    if batch not in batches:
+        raise SystemExit(f"Unknown batch {batch}")
+    cases = batches[batch]()
+    with open(os.path.join(HERE, f"{batch}.json"), "w", encoding="utf-8") as out:
+        json.dump({"card": "HANDOVER-" + batch.upper(), "cases": cases}, out, indent=1)
+    print(len(cases), "cases:", ", ".join(c["id"] for c in cases))
+
+
+if __name__ == "__main__":
+    main()

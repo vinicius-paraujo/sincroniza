@@ -11,6 +11,7 @@ namespace Sincroniza.Debug.Core {
         private readonly IReadOnlyList<ScheduledStep> _steps;
         private readonly Func<double> _clock;
         private readonly Func<string> _guard;
+        private readonly Func<string> _abort;
         private readonly List<StepRecord> _records = new List<StepRecord>();
         private int _current;
         private bool _started;
@@ -18,10 +19,12 @@ namespace Sincroniza.Debug.Core {
 
         /// <param name="clock">Seconds since an arbitrary origin, read once per tick.</param>
         /// <param name="guard">Says why the game is not in a state a player could reach, or returns null.</param>
-        public ScenarioRunner(IReadOnlyList<ScheduledStep> steps, Func<double> clock, Func<string> guard = null) {
+        /// <param name="abort">Says why the run must stop at once as a failure, such as a fight stuck for good, or returns null.</param>
+        public ScenarioRunner(IReadOnlyList<ScheduledStep> steps, Func<double> clock, Func<string> guard = null, Func<string> abort = null) {
             _steps = steps ?? throw new ArgumentNullException(nameof(steps));
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
             _guard = guard;
+            _abort = abort;
         }
 
         public bool IsFinished => Failed || Inconclusive || _current >= _steps.Count;
@@ -71,6 +74,9 @@ namespace Sincroniza.Debug.Core {
             }
 
             var elapsed = now - _startedAt;
+            // Waiting out a step's time limit after the outcome is already known only costs time.
+            var aborted = result.State == StepState.Running ? _abort?.Invoke() : null;
+            if (aborted != null) result = StepResult.Failed("stopped early: " + aborted);
             if (result.State == StepState.Running && elapsed > scheduled.TimeoutSeconds) {
                 var waitingFor = string.IsNullOrEmpty(result.Message) ? string.Empty : $" ({result.Message})";
                 result = StepResult.Failed($"timed out after {scheduled.TimeoutSeconds:0.#} s{waitingFor}");

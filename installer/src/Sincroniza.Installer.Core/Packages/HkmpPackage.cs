@@ -21,12 +21,13 @@ namespace Sincroniza.Installer.Core.Packages
 
         private static readonly IReadOnlyDictionary<string, string> Pinned = new Dictionary<string, string>
         {
-            ["HKMP.dll"] = "255095e20424bf76689f69fe637543bae9e686d5041699f2727e1b74bb97cc24",
+            ["HKMP.dll"] = "64847ea3bc5fb4c4c0d9f49abaa186e1f622e85b1c52b8ebd1d0d64943a80d66",
             ["BouncyCastle.Cryptography.dll"] = "3d7ced058d7264036323f8cfd87d3203761b5fe45dfddf1ebce069c1e36b81b8",
         };
 
         private static readonly HashSet<string> PreviousBuilds = new HashSet<string>
         {
+            "aba1f758c571e705ca4989ae31ef6513701c2b6efa837557273b88cfe40098a5",
             "93d722b34eb13d9c225938c13aa1868fe889100fc78946bd1afda92772d5d401",
             "c4282b6b87fb2e9a74500b4ad323c368a92223194049d50ab0ac609fa216d6d7",
             "8b695812cf6b43decd377b229cd934d7825102d8d882de38213216f1ad05204d",
@@ -59,7 +60,8 @@ namespace Sincroniza.Installer.Core.Packages
             "74461a6ed01b634de896303cc8a379836a883c4607e29481663f19a7c9f34dc3",
             "618c264366ad79584846fd7310542a6b7a50d5eb520c0b38961ad6ba0a4cd334",
             "0d556e89a70189cdae2c747065c9b74adff98faec4c8711e0d9f7cc50583616d",
-            "3178d001dff577278313dcaaa233e1eebf8180fe0cf8b8b4264a6f83cd3e66b3"
+            "3178d001dff577278313dcaaa233e1eebf8180fe0cf8b8b4264a6f83cd3e66b3",
+            "255095e20424bf76689f69fe637543bae9e686d5041699f2727e1b74bb97cc24"
         };
 
         public static IReadOnlyList<string> Files { get; } = Pinned.Keys.ToArray();

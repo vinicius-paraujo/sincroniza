@@ -51,9 +51,13 @@ namespace Sincroniza.Debug {
             try {
                 var spec = JsonConvert.DeserializeObject<ScenarioSpec>(File.ReadAllText(scenarioPath));
                 _stopOnManualInput = spec.StopOnManualInput;
+                // Background helpers of the previous case end with it; a reason to stop that case must not stop this one.
+                Steps.HandoverWatch.Stop();
+                Steps.HandoverChaos.Stop();
+                Steps.KeepInvincibleStep.StopAll();
                 var steps = GameSteps.Catalog(Clock, _output).Build(spec);
                 _stepCount = steps.Count;
-                _runner = new ScenarioRunner(steps, Clock, new HeroGuard(spec.AllowInvincible).Violation);
+                _runner = new ScenarioRunner(steps, Clock, new HeroGuard(spec.AllowInvincible).Violation, () => Steps.HandoverWatch.AbortReason);
                 _log($"Running scenario {_name} with {_stepCount} steps.");
                 Status("RUNNING");
             } catch (Exception error) when (error is IOException || error is JsonException || error is ScenarioException) {

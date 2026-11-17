@@ -37,6 +37,10 @@ namespace Sincroniza.Debug {
                 spec.Arg("scene"), List(spec, "forget"), spec.Arg("gate")))
             .Add("disconnect", _ => new DisconnectStep())
             .Add("expectConnected", spec => new ExpectConnectedStep(Int(spec, "others")))
+            .Add("forceHandover", spec => new ForceHandoverStep(outputFolder, Int(spec, "seed"),
+                Optional(spec, "min") == null ? 1.5 : Number(spec, "min"), Optional(spec, "max") == null ? 4.5 : Number(spec, "max"),
+                Optional(spec, "count") == null ? 1000 : Int(spec, "count"), Optional(spec, "object"), Optional(spec, "fsm"), List(spec, "states")))
+            .Add("stopHandovers", _ => new StopHandoversStep())
             .Add("silenceConnection", spec => new ConnectionSilenceStep((float) Number(spec, "seconds"), Optional(spec, "host"), Flag(spec, "allowDrop"), Optional(spec, "target")))
             .Add("packetLoss", spec => new PacketLossStep(Number(spec, "percent"), Flag(spec, "server"), Flag(spec, "loopback")))
             .Add("enterReconnection", _ => new ReconnectionKeyStep())
@@ -115,6 +119,7 @@ namespace Sincroniza.Debug {
                 new UnityEngine.Vector2((float) Number(spec, "toX"), (float) Number(spec, "toY")), Optional(spec, "wake") ?? "ALERT"))
             .Add("expectNoEnemies", spec => new ExpectNoEnemiesStep(float.Parse(Optional(spec, "seconds") ?? "0", CultureInfo.InvariantCulture), Flag(spec, "record")))
             .Add("die", _ => new DieStep())
+            .Add("keepInvincible", spec => new KeepInvincibleStep(!string.Equals(Optional(spec, "value"), "false", StringComparison.OrdinalIgnoreCase)))
             .Add("killEnemies", spec => new KillEnemiesStep(spec.Arg("prefix"), (float) Number(spec, "seconds"), spec.Arg("controller"), spec.Arg("watched"), Flag(spec, "onlyFighting")))
             .Add("dieToEnemy", spec => new DieToEnemyStep(spec.Arg("enemy")))
             .Add("fatalHit", _ => new FatalHitStep())
@@ -196,6 +201,8 @@ namespace Sincroniza.Debug {
             .Add("describeObject", spec => new DescribeObjectStep(spec.Arg("object")))
             .Add("flightCollection", spec => new FlightCollectionStep(Flag(spec, "value")))
             .Add("flightRecorder", spec => new FlightRecorderStep(spec.Arg("kind"), Optional(spec, "peers") == null ? 2 : Int(spec, "peers"), outputFolder, Optional(spec, "reason")))
+            .Add("watchHandovers", spec => new HandoverWatchStep(outputFolder, List(spec, "bosses"), Optional(spec, "stopAfter") == null ? 0f : (float) Number(spec, "stopAfter")))
+            .Add("handoverVerdict", spec => new HandoverVerdictStep(Flag(spec, "fail")))
             .Add("handoverSnapshot", spec => new HandoverSnapshotStep(outputFolder, spec.Arg("case"), spec.Arg("phase"), Flag(spec, "probe")))
             .Add("traceModLog", _ => new TraceModLogStep(outputFolder))
             .Add("traceScenes", _ => new TraceScenesStep(outputFolder))

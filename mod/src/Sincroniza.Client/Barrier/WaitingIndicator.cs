@@ -159,6 +159,10 @@ namespace Sincroniza.Client.Barrier {
                 yield return null;
             }
 
+            // A frame of half a second or more, common while a fight starts, can end the flash before its middle;
+            // the band must still go, or it stays on screen for the whole fight.
+            _group.alpha = 0f;
+            _targetAlpha = 0f;
             _flash.color = new Color(1, 1, 1, 0);
         }
 

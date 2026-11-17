@@ -213,6 +213,20 @@ namespace Sincroniza.Client.Barrier {
                     Apply(_session.AwayFromStart(group.Key), group.Key);
                 }
             }
+
+            ReleaseInActiveFight();
+        }
+
+        /// <summary>
+        /// Lets go of a boss held at a start while its fight is already on. Reaching a start during a fight is let run
+        /// at once, but that happens inside the held state; a player who takes the room over in that moment resumes
+        /// the state without running it again, so nothing would ever let the boss go.
+        /// </summary>
+        private void ReleaseInActiveFight() {
+            foreach (var start in _starts.Held.Where(start => start.Hold.IsHeld && _activeFight?.Invoke(start.FightId) == true).ToArray()) {
+                _log.Info($"Fight {start.FightId}: {start.Machine.GameObject.name} found held during the fight; letting it run.");
+                start.Hold.Release();
+            }
         }
 
         /// <summary>

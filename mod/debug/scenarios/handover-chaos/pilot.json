@@ -1,0 +1,25 @@
+{
+ "card": "HANDOVER-PILOT",
+ "cases": [
+  {
+   "id": "moss-control-1",
+   "gog": "moss-control-1-gog.json",
+   "steam": "moss-control-1-steam.json"
+  },
+  {
+   "id": "moss-control-2",
+   "gog": "moss-control-2-gog.json",
+   "steam": "moss-control-2-steam.json"
+  },
+  {
+   "id": "moss-chaos-1",
+   "gog": "moss-chaos-1-gog.json",
+   "steam": "moss-chaos-1-steam.json"
+  },
+  {
+   "id": "moss-state-1",
+   "gog": "moss-state-1-gog.json",
+   "steam": "moss-state-1-steam.json"
+  }
+ ]
+}
