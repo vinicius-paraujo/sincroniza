@@ -1,0 +1,17 @@
+{
+ "card": "REFACTOR",
+ "cases": [
+  {
+   "id": "i-false-knight",
+   "purpose": "false-knight: the way out of the data walks the knight out from deep in the arena, from its middle and from beside the gate",
+   "gog": "i-false-knight-gog.json",
+   "steam": "i-false-knight-steam.json"
+  },
+  {
+   "id": "i-brooding-mawlek",
+   "purpose": "brooding-mawlek: waits inside the area, the way out of the data (single) walks the knight out, it comes back and the fight starts with both knights",
+   "gog": "i-brooding-mawlek-gog.json",
+   "steam": "i-brooding-mawlek-steam.json"
+  }
+ ]
+}

@@ -1,0 +1,319 @@
+{
+ "name": "i-false-knight-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "armNextLoad",
+   "args": {
+    "slot": "4",
+    "scene": "Town",
+    "gate": "bot1",
+    "falseFields": "falseKnightDefeated, killedFalseKnight, crossroadsInfected",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+    "forget": "Crossroads_10/*"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "i-false-knight-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "i-false-knight-joined"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "prepareBossWorld",
+   "args": {
+    "scenes": "Crossroads_10",
+    "falseFields": "falseKnightDefeated, killedFalseKnight, crossroadsInfected",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+    "server": "true"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "false-knight",
+    "active": "false"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "i-false-knight-clean"
+   }
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Crossroads_10",
+    "gate": "right1"
+   },
+   "phase": "arrange",
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   }
+  },
+  {
+   "action": "enterEncounter",
+   "args": {
+    "object": "Battle Scene",
+    "fsm": "Battle Control"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "0.5"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "i-false-knight-g-in"
+   }
+  },
+  {
+   "action": "expectWaitingAt",
+   "args": {
+    "fight": "false-knight"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "i-false-knight-s-outside"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "leaveEncounterWait",
+   "args": {},
+   "timeoutSeconds": 25
+  },
+  {
+   "action": "expectHeroNear",
+   "args": {
+    "x": "49.08",
+    "y": "27.46",
+    "tolerance": "1"
+   }
+  },
+  {
+   "action": "expectWaitingAt",
+   "args": {
+    "fight": ""
+   }
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "i-false-knight-out-from-deep"
+   }
+  },
+  {
+   "action": "moveHeroTo",
+   "args": {
+    "target": "Battle Gate",
+    "offsetX": "-15"
+   }
+  },
+  {
+   "action": "walk",
+   "args": {
+    "direction": "left",
+    "seconds": "10"
+   }
+  },
+  {
+   "action": "expectWaitingAt",
+   "args": {
+    "fight": "false-knight"
+   }
+  },
+  {
+   "action": "walk",
+   "args": {
+    "direction": "right",
+    "seconds": "2",
+    "through": "true"
+   }
+  },
+  {
+   "action": "expectWaitingAt",
+   "args": {
+    "fight": "false-knight"
+   }
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "leaveEncounterWait",
+   "args": {},
+   "timeoutSeconds": 25
+  },
+  {
+   "action": "expectHeroNear",
+   "args": {
+    "x": "49.08",
+    "y": "27.46",
+    "tolerance": "1"
+   }
+  },
+  {
+   "action": "expectWaitingAt",
+   "args": {
+    "fight": ""
+   }
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "i-false-knight-out-from-middle"
+   }
+  },
+  {
+   "action": "moveHeroTo",
+   "args": {
+    "target": "Battle Gate",
+    "offsetX": "-3"
+   }
+  },
+  {
+   "action": "walk",
+   "args": {
+    "direction": "left",
+    "seconds": "10"
+   }
+  },
+  {
+   "action": "expectWaitingAt",
+   "args": {
+    "fight": "false-knight"
+   }
+  },
+  {
+   "action": "walk",
+   "args": {
+    "direction": "right",
+    "seconds": "3.5",
+    "through": "true"
+   }
+  },
+  {
+   "action": "expectWaitingAt",
+   "args": {
+    "fight": "false-knight"
+   }
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "leaveEncounterWait",
+   "args": {},
+   "timeoutSeconds": 25
+  },
+  {
+   "action": "expectHeroNear",
+   "args": {
+    "x": "49.08",
+    "y": "27.46",
+    "tolerance": "1"
+   }
+  },
+  {
+   "action": "expectWaitingAt",
+   "args": {
+    "fight": ""
+   }
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "i-false-knight-out-from-by-gate"
+   }
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "false-knight",
+    "active": "false"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "i-false-knight-done"
+   }
+  }
+ ]
+}
