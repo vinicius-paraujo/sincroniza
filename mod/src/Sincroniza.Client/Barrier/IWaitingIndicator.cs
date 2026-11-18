@@ -1,8 +1,10 @@
-namespace Sincroniza.Client.Barrier {
+namespace Sincroniza.Client.Barrier
+{
     /// <summary>
     /// What the player sees while waiting at the start of a fight.
     /// </summary>
-    public interface IWaitingIndicator {
+    public interface IWaitingIndicator
+    {
         void Show(int waiting, int required);
 
         /// <summary>Everyone arrived: the fight starts in this many seconds.</summary>

@@ -1,5 +1,7 @@
-namespace Sincroniza.Debug.Core {
-    public enum StepState {
+namespace Sincroniza.Debug.Core
+{
+    public enum StepState
+    {
         Running,
         Succeeded,
         Failed,
@@ -9,10 +11,12 @@ namespace Sincroniza.Debug.Core {
     /// <summary>
     /// The outcome of polling a step. A message explains a failure or records what a step observed.
     /// </summary>
-    public sealed class StepResult {
+    public sealed class StepResult
+    {
         public static readonly StepResult Running = new StepResult(StepState.Running, null);
 
-        private StepResult(StepState state, string message) {
+        private StepResult(StepState state, string message)
+        {
             State = state;
             Message = message;
         }

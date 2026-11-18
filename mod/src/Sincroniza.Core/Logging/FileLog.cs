@@ -4,13 +4,15 @@ using System.IO;
 using System.Linq;
 using System.Text;
 
-namespace Sincroniza.Core.Logging {
+namespace Sincroniza.Core.Logging
+{
     /// <summary>
     /// Writes diagnostics to a file of its own per game session, inside the copy's installation. Every copy on a
     /// machine shares the Modding API log, so a separate file keeps each player's record apart. Only the last
     /// sessions are kept, and each file has a size limit, so the folder never grows without bound.
     /// </summary>
-    public sealed class FileLog : ILog {
+    public sealed class FileLog : ILog
+    {
         public const int KeptSessions = 10;
         public const long MaxBytes = 5L * 1024 * 1024;
         private const string Extension = ".log";
@@ -28,7 +30,8 @@ namespace Sincroniza.Core.Logging {
         private long _written;
         private bool _capped;
 
-        private FileLog(string folder, Func<DateTime> clock, long maxBytes) {
+        private FileLog(string folder, Func<DateTime> clock, long maxBytes)
+        {
             _folder = folder;
             _clock = clock;
             _maxBytes = maxBytes;
@@ -51,8 +54,10 @@ namespace Sincroniza.Core.Logging {
         /// <summary>
         /// Returns this process's session log, creating it once. Client, server and HKMP write to the same file.
         /// </summary>
-        public static FileLog Session(string folder, Func<DateTime> clock = null) {
-            lock (Shared) {
+        public static FileLog Session(string folder, Func<DateTime> clock = null)
+        {
+            lock (Shared)
+            {
                 return _session ?? (_session = new FileLog(folder, clock ?? (() => DateTime.Now), MaxBytes));
             }
         }
@@ -64,16 +69,21 @@ namespace Sincroniza.Core.Logging {
         /// <summary>
         /// Adds the player's name to the file name once it is known, so the files of one machine are told apart.
         /// </summary>
-        public void Label(string player) {
+        public void Label(string player)
+        {
             var safe = new string((player ?? string.Empty).Where(c => char.IsLetterOrDigit(c) || c == '-' || c == '_').Take(32).ToArray());
             if (safe.Length == 0) return;
-            lock (_gate) {
+            lock (_gate)
+            {
                 var target = Path.Combine(_folder, _stamp + "_" + safe + Extension);
                 if (target == _path) return;
-                try {
+                try
+                {
                     File.Move(_path, target);
                     _path = target;
-                } catch (IOException) {
+                }
+                catch (IOException)
+                {
                     // A name that cannot be applied keeps the session in its first file.
                 }
             }
@@ -84,44 +94,60 @@ namespace Sincroniza.Core.Logging {
         public void Warn(string message) => Write("WARN", message, important: true);
         public void Error(string message) => Write("ERROR", message, important: true);
 
-        private void Write(string level, string message, bool important) {
+        private void Write(string level, string message, bool important)
+        {
             string context;
-            try {
+            try
+            {
                 context = Context?.Invoke();
-            } catch (Exception) {
+            }
+            catch (Exception)
+            {
                 context = null;
             }
 
             var line = string.Format(CultureInfo.InvariantCulture, "{0:HH:mm:ss.fff} {1,-5} {2} {3}{4}",
                 _clock(), level, string.IsNullOrEmpty(context) ? "-" : context, message, Environment.NewLine);
 
-            lock (_gate) {
+            lock (_gate)
+            {
                 // Past the limit only warnings and errors are kept: they are rare and the reason to open the file.
-                if (_written + line.Length > _maxBytes && !important) {
+                if (_written + line.Length > _maxBytes && !important)
+                {
                     if (_capped) return;
                     _capped = true;
                     line = string.Format(CultureInfo.InvariantCulture, "{0:HH:mm:ss.fff} WARN  - Size limit reached; only warnings and errors from now on.{1}",
                         _clock(), Environment.NewLine);
                 }
 
-                try {
+                try
+                {
                     File.AppendAllText(_path, line, Encoding.UTF8);
                     _written += line.Length;
-                } catch (IOException) {
+                }
+                catch (IOException)
+                {
                     // Diagnostics must never break the game.
                 }
             }
         }
 
         // Session files sort by their timestamp prefix; the oldest go first.
-        private static void Prune(string folder, int keep) {
+        private static void Prune(string folder, int keep)
+        {
             var sessions = Directory.GetFiles(folder, "*" + Extension).OrderByDescending(Path.GetFileName, StringComparer.Ordinal).ToList();
-            foreach (var old in sessions.Skip(keep)) {
-                try {
+            foreach (var old in sessions.Skip(keep))
+            {
+                try
+                {
                     File.Delete(old);
-                } catch (IOException) {
+                }
+                catch (IOException)
+                {
                     // Another copy may still be writing an old session; it goes in a later start.
-                } catch (UnauthorizedAccessException) {
+                }
+                catch (UnauthorizedAccessException)
+                {
                 }
             }
         }

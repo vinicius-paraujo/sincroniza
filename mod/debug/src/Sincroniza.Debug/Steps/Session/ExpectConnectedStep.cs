@@ -1,12 +1,14 @@
 using Sincroniza.Debug.Core;
 using UnityEngine;
 
-namespace Sincroniza.Debug.Steps {
+namespace Sincroniza.Debug.Steps
+{
     /// <summary>
     /// Expects the session to stay up with the given number of other players for a few seconds. A local check
     /// of the save would still pass after a silent disconnect, so scenarios about the connection assert it here.
     /// </summary>
-    public sealed class ExpectConnectedStep : IStep {
+    public sealed class ExpectConnectedStep : IStep
+    {
         private const float Seconds = 3f;
         private readonly int _others;
         private float _since;
@@ -17,10 +19,12 @@ namespace Sincroniza.Debug.Steps {
 
         public void Start() => _since = Time.unscaledTime;
 
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             var menu = HkmpMenu.Find();
             // A reconnect in progress is waited for; the step's time limit decides when it has taken too long.
-            if (!menu.Connected) {
+            if (!menu.Connected)
+            {
                 _since = Time.unscaledTime;
                 return StepResult.Waiting($"client {menu.Status}");
             }

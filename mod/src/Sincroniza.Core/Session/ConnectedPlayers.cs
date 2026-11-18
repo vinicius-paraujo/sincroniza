@@ -1,10 +1,12 @@
 using System.Collections.Generic;
 
-namespace Sincroniza.Core.Session {
+namespace Sincroniza.Core.Session
+{
     /// <summary>
     /// The players connected to the server. Its count is N, the number every balancing and waiting rule uses.
     /// </summary>
-    public sealed class ConnectedPlayers {
+    public sealed class ConnectedPlayers
+    {
         private readonly HashSet<ushort> _ids = new HashSet<ushort>();
 
         public int Count => _ids.Count;

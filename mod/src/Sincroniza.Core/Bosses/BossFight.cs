@@ -1,11 +1,13 @@
 ﻿using System.Collections.Generic;
 
-namespace Sincroniza.Core.Bosses {
+namespace Sincroniza.Core.Bosses
+{
     /// <summary>
     /// Everything the mod needs to know about one boss fight. Each fight is described by data,
     /// so adding a boss never changes the code of the others.
     /// </summary>
-    public sealed class BossFight {
+    public sealed class BossFight
+    {
         /// <summary>A stable identifier, such as "false-knight".</summary>
         public string Id { get; set; }
 

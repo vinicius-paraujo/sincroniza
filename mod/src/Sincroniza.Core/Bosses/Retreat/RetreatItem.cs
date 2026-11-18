@@ -2,10 +2,13 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Sincroniza.Core.Bosses.Retreat {
+namespace Sincroniza.Core.Bosses.Retreat
+{
     /// <summary>One way out to record: the fight it belongs to and the room where it is walked.</summary>
-    public sealed class RetreatItem {
-        public RetreatItem(string fightId, string scene, IEnumerable<FightStart> starts = null, WaitGateSettings gate = null, bool hasArea = true) {
+    public sealed class RetreatItem
+    {
+        public RetreatItem(string fightId, string scene, IEnumerable<FightStart> starts = null, WaitGateSettings gate = null, bool hasArea = true)
+        {
             FightId = fightId;
             HasArea = hasArea || gate != null;
             Scene = scene;
@@ -108,7 +111,8 @@ namespace Sincroniza.Core.Bosses.Retreat {
         public void Restore(float height) => Height = height <= 0f ? -1f : height;
 
         /// <summary>Raises or lowers the area by steps. Lowered to nothing it becomes unlimited, and raised from unlimited it starts at one step.</summary>
-        public void Adjust(int steps) {
+        public void Adjust(int steps)
+        {
             var height = Height < 0f ? (steps > 0 ? 0f : -1f) : Height;
             height += steps * HeightStep;
             Height = height <= 0f ? -1f : height;

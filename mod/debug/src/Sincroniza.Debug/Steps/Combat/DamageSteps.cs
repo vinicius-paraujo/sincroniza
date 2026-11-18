@@ -8,14 +8,17 @@ using Sincroniza.Core.Difficulty;
 using Sincroniza.Debug.Core;
 using UnityEngine;
 
-namespace Sincroniza.Debug.Steps {
+namespace Sincroniza.Debug.Steps
+{
     /// <summary>
     /// Every change the game makes to one enemy's health, with where it came from. The hooks are added after the
     /// mod's own, so they run first and see the damage the attack carried before any division, and the health
     /// read after the call shows what the enemy really lost.
     /// </summary>
-    internal static class DamageLedger {
-        internal sealed class Entry {
+    internal static class DamageLedger
+    {
+        internal sealed class Entry
+        {
             public string Kind;
             public int Raw;
             public int Before;
@@ -33,13 +36,15 @@ namespace Sincroniza.Debug.Steps {
         internal static string Enemy;
         private static bool _installed;
 
-        internal static void Watch(string enemy) {
+        internal static void Watch(string enemy)
+        {
             Enemy = enemy;
             Entries.Clear();
             Attempts.Clear();
             if (_installed) return;
             _installed = true;
-            On.HealthManager.Hit += (orig, health, hit) => {
+            On.HealthManager.Hit += (orig, health, hit) =>
+            {
                 var watched = Watched(health);
                 var count = Entries.Count;
                 var invincible = health.IsInvincible;
@@ -47,7 +52,8 @@ namespace Sincroniza.Debug.Steps {
                 if (watched) Attempts.Add(string.Format(CultureInfo.InvariantCulture, "{0:0.00}	{1}	{2}	{3}	{4}",
                     UnityEngine.Time.unscaledTime, KindOf(hit), SourceOf(hit), invincible ? "invincible" : "open", Entries.Count > count ? "damaged" : "refused"));
             };
-            On.HealthManager.TakeDamage += (orig, health, hit) => {
+            On.HealthManager.TakeDamage += (orig, health, hit) =>
+            {
                 var watched = Watched(health);
                 var before = health.hp;
                 var raw = Mathf.RoundToInt(hit.DamageDealt * hit.Multiplier);
@@ -56,7 +62,8 @@ namespace Sincroniza.Debug.Steps {
                 orig(health, hit);
                 if (watched) Entries.Add(new Entry { Kind = kind, Raw = raw, Before = before, After = health.hp, Time = UnityEngine.Time.unscaledTime, Source = SourceOf(hit), Invincible = invincible });
             };
-            On.HealthManager.ApplyExtraDamage += (orig, health, damage) => {
+            On.HealthManager.ApplyExtraDamage += (orig, health, damage) =>
+            {
                 var watched = Watched(health);
                 var before = health.hp;
                 var invincible = health.IsInvincible;
@@ -72,7 +79,8 @@ namespace Sincroniza.Debug.Steps {
             hit.Source == null ? "none" : hit.Source.transform.root.name + "/" + hit.Source.name;
 
         // HKMP replays another player's slash under that player's object, which is not tagged as the local knight.
-        private static string KindOf(HitInstance hit) {
+        private static string KindOf(HitInstance hit)
+        {
             if (hit.AttackType == AttackTypes.Spell) return "spell";
             if (hit.AttackType != AttackTypes.Nail) return hit.AttackType.ToString().ToLowerInvariant();
             var root = hit.Source == null ? null : hit.Source.transform.root;
@@ -80,7 +88,8 @@ namespace Sincroniza.Debug.Steps {
         }
     }
 
-    public sealed class RecordDamageStep : IStep {
+    public sealed class RecordDamageStep : IStep
+    {
         private readonly string _enemy;
         public RecordDamageStep(string enemy) { _enemy = enemy; }
         public string Description => $"record every health change of {_enemy}";
@@ -92,26 +101,30 @@ namespace Sincroniza.Debug.Steps {
     /// Replays the recorded damage through the same division the mod uses, from no carried fraction, and requires
     /// each change in health to match it exactly, with every listed kind of attack seen at least once.
     /// </summary>
-    public sealed class ExpectDamageShareStep : IStep {
+    public sealed class ExpectDamageShareStep : IStep
+    {
         private readonly int _players;
         private readonly string[] _kinds;
         private readonly string[] _refused;
         private readonly string _folder;
 
         /// <param name="refused">Kinds of attack that must also have been refused by an invincible enemy at least once.</param>
-        public ExpectDamageShareStep(int players, string[] kinds, string folder, string[] refused = null) {
+        public ExpectDamageShareStep(int players, string[] kinds, string folder, string[] refused = null)
+        {
             _players = players; _kinds = kinds; _folder = folder; _refused = refused ?? new string[0];
         }
 
         public string Description => $"expect the recorded damage divided as for {_players} players ({string.Join(", ", _kinds)})";
         public void Start() { }
 
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             var factor = new LogarithmicCurve(1).Factor(_players);
             var share = new DamageShare();
             var rows = new List<string>();
             var wrong = 0;
-            foreach (var entry in DamageLedger.Entries) {
+            foreach (var entry in DamageLedger.Entries)
+            {
                 var expected = share.Apply(entry.Raw, factor);
                 // A share that empties the health is cut at zero, and some bosses refill it at once, such as an armour
                 // that stuns and recovers; neither tells anything about the division.
@@ -141,7 +154,8 @@ namespace Sincroniza.Debug.Steps {
     /// Swings the knight's own nail at an enemy a fixed number of times, placing the knight beside it for each swing.
     /// The swing and its hitbox are the game's; only the position is set, since a script cannot chase a boss on foot.
     /// </summary>
-    public sealed class NailSwingsStep : IStep, IForcedStep {
+    public sealed class NailSwingsStep : IStep, IForcedStep
+    {
         private const float Interval = 0.5f;
         private readonly string _enemy;
         private readonly int _count;
@@ -153,14 +167,16 @@ namespace Sincroniza.Debug.Steps {
         public NailSwingsStep(string enemy, int count, bool shut = false) { _enemy = enemy; _count = count; _shut = shut; }
         public string Description => $"swing the nail at {_enemy} {_count} times while it is {(_shut ? "invincible" : "open to hits")}";
 
-        public void Start() {
+        public void Start()
+        {
             var hero = HeroController.instance;
             hero.RegainControl();
             hero.StartAnimationControl();
             _last = Time.unscaledTime;
         }
 
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             var enemy = EnemyObservation.Find(_enemy);
             if (enemy == null || !enemy.gameObject.activeInHierarchy) return StepResult.Waiting($"waiting for an active {_enemy}");
             var hero = HeroController.instance;
@@ -168,7 +184,8 @@ namespace Sincroniza.Debug.Steps {
             // A boss in its introduction refuses every hit, which would say nothing about the division; the shut
             // swings want exactly that refusal, so each kind waits for its own moment.
             if (enemy.IsInvincible != _shut) return StepResult.Waiting($"{_enemy} invincible {enemy.IsInvincible}; {_swings} of {_count} swings");
-            if (Time.unscaledTime - _last > Interval && !hero.cState.attacking) {
+            if (Time.unscaledTime - _last > Interval && !hero.cState.attacking)
+            {
                 if (_swings == _count) return StepResult.Succeeded($"{_swings} swings; {EnemyObservation.Describe(enemy)}");
                 _last = Time.unscaledTime;
                 _swings++;
@@ -182,7 +199,8 @@ namespace Sincroniza.Debug.Steps {
     /// Casts the knight's own spell at an enemy: the event the spell button sends reaches the knight's spell machine,
     /// which checks soul and the spell owned and shoots the game's projectile.
     /// </summary>
-    public sealed class CastSpellStep : IStep, IForcedStep {
+    public sealed class CastSpellStep : IStep, IForcedStep
+    {
         private readonly string _enemy;
         private PlayMakerFSM _spells;
         private bool _cast;
@@ -192,7 +210,8 @@ namespace Sincroniza.Debug.Steps {
         public CastSpellStep(string enemy) { _enemy = enemy; }
         public string Description => $"cast a spell at {_enemy}";
 
-        public void Start() {
+        public void Start()
+        {
             var hero = HeroController.instance;
             if (PlayerData.instance.GetInt("fireballLevel") < 1) PlayerData.instance.SetInt("fireballLevel", 1);
             hero.AddMPCharge(99);
@@ -202,13 +221,15 @@ namespace Sincroniza.Debug.Steps {
             _since = Time.unscaledTime;
         }
 
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             if (_spells == null) return StepResult.Failed("the knight has no spell machine");
             var enemy = EnemyObservation.Find(_enemy);
             if (enemy == null || !enemy.gameObject.activeInHierarchy) return StepResult.Waiting($"waiting for an active {_enemy}");
             var hero = HeroController.instance;
             if (_states.Count == 0 || _states[_states.Count - 1] != _spells.ActiveStateName) _states.Add(_spells.ActiveStateName);
-            if (!_cast) {
+            if (!_cast)
+            {
                 if (enemy.IsInvincible) return StepResult.Waiting($"{_enemy} is invincible");
                 Beside.Place(hero, enemy, 5f);
                 if (Time.unscaledTime - _since < 0.5f || _spells.ActiveStateName != "Inactive") return StepResult.Waiting($"spells in {_spells.ActiveStateName}");
@@ -226,7 +247,8 @@ namespace Sincroniza.Debug.Steps {
     }
 
     /// <summary>Keeps the knight beside an enemy for a while, so effects that follow the knight, such as charm clouds, reach it.</summary>
-    public sealed class StayBesideStep : IStep, IForcedStep {
+    public sealed class StayBesideStep : IStep, IForcedStep
+    {
         private readonly string _enemy;
         private readonly float _seconds;
         private readonly float _gap;
@@ -237,7 +259,8 @@ namespace Sincroniza.Debug.Steps {
         public string Description => $"stay beside {_enemy} for {_seconds} s";
         public void Start() { }
 
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             var enemy = EnemyObservation.Find(_enemy);
             if (enemy == null || !enemy.gameObject.activeInHierarchy) return StepResult.Waiting($"waiting for an active {_enemy}");
             if (_since < 0f) _since = Time.unscaledTime;
@@ -251,7 +274,8 @@ namespace Sincroniza.Debug.Steps {
     /// Writes every frame, for a while, each collider of an enemy and whether it is invincible, for both the room's
     /// own object and HKMP's copy, so a handover shows which body parts each one had on either side of it.
     /// </summary>
-    public sealed class TraceCollidersStep : IStep {
+    public sealed class TraceCollidersStep : IStep
+    {
         private readonly string _enemy;
         private readonly float _seconds;
         private readonly string _folder;
@@ -262,10 +286,12 @@ namespace Sincroniza.Debug.Steps {
         public string Description => $"trace the colliders of {_enemy} for {_seconds} s";
         public void Start() { }
 
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             if (_since < 0f) _since = Time.unscaledTime;
             foreach (var health in Resources.FindObjectsOfTypeAll<HealthManager>()
-                         .Where(health => health.gameObject.scene.IsValid() && (health.name == _enemy || health.name == _enemy + "(Clone)"))) {
+                         .Where(health => health.gameObject.scene.IsValid() && (health.name == _enemy || health.name == _enemy + "(Clone)")))
+            {
                 var parts = string.Join(" ", health.GetComponentsInChildren<Collider2D>(true)
                     .Select(collider => $"{collider.GetType().Name}:{(collider.enabled ? "on" : "off")}{(collider.isTrigger ? "/trigger" : "")}"));
                 _rows.Add(string.Format(CultureInfo.InvariantCulture, "{0:0.00}\t{1}\t{2}\tactive {3}\tinvincible {4}\thost {5}\t{6}",
@@ -284,7 +310,8 @@ namespace Sincroniza.Debug.Steps {
     /// the room's object and in HKMP's copy, so two games can be compared on what each player sees. Each row carries
     /// the wall clock, which lines the rows up with a screen recording.
     /// </summary>
-    public sealed class TraceDrawingStep : IStep {
+    public sealed class TraceDrawingStep : IStep
+    {
         private readonly string[] _names;
         private readonly float _seconds;
         private readonly string _folder;
@@ -295,11 +322,13 @@ namespace Sincroniza.Debug.Steps {
         public string Description => $"trace how {string.Join(", ", _names)} are drawn for {_seconds} s";
         public void Start() { }
 
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             if (_since < 0f) _since = Time.unscaledTime;
             var clock = DateTime.Now.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture);
             foreach (var body in Resources.FindObjectsOfTypeAll<GameObject>()
-                         .Where(body => body.scene.IsValid() && _names.Any(name => body.name == name || body.name == name + "(Clone)"))) {
+                         .Where(body => body.scene.IsValid() && _names.Any(name => body.name == name || body.name == name + "(Clone)")))
+            {
                 var renderer = body.GetComponent<Renderer>();
                 var clip = body.GetComponent<tk2dSpriteAnimator>()?.CurrentClip?.name ?? "-";
                 _rows.Add(string.Join("\t", clock, body.name, body.activeInHierarchy ? "active" : "inactive",
@@ -314,9 +343,11 @@ namespace Sincroniza.Debug.Steps {
         }
     }
 
-    internal static class Beside {
+    internal static class Beside
+    {
         /// <summary>Holds the knight left of the enemy's body, facing it, without gravity pulling it away.</summary>
-        internal static void Place(HeroController hero, HealthManager enemy, float gap) {
+        internal static void Place(HeroController hero, HealthManager enemy, float gap)
+        {
             var body = enemy.GetComponentsInChildren<Collider2D>().FirstOrDefault(collider => collider.enabled && !collider.isTrigger)
                 ?? enemy.GetComponentsInChildren<Collider2D>().FirstOrDefault(collider => collider.enabled);
             var centre = body != null ? body.bounds.center : enemy.transform.position;

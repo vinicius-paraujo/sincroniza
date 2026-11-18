@@ -1,6 +1,8 @@
-﻿namespace Sincroniza.Core.Bosses.Retreat {
+﻿namespace Sincroniza.Core.Bosses.Retreat
+{
     /// <summary>What the knight is doing on one frame of a recording.</summary>
-    public struct RetreatSample {
+    public struct RetreatSample
+    {
         public float X;
         public float Y;
         public bool Grounded;

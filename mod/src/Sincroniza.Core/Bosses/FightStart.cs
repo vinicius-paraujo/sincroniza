@@ -1,9 +1,11 @@
-﻿namespace Sincroniza.Core.Bosses {
+﻿namespace Sincroniza.Core.Bosses
+{
     /// <summary>
     /// One way a fight begins: a state machine leaving a state through an event.
     /// Holding that event keeps the room open until every player has arrived.
     /// </summary>
-    public sealed class FightStart {
+    public sealed class FightStart
+    {
         public string Object { get; set; }
         public string Fsm { get; set; }
         public string FromState { get; set; }

@@ -7,13 +7,16 @@ using Mono.Cecil;
 using Newtonsoft.Json;
 using Xunit;
 
-namespace Sincroniza.GameFiles.Tests {
+namespace Sincroniza.GameFiles.Tests
+{
     /// <summary>
     /// The arena editor clears what the save keeps of a won fight before entering it, so every fight can be played
     /// again as on a first visit. A name the save does not have would leave the fight won without a word.
     /// </summary>
-    public class FightDefeatsMatchGameTests {
-        private sealed class Defeat {
+    public class FightDefeatsMatchGameTests
+    {
+        private sealed class Defeat
+        {
             public List<string> Bools { get; set; } = new List<string>();
             public List<string> Ints { get; set; } = new List<string>();
             public List<string> Trues { get; set; } = new List<string>();
@@ -24,7 +27,8 @@ namespace Sincroniza.GameFiles.Tests {
             .Single(attribute => attribute.Key == "GameManaged").Value;
 
         [GameIndexFact]
-        public void Every_defeat_flag_the_editor_clears_is_a_field_of_the_save_of_its_kind() {
+        public void Every_defeat_flag_the_editor_clears_is_a_field_of_the_save_of_its_kind()
+        {
             var defeats = JsonConvert.DeserializeObject<Dictionary<string, Defeat>>(
                 File.ReadAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "fight-defeats.json")));
             var ids = Directory.GetFiles(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Bosses"), "*.json")
@@ -32,7 +36,8 @@ namespace Sincroniza.GameFiles.Tests {
             // Arenas listed in the editor before their card adds a fight file count as known fights too.
             ids.AddRange(JsonConvert.DeserializeObject<List<Sincroniza.Core.Bosses.BossFight>>(
                 File.ReadAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "pending-fights.json"))).Select(fight => fight.Id));
-            using (var assembly = AssemblyDefinition.ReadAssembly(Path.Combine(Managed, "Assembly-CSharp.dll"))) {
+            using (var assembly = AssemblyDefinition.ReadAssembly(Path.Combine(Managed, "Assembly-CSharp.dll")))
+            {
                 var fields = assembly.MainModule.Types.Single(type => type.Name == "PlayerData").Fields
                     .ToDictionary(field => field.Name, field => field.FieldType.FullName);
                 var wrong = defeats.SelectMany(entry =>

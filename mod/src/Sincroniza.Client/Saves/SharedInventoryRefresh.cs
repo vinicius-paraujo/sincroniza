@@ -2,17 +2,20 @@ using Modding;
 using Sincroniza.Core.Logging;
 using UnityEngine;
 
-namespace Sincroniza.Client.Saves {
+namespace Sincroniza.Client.Saves
+{
     // HKMP writes another player's progress straight into PlayerData, skipping what the game does around a
     // pickup. This repeats those side effects for the values the game derives or caches elsewhere.
-    public sealed class SharedInventoryRefresh : MonoBehaviour {
+    public sealed class SharedInventoryRefresh : MonoBehaviour
+    {
         private ILog _log;
         private int _maxHealthBase;
         private int _reserveMax;
         private int _nailDamage;
         private bool _known;
 
-        public static void Attach(ILog log) {
+        public static void Attach(ILog log)
+        {
             var host = new GameObject("Sincroniza Shared Inventory");
             DontDestroyOnLoad(host);
             var refresh = host.AddComponent<SharedInventoryRefresh>();
@@ -24,14 +27,16 @@ namespace Sincroniza.Client.Saves {
             ModHooks.SetPlayerIntHook += refresh.LocalWrite;
         }
 
-        private int LocalWrite(string name, int value) {
+        private int LocalWrite(string name, int value)
+        {
             if (name == nameof(PlayerData.maxHealthBase)) _maxHealthBase = value;
             else if (name == nameof(PlayerData.MPReserveMax)) _reserveMax = value;
             else if (name == nameof(PlayerData.nailDamage)) _nailDamage = value;
             return value;
         }
 
-        private void Remember(PlayerData data) {
+        private void Remember(PlayerData data)
+        {
             _known = true;
             _maxHealthBase = data.maxHealthBase;
             _reserveMax = data.MPReserveMax;
@@ -39,19 +44,23 @@ namespace Sincroniza.Client.Saves {
         }
 
         // Three field reads per frame; anything that changed here came from another player.
-        private void Update() {
+        private void Update()
+        {
             var data = PlayerData.instance;
-            if (data == null || HeroController.instance == null) {
+            if (data == null || HeroController.instance == null)
+            {
                 _known = false;
                 return;
             }
 
-            if (!_known) {
+            if (!_known)
+            {
                 Remember(data);
                 return;
             }
 
-            if (data.maxHealthBase != _maxHealthBase) {
+            if (data.maxHealthBase != _maxHealthBase)
+            {
                 // Fragile Heart is equipped per player, so the new masks are added to this player's own total.
                 var added = data.maxHealthBase - _maxHealthBase;
                 data.maxHealth += added;
@@ -60,18 +69,21 @@ namespace Sincroniza.Client.Saves {
                 _maxHealthBase = data.maxHealthBase;
             }
 
-            if (data.MPReserveMax != _reserveMax) {
+            if (data.MPReserveMax != _reserveMax)
+            {
                 Changed("MPReserveMax", _reserveMax, data.MPReserveMax, "NEW SOUL ORB");
                 _reserveMax = data.MPReserveMax;
             }
 
-            if (data.nailDamage != _nailDamage) {
+            if (data.nailDamage != _nailDamage)
+            {
                 Changed("nailDamage", _nailDamage, data.nailDamage, "UPDATE NAIL DAMAGE");
                 _nailDamage = data.nailDamage;
             }
         }
 
-        private void Changed(string name, int before, int after, string refreshEvent) {
+        private void Changed(string name, int before, int after, string refreshEvent)
+        {
             PlayMakerFSM.BroadcastEvent(refreshEvent);
             _log.Info($"Shared {name} changed from {before} to {after}; refreshed this player's copy.");
         }

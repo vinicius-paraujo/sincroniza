@@ -1,6 +1,8 @@
-namespace Sincroniza.Core.Helper {
+namespace Sincroniza.Core.Helper
+{
     /// <summary>Where a Helper's journey stands.</summary>
-    public enum HelperStage {
+    public enum HelperStage
+    {
         /// <summary>Carrying the knight to the nearest point of the way out.</summary>
         Carrying,
         /// <summary>

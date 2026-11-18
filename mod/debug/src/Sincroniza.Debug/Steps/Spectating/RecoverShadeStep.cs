@@ -2,12 +2,15 @@ using System.Linq;
 using Sincroniza.Debug.Core;
 using UnityEngine;
 
-namespace Sincroniza.Debug.Steps {
-    public sealed class RecoverShadeStep : IStep {
+namespace Sincroniza.Debug.Steps
+{
+    public sealed class RecoverShadeStep : IStep
+    {
         private bool _hit;
         public string Description => "recover the active shade through native lethal damage";
         public void Start() { }
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             if (_hit) return PlayerData.instance.geoPool == 0 ? StepResult.Succeeded("native shade released its Geo") : StepResult.Waiting("waiting for shade death");
             var shade = Object.FindObjectsOfType<HealthManager>().FirstOrDefault(enemy => enemy.name.Contains("Shade"));
             if (shade == null) return StepResult.Waiting("waiting for active shade; enemies: " + string.Join(", ", Object.FindObjectsOfType<HealthManager>().Select(enemy => enemy.name)));

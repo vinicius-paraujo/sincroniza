@@ -1,11 +1,13 @@
 using Hkmp.Networking.Packet;
 
-namespace Sincroniza.Protocol {
+namespace Sincroniza.Protocol
+{
     /// <summary>
     /// Where a player's knight is along the corridor of a fight: the stretch it stands in, or that it gave up and
     /// sends everyone back to the start.
     /// </summary>
-    public sealed class CorridorPassPacket : ReliablePacket {
+    public sealed class CorridorPassPacket : ReliablePacket
+    {
         public string FightId { get; set; } = "";
         public string Scene { get; set; } = "";
         /// <summary>How many gates the corridor has, so the server needs no catalogue of its own.</summary>
@@ -14,18 +16,21 @@ namespace Sincroniza.Protocol {
         public sbyte Stretch { get; set; }
         public bool GaveUp { get; set; }
 
-        public override void WriteData(IPacket packet) {
-            packet.Write(FightId); packet.Write(Scene); packet.Write(Gates); packet.Write((byte) Stretch); packet.Write(GaveUp);
+        public override void WriteData(IPacket packet)
+        {
+            packet.Write(FightId); packet.Write(Scene); packet.Write(Gates); packet.Write((byte)Stretch); packet.Write(GaveUp);
         }
 
-        public override void ReadData(IPacket packet) {
+        public override void ReadData(IPacket packet)
+        {
             FightId = packet.ReadString(); Scene = packet.ReadString(); Gates = packet.ReadByte();
-            Stretch = (sbyte) packet.ReadByte(); GaveUp = packet.ReadBool();
+            Stretch = (sbyte)packet.ReadByte(); GaveUp = packet.ReadBool();
         }
     }
 
     /// <summary>How many gates of a fight's corridor have shut, and how many times it started over.</summary>
-    public sealed class CorridorStatePacket : IPacketData {
+    public sealed class CorridorStatePacket : IPacketData
+    {
         public string FightId { get; set; } = "";
         public string Scene { get; set; } = "";
         public byte Closed { get; set; }
@@ -36,7 +41,8 @@ namespace Sincroniza.Protocol {
 
         public void WriteData(IPacket packet) { packet.Write(FightId); packet.Write(Scene); packet.Write(Closed); packet.Write(Round); }
 
-        public void ReadData(IPacket packet) {
+        public void ReadData(IPacket packet)
+        {
             FightId = packet.ReadString(); Scene = packet.ReadString(); Closed = packet.ReadByte(); Round = packet.ReadUInt();
         }
     }

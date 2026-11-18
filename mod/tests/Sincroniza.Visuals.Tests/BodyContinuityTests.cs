@@ -3,19 +3,23 @@ using Sincroniza.Client.Visuals;
 using UnityEngine;
 using Xunit;
 
-namespace Sincroniza.Visuals.Tests {
-    public sealed class BodyContinuityTests {
+namespace Sincroniza.Visuals.Tests
+{
+    public sealed class BodyContinuityTests
+    {
         private readonly VisualSheets _sheets = new VisualSheets();
         public BodyContinuityTests() { VisualBody.Register(); _sheets.Add(1); _sheets.Add(2); }
 
         [Fact]
-        public void Every_material_assignment_already_contains_the_selected_atlas() {
+        public void Every_material_assignment_already_contains_the_selected_atlas()
+        {
             var body = Body();
             VisualBody.Apply(body, _sheets, 1);
             var renderer = body.GetComponent<Renderer>();
             var animator = body.GetComponent<tk2dSpriteAnimator>();
             var sprite = body.GetComponent<tk2dSprite>();
-            foreach (var name in new[] { "Idle", "Sprint", "Idle", "Sprint", "Idle" }) {
+            foreach (var name in new[] { "Idle", "Sprint", "Idle", "Sprint", "Idle" })
+            {
                 var expected = _sheets.Texture(1, name == "Sprint");
                 renderer.Assigned = material => Assert.Same(expected, material.mainTexture);
                 sprite.SetFrame(animator.GetClipByName(name).frames[0].spriteCollection);
@@ -24,7 +28,8 @@ namespace Sincroniza.Visuals.Tests {
         }
 
         [Fact]
-        public void Replacing_and_clearing_effect_blocks_never_removes_the_skin() {
+        public void Replacing_and_clearing_effect_blocks_never_removes_the_skin()
+        {
             var body = Body();
             VisualBody.Apply(body, _sheets, 2);
             var renderer = body.GetComponent<Renderer>();
@@ -37,7 +42,8 @@ namespace Sincroniza.Visuals.Tests {
         }
 
         [Fact]
-        public void Two_players_share_source_assets_without_sharing_their_private_materials() {
+        public void Two_players_share_source_assets_without_sharing_their_private_materials()
+        {
             var first = Body();
             var second = Body(first.GetComponent<tk2dSprite>().Collection);
             var native = first.GetComponent<tk2dSprite>().GetCurrentSpriteDef().materialInst;
@@ -54,9 +60,11 @@ namespace Sincroniza.Visuals.Tests {
         }
 
         [Fact]
-        public void A_pooled_body_changes_owner_without_a_frame_of_the_previous_choice() {
+        public void A_pooled_body_changes_owner_without_a_frame_of_the_previous_choice()
+        {
             var body = Body();
-            foreach (var choice in new byte[] { 1, 2, 0, 1 }) {
+            foreach (var choice in new byte[] { 1, 2, 0, 1 })
+            {
                 VisualBody.Apply(body, _sheets, choice);
                 Assert.Same(_sheets.Texture(choice, false) ?? body.GetComponent<tk2dSprite>().GetCurrentSpriteDef().materialInst.mainTexture,
                     body.GetComponent<Renderer>().Effective);
@@ -64,7 +72,8 @@ namespace Sincroniza.Visuals.Tests {
         }
 
         [Fact]
-        public void Unsupported_collections_and_missing_art_use_the_native_material() {
+        public void Unsupported_collections_and_missing_art_use_the_native_material()
+        {
             var body = Body();
             VisualBody.Apply(body, _sheets, 1);
             var slug = Collection();
@@ -77,7 +86,8 @@ namespace Sincroniza.Visuals.Tests {
         }
 
         [Fact]
-        public void A_replaced_source_material_preserves_the_choice_and_its_own_properties() {
+        public void A_replaced_source_material_preserves_the_choice_and_its_own_properties()
+        {
             var body = Body();
             VisualBody.Apply(body, _sheets, 1);
             var sprite = body.GetComponent<tk2dSprite>();
@@ -93,7 +103,8 @@ namespace Sincroniza.Visuals.Tests {
         }
 
         [Fact]
-        public void Repeated_frames_reuse_materials_and_cleanup_releases_only_owned_materials() {
+        public void Repeated_frames_reuse_materials_and_cleanup_releases_only_owned_materials()
+        {
             var body = Body();
             VisualBody.Apply(body, _sheets, 1);
             var renderer = body.GetComponent<Renderer>();
@@ -110,10 +121,12 @@ namespace Sincroniza.Visuals.Tests {
             Assert.Same(source, renderer.sharedMaterial);
         }
 
-        private static tk2dSpriteCollectionData Collection() => new tk2dSpriteCollectionData {
+        private static tk2dSpriteCollectionData Collection() => new tk2dSpriteCollectionData
+        {
             Definition = new tk2dSpriteDefinition { materialInst = new Material { mainTexture = new Texture() } }
         };
-        private static GameObject Body(tk2dSpriteCollectionData knight = null) {
+        private static GameObject Body(tk2dSpriteCollectionData knight = null)
+        {
             var body = new GameObject();
             body.AddComponent<Renderer>();
             var sprite = body.AddComponent<tk2dSprite>();

@@ -2,13 +2,17 @@ using System;
 using Hkmp.Networking.Packet;
 using Hkmp.Networking.Packet.Data;
 
-namespace Sincroniza.Protocol {
+namespace Sincroniza.Protocol
+{
     /// <summary>
     /// Creates an empty packet for each identifier, so HKMP can deserialize incoming data.
     /// </summary>
-    public static class PacketFactory {
-        public static IPacketData Create(PacketId id) {
-            switch (id) {
+    public static class PacketFactory
+    {
+        public static IPacketData Create(PacketId id)
+        {
+            switch (id)
+            {
                 case PacketId.Hello:
                     return new HelloPacket();
                 case PacketId.PlayerCount:

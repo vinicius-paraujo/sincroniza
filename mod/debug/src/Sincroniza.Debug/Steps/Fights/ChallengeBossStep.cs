@@ -1,20 +1,24 @@
 using Sincroniza.Debug.Core;
 using UnityEngine;
 
-namespace Sincroniza.Debug.Steps {
+namespace Sincroniza.Debug.Steps
+{
     /// <summary>Exercises the challenge's native input guard without bypassing Can Talk?.</summary>
-    public sealed class ChallengeBossStep : IStep, System.IDisposable {
+    public sealed class ChallengeBossStep : IStep, System.IDisposable
+    {
         private readonly bool _reject;
         private float _sentAt;
         private bool _restoreControl;
         public ChallengeBossStep(bool reject) { _reject = reject; }
         public string Description => _reject ? "native challenge rejects unavailable input" : "confirm the native Mantis Lords challenge";
         public void Start() { }
-        public void Dispose() {
+        public void Dispose()
+        {
             if (_restoreControl && HeroController.instance != null) HeroController.instance.RegainControl();
             _restoreControl = false;
         }
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             if (!Game.InGame) return StepResult.Waiting(Game.Describe());
             var announced = Object.FindObjectOfType<Sincroniza.Client.Spectating.SpectatorClient>()?.Fight;
             // HKMP destroys the non-host prompt after accepting the challenge; its absence is expected after release.
@@ -23,7 +27,8 @@ namespace Sincroniza.Debug.Steps {
             var fsm = BarrierProbe.Machine("Challenge Prompt", "Challenge Start");
             var hero = HeroController.instance;
             if (fsm == null) return StepResult.Waiting("waiting for challenge prompt");
-            if (_sentAt == 0f) {
+            if (_sentAt == 0f)
+            {
                 if (!hero.acceptingInput || (fsm.ActiveStateName != "In Range" && fsm.ActiveStateName != "In Range Turns"))
                     return StepResult.Waiting("waiting for native interaction range: " + fsm.ActiveStateName);
                 if (_reject) { _restoreControl = true; hero.RelinquishControl(); }

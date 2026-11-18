@@ -49,7 +49,7 @@ namespace Sincroniza.Installer.Core.Steam
             }
 
             var branch = VdfReader.BetaKey(File.ReadAllText(manifest));
-            _log.Read(manifest, new Message("log.steam.branch", (object) branch ?? new Message("log.steam.branch.default")));
+            _log.Read(manifest, new Message("log.steam.branch", (object)branch ?? new Message("log.steam.branch.default")));
             // An empty branch means the default one; null is reserved for "no manifest found".
             return branch ?? string.Empty;
         }

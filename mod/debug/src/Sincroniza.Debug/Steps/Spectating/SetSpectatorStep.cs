@@ -1,19 +1,22 @@
 using Sincroniza.Debug.Core;
 using UnityEngine;
 
-namespace Sincroniza.Debug.Steps {
+namespace Sincroniza.Debug.Steps
+{
     /// <summary>
     /// Puts the knight in the state the game leaves it in after death: invisible, unable to be hit,
     /// without physics or input. This is the state a spectator's own knight would have.
     /// The layer change can be skipped, to compare how each variant affects camera lock areas.
     /// </summary>
-    public sealed class SetSpectatorStep : IStep {
+    public sealed class SetSpectatorStep : IStep
+    {
         // Unity's built-in "Ignore Raycast" layer, the one the game moves the dead knight to.
         private const int IgnoreRaycastLayer = 2;
 
         private readonly bool _keepLayer;
 
-        public SetSpectatorStep(bool keepLayer) {
+        public SetSpectatorStep(bool keepLayer)
+        {
             _keepLayer = keepLayer;
         }
 
@@ -21,7 +24,8 @@ namespace Sincroniza.Debug.Steps {
             ? "make the knight a spectator, keeping its layer"
             : "make the knight a spectator";
 
-        public void Start() {
+        public void Start()
+        {
             var hero = HeroController.instance;
             hero.RelinquishControl();
             hero.StopAnimationControl();
@@ -32,7 +36,8 @@ namespace Sincroniza.Debug.Steps {
             body.isKinematic = true;
 
             hero.GetComponent<MeshRenderer>().enabled = false;
-            if (!_keepLayer) {
+            if (!_keepLayer)
+            {
                 hero.gameObject.layer = IgnoreRaycastLayer;
             }
             HeroBox.inactive = true;

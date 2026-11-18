@@ -2,13 +2,15 @@ using System;
 using Sincroniza.Core.Logging;
 using UnityEngine;
 
-namespace Sincroniza.Client.Loading {
+namespace Sincroniza.Client.Loading
+{
     /// <summary>
     /// Waits for the Modding API's preload bar, shows the Sincroniza screen over it while it lasts and fades
     /// out when the API removes it. If the bar never shows up, or anything fails, the screen goes away and
     /// the API's own bar is left untouched.
     /// </summary>
-    public sealed class LoadingScreenTakeover : MonoBehaviour {
+    public sealed class LoadingScreenTakeover : MonoBehaviour
+    {
         // The API creates its bar a few frames after the mods are constructed.
         private const float SearchSeconds = 5f;
         private const float FadeSeconds = 0.7f;
@@ -22,9 +24,11 @@ namespace Sincroniza.Client.Loading {
         private float _searching;
         private float _fading;
 
-        public static void Begin(string name, Func<Sprite> mascot, ILog log) {
+        public static void Begin(string name, Func<Sprite> mascot, ILog log)
+        {
             var barType = PreloadBar.ReadableType();
-            if (barType == null) {
+            if (barType == null)
+            {
                 log.Warn("The Modding API has no preload bar this version can read; keeping the API's own.");
                 return;
             }
@@ -38,50 +42,64 @@ namespace Sincroniza.Client.Loading {
             takeover._barType = barType;
         }
 
-        private void Update() {
-            try {
+        private void Update()
+        {
+            try
+            {
                 Step(Time.unscaledDeltaTime);
-            } catch (Exception e) {
+            }
+            catch (Exception e)
+            {
                 _log.Error($"Loading screen failed, showing the API's own bar: {e}");
                 Finish();
             }
         }
 
-        private void Step(float delta) {
-            if (_bar == null) {
+        private void Step(float delta)
+        {
+            if (_bar == null)
+            {
                 Search(delta);
                 return;
             }
 
-            if (!_bar.Alive) {
+            if (!_bar.Alive)
+            {
                 FadeOut(delta);
             }
         }
 
-        private void Search(float delta) {
+        private void Search(float delta)
+        {
             _bar = PreloadBar.TryFind(_barType);
-            if (_bar != null) {
+            if (_bar != null)
+            {
                 _screen = LoadingScreen.Create(_name, _mascot());
                 return;
             }
 
             _searching += delta;
-            if (_searching > SearchSeconds) {
+            if (_searching > SearchSeconds)
+            {
                 // Without preloads the API shows no bar, and there is nothing to replace.
                 Finish();
             }
         }
 
-        private void FadeOut(float delta) {
+        private void FadeOut(float delta)
+        {
             _fading += delta;
             _screen.Alpha = 1f - Mathf.Clamp01(_fading / FadeSeconds);
-            if (_fading >= FadeSeconds) {
+            if (_fading >= FadeSeconds)
+            {
                 Finish();
             }
         }
 
-        private void Finish() {
-            if (_screen != null) {
+        private void Finish()
+        {
+            if (_screen != null)
+            {
                 Destroy(_screen.gameObject);
             }
 

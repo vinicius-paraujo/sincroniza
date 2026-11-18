@@ -2,13 +2,15 @@
 using Sincroniza.Debug.Core;
 using UnityEngine;
 
-namespace Sincroniza.Debug.Steps {
+namespace Sincroniza.Debug.Steps
+{
     /// <summary>
     /// Kills, with the game's own death, every active enemy whose name starts with the given prefix, for a while,
     /// so waves that come later are killed too. It logs each kill and, on each change, the state of an arena
     /// controller and whether a watched object is shown, to follow the fight through the waves.
     /// </summary>
-    public sealed class KillEnemiesStep : IStep, IForcedStep {
+    public sealed class KillEnemiesStep : IStep, IForcedStep
+    {
         private readonly string _prefix;
         private readonly float _seconds;
         private readonly string _controller;
@@ -18,7 +20,8 @@ namespace Sincroniza.Debug.Steps {
 
         private readonly bool _onlyFighting;
 
-        public KillEnemiesStep(string prefix, float seconds, string controller, string watched, bool onlyFighting = false) {
+        public KillEnemiesStep(string prefix, float seconds, string controller, string watched, bool onlyFighting = false)
+        {
             _onlyFighting = onlyFighting;
             // "*" stands for every enemy of the room, whatever its name.
             _prefix = prefix == "*" ? "" : prefix;
@@ -31,15 +34,18 @@ namespace Sincroniza.Debug.Steps {
 
         public void Start() => _since = Time.unscaledTime;
 
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             foreach (var enemy in Object.FindObjectsOfType<HealthManager>()
                          .Where(enemy => enemy.gameObject.activeInHierarchy && !enemy.isDead && enemy.hp > 0 && !enemy.IsInvincible && enemy.name.StartsWith(_prefix))
                          // Only enemies that have joined the fight: one still carried in by a summon, or buried with
                          // its body untouchable, is one the arena waits to see arrive, and killing it first stalls the waves.
-                         .Where(enemy => !_onlyFighting || (!NailProbeStep.Carried(enemy.gameObject) && enemy.GetComponents<Collider2D>().Any(collider => collider.enabled && !collider.isTrigger)))) {
-                Modding.Logger.Log($"[Sincroniza Debug] Killing {enemy.name} at {(Vector2) enemy.transform.position}.");
+                         .Where(enemy => !_onlyFighting || (!NailProbeStep.Carried(enemy.gameObject) && enemy.GetComponents<Collider2D>().Any(collider => collider.enabled && !collider.isTrigger))))
+            {
+                Modding.Logger.Log($"[Sincroniza Debug] Killing {enemy.name} at {(Vector2)enemy.transform.position}.");
                 // A hit, not Die: a boss's own death, such as one that waits for an ally, only runs from a hit.
-                enemy.Hit(new HitInstance {
+                enemy.Hit(new HitInstance
+                {
                     Source = HeroController.instance.gameObject,
                     AttackType = AttackTypes.Nail,
                     DamageDealt = enemy.hp + 1,
@@ -50,7 +56,8 @@ namespace Sincroniza.Debug.Steps {
             }
 
             var state = Report();
-            if (state != _last) {
+            if (state != _last)
+            {
                 _last = state;
                 Modding.Logger.Log($"[Sincroniza Debug] Arena: {state}.");
             }
@@ -60,7 +67,8 @@ namespace Sincroniza.Debug.Steps {
                 : StepResult.Succeeded(state);
         }
 
-        private string Report() {
+        private string Report()
+        {
             var controller = GameObject.Find(_controller);
             var fsm = controller == null ? null : controller.GetComponents<PlayMakerFSM>().FirstOrDefault();
             var watched = Resources.FindObjectsOfTypeAll<GameObject>().FirstOrDefault(obj => obj.name == _watched && obj.scene.IsValid());

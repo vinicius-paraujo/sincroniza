@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <!-- Applies the .editorconfig rules raised to errors during the build, not only in the editor. -->
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+</Project>

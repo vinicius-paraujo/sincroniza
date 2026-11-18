@@ -8,10 +8,12 @@ using Sincroniza.Core.Logging;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-namespace Sincroniza.Client.Benches {
+namespace Sincroniza.Client.Benches
+{
     // Gives each player on a bench a seat of their own. The bench's state machine is held at the moment it would
     // sit the knight; the seat comes from the server, and the knight walks there before the game seats it.
-    public sealed class BenchSeating : MonoBehaviour {
+    public sealed class BenchSeating : MonoBehaviour
+    {
         private const string BenchFsm = "Bench Control";
         private const string SitState = "Start Rest";
         private const string AdjustVariable = "Adjust Vector";
@@ -20,13 +22,15 @@ namespace Sincroniza.Client.Benches {
         private ILog _log;
         private bool _seated;
 
-        public static void Attach(SeatRequester seats, ILog log) {
+        public static void Attach(SeatRequester seats, ILog log)
+        {
             var host = new GameObject("Sincroniza Bench Seating");
             DontDestroyOnLoad(host);
             var seating = host.AddComponent<BenchSeating>();
             seating._seats = seats;
             seating._log = log;
-            UnityEngine.SceneManagement.SceneManager.sceneLoaded += (scene, _) => {
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded += (scene, _) =>
+            {
                 seating._seated = false;
                 seating.InstallIn(scene);
             };
@@ -34,8 +38,10 @@ namespace Sincroniza.Client.Benches {
         }
 
         // The game clears atBench when the knight gets up, which frees the seat.
-        private bool BenchChanged(string name, bool value) {
-            if (name == nameof(PlayerData.atBench) && !value && _seated) {
+        private bool BenchChanged(string name, bool value)
+        {
+            if (name == nameof(PlayerData.atBench) && !value && _seated)
+            {
                 _seated = false;
                 _seats.Release();
             }
@@ -43,16 +49,19 @@ namespace Sincroniza.Client.Benches {
             return value;
         }
 
-        private void InstallIn(Scene scene) {
+        private void InstallIn(Scene scene)
+        {
             var benches = scene.GetRootGameObjects()
                 .SelectMany(root => root.GetComponentsInChildren<PlayMakerFSM>(true))
                 .Where(fsm => fsm.FsmName == BenchFsm && fsm.Fsm.GetState(SitState) != null);
             foreach (var fsm in benches) Install(fsm);
         }
 
-        private void Install(PlayMakerFSM fsm) {
+        private void Install(PlayMakerFSM fsm)
+        {
             var adjust = fsm.FsmVariables.FindFsmVector3(AdjustVariable);
-            if (adjust == null) {
+            if (adjust == null)
+            {
                 _log.Warn($"Bench {fsm.gameObject.name} has no {AdjustVariable}; seats are not available there.");
                 return;
             }
@@ -66,7 +75,8 @@ namespace Sincroniza.Client.Benches {
         }
 
         // The player pressed up at the bench: walk to the free seat, then let the game seat the knight there.
-        private IEnumerator Sit(PlayMakerFSM fsm, FsmHold hold, FsmVector3 adjust, Vector3 original) {
+        private IEnumerator Sit(PlayMakerFSM fsm, FsmHold hold, FsmVector3 adjust, Vector3 original)
+        {
             var hero = HeroController.instance;
             var bench = fsm.transform.position.x;
             var side = hero.transform.position.x < bench ? -1 : 1;
@@ -84,7 +94,8 @@ namespace Sincroniza.Client.Benches {
         }
 
         // The save was loaded, or the session joined, with the knight already sitting: it appears in its own seat.
-        private IEnumerator Load(PlayMakerFSM fsm, FsmHold hold, FsmVector3 adjust, Vector3 original) {
+        private IEnumerator Load(PlayMakerFSM fsm, FsmHold hold, FsmVector3 adjust, Vector3 original)
+        {
             var seat = 0;
             yield return _seats.Request(Key(fsm), SeatCount(fsm), 1, assigned => seat = assigned);
             if (fsm == null || !hold.IsHeld) yield break;

@@ -4,12 +4,14 @@ using Sincroniza.Debug.Core;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace Sincroniza.Debug.Steps {
+namespace Sincroniza.Debug.Steps
+{
     /// <summary>
     /// Waits until the fight-start countdown is on screen: the band announces the fight and a number from the
     /// countdown is visible, while the knight still waits.
     /// </summary>
-    public sealed class ExpectCountdownStep : IStep {
+    public sealed class ExpectCountdownStep : IStep
+    {
         private readonly string _number;
 
         public ExpectCountdownStep(string number) { _number = number; }
@@ -17,7 +19,8 @@ namespace Sincroniza.Debug.Steps {
         public string Description => $"see the countdown showing {_number}";
         public void Start() { }
 
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             var indicator = Object.FindObjectOfType<WaitingIndicator>();
             if (indicator == null) return StepResult.Waiting("waiting for the indicator");
             var texts = indicator.GetComponentsInChildren<Text>();

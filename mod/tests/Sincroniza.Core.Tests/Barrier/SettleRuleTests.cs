@@ -1,8 +1,10 @@
 using Sincroniza.Core.Barrier;
 using Xunit;
 
-namespace Sincroniza.Core.Tests.Barrier {
-    public class SettleRuleTests {
+namespace Sincroniza.Core.Tests.Barrier
+{
+    public class SettleRuleTests
+    {
         [Theory]
         [InlineData(false, false, false, false)]
         [InlineData(true, true, false, false)]

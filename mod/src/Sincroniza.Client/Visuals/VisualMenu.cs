@@ -6,8 +6,10 @@ using Sincroniza.Core.Logging;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace Sincroniza.Client.Visuals {
-    public sealed class VisualMenu : MonoBehaviour {
+namespace Sincroniza.Client.Visuals
+{
+    public sealed class VisualMenu : MonoBehaviour
+    {
         private VisualClient _client;
         private Localizer _texts;
         private ILog _log;
@@ -15,22 +17,28 @@ namespace Sincroniza.Client.Visuals {
         private MenuScreen _installedPause, _failedPause;
         private Text _pauseLabel, _pauseTitle;
 
-        public static void Attach(VisualClient client, Localizer texts, ILog log) {
+        public static void Attach(VisualClient client, Localizer texts, ILog log)
+        {
             var menu = client.gameObject.AddComponent<VisualMenu>();
             menu._client = client; menu._texts = texts; menu._log = log;
         }
 
-        private void Update() {
+        private void Update()
+        {
             var pause = UIManager.instance?.pauseMenuScreen;
             if (pause?.controls == null) return;
-            if (pause == _installedPause) {
+            if (pause == _installedPause)
+            {
                 VisualMenuView.Fit(pause);
                 if (_view != null) VisualMenuView.Fit(_view.Screen);
                 _pauseLabel.text = _texts.Get("visuals.title");
                 _pauseTitle.text = _texts.Get("visuals.pauseTitle");
-            } else if (pause != _failedPause && UIManager.instance.menuState == MainMenuState.PAUSE_MENU) {
+            }
+            else if (pause != _failedPause && UIManager.instance.menuState == MainMenuState.PAUSE_MENU)
+            {
                 try { Install(pause); }
-                catch (Exception error) {
+                catch (Exception error)
+                {
                     // A cosmetic menu must never prevent the native pause menu from working.
                     _failedPause = pause;
                     _log.Warn($"Could not add the visuals menu: {error}");
@@ -38,12 +46,13 @@ namespace Sincroniza.Client.Visuals {
             }
         }
 
-        private void Install(MenuScreen pause) {
+        private void Install(MenuScreen pause)
+        {
             // PauseMenuButton and the API's MenuButton are siblings; preserve the native pause actions.
-            var native = pause.controls.GetComponentsInChildren<PauseMenuButton>(true).OrderBy(b => (int) b.pauseButtonType).ToArray();
+            var native = pause.controls.GetComponentsInChildren<PauseMenuButton>(true).OrderBy(b => (int)b.pauseButtonType).ToArray();
             if (native.Length != 3) return;
             VisualMenuView.Fit(pause);
-            var controls = (RectTransform) pause.controls.transform;
+            var controls = (RectTransform)pause.controls.transform;
             foreach (var layout in controls.GetComponents<LayoutGroup>()) layout.enabled = false;
             var fitter = controls.GetComponent<ContentSizeFitter>();
             if (fitter != null) fitter.enabled = false;
@@ -57,11 +66,13 @@ namespace Sincroniza.Client.Visuals {
             entry.proceed = true;
 
             var buttons = new MenuSelectable[] { native[0], entry, native[1], native[2] };
-            for (var i = 0; i < buttons.Length; i++) {
+            for (var i = 0; i < buttons.Length; i++)
+            {
                 var button = buttons[i];
-                VisualMenuView.Place((RectTransform) button.transform, VisualMenuLayout.PauseRow(i));
+                VisualMenuView.Place((RectTransform)button.transform, VisualMenuLayout.PauseRow(i));
                 button.GetComponentInChildren<Text>().fontSize = 40;
-                button.navigation = new Navigation {
+                button.navigation = new Navigation
+                {
                     mode = Navigation.Mode.Explicit,
                     selectOnUp = buttons[(i + buttons.Length - 1) % buttons.Length],
                     selectOnDown = buttons[(i + 1) % buttons.Length],
@@ -80,7 +91,8 @@ namespace Sincroniza.Client.Visuals {
             _log.Info("Visuals button added to the pause menu.");
         }
 
-        private static void CopyCursor(Animator source, Animator target) {
+        private static void CopyCursor(Animator source, Animator target)
+        {
             // The live pause cursor includes the native sprite and animation state, unlike an empty API image.
             target.runtimeAnimatorController = source.runtimeAnimatorController;
             target.enabled = true;
@@ -95,7 +107,8 @@ namespace Sincroniza.Client.Visuals {
             target.Update(0f);
         }
 
-        private void Open() {
+        private void Open()
+        {
             if (_view == null) _view = new VisualMenuView(_client.Sheets, _texts, Browse, Confirm, Back);
             _view.Refresh(_client.Selected);
             _view.Browse(_client.Selected);
@@ -103,7 +116,8 @@ namespace Sincroniza.Client.Visuals {
             UIManager.instance.UIGoToDynamicMenu(_view.Screen);
         }
         private void Browse(byte visual) => _view.Browse(visual);
-        private void Confirm(byte visual) {
+        private void Confirm(byte visual)
+        {
             _client.Choose(visual);
             _view.Refresh(_client.Selected);
             _view.Flash();
@@ -111,10 +125,12 @@ namespace Sincroniza.Client.Visuals {
         private static void Back() => UIManager.instance.UILeaveDynamicMenu(UIManager.instance.pauseMenuScreen, MainMenuState.PAUSE_MENU);
     }
 
-    public sealed class VisualFlash : MonoBehaviour {
+    public sealed class VisualFlash : MonoBehaviour
+    {
         private Image _image;
         private void Awake() => _image = GetComponent<Image>();
-        private void Update() {
+        private void Update()
+        {
             var color = _image.color;
             color.a = Mathf.MoveTowards(color.a, 0f, Time.unscaledDeltaTime * 3f);
             _image.color = color;

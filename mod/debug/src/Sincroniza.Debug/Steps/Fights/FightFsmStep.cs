@@ -2,21 +2,25 @@ using System.Linq;
 using Sincroniza.Debug.Core;
 using UnityEngine;
 
-namespace Sincroniza.Debug.Steps {
-    public sealed class FightFsmStep : IStep {
+namespace Sincroniza.Debug.Steps
+{
+    public sealed class FightFsmStep : IStep
+    {
         private readonly string _object;
         private readonly string _fsm;
         private readonly string _event;
         private readonly string _state;
 
-        public FightFsmStep(string obj, string fsm, string evt, string state) {
+        public FightFsmStep(string obj, string fsm, string evt, string state)
+        {
             _object = obj; _fsm = fsm; _event = evt; _state = state;
         }
 
         public string Description => $"drive {_object} / {_fsm}: {_event ?? _state}";
         public void Start() { }
 
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             if (!Game.InGame) return StepResult.Waiting(Game.Describe());
             // HKMP keeps an inactive copy of synchronised objects; the active one is the machine that runs.
             var fsm = Object.FindObjectsOfType<PlayMakerFSM>(true)

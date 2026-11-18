@@ -7,14 +7,18 @@ using Mono.Cecil.Cil;
 using Newtonsoft.Json.Linq;
 using Xunit;
 
-namespace Sincroniza.GameFiles.Tests {
-    public class SpectatorFadeTests {
+namespace Sincroniza.GameFiles.Tests
+{
+    public class SpectatorFadeTests
+    {
         [GameIndexTheory]
         [InlineData("Sincroniza.Client.Spectating.SpectatorClient")]
-        public void Departure_fade_consumes_the_native_bench_respawn_event(string clientType) {
+        public void Departure_fade_consumes_the_native_bench_respawn_event(string clientType)
+        {
             var path = typeof(GameIndex).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
                 .Single(attribute => attribute.Key == "ClientAssembly").Value;
-            using (var assembly = AssemblyDefinition.ReadAssembly(path)) {
+            using (var assembly = AssemblyDefinition.ReadAssembly(path))
+            {
                 var routine = assembly.MainModule.Types.Single(type => type.FullName == clientType)
                     .NestedTypes.Single(type => type.Name.StartsWith("<Leave>"));
                 var instructions = routine.Methods.Single(method => method.Name == "MoveNext").Body.Instructions;
@@ -25,10 +29,11 @@ namespace Sincroniza.GameFiles.Tests {
                 var state = "Normal";
                 // Replay both fade completion signals and the actual native room/respawn protocol.
                 foreach (var evt in new[] { fade, "FADE OUT COMPLETE", "RESPAWN FADE OUT COMPLETE", "BLACK",
-                    "FINISHED", "LEVEL LOADED", "RESPAWN", "FADE IN COMPLETE" }) {
-                    var local = fsm["states"].Single(entry => (string) entry["name"] == state)["transitions"];
-                    var edge = fsm["globalTransitions"].Concat(local).FirstOrDefault(entry => (string) entry[0] == evt);
-                    if (edge != null) state = (string) edge[1];
+                    "FINISHED", "LEVEL LOADED", "RESPAWN", "FADE IN COMPLETE" })
+                {
+                    var local = fsm["states"].Single(entry => (string)entry["name"] == state)["transitions"];
+                    var edge = fsm["globalTransitions"].Concat(local).FirstOrDefault(entry => (string)entry[0] == evt);
+                    if (edge != null) state = (string)edge[1];
                 }
                 Assert.True(state == "Normal", $"The bench sends RESPAWN, but {fade} left the camera in {state}.");
             }

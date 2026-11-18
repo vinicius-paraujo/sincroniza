@@ -5,19 +5,22 @@ using System.Linq;
 using Newtonsoft.Json;
 using UnityEngine;
 
-namespace Sincroniza.Debug {
+namespace Sincroniza.Debug
+{
     /// <summary>
     /// Turns the knight's abilities on or off from the arena editor. A choice is kept in a file and enforced every
     /// frame, so it holds across rooms, deaths and game restarts until it is set back to what the save has.
     /// </summary>
-    public sealed class KnightAbilities {
+    public sealed class KnightAbilities
+    {
         /// <summary>What the save says, forced on, or forced off.</summary>
         public enum Choice { Save, On, Off }
 
         // An ability is more than the flag the inventory shows: the knight checks a second flag before dashing,
         // wall jumping or crystal dashing, and a spell is a level. A save that earned the ability has all of them
         // set, a new one has none, so each ability sets every field the game reads for it.
-        private sealed class Ability {
+        private sealed class Ability
+        {
             public string Id;
             public string Name;
             public string[] Flags = new string[0];
@@ -28,7 +31,8 @@ namespace Sincroniza.Debug {
             public bool Matches(PlayerData data, bool on) =>
                 Flags.All(flag => data.GetBool(flag) == on) && (Level == null || (data.GetInt(Level) > 0) == on);
 
-            public void Apply(PlayerData data, bool on) {
+            public void Apply(PlayerData data, bool on)
+            {
                 foreach (var flag in Flags) if (data.GetBool(flag) != on) data.SetBool(flag, on);
                 if (Level != null && (data.GetInt(Level) > 0) != on) data.SetInt(Level, on ? 1 : 0);
             }
@@ -55,7 +59,8 @@ namespace Sincroniza.Debug {
         private Saved _saved = new Saved();
 
         // Every field the save had before a choice was forced, so going back to the save gives all of them back.
-        private sealed class Saved {
+        private sealed class Saved
+        {
             public Dictionary<string, Choice> Choices { get; set; } = new Dictionary<string, Choice>();
             public Dictionary<string, bool> Original { get; set; } = new Dictionary<string, bool>();
             public Dictionary<string, int> OriginalLevels { get; set; } = new Dictionary<string, int>();
@@ -70,7 +75,8 @@ namespace Sincroniza.Debug {
 
         private Dictionary<string, Choice> _choices => _saved.Choices;
 
-        public KnightAbilities(string folder) {
+        public KnightAbilities(string folder)
+        {
             _file = Path.Combine(folder, "abilities.json");
             Load();
             Watch(folder);
@@ -81,39 +87,49 @@ namespace Sincroniza.Debug {
         private FileSystemWatcher _watcher;
         private volatile bool _changed;
 
-        private void Watch(string folder) {
-            try {
+        private void Watch(string folder)
+        {
+            try
+            {
                 Directory.CreateDirectory(folder);
-                _watcher = new FileSystemWatcher(folder, Path.GetFileName(_file)) {
+                _watcher = new FileSystemWatcher(folder, Path.GetFileName(_file))
+                {
                     NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.FileName | NotifyFilters.Size,
                 };
                 _watcher.Changed += (sender, args) => _changed = true;
                 _watcher.Created += (sender, args) => _changed = true;
                 _watcher.EnableRaisingEvents = true;
             }
-            catch (Exception error) {
+            catch (Exception error)
+            {
                 Modding.Logger.LogError($"[Sincroniza Debug] Could not watch {_file}: {error}");
             }
         }
 
-        private void Load() {
+        private void Load()
+        {
             if (!File.Exists(_file)) return;
-            try {
+            try
+            {
                 _saved = JsonConvert.DeserializeObject<Saved>(File.ReadAllText(_file)) ?? new Saved();
                 _saved.Original = _saved.Original ?? new Dictionary<string, bool>();
                 _saved.OriginalLevels = _saved.OriginalLevels ?? new Dictionary<string, int>();
             }
-            catch (Exception error) {
+            catch (Exception error)
+            {
                 Modding.Logger.LogError($"[Sincroniza Debug] Could not read {_file}: {error}");
             }
         }
 
-        private void Save() {
-            try {
+        private void Save()
+        {
+            try
+            {
                 Directory.CreateDirectory(Path.GetDirectoryName(_file));
                 File.WriteAllText(_file, JsonConvert.SerializeObject(_saved, Formatting.Indented, new Newtonsoft.Json.Converters.StringEnumConverter()));
             }
-            catch (Exception error) {
+            catch (Exception error)
+            {
                 Modding.Logger.LogError($"[Sincroniza Debug] Could not save {_file}: {error}");
             }
         }
@@ -122,15 +138,18 @@ namespace Sincroniza.Debug {
 
         // The game and the shared save write these fields back on loads and room changes, so setting them once
         // would not hold.
-        public void Enforce() {
-            if (_changed) {
+        public void Enforce()
+        {
+            if (_changed)
+            {
                 _changed = false;
                 Load();
             }
             var data = PlayerData.instance;
             if (data == null) return;
             var changed = false;
-            foreach (var ability in Known) {
+            foreach (var ability in Known)
+            {
                 var choice = Of(ability.Id);
                 if (choice == Choice.Save) continue;
                 var wanted = choice == Choice.On;
@@ -144,13 +163,15 @@ namespace Sincroniza.Debug {
         }
 
         // The nail's attacks read their damage when told it changed, as the game tells them after an upgrade.
-        private static void SetNail(PlayerData data, int damage) {
+        private static void SetNail(PlayerData data, int damage)
+        {
             data.SetInt(NailField, damage);
             PlayMakerFSM.BroadcastEvent("UPDATE NAIL DAMAGE");
             Modding.Logger.Log($"[Sincroniza Debug] Nail damage set to {damage}.");
         }
 
-        private void ChangeNail(int steps) {
+        private void ChangeNail(int steps)
+        {
             Load();
             var data = PlayerData.instance;
             if (data == null) return;
@@ -161,7 +182,8 @@ namespace Sincroniza.Debug {
             Enforce();
         }
 
-        private void NailAsSaved() {
+        private void NailAsSaved()
+        {
             Load();
             var data = PlayerData.instance;
             if (_saved.OriginalNailDamage is int original && data != null) SetNail(data, original);
@@ -170,23 +192,27 @@ namespace Sincroniza.Debug {
             Save();
         }
 
-        private static void SyncSpellFlag(PlayerData data) {
+        private static void SyncSpellFlag(PlayerData data)
+        {
             var any = SpellLevels.Any(level => data.GetInt(level) > 0);
             if (data.GetBool(SpellFlag) != any) data.SetBool(SpellFlag, any);
         }
 
         /// <summary>The abilities tab of the editor's panel: one row per ability, each choice on its own button.</summary>
-        public void Draw(GUIStyle head, GUIStyle label, GUIStyle dim, GUIStyle button, GUIStyle chosen) {
+        public void Draw(GUIStyle head, GUIStyle label, GUIStyle dim, GUIStyle button, GUIStyle chosen)
+        {
             GUILayout.BeginVertical();
             GUILayout.Label("Abilities - kept in abilities.json and applied in every room and in both copies", head);
             GUILayout.Space(2);
-            foreach (var ability in Known) {
+            foreach (var ability in Known)
+            {
                 var choice = Of(ability.Id);
                 var has = PlayerData.instance != null && ability.Has(PlayerData.instance);
                 GUILayout.BeginHorizontal();
                 GUILayout.Label(ability.Name, label, GUILayout.Width(120));
                 GUILayout.Label(has ? "has it" : "lacks it", dim, GUILayout.Width(70));
-                foreach (var option in new[] { Choice.Save, Choice.On, Choice.Off }) {
+                foreach (var option in new[] { Choice.Save, Choice.On, Choice.Off })
+                {
                     var text = option == Choice.Save ? "As in the save" : option == Choice.On ? "Always on" : "Always off";
                     if (GUILayout.Button(text, option == choice ? chosen : button, GUILayout.Width(110)) && option != choice) Set(ability, option);
                 }
@@ -206,15 +232,18 @@ namespace Sincroniza.Debug {
             GUILayout.EndVertical();
         }
 
-        private void Set(Ability ability, Choice choice) {
+        private void Set(Ability ability, Choice choice)
+        {
             // Read first, so what the other copy chose meanwhile is kept and not written over.
             Load();
             var data = PlayerData.instance;
-            if (choice == Choice.Save) {
+            if (choice == Choice.Save)
+            {
                 _choices.Remove(ability.Id);
                 Restore(ability, data);
             }
-            else {
+            else
+            {
                 Remember(ability, data);
                 _choices[ability.Id] = choice;
             }
@@ -223,7 +252,8 @@ namespace Sincroniza.Debug {
             if (data != null) SyncSpellFlag(data);
         }
 
-        private void Remember(Ability ability, PlayerData data) {
+        private void Remember(Ability ability, PlayerData data)
+        {
             if (data == null) return;
             foreach (var flag in ability.Flags)
                 if (!_saved.Original.ContainsKey(flag)) _saved.Original[flag] = data.GetBool(flag);
@@ -231,8 +261,10 @@ namespace Sincroniza.Debug {
                 _saved.OriginalLevels[ability.Level] = data.GetInt(ability.Level);
         }
 
-        private void Restore(Ability ability, PlayerData data) {
-            foreach (var flag in ability.Flags) {
+        private void Restore(Ability ability, PlayerData data)
+        {
+            foreach (var flag in ability.Flags)
+            {
                 if (_saved.Original.TryGetValue(flag, out var original) && data != null) data.SetBool(flag, original);
                 _saved.Original.Remove(flag);
             }

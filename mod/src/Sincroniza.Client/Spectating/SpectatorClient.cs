@@ -14,8 +14,10 @@ using Sincroniza.Core.Spectating;
 using UnityEngine;
 using UnitySceneManager = UnityEngine.SceneManagement.SceneManager;
 
-namespace Sincroniza.Client.Spectating {
-    public sealed class SpectatorClient : MonoBehaviour {
+namespace Sincroniza.Client.Spectating
+{
+    public sealed class SpectatorClient : MonoBehaviour
+    {
         // Beyond this distance the camera would sweep across the room, so the switch uses a white veil instead.
         private const float SlideDistance = 15f;
         private const float ExitFadeLimit = 1f;
@@ -50,7 +52,8 @@ namespace Sincroniza.Client.Spectating {
             || (Phase == SpectatorPhase.Leaving && !_leaving);
         private bool HoldFade => !_revealed && !_leaving && Phase != SpectatorPhase.None;
 
-        public static SpectatorClient Attach(IClientManager manager, CombatPlayers combat, FightClient fight, Localizer texts, ILog log) {
+        public static SpectatorClient Attach(IClientManager manager, CombatPlayers combat, FightClient fight, Localizer texts, ILog log)
+        {
             var host = new GameObject("Sincroniza Spectator");
             DontDestroyOnLoad(host);
             var client = host.AddComponent<SpectatorClient>();
@@ -64,8 +67,10 @@ namespace Sincroniza.Client.Spectating {
             return client;
         }
 
-        private void Register() {
-            if (!SpectatorEntry.Available) {
+        private void Register()
+        {
+            if (!SpectatorEntry.Available)
+            {
                 // Players still die and respawn as in the game; only the return to the arena is unavailable.
                 // Remote spectators are still hidden, because the phase here never leaves None.
                 _log.Error("Spectator mode disabled: HeroController.FinishedEnteringScene was not found.");
@@ -79,21 +84,25 @@ namespace Sincroniza.Client.Spectating {
             On.HeroController.FinishedEnteringScene += Entered;
             // HKMP creates replacement lock areas after sceneLoaded; their Awake keeps the scene cache current.
             On.CameraLockArea.Awake += (original, area) => { original(area); _camera.Track(area); };
-            _fight.RosterChanged += () => {
+            _fight.RosterChanged += () =>
+            {
                 if (!_fight.Roster.Active) _session.End(_session.FightId, _session.Instance);
                 else if (HeroController.instance != null && !HeroController.instance.cState.transitioning)
                     BeginVoluntary(Object.FindObjectsOfType<TransitionPoint>(true)
                         .FirstOrDefault(gate => gate.name == GameManager.instance.entryGateName));
             };
-            _fight.Changed += state => {
+            _fight.Changed += state =>
+            {
                 if (!state.Active) { _shades.Restore(); _session.End(state.FightId, state.Instance); }
             };
             _manager.DisconnectEvent += () => { _shades.Restore(); _session.Disconnect(); };
-            UnitySceneManager.sceneLoaded += (scene, _) => {
+            UnitySceneManager.sceneLoaded += (scene, _) =>
+            {
                 _camera.Loaded(scene);
                 if (HoldingBody) _body.Apply();
             };
-            UnitySceneManager.sceneUnloaded += scene => {
+            UnitySceneManager.sceneUnloaded += scene =>
+            {
                 if (Phase == SpectatorPhase.None && HeroController.instance != null
                     && !HeroController.instance.cState.dead && PlayerData.instance.health > 0)
                     _fight.Roster.LeaveLocally(scene.name);
@@ -101,13 +110,15 @@ namespace Sincroniza.Client.Spectating {
             };
         }
 
-        private void BeginVoluntary(TransitionPoint gate, bool entering = false) {
+        private void BeginVoluntary(TransitionPoint gate, bool entering = false)
+        {
             var hero = HeroController.instance;
             var scene = UnitySceneManager.GetActiveScene().name;
             var roster = _fight.Roster;
             if (Phase != SpectatorPhase.None || hero == null || hero.cState.dead || PlayerData.instance.health <= 0
                 || !roster.InScene(scene) || roster.LocalCanFight(scene)) return;
-            if (gate == null || string.IsNullOrEmpty(gate.targetScene)) {
+            if (gate == null || string.IsNullOrEmpty(gate.targetScene))
+            {
                 _log.Warn($"Spectator return has no entrance in {scene}; waiting for native entry.");
                 return;
             }
@@ -123,7 +134,8 @@ namespace Sincroniza.Client.Spectating {
             _log.Info($"Fight {roster.FightId} instance {roster.Instance}: reentered as a voluntary spectator.");
         }
 
-        private void Dying() {
+        private void Dying()
+        {
             var game = GameManager.instance;
             var scene = UnitySceneManager.GetActiveScene().name;
             _log.Info($"Native death in {scene}: spectator {Phase}, fight {_fight.State?.FightId}, active {_fight.State?.Active}, fight scene {_fight.State?.Scene}.");
@@ -134,15 +146,18 @@ namespace Sincroniza.Client.Spectating {
             _log.Info($"Fight {_session.FightId}: preserving native death before spectator return.");
         }
 
-        private void RespawnReady(On.GameManager.orig_ReadyForRespawn original, GameManager game, bool firstLevel) {
-            if (Phase != SpectatorPhase.Dying) {
+        private void RespawnReady(On.GameManager.orig_ReadyForRespawn original, GameManager game, bool firstLevel)
+        {
+            if (Phase != SpectatorPhase.Dying)
+            {
                 // Native bench respawn owns the next scene; no spectator fade or coroutine may survive it.
                 if (Phase != SpectatorPhase.None) Reset();
                 original(game, firstLevel);
                 return;
             }
             // Arriving in an empty arena would make the spectator HKMP's scene host and rebuild the boss from scratch.
-            if (!LivingPlayers(requireBody: false).Any()) {
+            if (!LivingPlayers(requireBody: false).Any())
+            {
                 _log.Info($"Fight {_session.FightId}: no living player in {_arena}; respawning at the bench.");
                 Reset();
                 original(game, firstLevel);
@@ -158,16 +173,21 @@ namespace Sincroniza.Client.Spectating {
             game.RespawningHero = false;
             HeroController.instance.ResetState();
             _body.Apply();
-            game.BeginSceneTransition(new GameManager.SceneLoadInfo {
-                SceneName = _arena, EntryGateName = _gate, PreventCameraFadeOut = true,
-                WaitForSceneTransitionCameraFade = false, AlwaysUnloadUnusedAssets = true,
+            game.BeginSceneTransition(new GameManager.SceneLoadInfo
+            {
+                SceneName = _arena,
+                EntryGateName = _gate,
+                PreventCameraFadeOut = true,
+                WaitForSceneTransitionCameraFade = false,
+                AlwaysUnloadUnusedAssets = true,
                 Visualization = GameManager.SceneLoadVisualizations.Default,
             });
             _log.Info($"Fight {_session.FightId}: returning to {_arena} as spectator.");
         }
 
         private void Entered(On.HeroController.orig_FinishedEnteringScene original, HeroController hero,
-            bool hazardMarker, bool preventRunBob) {
+            bool hazardMarker, bool preventRunBob)
+        {
             original(hero, HoldingBody ? false : hazardMarker, preventRunBob);
             _entering = false;
             if (_leaving) { Reset(); return; }
@@ -177,12 +197,15 @@ namespace Sincroniza.Client.Spectating {
             _log.Info($"Spectator arrival: {Phase}, scene {UnitySceneManager.GetActiveScene().name}.");
         }
 
-        private void Update() {
-            if (_session.DeathStalled(Time.unscaledDeltaTime)) {
+        private void Update()
+        {
+            if (_session.DeathStalled(Time.unscaledDeltaTime))
+            {
                 _log.Warn("Spectator death never reached its respawn; returning control of the screen to the game.");
                 Reset();
             }
-            if (_session.EntryStalled(_entering, Time.unscaledDeltaTime)) {
+            if (_session.EntryStalled(_entering, Time.unscaledDeltaTime))
+            {
                 _log.Warn($"Spectator entry to {_arena} did not finish; leaving for the bench.");
                 _entering = false;
             }
@@ -191,7 +214,8 @@ namespace Sincroniza.Client.Spectating {
             var before = _watched.Current;
             _watched.Update(LivingPlayers());
             _session.Tick(_watched.Current.HasValue, _revealed, Time.unscaledDeltaTime);
-            if (Phase == SpectatorPhase.Leaving) {
+            if (Phase == SpectatorPhase.Leaving)
+            {
                 _log.Warn("Spectator target or camera unavailable for ten seconds; returning to the bench.");
                 return;
             }
@@ -202,14 +226,16 @@ namespace Sincroniza.Client.Spectating {
             if (!_revealed && !_positioning && _watched.Current.HasValue) _revealRoutine = StartCoroutine(Reveal());
         }
 
-        public void Move(int direction) {
+        public void Move(int direction)
+        {
             if (Phase != SpectatorPhase.Watching || !_revealed) return;
             var before = _watched.Current;
             _watched.Move(direction);
             if (_watched.Current != before) Switched(before, direction);
         }
 
-        private void Switched(ushort? before, int direction) {
+        private void Switched(ushort? before, int direction)
+        {
             var next = _manager.GetPlayer(_watched.Current.Value);
             var previous = before.HasValue ? _manager.GetPlayer(before.Value) : null;
             var far = previous?.PlayerObject == null || next?.PlayerObject == null
@@ -217,22 +243,26 @@ namespace Sincroniza.Client.Spectating {
             _presentation.Switch(next?.Username ?? string.Empty, direction, far);
         }
 
-        private IEnumerable<ushort> LivingPlayers(bool requireBody = true) {
-            foreach (var player in _manager.Players) {
+        private IEnumerable<ushort> LivingPlayers(bool requireBody = true)
+        {
+            foreach (var player in _manager.Players)
+            {
                 if (_combat.StatusOf(player.Id) == CombatStatus.Alive && player.IsInLocalScene
                     // Body creation can lag behind presence during a scene-host handover.
                     && (!requireBody || (player.PlayerObject != null && player.PlayerObject.activeInHierarchy))) yield return player.Id;
             }
         }
 
-        private void Follow() {
+        private void Follow()
+        {
             if (!_watched.Current.HasValue) return;
             var player = _manager.GetPlayer(_watched.Current.Value);
             if (player?.PlayerObject != null) _camera.Follow(player.PlayerObject.transform.position);
         }
 
         // After Update, so the camera uses the position the watched player has in this frame.
-        private void LateUpdate() {
+        private void LateUpdate()
+        {
             _visibility.Apply();
             var hideShades = SpectatorShades.ShouldHide(
                 _fight.ActiveIn(UnitySceneManager.GetActiveScene().name),
@@ -248,7 +278,8 @@ namespace Sincroniza.Client.Spectating {
             if (Phase == SpectatorPhase.Watching) Follow();
         }
 
-        private IEnumerator Reveal() {
+        private IEnumerator Reveal()
+        {
             _positioning = true;
             var target = _watched.Current;
             var camera = GameManager.instance.cameraCtrl;
@@ -268,20 +299,26 @@ namespace Sincroniza.Client.Spectating {
             _log.Info("Spectator camera positioned; revealing the fight.");
         }
 
-        private IEnumerator Leave() {
+        private IEnumerator Leave()
+        {
             _leaving = true;
             CancelReveal();
             // The dream border dissolves first, then the screen darkens as in the game's death.
             _presentation.Exit();
             for (var waited = 0f; !_presentation.Gone && waited < ExitFadeLimit; waited += Time.unscaledDeltaTime) yield return null;
             _camera.Reset();
-            if (_voluntary) {
+            if (_voluntary)
+            {
                 var scene = _returnScene; var gate = _returnGate;
                 _body.RestoreLiving();
                 Reset();
-                GameManager.instance.BeginSceneTransition(new GameManager.SceneLoadInfo {
-                    SceneName = scene, EntryGateName = gate, EntryDelay = 0f,
-                    Visualization = GameManager.SceneLoadVisualizations.Default, AlwaysUnloadUnusedAssets = false,
+                GameManager.instance.BeginSceneTransition(new GameManager.SceneLoadInfo
+                {
+                    SceneName = scene,
+                    EntryGateName = gate,
+                    EntryDelay = 0f,
+                    Visualization = GameManager.SceneLoadVisualizations.Default,
+                    AlwaysUnloadUnusedAssets = false,
                 });
                 _log.Info($"Voluntary spectator returning to {scene} without death or resource changes.");
                 yield break;
@@ -295,7 +332,8 @@ namespace Sincroniza.Client.Spectating {
             GameManager.instance.ReadyForRespawn(false);
         }
 
-        private void CancelReveal() {
+        private void CancelReveal()
+        {
             if (_revealRoutine != null) StopCoroutine(_revealRoutine);
             if (_cameraRoutine != null && GameManager.instance?.cameraCtrl != null)
                 GameManager.instance.cameraCtrl.StopCoroutine(_cameraRoutine);
@@ -307,7 +345,8 @@ namespace Sincroniza.Client.Spectating {
         private void OnDisable() => _shades.Restore();
         private void OnDestroy() => _shades.Restore();
 
-        private void Reset() {
+        private void Reset()
+        {
             _shades.Restore();
             CancelReveal();
             _presentation.Restore();

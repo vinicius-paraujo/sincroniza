@@ -1,11 +1,13 @@
 using System.Collections.Generic;
 using Sincroniza.Debug.Core;
 
-namespace Sincroniza.Debug.Steps {
+namespace Sincroniza.Debug.Steps
+{
     /// <summary>
     /// Arms <see cref="NextLoadPatch"/>, for tests where a person loads the save through the game's menus.
     /// </summary>
-    public sealed class ArmNextLoadStep : IStep {
+    public sealed class ArmNextLoadStep : IStep
+    {
         private readonly int _slot;
         private readonly Dictionary<string, bool> _fields;
         private readonly Dictionary<string, int> _numbers;
@@ -14,7 +16,8 @@ namespace Sincroniza.Debug.Steps {
         private readonly string _gate;
 
         public ArmNextLoadStep(int slot, Dictionary<string, bool> fields, Dictionary<string, int> numbers,
-            string scene, string[] forget, string gate) {
+            string scene, string[] forget, string gate)
+        {
             _slot = slot;
             _fields = fields;
             _numbers = numbers;

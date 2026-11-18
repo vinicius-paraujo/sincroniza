@@ -1,8 +1,10 @@
 using UnityEngine;
 
-namespace Sincroniza.Client.Hero {
+namespace Sincroniza.Client.Hero
+{
     /// <summary>Looks for terrain right beneath a point.</summary>
-    public static class GroundProbe {
+    public static class GroundProbe
+    {
         private const int TerrainLayer = 8;
         private const float Reach = 2.5f;
 

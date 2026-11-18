@@ -1,9 +1,11 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 
-namespace Sincroniza.Core.Bosses {
+namespace Sincroniza.Core.Bosses
+{
     /// <summary>The waiting area between a fight's gates: who stands in it counts as waiting.</summary>
-    public static class WaitArea {
+    public static class WaitArea
+    {
         /// <summary>A knight stands a little below the gates' lowest edge when a gate sits on a step.</summary>
         public const float Floor = 1f;
 
@@ -26,8 +28,10 @@ namespace Sincroniza.Core.Bosses {
         /// end of the arena, so the area begins as a span around it for the editor to move and widen. A lid over
         /// the arena spans it, but the knights wait on the floor beneath, which is where the base belongs.
         /// </summary>
-        public static (float Left, float Right, float Bottom) SingleGate(float xMin, float xMax, float yMin, float yMax, float? floorBelow) {
-            if (xMax - xMin <= yMax - yMin) {
+        public static (float Left, float Right, float Bottom) SingleGate(float xMin, float xMax, float yMin, float yMax, float? floorBelow)
+        {
+            if (xMax - xMin <= yMax - yMin)
+            {
                 var middle = (xMin + xMax) / 2f;
                 return (middle - SingleGateHalfWidth, middle + SingleGateHalfWidth, yMin);
             }

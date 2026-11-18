@@ -3,16 +3,20 @@ using Sincroniza.Client.Spectating;
 using Sincroniza.Debug.Core;
 using UnityEngine;
 
-namespace Sincroniza.Debug.Steps {
-    public sealed class AssertShadeStep : IStep {
+namespace Sincroniza.Debug.Steps
+{
+    public sealed class AssertShadeStep : IStep
+    {
         private readonly bool _hidden;
-        public AssertShadeStep(string expected) {
+        public AssertShadeStep(string expected)
+        {
             if (expected != "hidden" && expected != "visible") throw new ScenarioException("Expected shade hidden or visible.");
             _hidden = expected == "hidden";
         }
         public string Description => $"assert recoverable shade {(_hidden ? "hidden" : "visible")}";
         public void Start() { }
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             var shades = Object.FindObjectsOfType<HealthManager>()
                 .Where(health => SpectatorShades.IsShade(health.name)).ToArray();
             if (shades.Length == 0) return StepResult.Waiting("waiting for native recoverable shade");

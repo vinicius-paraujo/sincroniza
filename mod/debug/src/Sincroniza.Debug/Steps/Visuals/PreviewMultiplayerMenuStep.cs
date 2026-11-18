@@ -1,7 +1,9 @@
 using Sincroniza.Debug.Core;
 
-namespace Sincroniza.Debug.Steps {
-    public sealed class PreviewMultiplayerMenuStep : IStep {
+namespace Sincroniza.Debug.Steps
+{
+    public sealed class PreviewMultiplayerMenuStep : IStep
+    {
         private readonly string _state;
         public PreviewMultiplayerMenuStep(string state) { _state = state; }
         public string Description => $"show the multiplayer menu state {_state}";

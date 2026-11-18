@@ -1,16 +1,19 @@
 using System.Globalization;
 using Sincroniza.Debug.Core;
 
-namespace Sincroniza.Debug.Steps {
+namespace Sincroniza.Debug.Steps
+{
     /// <summary>
     /// Gives a fight's waiting area the limits set in the recorder, as normal play from the recorder does, so a test
     /// meets the same area a player marked.
     /// </summary>
-    public sealed class SetWaitAreaStep : IStep {
+    public sealed class SetWaitAreaStep : IStep
+    {
         private readonly string _fight;
         private readonly float _height, _raise, _left, _right;
 
-        public SetWaitAreaStep(string fight, float height, float raise, float left, float right) {
+        public SetWaitAreaStep(string fight, float height, float raise, float left, float right)
+        {
             _fight = fight;
             _height = height;
             _raise = raise;
@@ -21,7 +24,8 @@ namespace Sincroniza.Debug.Steps {
         public string Description => $"set the waiting area of {_fight}";
         public void Start() { }
 
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             var client = BarrierProbe.Client;
             if (client == null) return StepResult.Waiting("waiting for the barrier client");
             var starts = Modding.ReflectionHelper.GetField<Sincroniza.Client.Barrier.BarrierClient, Sincroniza.Client.Barrier.FightStarts>(client, "_starts");

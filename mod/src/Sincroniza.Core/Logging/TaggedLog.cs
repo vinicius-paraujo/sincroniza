@@ -1,12 +1,15 @@
-namespace Sincroniza.Core.Logging {
+namespace Sincroniza.Core.Logging
+{
     /// <summary>
     /// Prefixes every message with a tag, such as the side that wrote it.
     /// </summary>
-    public sealed class TaggedLog : ILog {
+    public sealed class TaggedLog : ILog
+    {
         private readonly string _prefix;
         private readonly ILog _inner;
 
-        public TaggedLog(string tag, ILog inner) {
+        public TaggedLog(string tag, ILog inner)
+        {
             _prefix = "[" + tag + "] ";
             _inner = inner;
         }

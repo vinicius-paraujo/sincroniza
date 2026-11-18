@@ -2,19 +2,23 @@ using System.Collections.Generic;
 using System.Linq;
 using Sincroniza.Debug.Core;
 
-namespace Sincroniza.Debug.Steps {
+namespace Sincroniza.Debug.Steps
+{
     // Remembers whole-number save fields, so a later step can check how much another player's action changed them.
-    public sealed class RecordPlayerDataStep : IStep {
+    public sealed class RecordPlayerDataStep : IStep
+    {
         internal static readonly Dictionary<string, int> Recorded = new Dictionary<string, int>();
         private readonly string[] _fields;
 
-        public RecordPlayerDataStep(string[] fields) {
+        public RecordPlayerDataStep(string[] fields)
+        {
             _fields = fields;
         }
 
         public string Description => $"record {string.Join(", ", _fields)}";
 
-        public void Start() {
+        public void Start()
+        {
             foreach (var field in _fields) Recorded[field] = PlayerData.instance.GetInt(field);
         }
 
@@ -22,11 +26,13 @@ namespace Sincroniza.Debug.Steps {
     }
 
     // Waits until a recorded field has changed by the expected amount.
-    public sealed class PlayerDataDeltaStep : IStep {
+    public sealed class PlayerDataDeltaStep : IStep
+    {
         private readonly string _field;
         private readonly int _delta;
 
-        public PlayerDataDeltaStep(string field, int delta) {
+        public PlayerDataDeltaStep(string field, int delta)
+        {
             _field = field;
             _delta = delta;
         }
@@ -35,8 +41,10 @@ namespace Sincroniza.Debug.Steps {
 
         public void Start() { }
 
-        public StepResult Poll() {
-            if (!RecordPlayerDataStep.Recorded.TryGetValue(_field, out var before)) {
+        public StepResult Poll()
+        {
+            if (!RecordPlayerDataStep.Recorded.TryGetValue(_field, out var before))
+            {
                 return StepResult.Failed($"{_field} was not recorded");
             }
 
@@ -48,11 +56,13 @@ namespace Sincroniza.Debug.Steps {
     }
 
     // Waits until a boolean save field has the expected value, for values that arrive from another player.
-    public sealed class PlayerBoolStep : IStep {
+    public sealed class PlayerBoolStep : IStep
+    {
         private readonly string _field;
         private readonly bool _value;
 
-        public PlayerBoolStep(string field, bool value) {
+        public PlayerBoolStep(string field, bool value)
+        {
             _field = field;
             _value = value;
         }

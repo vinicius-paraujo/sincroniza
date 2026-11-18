@@ -1,8 +1,10 @@
-namespace Sincroniza.Core.Localization {
+namespace Sincroniza.Core.Localization
+{
     /// <summary>
     /// The languages the mod ships texts for, identified by their resource file names.
     /// </summary>
-    public static class LanguageCode {
+    public static class LanguageCode
+    {
         public const string English = "en";
         public const string BrazilianPortuguese = "pt-BR";
 

@@ -2,14 +2,17 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Sincroniza.Core.Diagnostics {
+namespace Sincroniza.Core.Diagnostics
+{
     /// <summary>A bounded history; timestamps also expire samples when the game pauses or changes rooms.</summary>
-    public sealed class FlightBuffer {
+    public sealed class FlightBuffer
+    {
         private readonly Queue<(double Time, string Data)> _samples = new Queue<(double, string)>();
         private readonly int _capacity, _maxCharacters;
         private readonly double _seconds;
         private int _characters;
-        public FlightBuffer(int capacity, double seconds = 60, int maxCharacters = 8 * 1024 * 1024) {
+        public FlightBuffer(int capacity, double seconds = 60, int maxCharacters = 8 * 1024 * 1024)
+        {
             if (capacity <= 0 || seconds <= 0 || !Finite(seconds) || maxCharacters <= 0)
                 throw new ArgumentOutOfRangeException(nameof(capacity));
             _capacity = capacity; _seconds = seconds; _maxCharacters = maxCharacters;
@@ -18,7 +21,8 @@ namespace Sincroniza.Core.Diagnostics {
         public int Characters => _characters;
         public int Dropped { get; private set; }
         public void Add(string sample) => Add(sample, 0);
-        public void Add(string sample, double now) {
+        public void Add(string sample, double now)
+        {
             if (sample == null || !Finite(now)) throw new ArgumentException("Invalid sample.");
             Trim(now);
             if (sample.Length > _maxCharacters) { Dropped++; return; }

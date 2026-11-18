@@ -2,18 +2,22 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Sincroniza.Core.Bosses {
+namespace Sincroniza.Core.Bosses
+{
     /// <summary>
     /// The fights the mod knows, looked up by the scene the player is in.
     /// </summary>
-    public sealed class BossCatalog {
+    public sealed class BossCatalog
+    {
         private readonly List<BossFight> _fights;
 
-        public BossCatalog(IEnumerable<BossFight> fights) {
+        public BossCatalog(IEnumerable<BossFight> fights)
+        {
             _fights = fights.ToList();
 
             var duplicate = _fights.GroupBy(f => f.Id).FirstOrDefault(g => g.Count() > 1);
-            if (duplicate != null) {
+            if (duplicate != null)
+            {
                 throw new ArgumentException($"Two fights share the id '{duplicate.Key}'.");
             }
         }

@@ -3,12 +3,16 @@ using Sincroniza.Core.Session;
 using Sincroniza.Debug.Core;
 using UnityEngine;
 
-namespace Sincroniza.Debug.Steps {
-    public sealed class CombatStatusStep : IStep {
+namespace Sincroniza.Debug.Steps
+{
+    public sealed class CombatStatusStep : IStep
+    {
         private readonly CombatStatus _status;
 
-        public CombatStatusStep(string status) {
-            if (!System.Enum.TryParse(status, true, out _status) || _status == CombatStatus.Unknown) {
+        public CombatStatusStep(string status)
+        {
+            if (!System.Enum.TryParse(status, true, out _status) || _status == CombatStatus.Unknown)
+            {
                 throw new ScenarioException($"Unknown combat status '{status}'.");
             }
         }
@@ -16,7 +20,8 @@ namespace Sincroniza.Debug.Steps {
         public string Description => $"report local combat status {_status}";
         public void Start() { }
 
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             var combat = Object.FindObjectOfType<CombatPlayers>();
             if (combat == null) return StepResult.Failed("Sincroniza combat states not loaded");
             combat.Spectating = _status == CombatStatus.Spectating;

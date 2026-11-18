@@ -1,8 +1,10 @@
-namespace Sincroniza.Core.Versioning {
+namespace Sincroniza.Core.Versioning
+{
     /// <summary>
     /// The single source of the mod's version, shared by the client and the server.
     /// </summary>
-    public static class ModVersion {
+    public static class ModVersion
+    {
         public const int Major = 1;
         public const int Minor = 0;
         public const int Patch = 4;

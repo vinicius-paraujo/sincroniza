@@ -1,15 +1,18 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace Sincroniza.Client.Ui {
+namespace Sincroniza.Client.Ui
+{
     // Unity's text has no letter spacing, so each letter is its own text in a row.
-    public sealed class SpacedText {
+    public sealed class SpacedText
+    {
         private readonly RectTransform _row;
         private readonly Font _font;
         private readonly int _size;
         private readonly Color _color;
 
-        public SpacedText(Transform parent, string name, Font font, int size, Color color, Vector2 position, float spacing) {
+        public SpacedText(Transform parent, string name, Font font, int size, Color color, Vector2 position, float spacing)
+        {
             _font = font;
             _size = size;
             _color = color;
@@ -24,9 +27,11 @@ namespace Sincroniza.Client.Ui {
 
         public RectTransform Rect => _row;
 
-        public void Set(string text) {
+        public void Set(string text)
+        {
             foreach (Transform child in _row) Object.Destroy(child.gameObject);
-            foreach (var letter in text) {
+            foreach (var letter in text)
+            {
                 var piece = UiFactory.Text(_row, letter.ToString(), _font, _size, _color, Vector2.zero, Vector2.zero);
                 piece.text = letter.ToString();
             }

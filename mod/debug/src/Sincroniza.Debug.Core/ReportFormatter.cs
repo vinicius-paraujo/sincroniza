@@ -2,12 +2,15 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 
-namespace Sincroniza.Debug.Core {
+namespace Sincroniza.Debug.Core
+{
     /// <summary>
     /// Turns a finished run into the plain-text report read after the game closes.
     /// </summary>
-    public static class ReportFormatter {
-        public static IReadOnlyList<string> Format(string scenarioName, ScenarioRunner runner, int totalSteps) {
+    public static class ReportFormatter
+    {
+        public static IReadOnlyList<string> Format(string scenarioName, ScenarioRunner runner, int totalSteps)
+        {
             var lines = new List<string> {
                 $"Scenario: {scenarioName}",
                 $"Result: {(runner.Cancelled ? "CANCELLED" : runner.Failed ? "FAILED" : runner.Inconclusive ? "INCONCLUSIVE" : runner.IsFinished ? "PASSED" : "RUNNING")}",

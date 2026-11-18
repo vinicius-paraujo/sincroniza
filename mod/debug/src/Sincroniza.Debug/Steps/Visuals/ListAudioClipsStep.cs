@@ -3,12 +3,15 @@ using System.Linq;
 using Sincroniza.Debug.Core;
 using UnityEngine;
 
-namespace Sincroniza.Debug.Steps {
+namespace Sincroniza.Debug.Steps
+{
     // Lists the audio clips loaded in memory whose names contain a word, to find a game sound to reuse.
-    public sealed class ListAudioClipsStep : IStep {
+    public sealed class ListAudioClipsStep : IStep
+    {
         private readonly string _contains;
 
-        public ListAudioClipsStep(string contains) {
+        public ListAudioClipsStep(string contains)
+        {
             _contains = contains;
         }
 
@@ -16,7 +19,8 @@ namespace Sincroniza.Debug.Steps {
 
         public void Start() { }
 
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             var names = Resources.FindObjectsOfTypeAll<AudioClip>()
                 .Select(clip => clip.name)
                 .Where(name => name.IndexOf(_contains, StringComparison.OrdinalIgnoreCase) >= 0)

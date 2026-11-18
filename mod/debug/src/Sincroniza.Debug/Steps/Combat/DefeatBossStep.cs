@@ -2,14 +2,17 @@ using System.Linq;
 using Sincroniza.Debug.Core;
 using UnityEngine;
 
-namespace Sincroniza.Debug.Steps {
-    public sealed class DefeatBossStep : IStep {
+namespace Sincroniza.Debug.Steps
+{
+    public sealed class DefeatBossStep : IStep
+    {
         private readonly string _boss;
         public DefeatBossStep(string boss) { _boss = boss; }
         public string Description => $"apply lethal native extra damage to {_boss}";
         public void Start() { }
 
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             var boss = Object.FindObjectsOfType<HealthManager>(true)
                 .Where(enemy => enemy.gameObject.name == _boss || enemy.gameObject.name == _boss + "(Clone)")
                 .OrderByDescending(enemy => enemy.gameObject.name == _boss).FirstOrDefault();

@@ -5,8 +5,10 @@ using Sincroniza.Core.Session;
 using Sincroniza.Protocol;
 using UnityEngine;
 
-namespace Sincroniza.Client.Session {
-    public sealed class CombatPlayers : MonoBehaviour {
+namespace Sincroniza.Client.Session
+{
+    public sealed class CombatPlayers : MonoBehaviour
+    {
         private readonly CombatRoster _remote = new CombatRoster();
         private IClientAddonNetworkSender<PacketId> _sender;
         private INetClient _network;
@@ -18,8 +20,10 @@ namespace Sincroniza.Client.Session {
         public Sincroniza.Core.Bosses.FightRoster Fight { get; set; }
         public event System.Action Changed;
 
-        public CombatStatus LocalStatus {
-            get {
+        public CombatStatus LocalStatus
+        {
+            get
+            {
                 if (Spectating) return CombatStatus.Spectating;
                 var hero = HeroController.instance;
                 if (hero == null) return CombatStatus.Unknown;
@@ -32,7 +36,8 @@ namespace Sincroniza.Client.Session {
         /// <summary>Whether the local knight only watches: in the spectator flow, or barred from the fight in its room.</summary>
         public bool LocalSpectates => LocalStatus == CombatStatus.Spectating;
 
-        public CombatStatus StatusOf(ushort id) {
+        public CombatStatus StatusOf(ushort id)
+        {
             var status = _remote.StatusOf(id);
             if (status != CombatStatus.Dead && Fight?.Active == true
                 && !Fight.CanFight(id, UnityEngine.SceneManagement.SceneManager.GetActiveScene().name)) return CombatStatus.Spectating;
@@ -40,7 +45,8 @@ namespace Sincroniza.Client.Session {
         }
 
         public static CombatPlayers Attach(IClientApi api, IClientAddonNetworkSender<PacketId> sender,
-            IClientAddonNetworkReceiver<PacketId> receiver) {
+            IClientAddonNetworkReceiver<PacketId> receiver)
+        {
             var host = new GameObject("Sincroniza Combat Players");
             DontDestroyOnLoad(host);
             var players = host.AddComponent<CombatPlayers>();
@@ -50,14 +56,17 @@ namespace Sincroniza.Client.Session {
             return players;
         }
 
-        private void Register(IClientManager manager, IClientAddonNetworkReceiver<PacketId> receiver) {
-            receiver.RegisterPacketHandler<CombatStatePacket>(PacketId.CombatState, packet => {
+        private void Register(IClientManager manager, IClientAddonNetworkReceiver<PacketId> receiver)
+        {
+            receiver.RegisterPacketHandler<CombatStatePacket>(PacketId.CombatState, packet =>
+            {
                 // The authenticated server can report a state before HKMP creates that remote player.
                 // Selection still enumerates manager.Players, so retaining it cannot create a phantom target.
-                if (_remote.Update(packet.PlayerId, (CombatStatus) packet.Status, packet.Sequence)) Changed?.Invoke();
+                if (_remote.Update(packet.PlayerId, (CombatStatus)packet.Status, packet.Sequence)) Changed?.Invoke();
             });
             manager.PlayerDisconnectEvent += player => { if (player != null) _remote.Remove(player.Id); };
-            manager.DisconnectEvent += () => {
+            manager.DisconnectEvent += () =>
+            {
                 _remote.Clear();
                 _sent = CombatStatus.Unknown;
                 Spectating = false;
@@ -69,10 +78,11 @@ namespace Sincroniza.Client.Session {
 
         private void Update() => Publish(LocalStatus);
 
-        private void Publish(CombatStatus status) {
+        private void Publish(CombatStatus status)
+        {
             if (!_network.IsConnected || status == CombatStatus.Unknown || status == _sent) return;
             _sent = status;
-            _sender.SendSingleData(PacketId.CombatState, new CombatStatePacket { Status = (byte) status, Sequence = ++_sequence });
+            _sender.SendSingleData(PacketId.CombatState, new CombatStatePacket { Status = (byte)status, Sequence = ++_sequence });
         }
     }
 }

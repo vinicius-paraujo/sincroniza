@@ -1,15 +1,18 @@
-namespace Sincroniza.Client.Hero {
+namespace Sincroniza.Client.Hero
+{
     /// <summary>
     /// Takes every action away from the player while the knight still moves. The game only walks a knight that
     /// accepts input, so the walk back cannot simply ignore input; instead the buttons are not read, and every
     /// ability the game's own state machines ask about is refused.
     /// </summary>
-    public static class HeroLock {
+    public static class HeroLock
+    {
         private static bool _installed;
 
         public static bool Locked { get; private set; }
 
-        public static void Lock() {
+        public static void Lock()
+        {
             Install();
             Locked = true;
         }
@@ -24,7 +27,8 @@ namespace Sincroniza.Client.Hero {
         private static void Steer(HeroController hero) => Steer(hero, HeroWalk.Direction(hero));
 
         /// <summary>Moves the knight as if the stick pointed this way: running animation and facing included.</summary>
-        public static void Steer(HeroController hero, float direction) {
+        public static void Steer(HeroController hero, float direction)
+        {
             MoveInput.SetValue(hero, direction);
             HeroWall.Hold(hero, direction);
             var state = hero.cState;
@@ -33,10 +37,12 @@ namespace Sincroniza.Client.Hero {
             else if (direction < 0f && state.facingRight) hero.FaceLeft();
         }
 
-        private static void Install() {
+        private static void Install()
+        {
             if (_installed) return;
             _installed = true;
-            On.HeroController.LookForInput += (original, hero) => {
+            On.HeroController.LookForInput += (original, hero) =>
+            {
                 if (!Locked) original(hero);
                 else Steer(hero);
             };

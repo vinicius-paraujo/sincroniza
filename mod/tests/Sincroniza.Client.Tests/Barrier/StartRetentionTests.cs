@@ -13,18 +13,26 @@ using Sincroniza.Protocol;
 using Xunit;
 [assembly: CollectionBehavior(DisableTestParallelization = true)]
 
-namespace Sincroniza.Client.Tests.Barrier {
-    public class StartRetentionTests {
-        public StartRetentionTests() {
+namespace Sincroniza.Client.Tests.Barrier
+{
+    public class StartRetentionTests
+    {
+        public StartRetentionTests()
+        {
             MonoMod.RuntimeDetour.Hook.Enter = null;
             MonoMod.RuntimeDetour.Hook.Event = null;
         }
-        private static BossFight Fight() => new BossFight {
-            Id = "test", Scenes = new List<string> { "room" }, Bosses = new List<string> { "Boss" }, Starts = new List<FightStart> {
+        private static BossFight Fight() => new BossFight
+        {
+            Id = "test",
+            Scenes = new List<string> { "room" },
+            Bosses = new List<string> { "Boss" },
+            Starts = new List<FightStart> {
                 new FightStart { Object = "Boss", Fsm = "Control", FromState = "Sleep", Event = "HIT" },
             },
         };
-        private static PlayMakerFSM Machine(Scene scene, Action wake) {
+        private static PlayMakerFSM Machine(Scene scene, Action wake)
+        {
             var fsm = new PlayMakerFSM(new GameObject("Boss", scene), "Control");
             var sleep = new FsmState(fsm.Fsm) { Name = "Sleep" };
             var awake = new FsmState(fsm.Fsm) { Name = "Wake", Actions = new FsmStateAction[] { new Run(wake) } };
@@ -33,7 +41,8 @@ namespace Sincroniza.Client.Tests.Barrier {
             return fsm;
         }
         [Fact]
-        public void Cancelling_a_timed_confirmation_runs_cleanup_instead_of_replaying_the_confirmation() {
+        public void Cancelling_a_timed_confirmation_runs_cleanup_instead_of_replaying_the_confirmation()
+        {
             var scene = new Scene("room"); var reached = 0; var cleaned = 0;
             var fsm = Machine(scene, () => { });
             var cleanup = new FsmState(fsm.Fsm) { Name = "End", Actions = new FsmStateAction[] { new Run(() => cleaned++) } };
@@ -45,7 +54,8 @@ namespace Sincroniza.Client.Tests.Barrier {
         }
 
         [Fact]
-        public void A_global_transition_cannot_escape_the_hold_but_runs_after_release() {
+        public void A_global_transition_cannot_escape_the_hold_but_runs_after_release()
+        {
             var wakes = 0; var scene = new Scene("room");
             var fsm = Machine(scene, () => wakes++);
             fsm.Fsm.GlobalTransitions = new[] { new FsmTransition { FsmEvent = FsmEvent.GetFsmEvent("STUN"), ToState = "Wake" } };
@@ -57,7 +67,8 @@ namespace Sincroniza.Client.Tests.Barrier {
             fsm.SendEvent("STUN"); Assert.Equal(2, wakes);
         }
 
-        private static PlayMakerFSM ArenaWithEarlyEnd(Action opened) {
+        private static PlayMakerFSM ArenaWithEarlyEnd(Action opened)
+        {
             var fsm = Machine(new Scene("room"), () => { });
             var killed = new FsmState(fsm.Fsm) { Name = "Enemy Killed", Actions = new FsmStateAction[] { new Run(opened) } };
             var sleep = fsm.Fsm.GetState("Sleep");
@@ -67,7 +78,8 @@ namespace Sincroniza.Client.Tests.Barrier {
         }
 
         [Fact]
-        public void The_declared_early_end_passes_the_hold_and_ends_the_wait() {
+        public void The_declared_early_end_passes_the_hold_and_ends_the_wait()
+        {
             var opened = 0; var ended = new List<string>();
             var fsm = ArenaWithEarlyEnd(() => opened++);
             var fight = Fight(); fight.Starts[0].EarlyEnd = "KILLED";
@@ -80,7 +92,8 @@ namespace Sincroniza.Client.Tests.Barrier {
         }
 
         [Fact]
-        public void An_undeclared_early_end_is_still_swallowed_by_the_hold() {
+        public void An_undeclared_early_end_is_still_swallowed_by_the_hold()
+        {
             var opened = 0; var ended = new List<string>();
             var fsm = ArenaWithEarlyEnd(() => opened++);
             var starts = new FightStarts(new BossCatalog(new[] { Fight() }), new Log()) { EndedEarly = ended.Add };
@@ -90,7 +103,8 @@ namespace Sincroniza.Client.Tests.Barrier {
         }
 
         [Fact]
-        public void A_native_start_is_retained_before_wake_side_effects_and_released_once() {
+        public void A_native_start_is_retained_before_wake_side_effects_and_released_once()
+        {
             var wakes = 0; var reached = 0;
             var fsm = Machine(new Scene("room"), () => wakes++);
             var original = fsm.Fsm.States.ToArray();
@@ -102,7 +116,8 @@ namespace Sincroniza.Client.Tests.Barrier {
             hold.Release(); hold.Release(); Assert.Equal(1, wakes);
         }
         [Fact]
-        public void Rearming_returns_to_the_native_sleep_state_without_waking() {
+        public void Rearming_returns_to_the_native_sleep_state_without_waking()
+        {
             var wakes = 0; var reached = 0;
             var fsm = Machine(new Scene("room"), () => wakes++);
             var hold = FsmHold.Install(fsm, "Sleep", "HIT", () => reached++);
@@ -111,7 +126,8 @@ namespace Sincroniza.Client.Tests.Barrier {
             fsm.SendEvent("HIT"); Assert.Equal(2, reached); Assert.True(hold.IsHeld);
         }
         [Fact]
-        public void A_new_fsm_after_scene_loading_is_bound_before_its_first_native_state() {
+        public void A_new_fsm_after_scene_loading_is_bound_before_its_first_native_state()
+        {
             var scene = new Scene("room"); var wakes = 0; var reached = 0;
             var starts = new FightStarts(new BossCatalog(new[] { Fight() }), new Log());
             starts.Register((_, __) => reached++);
@@ -125,7 +141,8 @@ namespace Sincroniza.Client.Tests.Barrier {
             Assert.Single(starts.Held);
         }
         [Fact]
-        public void An_enemy_of_a_held_arena_cannot_be_hurt_until_the_start_is_released() {
+        public void An_enemy_of_a_held_arena_cannot_be_hurt_until_the_start_is_released()
+        {
             var scene = new Scene("room");
             var starts = new FightStarts(new BossCatalog(new[] { Fight() }), new Log());
             starts.Register((_, __) => { });
@@ -141,7 +158,8 @@ namespace Sincroniza.Client.Tests.Barrier {
             Assert.False(starts.IsHeldBoss(enemy));
         }
         [Fact]
-        public void A_wait_begun_in_mid_air_keeps_the_jump_until_the_knight_lands() {
+        public void A_wait_begun_in_mid_air_keeps_the_jump_until_the_knight_lands()
+        {
             var body = new GameObject("Knight", new Scene("room"));
             HeroController.instance = new HeroController { gameObject = body };
             HeroController.instance.cState.onGround = false;
@@ -158,7 +176,8 @@ namespace Sincroniza.Client.Tests.Barrier {
         }
 
         [Fact]
-        public void A_knight_that_never_lands_is_held_once_pinned() {
+        public void A_knight_that_never_lands_is_held_once_pinned()
+        {
             var body = new GameObject("Knight", new Scene("room"));
             HeroController.instance = new HeroController { gameObject = body };
             HeroController.instance.cState.onGround = false;
@@ -172,7 +191,8 @@ namespace Sincroniza.Client.Tests.Barrier {
         [Theory]
         [InlineData(false)]
         [InlineData(true)]
-        public void Settled_wait_stops_gravity_and_restores_prior_physics_and_invincibility(bool invincible) {
+        public void Settled_wait_stops_gravity_and_restores_prior_physics_and_invincibility(bool invincible)
+        {
             var body = new GameObject("Knight", new Scene("room"));
             body.Body.constraints = RigidbodyConstraints2D.FreezeRotation;
             HeroController.instance = new HeroController { gameObject = body };
@@ -192,7 +212,8 @@ namespace Sincroniza.Client.Tests.Barrier {
             Assert.Equal(invincible, PlayerData.instance.GetBool("isInvincible"));
         }
         [Fact]
-        public void A_knight_in_motion_walks_to_the_shared_point_and_reports_it_once_settled() {
+        public void A_knight_in_motion_walks_to_the_shared_point_and_reports_it_once_settled()
+        {
             var test = new ActionConfirmationTests.Client("gruz-mother");
             HeroController.instance.transform.position = new Vector2(38f, 6f);
             test.Receive(new BarrierStatusPacket { FightId = "gruz-mother", Waiting = 1, Required = 2, HasPoint = true, X = 40f, Y = 6f });
@@ -209,7 +230,8 @@ namespace Sincroniza.Client.Tests.Barrier {
         }
 
         [Fact]
-        public void Dying_while_waiting_withdraws_the_arrival_and_frees_the_knight() {
+        public void Dying_while_waiting_withdraws_the_arrival_and_frees_the_knight()
+        {
             // Other tests leave their clients subscribed to the static hook.
             Modding.ModHooks.Reset();
             var test = new ActionConfirmationTests.Client("gruz-mother");
@@ -221,19 +243,23 @@ namespace Sincroniza.Client.Tests.Barrier {
         }
 
         [Fact]
-        public void A_knight_without_floor_beneath_waits_for_the_limit() {
+        public void A_knight_without_floor_beneath_waits_for_the_limit()
+        {
             var test = new ActionConfirmationTests.Client("gruz-mother");
             GroundProbe.Floor = false;
-            try {
+            try
+            {
                 test.Hit(); Assert.Empty(test.Arrivals);
                 test.ClientBarrier.Tick(false); Assert.Empty(test.Arrivals);
                 GroundProbe.Floor = true;
                 test.ClientBarrier.Tick(false); Assert.Single(test.Arrivals);
-            } finally { GroundProbe.Floor = true; }
+            }
+            finally { GroundProbe.Floor = true; }
         }
 
         [Fact]
-        public void A_racing_first_arrival_regains_control_and_must_walk_to_the_servers_point() {
+        public void A_racing_first_arrival_regains_control_and_must_walk_to_the_servers_point()
+        {
             var test = new ActionConfirmationTests.Client("gruz-mother");
             HeroController.instance.transform.position = new Vector2(10f, 6f);
             test.Hit(); Assert.Single(test.Arrivals);
@@ -250,7 +276,8 @@ namespace Sincroniza.Client.Tests.Barrier {
         }
 
         [Fact]
-        public void Rebinding_a_copied_wait_replaces_the_original_callback_without_appending_states() {
+        public void Rebinding_a_copied_wait_replaces_the_original_callback_without_appending_states()
+        {
             var fsm = Machine(new Scene("room"), () => { });
             var old = 0; var current = 0;
             FsmHold.Install(fsm, "Sleep", "HIT", () => old++);
@@ -260,7 +287,8 @@ namespace Sincroniza.Client.Tests.Barrier {
             Assert.Equal(count, fsm.Fsm.States.Length); Assert.Equal(0, old); Assert.Equal(1, current); Assert.True(hold.IsHeld);
         }
         [Fact]
-        public void Each_body_has_its_own_hold_and_scene_removal_forgets_both() {
+        public void Each_body_has_its_own_hold_and_scene_removal_forgets_both()
+        {
             var scene = new Scene("room");
             var a = Machine(scene, () => { }); var b = Machine(scene, () => { }); b.gameObject.name += "(Clone)";
             var starts = new FightStarts(new BossCatalog(new[] { Fight() }), new Log());
@@ -270,13 +298,17 @@ namespace Sincroniza.Client.Tests.Barrier {
             starts.Held.First().Hold.Release(); Assert.Single(starts.Held, entry => entry.Hold.IsHeld);
             starts.RemoveScene(scene); Assert.Empty(starts.Held);
         }
-        private sealed class Run : FsmStateAction {
+        private sealed class Run : FsmStateAction
+        {
             private readonly Action _run; public Run(Action run) { _run = run; }
             public override void OnEnter() => _run();
         }
     }
-    internal sealed class Log : ILog {
-        public void Debug(string message) { } public void Info(string message) { }
-        public void Warn(string message) { } public void Error(string message) => throw new Exception(message);
+    internal sealed class Log : ILog
+    {
+        public void Debug(string message) { }
+        public void Info(string message) { }
+        public void Warn(string message) { }
+        public void Error(string message) => throw new Exception(message);
     }
 }

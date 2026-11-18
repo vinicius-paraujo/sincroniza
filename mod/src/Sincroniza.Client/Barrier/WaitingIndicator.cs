@@ -5,13 +5,15 @@ using Sincroniza.Core.Localization;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace Sincroniza.Client.Barrier {
+namespace Sincroniza.Client.Barrier
+{
     /// <summary>
     /// The on-screen wait: a band at the bottom centre with the title, one mask per player and how to leave,
     /// plus a soft glow around the waiting knight. When everyone is there, a large number counts down
     /// in the middle of the screen.
     /// </summary>
-    public sealed class WaitingIndicator : MonoBehaviour, IWaitingIndicator {
+    public sealed class WaitingIndicator : MonoBehaviour, IWaitingIndicator
+    {
         private const float FadeSpeed = 4f;
         private const float StartingPause = 1.1f;
         private const float FlashSeconds = 0.5f;
@@ -33,14 +35,16 @@ namespace Sincroniza.Client.Barrier {
         private float _targetAlpha;
         private float _countdownEnd = -1f;
 
-        public static WaitingIndicator Create(Localizer texts) {
+        public static WaitingIndicator Create(Localizer texts)
+        {
             var canvas = UiFactory.Canvas("Sincroniza Waiting Indicator", sortingOrder: 50);
             var indicator = canvas.gameObject.AddComponent<WaitingIndicator>();
             indicator.Build(canvas.transform, texts);
             return indicator;
         }
 
-        public void Show(int waiting, int required) {
+        public void Show(int waiting, int required)
+        {
             StopCountdown();
             _title.text = _texts.Get("barrier.waiting");
             _hint.SetActive(true);
@@ -49,7 +53,8 @@ namespace Sincroniza.Client.Barrier {
             _targetAlpha = 1f;
         }
 
-        public void Countdown(float seconds) {
+        public void Countdown(float seconds)
+        {
             _targetAlpha = 1f;
             _title.text = _texts.Get("barrier.starting");
             _hint.SetActive(false);
@@ -57,7 +62,8 @@ namespace Sincroniza.Client.Barrier {
             _countdownEnd = Time.unscaledTime + seconds;
         }
 
-        public void FightStarting() {
+        public void FightStarting()
+        {
             // After a countdown the announcement was already on screen for its whole length.
             var counted = _countdownEnd >= 0f;
             StopCountdown();
@@ -69,17 +75,20 @@ namespace Sincroniza.Client.Barrier {
             StartCoroutine(StartFight(counted ? 0f : StartingPause));
         }
 
-        public void Hide() {
+        public void Hide()
+        {
             StopCountdown();
             _targetAlpha = 0f;
         }
 
-        private void StopCountdown() {
+        private void StopCountdown()
+        {
             _countdownEnd = -1f;
             _number.enabled = false;
         }
 
-        private void Build(Transform root, Localizer texts) {
+        private void Build(Transform root, Localizer texts)
+        {
             _texts = texts;
             _group = root.GetComponent<CanvasGroup>();
             _group.alpha = 0f;
@@ -100,7 +109,8 @@ namespace Sincroniza.Client.Barrier {
             _number.enabled = false;
         }
 
-        private void BuildHint(Transform panel) {
+        private void BuildHint(Transform panel)
+        {
             _hint = UiFactory.Node(panel, "Leave", new Vector2(0.5f, 0.5f), new Vector2(0, -52), new Vector2(800, 44)).gameObject;
             var layout = _hint.AddComponent<HorizontalLayoutGroup>();
             layout.childAlignment = TextAnchor.MiddleCenter;
@@ -120,7 +130,8 @@ namespace Sincroniza.Client.Barrier {
         }
 
         // The button follows the player's own binding and switches between keyboard and controller.
-        private void RefreshButton() {
+        private void RefreshButton()
+        {
             _leaveBefore.text = _texts.Get("barrier.leave.before");
             _leaveAfter.text = _texts.Get("barrier.leave.after");
 
@@ -131,12 +142,15 @@ namespace Sincroniza.Client.Barrier {
             _buttonSymbol.text = skin?.symbol ?? string.Empty;
         }
 
-        private void SetMasks(int filled, int total) {
-            while (_masks.Count < total) {
+        private void SetMasks(int filled, int total)
+        {
+            while (_masks.Count < total)
+            {
                 _masks.Add(UiFactory.Image(_maskRow, "Mask", DrawnSprites.MaskOutline, Palette.Amber, Vector2.zero, new Vector2(32, 42)));
             }
 
-            for (var i = 0; i < _masks.Count; i++) {
+            for (var i = 0; i < _masks.Count; i++)
+            {
                 var mask = _masks[i];
                 mask.gameObject.SetActive(i < total);
                 mask.rectTransform.anchoredPosition = new Vector2((i - (total - 1) / 2f) * MaskSpacing, 0);
@@ -146,12 +160,15 @@ namespace Sincroniza.Client.Barrier {
             }
         }
 
-        private IEnumerator StartFight(float pause) {
+        private IEnumerator StartFight(float pause)
+        {
             if (pause > 0f) yield return new WaitForSecondsRealtime(pause);
 
-            for (var t = 0f; t < FlashSeconds; t += Time.unscaledDeltaTime) {
+            for (var t = 0f; t < FlashSeconds; t += Time.unscaledDeltaTime)
+            {
                 _flash.color = new Color(1, 1, 1, 0.7f * Mathf.Sin(Mathf.PI * t / FlashSeconds));
-                if (t > FlashSeconds / 2f) {
+                if (t > FlashSeconds / 2f)
+                {
                     _group.alpha = 0f;
                     _targetAlpha = 0f;
                 }
@@ -166,14 +183,16 @@ namespace Sincroniza.Client.Barrier {
             _flash.color = new Color(1, 1, 1, 0);
         }
 
-        private void Update() {
+        private void Update()
+        {
             _group.alpha = Mathf.MoveTowards(_group.alpha, _targetAlpha, FadeSpeed * Time.unscaledDeltaTime);
             FollowKnight();
             ShowNumber();
         }
 
         // Each second starts large and settles, like a stamp; the last one stays until the server releases.
-        private void ShowNumber() {
+        private void ShowNumber()
+        {
             if (_countdownEnd < 0f) return;
             var left = Mathf.Max(0f, _countdownEnd - Time.unscaledTime);
             var second = Mathf.Max(1, Mathf.CeilToInt(left));
@@ -185,16 +204,18 @@ namespace Sincroniza.Client.Barrier {
         }
 
         // The glow pulses slowly around the knight, which is held in place while waiting.
-        private void FollowKnight() {
+        private void FollowKnight()
+        {
             var hero = HeroController.instance;
             var camera = GameCameras.instance != null ? GameCameras.instance.mainCamera : null;
             _glow.enabled = hero != null && camera != null && _targetAlpha > 0f;
-            if (!_glow.enabled) {
+            if (!_glow.enabled)
+            {
                 return;
             }
 
             var screen = camera.WorldToScreenPoint(hero.transform.position);
-            RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform) transform, screen, null, out var local);
+            RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)transform, screen, null, out var local);
             _glow.rectTransform.anchoredPosition = local;
             _glow.color = Palette.Amber * new Color(1, 1, 1, 0.5f + 0.15f * Mathf.Sin(Time.unscaledTime * 2.6f));
         }

@@ -1,8 +1,10 @@
 using System.Collections.Generic;
 
-namespace Sincroniza.Core.Barrier {
+namespace Sincroniza.Core.Barrier
+{
     /// <summary>What the client should do in response to an event at a fight's start.</summary>
-    public enum BarrierDecision {
+    public enum BarrierDecision
+    {
         /// <summary>Nothing changes; a held start stays held.</summary>
         None,
 
@@ -23,7 +25,8 @@ namespace Sincroniza.Core.Barrier {
     /// The client's side of the barrier for the local player: whether it is waiting, at which fight,
     /// and which fights it left without walking away from their start yet.
     /// </summary>
-    public sealed class BarrierSession {
+    public sealed class BarrierSession
+    {
         private readonly HashSet<string> _left = new HashSet<string>();
         private readonly HashSet<string> _released = new HashSet<string>();
 
@@ -36,7 +39,8 @@ namespace Sincroniza.Core.Barrier {
         public bool IsCounting { get; private set; }
 
         /// <summary>The server started or cancelled a countdown. Returns whether it concerns the local wait.</summary>
-        public bool CountdownReceived(string fightId, bool running) {
+        public bool CountdownReceived(string fightId, bool running)
+        {
             if (WaitingAt != fightId) return false;
             IsCounting = running;
             return true;
@@ -47,14 +51,17 @@ namespace Sincroniza.Core.Barrier {
 
         /// <summary>The game tried to start a fight and the start is now held.</summary>
         /// <param name="connected">Without a server there is nobody to wait for.</param>
-        public BarrierDecision StartReached(string fightId, bool connected) {
+        public BarrierDecision StartReached(string fightId, bool connected)
+        {
             // Several entrances or a recurring preparation state can reach the same encounter again.
-            if (!connected || _released.Contains(fightId)) {
+            if (!connected || _released.Contains(fightId))
+            {
                 return BarrierDecision.Release;
             }
 
             // A player who left stays free until it walks away; the start stays held meanwhile.
-            if (_left.Contains(fightId) || IsWaiting) {
+            if (_left.Contains(fightId) || IsWaiting)
+            {
                 return BarrierDecision.None;
             }
 
@@ -63,9 +70,11 @@ namespace Sincroniza.Core.Barrier {
         }
 
         /// <summary>The player asked to stop waiting.</summary>
-        public BarrierDecision LeaveRequested() {
+        public BarrierDecision LeaveRequested()
+        {
             // The others are already committed to the countdown; a late exit would release them without this player.
-            if (!IsWaiting || IsCounting) {
+            if (!IsWaiting || IsCounting)
+            {
                 return BarrierDecision.None;
             }
 
@@ -75,10 +84,12 @@ namespace Sincroniza.Core.Barrier {
         }
 
         /// <summary>The server released the fight at the end of the countdown.</summary>
-        public BarrierDecision ReleaseReceived(string fightId) {
+        public BarrierDecision ReleaseReceived(string fightId)
+        {
             // The server can release just after the player cancels or before another local start fires.
             _released.Add(fightId);
-            if (WaitingAt != fightId) {
+            if (WaitingAt != fightId)
+            {
                 return IsWaiting ? BarrierDecision.None : BarrierDecision.Release;
             }
 
@@ -87,8 +98,10 @@ namespace Sincroniza.Core.Barrier {
         }
 
         /// <summary>The connection ended; a held fight goes on as in single player.</summary>
-        public BarrierDecision Disconnected() {
-            if (!IsWaiting) {
+        public BarrierDecision Disconnected()
+        {
+            if (!IsWaiting)
+            {
                 return BarrierDecision.None;
             }
 
@@ -100,7 +113,8 @@ namespace Sincroniza.Core.Barrier {
         public BarrierDecision AwayFromStart(string fightId) =>
             _left.Remove(fightId) ? BarrierDecision.Rearm : BarrierDecision.None;
 
-        private void Stop() {
+        private void Stop()
+        {
             WaitingAt = null;
             IsCounting = false;
         }
@@ -110,7 +124,8 @@ namespace Sincroniza.Core.Barrier {
         public bool HasLeft(string fightId) => _left.Contains(fightId);
 
         /// <summary>A new room was loaded: nothing from the previous one still applies.</summary>
-        public void SceneChanged() {
+        public void SceneChanged()
+        {
             Stop();
             _left.Clear();
             _released.Clear();

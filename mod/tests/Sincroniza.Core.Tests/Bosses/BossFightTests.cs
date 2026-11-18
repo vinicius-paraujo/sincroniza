@@ -7,9 +7,12 @@ using Sincroniza.Core.Bosses;
 using Sincroniza.Core.Bosses.Retreat;
 using Xunit;
 
-namespace Sincroniza.Core.Tests.Bosses {
-    public class BossFightTests {
-        private static BossFight Valid() => new BossFight {
+namespace Sincroniza.Core.Tests.Bosses
+{
+    public class BossFightTests
+    {
+        private static BossFight Valid() => new BossFight
+        {
             Id = "false-knight",
             Name = "False Knight",
             Scenes = new List<string> { "Crossroads_10" },
@@ -21,7 +24,8 @@ namespace Sincroniza.Core.Tests.Bosses {
         };
 
         [Fact]
-        public void A_route_that_does_not_confirm_arrival_requires_native_cleanup() {
+        public void A_route_that_does_not_confirm_arrival_requires_native_cleanup()
+        {
             var fight = Valid(); fight.Starts[0].CountsArrival = false;
             Assert.Contains(BossFightValidator.Problems(fight), problem => problem.Contains("cleanup"));
             fight.Starts[0].RearmState = "End"; Assert.Empty(BossFightValidator.Problems(fight));
@@ -35,7 +39,8 @@ namespace Sincroniza.Core.Tests.Bosses {
         [InlineData("marmu")]
         [InlineData("galien")]
         [InlineData("markoth")]
-        public void Each_dream_warrior_requires_the_dream_nail_route(string id) {
+        public void Each_dream_warrior_requires_the_dream_nail_route(string id)
+        {
             var path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Bosses", id + ".json");
             var fight = JsonConvert.DeserializeObject<BossFight>(File.ReadAllText(path));
             Assert.False(fight.AreaArrival);
@@ -52,7 +57,8 @@ namespace Sincroniza.Core.Tests.Bosses {
         [InlineData("brooding-mawlek", "Mawlek Body", "Dormant", "Alert Range New")]
         [InlineData("massive-moss-charger", "Mega Moss Charger", "Sleep", "Wake Range")]
         [InlineData("massive-moss-charger", "Mega Moss Charger", "Hidden", "Wake Range")]
-        public void A_boss_woken_by_its_own_area_names_that_area(string id, string boss, string state, string sensor) {
+        public void A_boss_woken_by_its_own_area_names_that_area(string id, string boss, string state, string sensor)
+        {
             var path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Bosses", id + ".json");
             var fight = JsonConvert.DeserializeObject<BossFight>(File.ReadAllText(path));
             var start = Assert.Single(fight.Starts, item => item.Object == boss && item.FromState == state);
@@ -60,7 +66,8 @@ namespace Sincroniza.Core.Tests.Bosses {
         }
 
         [Fact]
-        public void A_required_hit_cannot_be_confirmed_by_presence() {
+        public void A_required_hit_cannot_be_confirmed_by_presence()
+        {
             var fight = Valid(); fight.RequiresHit = true; fight.AreaArrival = true;
             Assert.Contains(BossFightValidator.Problems(fight), problem => problem.Contains("area arrival"));
         }
@@ -69,13 +76,15 @@ namespace Sincroniza.Core.Tests.Bosses {
         [InlineData("gruz-mother")]
         [InlineData("vengefly-king")]
         [InlineData("flukemarm")]
-        public void Sleeping_hit_bosses_require_an_individual_hit(string id) {
+        public void Sleeping_hit_bosses_require_an_individual_hit(string id)
+        {
             var fight = JsonConvert.DeserializeObject<BossFight>(File.ReadAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Bosses", id + ".json")));
             Assert.True(fight.RequiresHit); Assert.False(fight.AreaArrival);
         }
 
         [Fact]
-        public void Mantis_challenge_counts_only_after_native_eligibility_and_rearms_to_interaction() {
+        public void Mantis_challenge_counts_only_after_native_eligibility_and_rearms_to_interaction()
+        {
             var fight = JsonConvert.DeserializeObject<BossFight>(File.ReadAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Bosses", "mantis-lords.json")));
             Assert.False(fight.AreaArrival);
             var start = Assert.Single(fight.Starts);
@@ -86,7 +95,8 @@ namespace Sincroniza.Core.Tests.Bosses {
         [Theory]
         [InlineData("")]
         [InlineData("HIT")]
-        public void An_early_end_must_be_another_event_than_the_start(string earlyEnd) {
+        public void An_early_end_must_be_another_event_than_the_start(string earlyEnd)
+        {
             var fight = Valid(); fight.Starts[0].Event = "HIT"; fight.Starts[0].EarlyEnd = earlyEnd;
             Assert.Contains(BossFightValidator.Problems(fight), problem => problem.Contains("early end"));
             fight.Starts[0].EarlyEnd = "KILLED"; Assert.Empty(BossFightValidator.Problems(fight));
@@ -95,7 +105,8 @@ namespace Sincroniza.Core.Tests.Bosses {
         // Nosk's room shuts gate after gate behind whoever goes first, so every gate on the way waits for everyone to
         // pass it, and the group waits for the fight in front of the boss, which wakes as a knight comes near.
         [Fact]
-        public void Nosk_waits_in_front_of_the_boss_and_keeps_its_corridor_open() {
+        public void Nosk_waits_in_front_of_the_boss_and_keeps_its_corridor_open()
+        {
             var path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Bosses", "nosk.json");
             var fight = JsonConvert.DeserializeObject<BossFight>(File.ReadAllText(path));
             Assert.Equal(new[] { "Hollow Idle TRANSFORM Alert Range", "Encountered WAKE Alert Range Encountered" },
@@ -109,7 +120,8 @@ namespace Sincroniza.Core.Tests.Bosses {
         }
 
         [Fact]
-        public void A_late_machine_needs_its_object_and_machine() {
+        public void A_late_machine_needs_its_object_and_machine()
+        {
             var fight = Valid();
             fight.LateMachines.Add(new LateMachine { Object = "Mimic Spider", Fsm = "Climb" });
             Assert.Empty(BossFightValidator.Problems(fight));
@@ -118,7 +130,8 @@ namespace Sincroniza.Core.Tests.Bosses {
         }
 
         [Fact]
-        public void A_corridor_trigger_needs_a_name_once() {
+        public void A_corridor_trigger_needs_a_name_once()
+        {
             var fight = Valid();
             fight.Corridor.Add("Gate Closer (1)");
             Assert.Empty(BossFightValidator.Problems(fight));
@@ -129,7 +142,8 @@ namespace Sincroniza.Core.Tests.Bosses {
         }
 
         [Fact]
-        public void A_mimic_needs_its_scene_and_object_once() {
+        public void A_mimic_needs_its_scene_and_object_once()
+        {
             var fight = Valid();
             fight.Mimics.Add(new MimicSpot { Scene = "Deepnest_31", Object = "Mimic Spider Fake1" });
             Assert.Empty(BossFightValidator.Problems(fight));
@@ -140,7 +154,8 @@ namespace Sincroniza.Core.Tests.Bosses {
         }
 
         [Fact]
-        public void A_lock_needs_its_object_and_event_and_one_until_the_end_needs_an_end_state() {
+        public void A_lock_needs_its_object_and_event_and_one_until_the_end_needs_an_end_state()
+        {
             var fight = Valid();
             fight.Locks.Add(new FightLock { Object = "Grub Bottle", Event = "NAIL HIT", Until = LockUntil.End });
             fight.End = new FightEnd { Kind = FightEndKind.BossesDefeated };
@@ -156,7 +171,8 @@ namespace Sincroniza.Core.Tests.Bosses {
         }
 
         [Fact]
-        public void A_wait_gate_needs_at_least_one_battle_gate() {
+        public void A_wait_gate_needs_at_least_one_battle_gate()
+        {
             var fight = Valid(); fight.AreaArrival = true;
             fight.WaitGate = new WaitGateSettings { Exit = "left1", Gates = new List<string>() };
             Assert.Contains(BossFightValidator.Problems(fight), problem => problem.Contains("battle gates"));
@@ -167,26 +183,30 @@ namespace Sincroniza.Core.Tests.Bosses {
         }
 
         [Fact]
-        public void A_complete_fight_has_no_problems() {
+        public void A_complete_fight_has_no_problems()
+        {
             Assert.Empty(BossFightValidator.Problems(Valid()));
         }
 
         [Fact]
-        public void A_fight_ended_by_defeat_needs_no_state() {
+        public void A_fight_ended_by_defeat_needs_no_state()
+        {
             var fight = Valid();
             fight.End = new FightEnd { Kind = FightEndKind.BossesDefeated };
             Assert.Empty(BossFightValidator.Problems(fight));
         }
 
         [Fact]
-        public void An_ordinary_encounter_can_wait_without_changing_enemy_damage_or_targets() {
+        public void An_ordinary_encounter_can_wait_without_changing_enemy_damage_or_targets()
+        {
             var fight = Valid();
             fight.Bosses.Clear();
             Assert.Empty(BossFightValidator.Problems(fight));
         }
 
         [Fact]
-        public void An_ordinary_encounter_cannot_end_by_an_empty_list_of_defeats() {
+        public void An_ordinary_encounter_cannot_end_by_an_empty_list_of_defeats()
+        {
             var fight = Valid();
             fight.Bosses.Clear();
             fight.End = new FightEnd { Kind = FightEndKind.BossesDefeated };
@@ -194,12 +214,16 @@ namespace Sincroniza.Core.Tests.Bosses {
         }
 
         [Fact]
-        public void An_ordinary_encounter_cannot_override_enemy_targeting() {
+        public void An_ordinary_encounter_cannot_override_enemy_targeting()
+        {
             var fight = Valid();
             fight.Bosses.Clear();
-            fight.Targets.Add(new BossTarget {
-                Object = "Moss Knight B", Fsm = "Moss Knight Control",
-                Variables = new List<string> { "Hero" }, SelectStates = new List<string> { "Idle" },
+            fight.Targets.Add(new BossTarget
+            {
+                Object = "Moss Knight B",
+                Fsm = "Moss Knight Control",
+                Variables = new List<string> { "Hero" },
+                SelectStates = new List<string> { "Idle" },
             });
             Assert.Contains(BossFightValidator.Problems(fight), problem => problem.Contains("cannot change targets"));
         }
@@ -208,14 +232,16 @@ namespace Sincroniza.Core.Tests.Bosses {
         [InlineData("False Knight")]
         [InlineData("false_knight")]
         [InlineData("")]
-        public void The_id_must_be_lowercase_words_with_hyphens(string id) {
+        public void The_id_must_be_lowercase_words_with_hyphens(string id)
+        {
             var fight = Valid();
             fight.Id = id;
             Assert.Contains(BossFightValidator.Problems(fight), p => p.Contains("id"));
         }
 
         [Fact]
-        public void Every_missing_part_is_reported() {
+        public void Every_missing_part_is_reported()
+        {
             var problems = BossFightValidator.Problems(new BossFight());
             Assert.Contains(problems, p => p.Contains("scene"));
             Assert.Contains(problems, p => p.Contains("boss object"));
@@ -224,44 +250,53 @@ namespace Sincroniza.Core.Tests.Bosses {
         }
 
         [Fact]
-        public void An_incomplete_start_is_reported_by_position() {
+        public void An_incomplete_start_is_reported_by_position()
+        {
             var fight = Valid();
             fight.Starts.Add(new FightStart { Object = "Gate" });
             Assert.Contains(BossFightValidator.Problems(fight), p => p.StartsWith("start 2"));
         }
 
         [Fact]
-        public void An_fsm_state_end_needs_its_state() {
+        public void An_fsm_state_end_needs_its_state()
+        {
             var fight = Valid();
             fight.End.State = null;
             Assert.Contains(BossFightValidator.Problems(fight), p => p.Contains("fsmState"));
         }
 
         [Fact]
-        public void The_catalog_finds_fights_by_scene() {
+        public void The_catalog_finds_fights_by_scene()
+        {
             var catalog = new BossCatalog(new[] { Valid() });
             Assert.Single(catalog.InScene("Crossroads_10"));
             Assert.Empty(catalog.InScene("Town"));
         }
 
         [Fact]
-        public void The_catalog_rejects_repeated_ids() {
+        public void The_catalog_rejects_repeated_ids()
+        {
             Assert.Throws<ArgumentException>(() => new BossCatalog(new[] { Valid(), Valid() }));
         }
 
         [Fact]
-        public void An_incomplete_target_is_rejected() {
+        public void An_incomplete_target_is_rejected()
+        {
             var fight = Valid();
             fight.Targets.Add(new BossTarget { Object = "False Knight New" });
             Assert.Contains(BossFightValidator.Problems(fight), problem => problem.StartsWith("target 1"));
         }
 
         [Fact]
-        public void A_target_fsm_cannot_be_installed_twice() {
+        public void A_target_fsm_cannot_be_installed_twice()
+        {
             var fight = Valid();
-            var target = new BossTarget {
-                Object = "False Knight New", Fsm = "FalseyControl",
-                Variables = new List<string> { "Hero" }, SelectStates = new List<string> { "Idle" },
+            var target = new BossTarget
+            {
+                Object = "False Knight New",
+                Fsm = "FalseyControl",
+                Variables = new List<string> { "Hero" },
+                SelectStates = new List<string> { "Idle" },
             };
             fight.Targets.Add(target);
             fight.Targets.Add(target);
@@ -272,7 +307,8 @@ namespace Sincroniza.Core.Tests.Bosses {
     /// <summary>
     /// Checks the fight files shipped with the client.
     /// </summary>
-    public class ShippedBossFilesTests {
+    public class ShippedBossFilesTests
+    {
         private static readonly string Folder = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Bosses");
 
         public static IEnumerable<object[]> Files() =>
@@ -283,7 +319,8 @@ namespace Sincroniza.Core.Tests.Bosses {
 
         [Theory]
         [MemberData(nameof(Files))]
-        public void Every_file_is_complete(string file) {
+        public void Every_file_is_complete(string file)
+        {
             Assert.Empty(BossFightValidator.Problems(Load(file)));
         }
 
@@ -291,7 +328,8 @@ namespace Sincroniza.Core.Tests.Bosses {
         [InlineData("false-knight.json")]
         [InlineData("hornet-1.json")]
         [InlineData("mantis-lords.json")]
-        public void The_representative_fights_define_target_bindings(string file) {
+        public void The_representative_fights_define_target_bindings(string file)
+        {
             Assert.NotEmpty(Load(file).Targets);
         }
 
@@ -317,7 +355,8 @@ namespace Sincroniza.Core.Tests.Bosses {
         [InlineData("marmu")]
         [InlineData("galien")]
         [InlineData("markoth")]
-        public void Every_additional_world_boss_has_a_shipped_fight(string id) {
+        public void Every_additional_world_boss_has_a_shipped_fight(string id)
+        {
             Assert.NotEmpty(Load(id + ".json").Bosses);
         }
 
@@ -335,7 +374,8 @@ namespace Sincroniza.Core.Tests.Bosses {
         [InlineData("queens-gardens-arena")]
         [InlineData("deepnest-arena")]
         [InlineData("waterways-arena")]
-        public void Ordinary_encounters_wait_without_enabling_boss_rules(string id) {
+        public void Ordinary_encounters_wait_without_enabling_boss_rules(string id)
+        {
             var fight = Load(id + ".json");
             Assert.Empty(fight.Bosses);
             Assert.Empty(fight.Targets);
@@ -347,19 +387,22 @@ namespace Sincroniza.Core.Tests.Bosses {
         [Theory]
         [InlineData(34.4f, 37.4f, true)]
         [InlineData(34.4f, 33f, false)]
-        public void Fog_canyon_counts_the_knights_in_its_pit(float x, float y, bool inside) {
+        public void Fog_canyon_counts_the_knights_in_its_pit(float x, float y, bool inside)
+        {
             var gate = Load("fog-canyon-arena.json").WaitGate;
             Assert.Equal(inside, WaitArea.Contains(17.29f, 52.08f, 46.11f, gate.Height, x, y, gate.Below));
         }
 
         [Theory]
         [MemberData(nameof(Files))]
-        public void The_file_name_matches_the_id(string file) {
+        public void The_file_name_matches_the_id(string file)
+        {
             Assert.Equal(Path.GetFileNameWithoutExtension(file), Load(file).Id);
         }
 
         [Fact]
-        public void All_files_form_one_catalog() {
+        public void All_files_form_one_catalog()
+        {
             var fights = Directory.GetFiles(Folder, "*.json").Select(path => Load(Path.GetFileName(path)));
             Assert.True(new BossCatalog(fights).All.Count >= 3);
         }

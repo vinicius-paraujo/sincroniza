@@ -1,9 +1,11 @@
 using Sincroniza.Debug.Core;
 using UnityEngine;
 
-namespace Sincroniza.Debug.Steps {
+namespace Sincroniza.Debug.Steps
+{
     /// <summary>Expects this player to hold, or not to hold, the scene host role for one second while connected.</summary>
-    public sealed class ExpectSceneHostStep : IStep {
+    public sealed class ExpectSceneHostStep : IStep
+    {
         private readonly bool _host;
         private float _since;
 
@@ -13,7 +15,8 @@ namespace Sincroniza.Debug.Steps {
 
         public void Start() => _since = Time.unscaledTime;
 
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             var menu = HkmpMenu.Find();
             var host = menu.Connected && menu.ClientManager.IsSceneHost;
             if (!menu.Connected || host != _host) _since = Time.unscaledTime;

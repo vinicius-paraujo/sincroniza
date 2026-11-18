@@ -1,10 +1,12 @@
 using UnityEngine;
 
-namespace Sincroniza.Client.Ui {
+namespace Sincroniza.Client.Ui
+{
     /// <summary>
     /// The Sincroniza colours used inside the game.
     /// </summary>
-    public static class Palette {
+    public static class Palette
+    {
         public static readonly Color Amber = Hex(0xEB, 0xB2, 0x3C);
         public static readonly Color Brown = Hex(0x67, 0x4E, 0x2E);
         public static readonly Color DarkBrown = Hex(0x2B, 0x21, 0x17);

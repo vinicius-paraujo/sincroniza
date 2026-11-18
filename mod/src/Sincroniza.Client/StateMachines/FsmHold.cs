@@ -3,13 +3,15 @@ using System.Collections.Generic;
 using System.Linq;
 using HutongGames.PlayMaker;
 
-namespace Sincroniza.Client.StateMachines {
+namespace Sincroniza.Client.StateMachines
+{
     /// <summary>
     /// Holds one transition of a game state machine. The transition is redirected to a waiting state,
     /// so the fight does not begin; from there the hold either releases to the original target or
     /// returns to the state the transition left.
     /// </summary>
-    public sealed class FsmHold {
+    public sealed class FsmHold
+    {
         private const string WaitStatePrefix = "Sincroniza Wait ";
         private static readonly FsmEvent ReleaseEvent = FsmEvent.GetFsmEvent("SINCRONIZA RELEASE");
         private static readonly FsmEvent RearmEvent = FsmEvent.GetFsmEvent("SINCRONIZA REARM");
@@ -19,7 +21,8 @@ namespace Sincroniza.Client.StateMachines {
 
         private readonly string _earlyEnd;
 
-        private FsmHold(PlayMakerFSM fsm, FsmState waitState, string earlyEnd) {
+        private FsmHold(PlayMakerFSM fsm, FsmState waitState, string earlyEnd)
+        {
             _fsm = fsm;
             _waitState = waitState;
             _earlyEnd = earlyEnd;
@@ -40,10 +43,12 @@ namespace Sincroniza.Client.StateMachines {
         /// Returns null when the state machine does not have that transition.
         /// </summary>
         public static FsmHold Install(PlayMakerFSM fsm, string fromState, string eventName, Action reached, string rearmState = null,
-            string earlyEnd = null) {
+            string earlyEnd = null)
+        {
             var state = fsm.Fsm.GetState(fromState);
             var transition = state?.Transitions.FirstOrDefault(t => t.EventName == eventName);
-            if (transition == null) {
+            if (transition == null)
+            {
                 return null;
             }
 
@@ -52,7 +57,8 @@ namespace Sincroniza.Client.StateMachines {
             if (rearm == null) return null;
             var name = WaitStatePrefix + fromState + " " + eventName;
             var existing = fsm.Fsm.GetState(name);
-            if (existing != null) {
+            if (existing != null)
+            {
                 // A clone must report its own arrival, never call a delegate copied from the original body.
                 existing.Actions = new FsmStateAction[] { new ReachedAction(reached) };
                 return new FsmHold(fsm, existing, EarlyEndOf(existing, earlyEnd));
@@ -63,11 +69,13 @@ namespace Sincroniza.Client.StateMachines {
             };
             // The native way out of the start that ends the encounter stays open while held.
             var early = earlyEnd == null ? null : state.Transitions.FirstOrDefault(t => t.EventName == earlyEnd);
-            if (early != null) {
+            if (early != null)
+            {
                 var to = early.ToFsmState ?? fsm.Fsm.GetState(early.ToState);
                 transitions.Add(new FsmTransition { FsmEvent = early.FsmEvent ?? FsmEvent.GetFsmEvent(earlyEnd), ToState = to.Name, ToFsmState = to });
             }
-            var wait = new FsmState(fsm.Fsm) {
+            var wait = new FsmState(fsm.Fsm)
+            {
                 Name = name,
                 Actions = new FsmStateAction[] { new ReachedAction(reached) },
                 Transitions = transitions.ToArray(),
@@ -86,24 +94,30 @@ namespace Sincroniza.Client.StateMachines {
         public bool EndsEarly(FsmEvent evt) => _earlyEnd != null && evt != null && evt.Name == _earlyEnd;
 
         /// <summary>Lets the held transition continue, so the fight begins.</summary>
-        public void Release() {
-            if (IsHeld) {
+        public void Release()
+        {
+            if (IsHeld)
+            {
                 _fsm.Fsm.Event(ReleaseEvent);
             }
         }
 
         /// <summary>Returns to the state the transition left, so reaching the start again holds again.</summary>
-        public void Rearm() {
-            if (IsHeld) {
+        public void Rearm()
+        {
+            if (IsHeld)
+            {
                 _fsm.Fsm.Event(RearmEvent);
             }
         }
 
         /// <summary>Reports that the game tried to begin the fight, then keeps the state machine waiting.</summary>
-        private sealed class ReachedAction : FsmStateAction {
+        private sealed class ReachedAction : FsmStateAction
+        {
             private readonly Action _reached;
 
-            public ReachedAction(Action reached) {
+            public ReachedAction(Action reached)
+            {
                 _reached = reached;
             }
 

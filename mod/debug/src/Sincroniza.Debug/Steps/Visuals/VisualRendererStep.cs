@@ -9,16 +9,20 @@ using Sincroniza.Debug.Core;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace Sincroniza.Debug.Steps {
-    public sealed class VisualRendererStep : IStep {
+namespace Sincroniza.Debug.Steps
+{
+    public sealed class VisualRendererStep : IStep
+    {
         private readonly string _folder;
         private VisualRendererProbe _probe;
 
         public VisualRendererStep(string folder) { _folder = folder; }
         public string Description => "keep the chosen texture across renderer changes without losing native effects";
         public void Start() { }
-        public StepResult Poll() {
-            if (_probe == null) {
+        public StepResult Poll()
+        {
+            if (_probe == null)
+            {
                 var hero = HeroController.instance;
                 var client = Object.FindObjectOfType<VisualClient>();
                 if (hero == null || client == null) return StepResult.Waiting("waiting for the player and visuals client");
@@ -29,7 +33,8 @@ namespace Sincroniza.Debug.Steps {
         }
     }
 
-    public sealed class VisualRendererProbe : MonoBehaviour {
+    public sealed class VisualRendererProbe : MonoBehaviour
+    {
         private static readonly int MainTexture = Shader.PropertyToID("_MainTex");
         private static readonly int FlashAmount = Shader.PropertyToID("_FlashAmount");
         private static readonly int FlashColor = Shader.PropertyToID("_FlashColor");
@@ -47,7 +52,8 @@ namespace Sincroniza.Debug.Steps {
         public StepResult Result { get; private set; }
         public string Current { get; private set; }
 
-        public void Begin(VisualClient client, string folder) {
+        public void Begin(VisualClient client, string folder)
+        {
             _client = client;
             _folder = folder;
             Directory.CreateDirectory(folder);
@@ -59,7 +65,8 @@ namespace Sincroniza.Debug.Steps {
             StartCoroutine(Run());
         }
 
-        private IEnumerator Run() {
+        private IEnumerator Run()
+        {
             var hero = HeroController.instance;
             var definition = _sprite.GetCurrentSpriteDef();
             var material = definition.materialInst;
@@ -69,11 +76,13 @@ namespace Sincroniza.Debug.Steps {
             hero.StopAnimationControl();
             _animator.Stop();
             _flash.enabled = false;
-            try {
+            try
+            {
                 _client.Choose(0);
                 yield return null;
                 yield return new WaitForEndOfFrame();
-                foreach (var visual in new byte[] { 1, 2 }) {
+                foreach (var visual in new byte[] { 1, 2 })
+                {
                     _client.Choose(visual);
                     Pose("Idle");
                     // Selection reaches VisualBody through the client's next Update.
@@ -88,14 +97,16 @@ namespace Sincroniza.Debug.Steps {
                     if (Result != null) yield break;
                     yield return Check("clear-block", visual, false, () => _renderer.SetPropertyBlock(null));
                     if (Result != null) yield break;
-                    yield return Check("replace-source-material", visual, false, () => {
+                    yield return Check("replace-source-material", visual, false, () =>
+                    {
                         definition = _sprite.GetCurrentSpriteDef();
                         material = definition.materialInst;
                         definition.materialInst = replacement;
                         _sprite.ForceBuild();
                     });
                     if (Result != null) yield break;
-                    yield return Check("native-flash", visual, false, () => {
+                    yield return Check("native-flash", visual, false, () =>
+                    {
                         _flash.enabled = true;
                         _flash.flash(Color.white, 0.45f, 0.15f, 0.35f, 0.55f);
                     }, nativeEffect: true, capture: true);
@@ -116,7 +127,9 @@ namespace Sincroniza.Debug.Steps {
                 if (Result != null) yield break;
                 _client.Choose(2);
                 Result = StepResult.Succeeded($"{_checks} renderer cases, {_rows.Count - 1} end-of-frame samples; textures and effect properties preserved");
-            } finally {
+            }
+            finally
+            {
                 File.WriteAllLines(Path.Combine(_folder, "renderer.csv"), _rows);
                 definition.materialInst = material;
                 _sprite.ForceBuild();
@@ -128,19 +141,22 @@ namespace Sincroniza.Debug.Steps {
             }
         }
 
-        private void Pose(string clip) {
+        private void Pose(string clip)
+        {
             var frame = _animator.GetClipByName(clip).frames[0];
             _sprite.SetSprite(frame.spriteCollection, frame.spriteId);
         }
 
         private IEnumerator Check(string name, byte visual, bool sprint, Action change,
-            MaterialPropertyBlock foreign = null, bool capture = false, bool nativeEffect = false) {
+            MaterialPropertyBlock foreign = null, bool capture = false, bool nativeEffect = false)
+        {
             Current = $"visual {visual}: {name}";
             change?.Invoke();
             // Native effect requests update their private block before Update submits it to the renderer.
             yield return null;
             var until = Time.unscaledTime + 0.6f;
-            do {
+            do
+            {
                 // Sample rendered frames, after both native Update writers and VisualBody.LateUpdate.
                 yield return new WaitForEndOfFrame();
                 _renderer.GetPropertyBlock(_actual);
@@ -148,14 +164,15 @@ namespace Sincroniza.Debug.Steps {
                 var effective = _actual.GetTexture(MainTexture) ?? _renderer.sharedMaterial.mainTexture;
                 var textureMatches = _client.Selected == visual && (visual == 0 || _client.Sheets.Texture(visual, sprint) != null)
                     && effective == expected;
-                var effect = nativeEffect ? (MaterialPropertyBlock) NativeBlock.GetValue(_flash) : foreign;
+                var effect = nativeEffect ? (MaterialPropertyBlock)NativeBlock.GetValue(_flash) : foreign;
                 var colorMatches = effect == null || Vector4.Distance(_actual.GetColor(FlashColor), effect.GetColor(FlashColor)) < 0.0001f;
                 var effectMatches = effect == null || (Mathf.Abs(_actual.GetFloat(FlashAmount) - effect.GetFloat(FlashAmount)) < 0.0001f
                     && colorMatches);
                 _rows.Add(string.Join(",", Time.frameCount, name, visual, sprint, textureMatches, effectMatches,
                     _actual.GetFloat(FlashAmount).ToString("R", CultureInfo.InvariantCulture),
                     effect?.GetFloat(FlashAmount).ToString("R", CultureInfo.InvariantCulture), colorMatches));
-                if (!textureMatches || !effectMatches) {
+                if (!textureMatches || !effectMatches)
+                {
                     yield return Capture($"failure-{visual}-{name}");
                     Result = StepResult.Failed($"{Current}: texture matches {textureMatches}, effect properties match {effectMatches}");
                     yield break;
@@ -166,7 +183,8 @@ namespace Sincroniza.Debug.Steps {
             _checks++;
         }
 
-        private IEnumerator Capture(string name) {
+        private IEnumerator Capture(string name)
+        {
             var path = Path.Combine(_folder, name + ".png");
             if (File.Exists(path)) File.Delete(path);
             ScreenCapture.CaptureScreenshot(path);

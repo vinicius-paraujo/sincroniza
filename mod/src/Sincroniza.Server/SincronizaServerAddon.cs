@@ -12,18 +12,21 @@ using Sincroniza.Server.Saves;
 using Sincroniza.Server.Session;
 using Sincroniza.Server.Visuals;
 
-namespace Sincroniza.Server {
+namespace Sincroniza.Server
+{
     /// <summary>
     /// The server side registered with HKMP. It only composes the server features; the rules live in their own classes.
     /// </summary>
-    public sealed class SincronizaServerAddon : ServerAddon {
+    public sealed class SincronizaServerAddon : ServerAddon
+    {
         protected override string Name => AddonIdentity.Name;
 
         protected override string Version => AddonIdentity.Version;
 
         public override bool NeedsNetwork => true;
 
-        public override void Initialize(IServerApi serverApi) {
+        public override void Initialize(IServerApi serverApi)
+        {
             var log = ModLog.Create(Logger, "Server");
             var sender = serverApi.NetServer.GetNetworkSender<PacketId>(this);
             var receiver = serverApi.NetServer.GetNetworkReceiver<PacketId>(this, PacketFactory.Create);

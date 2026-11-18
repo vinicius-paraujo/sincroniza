@@ -1,5 +1,7 @@
-﻿namespace Sincroniza.Core.Bosses {
-    public enum FightEndKind {
+﻿namespace Sincroniza.Core.Bosses
+{
+    public enum FightEndKind
+    {
         /// <summary>The fight ends when a state machine enters a state.</summary>
         FsmState,
 

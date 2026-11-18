@@ -1,9 +1,11 @@
-namespace Sincroniza.Protocol {
+namespace Sincroniza.Protocol
+{
     /// <summary>
     /// Longest text each packet field accepts when read. A longer field is rejected by the receiver, so changing a
     /// value changes what peers of the same major version accept.
     /// </summary>
-    internal static class PacketLimits {
+    internal static class PacketLimits
+    {
         public const int FightId = 64;
         public const int Scene = 128;
         // The flight recorder has always read scenes with a shorter limit; raising it would change what it accepts.

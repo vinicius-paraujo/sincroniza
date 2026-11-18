@@ -1,14 +1,17 @@
 using Sincroniza.Debug.Core;
 using UnityEngine;
 
-namespace Sincroniza.Debug.Steps {
+namespace Sincroniza.Debug.Steps
+{
     // Holds the knight in an animation pose beside the room's bench, for captures of how seats could look.
-    public sealed class PoseAtBenchStep : IStep, IForcedStep {
+    public sealed class PoseAtBenchStep : IStep, IForcedStep
+    {
         private readonly string _clip;
         private readonly float _offset;
         private readonly bool _faceRight;
 
-        public PoseAtBenchStep(string clip, float offset, bool faceRight) {
+        public PoseAtBenchStep(string clip, float offset, bool faceRight)
+        {
             _clip = clip;
             _offset = offset;
             _faceRight = faceRight;
@@ -18,7 +21,8 @@ namespace Sincroniza.Debug.Steps {
 
         public void Start() { }
 
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             var bench = GameObject.Find("RestBench");
             var hero = HeroController.instance;
             if (bench == null || hero == null) return StepResult.Waiting("waiting for the bench");

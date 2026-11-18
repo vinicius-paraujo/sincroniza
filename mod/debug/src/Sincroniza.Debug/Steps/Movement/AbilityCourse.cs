@@ -5,7 +5,8 @@ using System.Linq;
 using System.Reflection;
 using UnityEngine;
 
-namespace Sincroniza.Debug.Steps {
+namespace Sincroniza.Debug.Steps
+{
     /// <summary>
     /// A short course played with the knight's buttons, written as commands separated by ';':
     /// "hold right 0.5" holds a direction for a while, "jump 0.3" holds jump for a while, "dash" taps dash,
@@ -13,7 +14,8 @@ namespace Sincroniza.Debug.Steps {
     /// onto that wall three times, "cling 1.5" waits until the knight clings to a wall, "land 2" waits for the
     /// ground and "wait 0.2" holds only the direction.
     /// </summary>
-    internal sealed class AbilityCourse {
+    internal sealed class AbilityCourse
+    {
         private static readonly FieldInfo TouchingLeft = Field("touchingWallL");
         private static readonly FieldInfo TouchingRight = Field("touchingWallR");
 
@@ -23,7 +25,8 @@ namespace Sincroniza.Debug.Steps {
         private int _climbsLeft;
         private bool _clinging;
 
-        public AbilityCourse(string script) {
+        public AbilityCourse(string script)
+        {
             _commands = new Queue<string[]>(script.Split(';').Select(part => part.Trim()).Where(part => part.Length > 0)
                 .Select(part => part.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries)));
         }
@@ -34,8 +37,10 @@ namespace Sincroniza.Debug.Steps {
         public bool Done => _current == null && _commands.Count == 0;
 
         /// <summary>Plays one frame of the course with the buttons; true once every command has run.</summary>
-        public bool Tick(HeroController hero, VirtualButtons buttons) {
-            if (_current == null) {
+        public bool Tick(HeroController hero, VirtualButtons buttons)
+        {
+            if (_current == null)
+            {
                 if (_commands.Count == 0) return true;
                 _current = _commands.Dequeue();
                 _elapsed = 0f;
@@ -49,8 +54,10 @@ namespace Sincroniza.Debug.Steps {
         }
 
         // True when the current command is over.
-        private bool Step(HeroController hero, VirtualButtons buttons) {
-            switch (_current[0]) {
+        private bool Step(HeroController hero, VirtualButtons buttons)
+        {
+            switch (_current[0])
+            {
                 case "hold":
                     buttons.Direction = Side(1);
                     return _elapsed >= Number(2);
@@ -65,11 +72,12 @@ namespace Sincroniza.Debug.Steps {
                 case "land":
                     if (hero.cState.onGround) return true;
                     return Expire(Number(1), "the knight did not land");
-                case "wall": {
-                    buttons.Direction = Side(1);
-                    if (hero.cState.wallSliding || Touching(hero, buttons.Direction)) return true;
-                    return Expire(Number(2), $"no wall reached on the {_current[1]}");
-                }
+                case "wall":
+                    {
+                        buttons.Direction = Side(1);
+                        if (hero.cState.wallSliding || Touching(hero, buttons.Direction)) return true;
+                        return Expire(Number(2), $"no wall reached on the {_current[1]}");
+                    }
                 case "climb":
                     return Climb(hero, buttons);
                 case "cling":
@@ -82,10 +90,13 @@ namespace Sincroniza.Debug.Steps {
         }
 
         // Each climb: let go of jump, cling again holding towards the wall, then jump off it.
-        private bool Climb(HeroController hero, VirtualButtons buttons) {
-            if (_clinging) {
+        private bool Climb(HeroController hero, VirtualButtons buttons)
+        {
+            if (_clinging)
+            {
                 buttons.Jump = false;
-                if (hero.cState.wallSliding) {
+                if (hero.cState.wallSliding)
+                {
                     _clinging = false;
                     _elapsed = 0f;
                     return false;
@@ -100,14 +111,15 @@ namespace Sincroniza.Debug.Steps {
             return _climbsLeft <= 0;
         }
 
-        private bool Expire(float limit, string failure) {
+        private bool Expire(float limit, string failure)
+        {
             if (_elapsed < limit) return false;
             Failure = failure;
             return true;
         }
 
         private static bool Touching(HeroController hero, float direction) =>
-            direction < 0f ? (bool) TouchingLeft.GetValue(hero) : direction > 0f && (bool) TouchingRight.GetValue(hero);
+            direction < 0f ? (bool)TouchingLeft.GetValue(hero) : direction > 0f && (bool)TouchingRight.GetValue(hero);
 
         private float Side(int index) => _current[index] == "left" ? -1f : _current[index] == "right" ? 1f : 0f;
         private float Number(int index) => float.Parse(_current[index], CultureInfo.InvariantCulture);
@@ -118,7 +130,8 @@ namespace Sincroniza.Debug.Steps {
     }
 
     /// <summary>How many times each ability began, counted from the knight's state frame by frame.</summary>
-    internal sealed class AbilityTally {
+    internal sealed class AbilityTally
+    {
         private bool _jumping, _doubleJumping, _wallJumping, _dashing, _wallSliding;
 
         public int Jumps { get; private set; }
@@ -127,7 +140,8 @@ namespace Sincroniza.Debug.Steps {
         public int Dashes { get; private set; }
         public int Clings { get; private set; }
 
-        public void Sample(HeroController hero) {
+        public void Sample(HeroController hero)
+        {
             var state = hero.cState;
             // A jump begun on a wall, clinging or only touching it in the air, is the wall jump the game allows
             // there; the game's own wall jump state is not set by it.

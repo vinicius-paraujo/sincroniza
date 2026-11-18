@@ -3,10 +3,13 @@ using System.Collections.Generic;
 using System.Linq;
 using Xunit;
 
-namespace Sincroniza.Core.Tests.Bosses.Retreat {
-    public class RetreatPathTests {
+namespace Sincroniza.Core.Tests.Bosses.Retreat
+{
+    public class RetreatPathTests
+    {
         [Fact]
-        public void A_way_out_that_goes_on_into_the_next_room_ends_at_its_last_point_in_this_one() {
+        public void A_way_out_that_goes_on_into_the_next_room_ends_at_its_last_point_in_this_one()
+        {
             var path = new List<RetreatPoint> {
                 new RetreatPoint { X = 30f, Y = 6f }, new RetreatPoint { X = 7f, Y = 6f },
                 new RetreatPoint { X = 122f, Y = 24f }, new RetreatPoint { X = 20f, Y = 6f },
@@ -27,7 +30,8 @@ namespace Sincroniza.Core.Tests.Bosses.Retreat {
         };
 
         [Fact]
-        public void A_knight_joins_on_its_own_floor_even_when_a_platform_above_is_nearer() {
+        public void A_knight_joins_on_its_own_floor_even_when_a_platform_above_is_nearer()
+        {
             // At x 5 on the floor, the platform point straight above is 5 away, the floor point at x 3 only 2.
             Assert.Equal(1, RetreatPath.Start(Path, 5f, 0f));
             Assert.Equal(1, RetreatPath.Start(Path, 4.6f, 0.5f));
@@ -49,7 +53,8 @@ namespace Sincroniza.Core.Tests.Bosses.Retreat {
             new RetreatSample { X = x, Y = y, Grounded = grounded, FacingRight = true };
 
         [Fact]
-        public void A_recording_keeps_a_point_every_fifth_of_a_unit_and_where_a_jump_begins_and_is_let_go() {
+        public void A_recording_keeps_a_point_every_fifth_of_a_unit_and_where_a_jump_begins_and_is_let_go()
+        {
             var recording = new RetreatRecording();
             for (var i = 0; i <= 100; i++) recording.Sample(At(i * 0.02f, 0f));
             var xs = recording.Points.Select(p => p.X).ToArray();
@@ -72,9 +77,11 @@ namespace Sincroniza.Core.Tests.Bosses.Retreat {
         }
 
         [Fact]
-        public void A_recording_keeps_thirty_points_a_second_while_the_knight_moves_slowly() {
+        public void A_recording_keeps_thirty_points_a_second_while_the_knight_moves_slowly()
+        {
             var recording = new RetreatRecording();
-            for (var frame = 0; frame <= 60; frame++) {
+            for (var frame = 0; frame <= 60; frame++)
+            {
                 var sample = At(frame * 0.06f, 3f, false);
                 sample.Time = frame / 60f;
                 recording.Sample(sample);
@@ -82,7 +89,8 @@ namespace Sincroniza.Core.Tests.Bosses.Retreat {
             Assert.Equal(31, recording.Points.Count);
 
             var still = new RetreatRecording();
-            for (var frame = 0; frame <= 60; frame++) {
+            for (var frame = 0; frame <= 60; frame++)
+            {
                 var sample = At(frame % 2 * 0.001f, 0f);
                 sample.Time = frame / 60f;
                 still.Sample(sample);
@@ -91,7 +99,8 @@ namespace Sincroniza.Core.Tests.Bosses.Retreat {
         }
 
         [Fact]
-        public void A_knight_in_the_air_is_left_to_the_game_near_the_way_and_put_back_when_it_strays() {
+        public void A_knight_in_the_air_is_left_to_the_game_near_the_way_and_put_back_when_it_strays()
+        {
             var path = new List<RetreatPoint> {
                 new RetreatPoint { X = 0f, Y = 0f, Grounded = true }, new RetreatPoint { X = 1f, Y = 1f },
                 new RetreatPoint { X = 2f, Y = 2f }, new RetreatPoint { X = 3f, Y = 2f, Grounded = true },
@@ -106,7 +115,8 @@ namespace Sincroniza.Core.Tests.Bosses.Retreat {
         }
 
         [Fact]
-        public void A_recording_keeps_where_each_ability_begins_and_the_way_the_knight_faced() {
+        public void A_recording_keeps_where_each_ability_begins_and_the_way_the_knight_faced()
+        {
             var recording = new RetreatRecording();
             recording.Sample(At(0f, 0f));
             var dash = At(0.1f, 0f);
@@ -134,7 +144,8 @@ namespace Sincroniza.Core.Tests.Bosses.Retreat {
         }
 
         [Fact]
-        public void Along_a_jump_the_replay_heads_past_the_points_straight_above_instead_of_stopping_in_the_air() {
+        public void Along_a_jump_the_replay_heads_past_the_points_straight_above_instead_of_stopping_in_the_air()
+        {
             // A jump to the right: the points climb almost straight up before they advance.
             var path = new List<RetreatPoint> {
                 new RetreatPoint { X = 0f, Y = 0f }, new RetreatPoint { X = 0.1f, Y = 0.5f }, new RetreatPoint { X = 0.2f, Y = 1f },
@@ -144,7 +155,8 @@ namespace Sincroniza.Core.Tests.Bosses.Retreat {
         }
 
         [Fact]
-        public void In_the_air_the_replay_holds_the_direction_the_player_held_even_past_a_point_left_behind() {
+        public void In_the_air_the_replay_holds_the_direction_the_player_held_even_past_a_point_left_behind()
+        {
             // The knight at 0.9 has gone past the point at 0.3 it has not yet counted as passed; aimed at points it
             // would turn back, but the player held right throughout.
             var path = new List<RetreatPoint> {
@@ -157,7 +169,8 @@ namespace Sincroniza.Core.Tests.Bosses.Retreat {
         }
 
         [Fact]
-        public void On_the_ground_or_without_the_direction_held_the_replay_heads_along_the_points() {
+        public void On_the_ground_or_without_the_direction_held_the_replay_heads_along_the_points()
+        {
             var path = new List<RetreatPoint> {
                 new RetreatPoint { X = 0f, Y = 0f }, new RetreatPoint { X = 1f, Y = 0f }, new RetreatPoint { X = 2f, Y = 0f },
             };
@@ -167,7 +180,8 @@ namespace Sincroniza.Core.Tests.Bosses.Retreat {
         }
 
         [Fact]
-        public void A_point_left_behind_is_never_aimed_at_again() {
+        public void A_point_left_behind_is_never_aimed_at_again()
+        {
             // The jump was recorded at 21.77 in the air; the knight walked under it to 22.19.
             var path = new List<RetreatPoint> {
                 new RetreatPoint { X = 21.77f, Y = 201.92f, Jump = true }, new RetreatPoint { X = 22.03f, Y = 202.42f },
@@ -177,7 +191,8 @@ namespace Sincroniza.Core.Tests.Bosses.Retreat {
         }
 
         [Fact]
-        public void A_jump_against_a_wall_is_aimed_at_even_though_the_path_turns_back_after_it() {
+        public void A_jump_against_a_wall_is_aimed_at_even_though_the_path_turns_back_after_it()
+        {
             // Walking right to the wall at 39.73, jumping up it and wall jumping back to the left.
             var path = new List<RetreatPoint> {
                 new RetreatPoint { X = 39.09f, Y = 201.41f, Grounded = true }, new RetreatPoint { X = 39.63f, Y = 201.41f, Grounded = true },
@@ -188,7 +203,8 @@ namespace Sincroniza.Core.Tests.Bosses.Retreat {
         }
 
         [Fact]
-        public void A_jump_takes_off_where_the_knight_left_the_floor_whatever_its_height() {
+        public void A_jump_takes_off_where_the_knight_left_the_floor_whatever_its_height()
+        {
             var path = new List<RetreatPoint> {
                 new RetreatPoint { X = 22.6f, Y = 201.93f, Jump = true }, new RetreatPoint { X = 22.88f, Y = 202.45f },
             };
@@ -199,7 +215,8 @@ namespace Sincroniza.Core.Tests.Bosses.Retreat {
         }
 
         [Fact]
-        public void A_knight_that_climbed_onto_the_ledge_sooner_rejoins_the_path_on_the_ledge() {
+        public void A_knight_that_climbed_onto_the_ledge_sooner_rejoins_the_path_on_the_ledge()
+        {
             var path = new List<RetreatPoint> {
                 new RetreatPoint { X = 0.5f, Y = 201.41f, Grounded = true },
                 new RetreatPoint { X = 0.6f, Y = 209f, WallJump = true },
@@ -213,7 +230,8 @@ namespace Sincroniza.Core.Tests.Bosses.Retreat {
         }
 
         [Fact]
-        public void A_knight_before_a_jump_over_a_gap_is_not_taken_past_it() {
+        public void A_knight_before_a_jump_over_a_gap_is_not_taken_past_it()
+        {
             var path = new List<RetreatPoint> {
                 new RetreatPoint { X = 0f, Y = 10f, Grounded = true },
                 new RetreatPoint { X = 1f, Y = 11f, Jump = true },
@@ -223,7 +241,8 @@ namespace Sincroniza.Core.Tests.Bosses.Retreat {
         }
 
         [Fact]
-        public void A_jump_begun_while_clinging_is_kept_as_a_wall_jump() {
+        public void A_jump_begun_while_clinging_is_kept_as_a_wall_jump()
+        {
             var recording = new RetreatRecording();
             recording.Sample(new RetreatSample { X = 39.7f, Y = 205f, WallSliding = true });
             recording.Sample(new RetreatSample { X = 39.5f, Y = 205.3f, Jumping = true });
@@ -231,7 +250,8 @@ namespace Sincroniza.Core.Tests.Bosses.Retreat {
         }
 
         [Fact]
-        public void A_jump_keeps_how_long_it_was_held() {
+        public void A_jump_keeps_how_long_it_was_held()
+        {
             var recording = new RetreatRecording();
             recording.Sample(new RetreatSample { X = 0f, Grounded = true, Time = 1f });
             recording.Sample(new RetreatSample { X = 0.2f, Y = 0.5f, Jumping = true, JumpHeld = true, Time = 1.02f });
@@ -242,7 +262,8 @@ namespace Sincroniza.Core.Tests.Bosses.Retreat {
         }
 
         [Fact]
-        public void A_change_of_direction_is_kept_where_it_happened() {
+        public void A_change_of_direction_is_kept_where_it_happened()
+        {
             var recording = new RetreatRecording();
             var right = At(0f, 0f);
             right.Input = 1f;
@@ -255,7 +276,8 @@ namespace Sincroniza.Core.Tests.Bosses.Retreat {
         }
 
         [Fact]
-        public void A_way_out_straight_up_keeps_the_knight_where_it_is() {
+        public void A_way_out_straight_up_keeps_the_knight_where_it_is()
+        {
             var path = new List<RetreatPoint> {
                 new RetreatPoint { X = 0f, Y = 0f }, new RetreatPoint { X = 0.05f, Y = 1f }, new RetreatPoint { X = 0f, Y = 2f },
             };
@@ -263,7 +285,8 @@ namespace Sincroniza.Core.Tests.Bosses.Retreat {
         }
 
         [Fact]
-        public void A_dash_begun_on_a_wall_is_kept_as_one_even_though_the_slide_ends_as_it_begins() {
+        public void A_dash_begun_on_a_wall_is_kept_as_one_even_though_the_slide_ends_as_it_begins()
+        {
             var recording = new RetreatRecording();
             var slide = At(0f, 3f, false);
             slide.WallSliding = true;
@@ -275,7 +298,8 @@ namespace Sincroniza.Core.Tests.Bosses.Retreat {
         }
 
         [Fact]
-        public void A_knight_carried_past_points_by_a_dash_does_not_turn_back_for_them() {
+        public void A_knight_carried_past_points_by_a_dash_does_not_turn_back_for_them()
+        {
             // Points along x 0 to 3; the knight is already at 2.6 while the replay looks at the point at 1.
             var line = new List<RetreatPoint> {
                 new RetreatPoint { X = 0f, Grounded = true }, new RetreatPoint { X = 1f, Grounded = true },
@@ -288,7 +312,8 @@ namespace Sincroniza.Core.Tests.Bosses.Retreat {
         }
 
         [Fact]
-        public void A_point_above_is_passed_only_once_the_knight_has_risen_to_it() {
+        public void A_point_above_is_passed_only_once_the_knight_has_risen_to_it()
+        {
             var climb = new List<RetreatPoint> {
                 new RetreatPoint { X = 0f, Y = 0f, Grounded = true, Jump = true },
                 new RetreatPoint { X = 0f, Y = 2f }, new RetreatPoint { X = 0f, Y = 4f },
@@ -298,7 +323,8 @@ namespace Sincroniza.Core.Tests.Bosses.Retreat {
         }
 
         [Fact]
-        public void The_place_where_the_recording_stops_is_its_last_point() {
+        public void The_place_where_the_recording_stops_is_its_last_point()
+        {
             var recording = new RetreatRecording();
             recording.Sample(At(0f, 0f));
             recording.Sample(At(0.2f, 0f));

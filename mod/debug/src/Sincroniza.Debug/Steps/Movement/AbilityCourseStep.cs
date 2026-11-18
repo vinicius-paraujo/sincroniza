@@ -8,13 +8,15 @@ using Sincroniza.Core.Bosses.Retreat;
 using Sincroniza.Debug.Core;
 using UnityEngine;
 
-namespace Sincroniza.Debug.Steps {
+namespace Sincroniza.Debug.Steps
+{
     /// <summary>
     /// Plays a course with the knight's buttons while recording it as a way out is recorded, puts the knight back
     /// where it began and walks the recording as a knight giving up would. The replay passes when it ends where the
     /// course ended and used every ability the course did, as many times.
     /// </summary>
-    public sealed class AbilityCourseStep : IStep {
+    public sealed class AbilityCourseStep : IStep
+    {
         // How far from the course's end the replay may stop, about a knight's width.
         private const float EndTolerance = 1f;
         private const float SettleLimit = 4f;
@@ -37,7 +39,8 @@ namespace Sincroniza.Debug.Steps {
         private readonly AbilityTally _replayed = new AbilityTally();
         private WaitRetreat _replay;
 
-        public AbilityCourseStep(string folder, string name, string script) {
+        public AbilityCourseStep(string folder, string name, string script)
+        {
             _folder = folder;
             _name = name;
             _script = script;
@@ -46,13 +49,15 @@ namespace Sincroniza.Debug.Steps {
         public string Description => $"play the {_name} course with the buttons, then replay its recording";
         public void Start() { }
 
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             var hero = HeroController.instance;
             if (hero == null || !Game.InControl) return StepResult.Waiting(Game.Describe());
             _since += Time.deltaTime;
             if (_scene == null) _scene = Game.Scene;
             else if (Game.Scene != _scene) return Fail($"the knight left {_scene} for {Game.Scene}");
-            switch (_phase) {
+            switch (_phase)
+            {
                 case Phase.Start:
                     if (!hero.cState.onGround) return StepResult.Waiting("waiting for the ground");
                     _start = hero.transform.position;
@@ -110,11 +115,12 @@ namespace Sincroniza.Debug.Steps {
         // The replay recorded as the course was, so the two can be laid side by side when they part.
         private readonly RetreatRecording _replayRecording = new RetreatRecording();
 
-        private StepResult Compare(HeroController hero) {
+        private StepResult Compare(HeroController hero)
+        {
             var settings = new JsonSerializerSettings { ContractResolver = new CamelCasePropertyNamesContractResolver(), Formatting = Formatting.Indented };
             File.WriteAllText(Path.Combine(_folder, $"course-{_name}-replay.json"), JsonConvert.SerializeObject(new { name = _name, path = _replayRecording.Points }, settings));
             var end = _path[_path.Count - 1];
-            var at = (Vector2) hero.transform.position;
+            var at = (Vector2)hero.transform.position;
             var distance = Vector2.Distance(at, new Vector2(end.X, end.Y));
             var data = PlayerData.instance;
             var detail = $"abilities dash {data.GetBool("canDash")}, wall jump {data.GetBool("hasWalljump")}, double jump {data.GetBool("hasDoubleJump")}; course: {_played}; replay: {_replayed}; course ended at ({end.X:F2}, {end.Y:F2}), replay at ({at.x:F2}, {at.y:F2}), {distance:F2} apart; {_path.Count} points";
@@ -129,30 +135,35 @@ namespace Sincroniza.Debug.Steps {
         }
 
         // The course's buttons are virtual, so the jump held is the course's, not the controller's.
-        private RetreatSample Played(HeroController hero) {
+        private RetreatSample Played(HeroController hero)
+        {
             var sample = RetreatRecorderKey.Sample(hero);
             sample.JumpHeld = _buttons != null && _buttons.Jump;
             return sample;
         }
 
-        private StepResult Fail(string why) {
+        private StepResult Fail(string why)
+        {
             _buttons?.Dispose();
             _buttons = null;
             _replay?.Finish();
-            var at = HeroController.instance != null ? (Vector2) HeroController.instance.transform.position : Vector2.zero;
-            if (_path == null && _recording != null) {
+            var at = HeroController.instance != null ? (Vector2)HeroController.instance.transform.position : Vector2.zero;
+            if (_path == null && _recording != null)
+            {
                 _path = _recording.Points;
                 Save();
             }
             return StepResult.Failed($"{why}; knight at ({at.x:F2}, {at.y:F2}) in {Game.Scene}, started at ({_start.x:F2}, {_start.y:F2}); course so far: {_played}");
         }
 
-        private void Next(Phase phase) {
+        private void Next(Phase phase)
+        {
             _phase = phase;
             _since = 0f;
         }
 
-        private void Save() {
+        private void Save()
+        {
             Directory.CreateDirectory(_folder);
             var settings = new JsonSerializerSettings { ContractResolver = new CamelCasePropertyNamesContractResolver(), Formatting = Formatting.Indented };
             File.WriteAllText(Path.Combine(_folder, $"course-{_name}.json"), JsonConvert.SerializeObject(new { name = _name, script = _script, path = _path }, settings));

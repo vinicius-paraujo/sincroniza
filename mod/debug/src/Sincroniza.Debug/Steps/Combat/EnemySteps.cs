@@ -4,8 +4,10 @@ using Modding;
 using Sincroniza.Debug.Core;
 using UnityEngine;
 
-namespace Sincroniza.Debug.Steps {
-    internal static class EnemyObservation {
+namespace Sincroniza.Debug.Steps
+{
+    internal static class EnemyObservation
+    {
         internal static readonly Dictionary<string, int> Health = new Dictionary<string, int>();
         internal static readonly Dictionary<string, Vector3> Positions = new Dictionary<string, Vector3>();
 
@@ -20,12 +22,14 @@ namespace Sincroniza.Debug.Steps {
                 + (enemy.GetComponent<Rigidbody2D>() is Rigidbody2D body ? $", kinematic {body.isKinematic}" : "");
     }
 
-    public sealed class RecordEnemyStep : IStep {
+    public sealed class RecordEnemyStep : IStep
+    {
         private readonly string _name;
         public RecordEnemyStep(string name) { _name = name; }
         public string Description => $"record enemy {_name}";
         public void Start() { }
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             var enemy = EnemyObservation.Find(_name);
             if (!Game.InGame || enemy == null || !enemy.gameObject.activeInHierarchy) return StepResult.Waiting("waiting for active enemy");
             EnemyObservation.Health[_name] = enemy.hp;
@@ -37,18 +41,21 @@ namespace Sincroniza.Debug.Steps {
         }
     }
 
-    public sealed class ExpectEnemyStep : IStep {
+    public sealed class ExpectEnemyStep : IStep
+    {
         private readonly string _name;
         private readonly string _kind;
         private readonly int _value;
         public ExpectEnemyStep(string name, string kind, int value) { _name = name; _kind = kind; _value = value; }
         public string Description => $"expect enemy {_name}: {_kind} {_value}";
         public void Start() { }
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             var enemy = EnemyObservation.Find(_name);
             var matches = false;
             if (_kind == "dead") matches = enemy == null || enemy.isDead || !enemy.gameObject.activeInHierarchy;
-            else if (enemy != null && enemy.gameObject.activeInHierarchy) {
+            else if (enemy != null && enemy.gameObject.activeInHierarchy)
+            {
                 if (_kind == "health") matches = enemy.hp == _value;
                 else if (_kind == "damage") matches = EnemyObservation.Health[_name] - enemy.hp == _value;
                 // Split damage leaves fractions, so any loss proves the hit reached this copy's health.
@@ -63,18 +70,21 @@ namespace Sincroniza.Debug.Steps {
         }
     }
 
-    public sealed class NailStrikeStep : IStep, IForcedStep {
+    public sealed class NailStrikeStep : IStep, IForcedStep
+    {
         private readonly string _name;
         private float _placed;
         private bool _struck;
         public NailStrikeStep(string name) { _name = name; }
         public string Description => $"strike {_name} with the native nail attack";
         public void Start() { }
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             var enemy = EnemyObservation.Find(_name);
             if (!Game.InGame || enemy == null || !enemy.gameObject.activeInHierarchy) return StepResult.Waiting("waiting for active enemy");
             var hero = HeroController.instance;
-            if (_placed == 0) {
+            if (_placed == 0)
+            {
                 hero.RelinquishControl();
                 hero.AffectedByGravity(false);
                 hero.GetComponent<Rigidbody2D>().isKinematic = true;
@@ -85,7 +95,8 @@ namespace Sincroniza.Debug.Steps {
             }
             // Both clients must receive the placement before the slash animation creates its hitbox.
             if (!_struck) hero.transform.position = enemy.transform.position + new Vector3(-1.5f, 0, 0);
-            if (!_struck && Time.unscaledTime - _placed > 1f) {
+            if (!_struck && Time.unscaledTime - _placed > 1f)
+            {
                 _struck = true;
                 hero.RegainControl();
                 hero.StartAnimationControl();
@@ -96,10 +107,12 @@ namespace Sincroniza.Debug.Steps {
         }
     }
 
-    public sealed class CollectGeoStep : IStep {
+    public sealed class CollectGeoStep : IStep
+    {
         public string Description => "collect the room's Geo through native pickup triggers";
         public void Start() { }
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             var heroBox = HeroController.instance.GetComponentsInChildren<Collider2D>(true).First(collider => collider.CompareTag("HeroBox"));
             // Pool-owned pickups can remain in DontDestroyOnLoad while their position belongs to the current room.
             var coins = Object.FindObjectsOfType<GeoControl>().Where(coin => coin.GetComponent<Renderer>().enabled).ToArray();

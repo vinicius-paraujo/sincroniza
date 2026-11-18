@@ -1,12 +1,14 @@
 using Sincroniza.Core.Helper;
 using UnityEngine;
 
-namespace Sincroniza.Client.Helper {
+namespace Sincroniza.Client.Helper
+{
     /// <summary>
     /// The Helper on screen: the Crystal Flyer in its hard hat, flapping through its four flying frames, drawn
     /// in front of the knight it carries and turned the way it flies.
     /// </summary>
-    public sealed class HelperView {
+    public sealed class HelperView
+    {
         // The frames' own scale and where, in each, the flyer's origin is: they differ in size, and the game draws
         // every frame around that origin, so placing each by it keeps the body still while the wings beat.
         private const float PixelsPerUnit = 64f;
@@ -23,7 +25,8 @@ namespace Sincroniza.Client.Helper {
         private float _lastX;
         private bool _facingRight;
 
-        public HelperView() {
+        public HelperView()
+        {
             _object = new GameObject("Sincroniza Helper");
             Object.DontDestroyOnLoad(_object);
             _renderer = _object.AddComponent<SpriteRenderer>();
@@ -33,11 +36,12 @@ namespace Sincroniza.Client.Helper {
 
         public bool Ready => Load() != null;
 
-        public void Show(HelperPose pose, float seconds) {
+        public void Show(HelperPose pose, float seconds)
+        {
             var sprites = Load();
             if (sprites == null) return;
             _clock += seconds;
-            _renderer.sprite = sprites[(int) (_clock * FramesPerSecond) % sprites.Length];
+            _renderer.sprite = sprites[(int)(_clock * FramesPerSecond) % sprites.Length];
             // The frames face left; flying right, the Helper turns round, and it keeps facing that way while it
             // hovers instead of flipping back and forth on the spot.
             var dx = pose.HelperX - _lastX;
@@ -50,18 +54,22 @@ namespace Sincroniza.Client.Helper {
             _object.SetActive(true);
         }
 
-        public void Hide() {
+        public void Hide()
+        {
             if (_object != null) _object.SetActive(false);
         }
 
-        public void Destroy() {
+        public void Destroy()
+        {
             if (_object != null) Object.Destroy(_object);
         }
 
-        private static Sprite[] Load() {
+        private static Sprite[] Load()
+        {
             if (_sprites != null) return _sprites;
             var loaded = new Sprite[Frames.Length];
-            for (var i = 0; i < Frames.Length; i++) {
+            for (var i = 0; i < Frames.Length; i++)
+            {
                 var (name, x, y) = Frames[i];
                 var texture = Texture(name);
                 if (texture == null) return null;
@@ -71,8 +79,10 @@ namespace Sincroniza.Client.Helper {
             return _sprites = loaded;
         }
 
-        private static Texture2D Texture(string name) {
-            using (var stream = typeof(HelperView).Assembly.GetManifestResourceStream($"Sincroniza.Helper.{name}.png")) {
+        private static Texture2D Texture(string name)
+        {
+            using (var stream = typeof(HelperView).Assembly.GetManifestResourceStream($"Sincroniza.Helper.{name}.png"))
+            {
                 if (stream == null) return null;
                 var bytes = new byte[stream.Length];
                 stream.Read(bytes, 0, bytes.Length);

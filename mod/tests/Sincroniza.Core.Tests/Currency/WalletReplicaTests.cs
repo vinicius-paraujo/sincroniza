@@ -1,12 +1,15 @@
 using Sincroniza.Core.Currency;
 using Xunit;
 
-namespace Sincroniza.Core.Tests.Currency {
-    public class WalletReplicaTests {
+namespace Sincroniza.Core.Tests.Currency
+{
+    public class WalletReplicaTests
+    {
         private static SharedWallet Balances(int geo) => new SharedWallet(geo, 0, 0, 0);
 
         [Fact]
-        public void A_remote_snapshot_keeps_local_pickups_that_have_not_been_acknowledged() {
+        public void A_remote_snapshot_keeps_local_pickups_that_have_not_been_acknowledged()
+        {
             var client = new WalletReplica();
             client.Receive(1, 0, Balances(100));
             client.Enqueue(WalletOperation.Change, CurrencyKind.Geo, 5);
@@ -17,7 +20,8 @@ namespace Sincroniza.Core.Tests.Currency {
         }
 
         [Fact]
-        public void Acknowledgement_does_not_add_a_pickup_twice() {
+        public void Acknowledgement_does_not_add_a_pickup_twice()
+        {
             var client = new WalletReplica();
             client.Receive(1, 0, Balances(100));
             client.Enqueue(WalletOperation.Change, CurrencyKind.Geo, 5);
@@ -31,7 +35,8 @@ namespace Sincroniza.Core.Tests.Currency {
         }
 
         [Fact]
-        public void A_newer_balance_can_acknowledge_a_request_before_its_original_reply() {
+        public void A_newer_balance_can_acknowledge_a_request_before_its_original_reply()
+        {
             var client = new WalletReplica();
             client.Receive(1, 0, Balances(100));
             client.Enqueue(WalletOperation.Spend, CurrencyKind.Geo, 80);
@@ -41,7 +46,8 @@ namespace Sincroniza.Core.Tests.Currency {
         }
 
         [Fact]
-        public void A_stale_snapshot_can_confirm_a_request_without_replacing_the_newer_balance() {
+        public void A_stale_snapshot_can_confirm_a_request_without_replacing_the_newer_balance()
+        {
             var client = new WalletReplica();
             client.Receive(1, 0, Balances(100));
             client.Enqueue(WalletOperation.Change, CurrencyKind.Geo, 5);
@@ -51,7 +57,8 @@ namespace Sincroniza.Core.Tests.Currency {
         }
 
         [Fact]
-        public void A_purchase_waits_for_the_server_before_changing_the_visible_balance() {
+        public void A_purchase_waits_for_the_server_before_changing_the_visible_balance()
+        {
             var client = new WalletReplica();
             client.Receive(1, 0, Balances(100));
             client.Enqueue(WalletOperation.Spend, CurrencyKind.Geo, 80);
@@ -59,7 +66,8 @@ namespace Sincroniza.Core.Tests.Currency {
         }
 
         [Fact]
-        public void Reconnection_discards_the_previous_sessions_requests_and_balance() {
+        public void Reconnection_discards_the_previous_sessions_requests_and_balance()
+        {
             var client = new WalletReplica();
             client.Receive(12, 0, Balances(100));
             client.Enqueue(WalletOperation.Change, CurrencyKind.Geo, 5);
@@ -72,7 +80,8 @@ namespace Sincroniza.Core.Tests.Currency {
         }
 
         [Fact]
-        public void A_suspended_replica_keeps_its_queue_for_the_reconnection() {
+        public void A_suspended_replica_keeps_its_queue_for_the_reconnection()
+        {
             var client = new WalletReplica();
             client.Receive(1, 0, Balances(100));
             client.Enqueue(WalletOperation.Change, CurrencyKind.Geo, 5);

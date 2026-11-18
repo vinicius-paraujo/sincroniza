@@ -1,4 +1,5 @@
-namespace Sincroniza.Core.Session {
+namespace Sincroniza.Core.Session
+{
     public enum ReconnectionState { Connected, Stalled, Reconnecting, Restored, Failed }
 
     /// <summary>
@@ -6,7 +7,8 @@ namespace Sincroniza.Core.Session {
     /// end on its own; a longer one usually means the tunnel came back on another port, where the old session can
     /// never resume, so the client starts over with a new connection that the server lets replace the old one.
     /// </summary>
-    public sealed class ReconnectionSession {
+    public sealed class ReconnectionSession
+    {
         public const float ReconnectAfterSeconds = 10f;
         public const float RetrySeconds = 5f;
         public const float GiveUpSeconds = 120f;
@@ -24,23 +26,29 @@ namespace Sincroniza.Core.Session {
 
         public float Elapsed(float now) => now - _since;
 
-        public void Stall(float now) {
+        public void Stall(float now)
+        {
             if (State != ReconnectionState.Connected && State != ReconnectionState.Restored) return;
             State = ReconnectionState.Stalled;
             _since = now;
             Attempt = 0;
         }
 
-        public void Resume(float now) {
+        public void Resume(float now)
+        {
             if (Frozen) Restore(now);
         }
 
         /// <summary>The old session ended, by timeout or because the client dropped it to start over.</summary>
-        public void Lost(float now) {
-            if (State == ReconnectionState.Connected || State == ReconnectionState.Restored) {
+        public void Lost(float now)
+        {
+            if (State == ReconnectionState.Connected || State == ReconnectionState.Restored)
+            {
                 _since = now;
                 Attempt = 0;
-            } else if (State != ReconnectionState.Stalled) {
+            }
+            else if (State != ReconnectionState.Stalled)
+            {
                 return;
             }
 
@@ -48,7 +56,8 @@ namespace Sincroniza.Core.Session {
             _lastAttempt = float.NegativeInfinity;
         }
 
-        public void Connected(float now) {
+        public void Connected(float now)
+        {
             if (State == ReconnectionState.Reconnecting) Restore(now);
         }
 
@@ -57,28 +66,35 @@ namespace Sincroniza.Core.Session {
             State == ReconnectionState.Stalled && Elapsed(now) >= ReconnectAfterSeconds;
 
         /// <summary>True when a new connection attempt is due; counts the attempt.</summary>
-        public bool ShouldAttempt(float now) {
+        public bool ShouldAttempt(float now)
+        {
             if (State != ReconnectionState.Reconnecting || now - _lastAttempt < RetrySeconds) return false;
             _lastAttempt = now;
             Attempt++;
             return true;
         }
 
-        public void Tick(float now) {
-            if (Frozen && Elapsed(now) >= GiveUpSeconds) {
+        public void Tick(float now)
+        {
+            if (Frozen && Elapsed(now) >= GiveUpSeconds)
+            {
                 State = ReconnectionState.Failed;
-            } else if (State == ReconnectionState.Restored && now - _restoredAt >= RestoredSeconds) {
+            }
+            else if (State == ReconnectionState.Restored && now - _restoredAt >= RestoredSeconds)
+            {
                 State = ReconnectionState.Connected;
             }
         }
 
         /// <summary>The player left for the menu, or the failure was acknowledged; nothing is pending anymore.</summary>
-        public void Reset() {
+        public void Reset()
+        {
             State = ReconnectionState.Connected;
             Attempt = 0;
         }
 
-        private void Restore(float now) {
+        private void Restore(float now)
+        {
             State = ReconnectionState.Restored;
             _restoredAt = now;
         }

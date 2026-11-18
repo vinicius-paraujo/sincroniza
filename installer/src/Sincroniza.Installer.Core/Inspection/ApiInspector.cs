@@ -34,7 +34,7 @@ namespace Sincroniza.Installer.Core.Inspection
             }
 
             var version = AssemblyConstants.Read(game.GameAssembly, HooksType, VersionField) as int?;
-            _log.Read(game.GameAssembly, new Message("log.api.version", (object) version?.ToString() ?? new Message("common.unknown")));
+            _log.Read(game.GameAssembly, new Message("log.api.version", (object)version?.ToString() ?? new Message("common.unknown")));
             if (version != _release.Version)
             {
                 return (ApiStatus.OtherVersion, version);

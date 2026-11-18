@@ -1,15 +1,19 @@
 using Sincroniza.Debug.Core;
 
-namespace Sincroniza.Debug.Steps {
-    public sealed class ResetSessionStep : IStep {
+namespace Sincroniza.Debug.Steps
+{
+    public sealed class ResetSessionStep : IStep
+    {
         private readonly bool _host;
         private bool _started;
         public ResetSessionStep(bool host) { _host = host; }
         public string Description => "disconnect and return to the main menu without saving";
         public void Start() { }
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             if (GameManager.instance == null || UIManager.instance == null) return StepResult.Waiting("waiting for game managers");
-            if (!_started) {
+            if (!_started)
+            {
                 var menu = HkmpMenu.Find();
                 menu.ClientManager.Disconnect();
                 if (_host) { HostReadySignal.Clear(); menu.StopHostedServer(); }

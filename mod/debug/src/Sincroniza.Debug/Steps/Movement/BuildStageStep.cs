@@ -2,14 +2,16 @@ using System.Collections.Generic;
 using Sincroniza.Debug.Core;
 using UnityEngine;
 
-namespace Sincroniza.Debug.Steps {
+namespace Sincroniza.Debug.Steps
+{
     /// <summary>
     /// Builds a small stage of terrain high above the room, where the abilities can be played the same way every
     /// time, away from anything the room holds: a floor, a low wall on the left with a ledge on top of it, to climb
     /// onto, and a tall wall on the right, to cling to and jump from. Its own terrain is what the game's walls and
     /// floors are made of, so the knight stands, clings and slides on it as on any other.
     /// </summary>
-    public sealed class BuildStageStep : IStep {
+    public sealed class BuildStageStep : IStep
+    {
         public const float Floor = 200f;
         public const float Left = 0f;
         public const float Right = 40f;
@@ -21,7 +23,8 @@ namespace Sincroniza.Debug.Steps {
         public string Description => "build the ability stage";
         public void Start() { }
 
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             if (HeroController.instance == null || !Game.InControl) return StepResult.Waiting(Game.Describe());
             foreach (var block in Built) if (block != null) Object.Destroy(block);
             Built.Clear();
@@ -35,7 +38,8 @@ namespace Sincroniza.Debug.Steps {
             return StepResult.Succeeded($"floor at {Floor} from {Left} to {Right}, ledge {LedgeHeight} above it on the left");
         }
 
-        private static void Block(string name, Vector2 centre, Vector2 size) {
+        private static void Block(string name, Vector2 centre, Vector2 size)
+        {
             var block = new GameObject("Sincroniza Debug Stage " + name) { layer = TerrainLayer };
             block.transform.position = new Vector3(centre.x, centre.y, 0f);
             block.AddComponent<BoxCollider2D>().size = size;
@@ -50,7 +54,8 @@ namespace Sincroniza.Debug.Steps {
 
         private static Sprite _square;
 
-        private static Sprite Square() {
+        private static Sprite Square()
+        {
             if (_square != null) return _square;
             var texture = new Texture2D(1, 1);
             texture.SetPixel(0, 0, Color.white);

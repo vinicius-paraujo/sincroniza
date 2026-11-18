@@ -1,16 +1,19 @@
 using Xunit;
 
-namespace Sincroniza.GameFiles.Tests {
+namespace Sincroniza.GameFiles.Tests
+{
     /// <summary>
     /// The Soul Master fight runs in two bosses: the first wakes when a knight reaches the room, and the second takes
     /// over once a knight that took the false orb falls below the broken floor. Sincroniza holds the wake and follows
     /// that hand-over, so it relies on these pieces being the ones known.
     /// </summary>
-    public class SoulMasterMatchGameTests {
+    public class SoulMasterMatchGameTests
+    {
         private static readonly string[] Scenes = { "Ruins1_24", "Ruins1_24_boss" };
 
         [GameIndexFact]
-        public void The_first_boss_sleeps_until_it_is_woken() {
+        public void The_first_boss_sleeps_until_it_is_woken()
+        {
             var states = GameIndex.Current.Fsm(Scenes, "Mage Lord", "Mage Lord");
             Assert.NotNull(states);
             Assert.Contains("WAKE", states["Sleep"]);
@@ -20,7 +23,8 @@ namespace Sincroniza.GameFiles.Tests {
         }
 
         [GameIndexFact]
-        public void The_false_orb_hands_the_fight_to_the_second_boss() {
+        public void The_false_orb_hands_the_fight_to_the_second_boss()
+        {
             var orb = GameIndex.Current.Fsm(Scenes, "Quake Fake", "Quake Fake");
             Assert.NotNull(orb);
             Assert.Contains("GOT", orb["Idle"]);
@@ -34,8 +38,10 @@ namespace Sincroniza.GameFiles.Tests {
         }
 
         [GameIndexFact]
-        public void Both_gates_of_the_room_close_the_arena() {
-            foreach (var gate in new[] { "Battle Gate", "Battle Gate (1)" }) {
+        public void Both_gates_of_the_room_close_the_arena()
+        {
+            foreach (var gate in new[] { "Battle Gate", "Battle Gate (1)" })
+            {
                 var states = GameIndex.Current.Fsm(Scenes, gate, "BG Control");
                 Assert.True(states != null, gate);
                 Assert.Contains("BG CLOSE", states["Opened"]);

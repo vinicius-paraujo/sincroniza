@@ -5,13 +5,15 @@ using System.Linq;
 using Newtonsoft.Json.Linq;
 using Xunit;
 
-namespace Sincroniza.Core.Tests.HkmpPayloads {
+namespace Sincroniza.Core.Tests.HkmpPayloads
+{
     // Reads the save description embedded in the HKMP build the installer ships, which decides what players share.
-    public class SharedSaveDataTests {
+    public class SharedSaveDataTests
+    {
         private const string Resource = "Hkmp.Resource.save-data.json";
 
         private static readonly Lazy<JObject> Root = new Lazy<JObject>(Load);
-        private static readonly Lazy<JObject> PlayerData = new Lazy<JObject>(() => (JObject) Root.Value["playerData"]);
+        private static readonly Lazy<JObject> PlayerData = new Lazy<JObject>(() => (JObject)Root.Value["playerData"]);
 
         private static readonly string[] SharedFields = {
             "hasDash", "hasWalljump", "hasSuperDash", "hasShadowDash", "hasAcidArmour", "hasDoubleJump",
@@ -38,17 +40,20 @@ namespace Sincroniza.Core.Tests.HkmpPayloads {
 
         [Theory]
         [MemberData(nameof(Shared))]
-        public void Inventory_is_shared(string field) {
+        public void Inventory_is_shared(string field)
+        {
             Assert.True(PlayerData.Value.TryGetValue(field, out var entry), $"{field} is not synchronised");
-            Assert.Equal("Server", (string) entry["SyncType"]);
+            Assert.Equal("Server", (string)entry["SyncType"]);
         }
 
         // Absent from the description means not synchronised at all, which also keeps the value individual.
         [Theory]
         [MemberData(nameof(Individual))]
-        public void The_body_of_each_player_stays_individual(string field) {
-            if (PlayerData.Value.TryGetValue(field, out var entry)) {
-                Assert.Equal("Player", (string) entry["SyncType"]);
+        public void The_body_of_each_player_stays_individual(string field)
+        {
+            if (PlayerData.Value.TryGetValue(field, out var entry))
+            {
+                Assert.Equal("Player", (string)entry["SyncType"]);
             }
         }
 
@@ -58,15 +63,18 @@ namespace Sincroniza.Core.Tests.HkmpPayloads {
         [InlineData("Crossroads_01", "Bursting Zombie", true)]
         [InlineData("Crossroads_01", "Secret Mask", false)]
         [InlineData("Town", "Mines Lever", false)]
-        public void Semi_persistent_room_objects_are_marked(string scene, string id, bool semiPersistent) {
-            var entry = ((JArray) Root.Value["persistentBoolItems"])
-                .Single(item => (string) item["Key"]["sceneName"] == scene && (string) item["Key"]["id"] == id);
-            Assert.Equal(semiPersistent, (bool?) entry["Value"]["SemiPersistent"] ?? false);
+        public void Semi_persistent_room_objects_are_marked(string scene, string id, bool semiPersistent)
+        {
+            var entry = ((JArray)Root.Value["persistentBoolItems"])
+                .Single(item => (string)item["Key"]["sceneName"] == scene && (string)item["Key"]["id"] == id);
+            Assert.Equal(semiPersistent, (bool?)entry["Value"]["SemiPersistent"] ?? false);
         }
 
-        private static JObject Load() {
+        private static JObject Load()
+        {
             using (var stream = HkmpPayload.Assembly.GetManifestResourceStream(Resource))
-            using (var reader = new StreamReader(stream)) {
+            using (var reader = new StreamReader(stream))
+            {
                 return JObject.Parse(reader.ReadToEnd());
             }
         }

@@ -9,33 +9,39 @@ using HutongGames.PlayMaker;
 using Sincroniza.Debug.Core;
 using UnityEngine;
 
-namespace Sincroniza.Debug.Steps {
+namespace Sincroniza.Debug.Steps
+{
     /// <summary>
     /// Writes one row per HKMP entity of the room: which body runs, its machines and their states, what they aim at,
     /// its hitboxes, and, with a probe, whether the running body loses health to a nail hit. Rows taken before and
     /// after a scene host change are compared to find what the handover leaves behind.
     /// </summary>
-    public sealed class HandoverSnapshotStep : IStep {
+    public sealed class HandoverSnapshotStep : IStep
+    {
         private readonly string _folder, _case, _phase;
         private readonly bool _probe;
 
-        public HandoverSnapshotStep(string folder, string caseName, string phase, bool probe) {
+        public HandoverSnapshotStep(string folder, string caseName, string phase, bool probe)
+        {
             _folder = folder; _case = caseName; _phase = phase; _probe = probe;
         }
 
         public string Description => $"snapshot entities {_phase} ({_case})";
         public void Start() { }
 
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             if (!Game.InGame) return StepResult.Waiting(Game.Describe());
             var manager = HkmpMenu.Find()?.ClientManager;
             if (manager == null) return StepResult.Failed("No HKMP client manager.");
             var entities = Entities(manager);
             var host = manager.IsSceneHost;
             var lines = new List<string>();
-            if (entities.Count == 0) {
+            if (entities.Count == 0)
+            {
                 // Without a session HKMP tracks nothing, so the room's own enemies and controller are written.
-                foreach (var body in RoomBodies()) {
+                foreach (var body in RoomBodies())
+                {
                     lines.Add(string.Join("\t", DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture), _case, _phase,
                         "offline", "-", "-", "original", Name(body), Active(body), "-", "-", Position(body), Health(body),
                         Machines(body), Hitboxes(body), "-", "", ""));
@@ -44,8 +50,9 @@ namespace Sincroniza.Debug.Steps {
                 File.AppendAllLines(Path.Combine(_folder, "handover.tsv"), lines);
                 return StepResult.Succeeded($"{lines.Count} room bodies, offline");
             }
-            foreach (DictionaryEntry entry in entities) {
-                lines.Add(Row((ushort) entry.Key, entry.Value, host));
+            foreach (DictionaryEntry entry in entities)
+            {
+                lines.Add(Row((ushort)entry.Key, entry.Value, host));
             }
             Directory.CreateDirectory(_folder);
             File.AppendAllLines(Path.Combine(_folder, "handover.tsv"), lines);
@@ -54,18 +61,21 @@ namespace Sincroniza.Debug.Steps {
         }
 
         /// <summary>Each HKMP entity of the room with the body that runs on this copy: the original unless HKMP drives a replica.</summary>
-        internal static IEnumerable<KeyValuePair<string, GameObject>> RunningBodies() {
+        internal static IEnumerable<KeyValuePair<string, GameObject>> RunningBodies()
+        {
             var manager = HkmpMenu.Find()?.ClientManager;
             var entities = manager == null ? null : Entities(manager);
-            if (entities == null || entities.Count == 0) {
+            if (entities == null || entities.Count == 0)
+            {
                 foreach (var body in RoomBodies()) yield return new KeyValuePair<string, GameObject>("room " + body.name, body);
                 yield break;
             }
-            foreach (DictionaryEntry entry in entities) {
+            foreach (DictionaryEntry entry in entities)
+            {
                 var type = entry.Value.GetType();
                 var pair = type.GetProperty("Object").GetValue(entry.Value, null);
-                var controlled = (bool) Field(type, "_isControlled").GetValue(entry.Value);
-                var body = (GameObject) pair.GetType().GetProperty(controlled ? "Client" : "Host").GetValue(pair, null);
+                var controlled = (bool)Field(type, "_isControlled").GetValue(entry.Value);
+                var body = (GameObject)pair.GetType().GetProperty(controlled ? "Client" : "Host").GetValue(pair, null);
                 yield return new KeyValuePair<string, GameObject>($"{entry.Key} {(controlled ? "replica" : "original")}", body);
             }
         }
@@ -78,19 +88,22 @@ namespace Sincroniza.Debug.Steps {
                 .Where(body => body.scene.name == Game.Scene || body.name.StartsWith("Shot Mantis"))
                 .Distinct();
 
-        private static IDictionary Entities(object manager) {
+        private static IDictionary Entities(object manager)
+        {
             var entityManager = Field(manager.GetType(), "_entityManager").GetValue(manager);
-            return (IDictionary) Field(entityManager.GetType(), "_entities").GetValue(entityManager);
+            return (IDictionary)Field(entityManager.GetType(), "_entities").GetValue(entityManager);
         }
 
-        private string Row(ushort id, object entity, bool sceneHost) {
+        private string Row(ushort id, object entity, bool sceneHost)
+        {
             var type = entity.GetType();
             var pair = type.GetProperty("Object").GetValue(entity, null);
-            var original = (GameObject) pair.GetType().GetProperty("Host").GetValue(pair, null);
-            var replica = (GameObject) pair.GetType().GetProperty("Client").GetValue(pair, null);
-            var controlled = (bool) Field(type, "_isControlled").GetValue(entity);
+            var original = (GameObject)pair.GetType().GetProperty("Host").GetValue(pair, null);
+            var replica = (GameObject)pair.GetType().GetProperty("Client").GetValue(pair, null);
+            var controlled = (bool)Field(type, "_isControlled").GetValue(entity);
             var running = controlled ? replica : original;
-            if (replica != null && replica.GetComponent<ReplicaWatch>() == null) {
+            if (replica != null && replica.GetComponent<ReplicaWatch>() == null)
+            {
                 var watch = replica.AddComponent<ReplicaWatch>();
                 watch.Folder = _folder;
                 watch.Id = id;
@@ -114,16 +127,21 @@ namespace Sincroniza.Debug.Steps {
         }
 
         // Unity names no caller for a destruction; the moment and the parent, beside this copy's mod log, tell what took it.
-        private sealed class ReplicaWatch : MonoBehaviour {
+        private sealed class ReplicaWatch : MonoBehaviour
+        {
             public string Folder;
             public ushort Id;
 
-            private void OnDestroy() {
-                try {
+            private void OnDestroy()
+            {
+                try
+                {
                     File.AppendAllText(Path.Combine(Folder, "replicas.txt"), string.Format(CultureInfo.InvariantCulture,
                         "{0:HH:mm:ss.fff} REPLICA DESTROYED {1} {2} parent {3} active {4}{5}", DateTime.Now, Id, name,
                         transform.parent == null ? "root" : transform.parent.name, gameObject.activeSelf, Environment.NewLine));
-                } catch (Exception) {
+                }
+                catch (Exception)
+                {
                     // Tracing must never stop the destruction itself.
                 }
             }
@@ -134,22 +152,26 @@ namespace Sincroniza.Debug.Steps {
         private static string Active(GameObject body) =>
             body == null ? "-" : body.activeInHierarchy ? "on" : body.activeSelf ? "hidden" : "off";
 
-        private static string Position(GameObject body) {
+        private static string Position(GameObject body)
+        {
             if (body == null) return "-";
             var at = body.transform.position;
             return string.Format(CultureInfo.InvariantCulture, "{0:0.0},{1:0.0}", at.x, at.y);
         }
 
-        private static string Health(GameObject body) {
+        private static string Health(GameObject body)
+        {
             var health = body == null ? null : body.GetComponent<HealthManager>();
             if (health == null) return "-";
             return $"hp {health.hp}{(health.IsInvincible ? " invincible" : "")}{(health.GetIsDead() ? " dead" : "")}";
         }
 
-        private static string Machines(GameObject body) {
+        private static string Machines(GameObject body)
+        {
             if (body == null) return "-";
             var hero = HeroController.instance == null ? null : HeroController.instance.gameObject;
-            return string.Join("; ", body.GetComponents<PlayMakerFSM>().Select(fsm => {
+            return string.Join("; ", body.GetComponents<PlayMakerFSM>().Select(fsm =>
+            {
                 var objects = fsm.FsmVariables.GameObjectVariables;
                 var empty = objects.Count(variable => variable.Value == null);
                 var aims = objects.Where(variable => variable.Name == "Hero" || variable.Name == "Knight" || variable.Name == "Target")
@@ -165,7 +187,8 @@ namespace Sincroniza.Debug.Steps {
             }));
         }
 
-        private static string Hitboxes(GameObject body) {
+        private static string Hitboxes(GameObject body)
+        {
             if (body == null) return "-";
             var damage = body.GetComponentsInChildren<DamageHero>(true);
             var live = damage.Count(item => item.enabled && item.gameObject.activeInHierarchy && item.damageDealt > 0);
@@ -174,19 +197,27 @@ namespace Sincroniza.Debug.Steps {
             return $"damage {live}/{damage.Length} colliders {solid}/{colliders.Length}";
         }
 
-        private static string Probe(GameObject original) {
+        private static string Probe(GameObject original)
+        {
             var health = original == null || !original.activeInHierarchy ? null : original.GetComponent<HealthManager>();
             if (health == null || health.GetIsDead()) return "-";
             var before = health.hp;
-            health.Hit(new HitInstance {
-                Source = HeroController.instance.gameObject, AttackType = AttackTypes.Nail, DamageDealt = 1,
-                Multiplier = 1f, Direction = 0f, MagnitudeMultiplier = 1f,
+            health.Hit(new HitInstance
+            {
+                Source = HeroController.instance.gameObject,
+                AttackType = AttackTypes.Nail,
+                DamageDealt = 1,
+                Multiplier = 1f,
+                Direction = 0f,
+                MagnitudeMultiplier = 1f,
             });
             return health.hp < before ? $"hit {before}->{health.hp}" : $"NO DAMAGE {before}";
         }
 
-        private static FieldInfo Field(Type type, string name) {
-            for (; type != null; type = type.BaseType) {
+        private static FieldInfo Field(Type type, string name)
+        {
+            for (; type != null; type = type.BaseType)
+            {
                 var field = type.GetField(name, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
                 if (field != null) return field;
             }

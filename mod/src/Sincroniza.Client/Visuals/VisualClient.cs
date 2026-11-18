@@ -6,8 +6,10 @@ using Sincroniza.Core.Visuals;
 using Sincroniza.Protocol;
 using UnityEngine;
 
-namespace Sincroniza.Client.Visuals {
-    public sealed class VisualClient : MonoBehaviour {
+namespace Sincroniza.Client.Visuals
+{
+    public sealed class VisualClient : MonoBehaviour
+    {
         private readonly VisualRoster _remote = new VisualRoster();
         private IClientManager _manager;
         private INetClient _network;
@@ -19,10 +21,12 @@ namespace Sincroniza.Client.Visuals {
 
         /// <returns>The client, or null when another skin mod owns the knight's look.</returns>
         public static VisualClient Attach(IClientApi api, IClientAddonNetworkSender<PacketId> sender,
-            IClientAddonNetworkReceiver<PacketId> receiver, VisualSettings settings, Localizer texts, ILog log) {
+            IClientAddonNetworkReceiver<PacketId> receiver, VisualSettings settings, Localizer texts, ILog log)
+        {
             // Another skin mod owns the knight's texture here, so nothing of this system may touch it. The server
             // still broadcasts other players' choices, which this client ignores.
-            if (!settings.SkinsEnabled) {
+            if (!settings.SkinsEnabled)
+            {
                 receiver.RegisterPacketHandler<VisualStatePacket>(PacketId.VisualState, _ => { });
                 return null;
             }
@@ -46,33 +50,39 @@ namespace Sincroniza.Client.Visuals {
             return client;
         }
 
-        public void Choose(byte visual) {
+        public void Choose(byte visual)
+        {
             if (!VisualCatalog.Contains(visual) || Sheets.Resolve(visual) != visual) return;
             _settings.Selected = visual;
             ApplyLocal();
             Send();
         }
 
-        private void Receive(VisualStatePacket packet) {
+        private void Receive(VisualStatePacket packet)
+        {
             if (_remote.Set(packet.Player, packet.Visual, packet.Sequence)
                 && _manager.TryGetPlayer(packet.Player, out var player)) Bind(player);
         }
 
-        private void Bind(IClientPlayer player) {
+        private void Bind(IClientPlayer player)
+        {
             if (player.IsInLocalScene && player.PlayerObject != null)
                 VisualBody.Apply(player.PlayerObject, Sheets, _remote.Get(player.Id));
         }
 
-        private void ApplyLocal() {
+        private void ApplyLocal()
+        {
             if (HeroController.instance != null) VisualBody.Apply(HeroController.instance.gameObject, Sheets, Selected);
         }
 
-        private void Send() {
+        private void Send()
+        {
             if (_network.IsConnected) _sender.SendSingleData(PacketId.VisualChoice,
                 new VisualChoicePacket { Visual = Selected, Sequence = ++_sequence });
         }
 
-        private void Update() {
+        private void Update()
+        {
             ApplyLocal();
             // Also discover bodies when the client starts after HKMP has already raised its scene events.
             foreach (var player in _manager.Players) Bind(player);

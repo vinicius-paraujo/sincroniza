@@ -1,10 +1,12 @@
-﻿namespace Sincroniza.Core.Bosses.Retreat {
+﻿namespace Sincroniza.Core.Bosses.Retreat
+{
     /// <summary>
     /// One place a player passed while recording the way out of an arena. Positions are kept rather than keys,
     /// so a replay corrects itself at every point instead of adding up small differences; the abilities the
     /// player used are kept where they began, since some ways out need a dash or a double jump.
     /// </summary>
-    public sealed class RetreatPoint {
+    public sealed class RetreatPoint
+    {
         public float X { get; set; }
         public float Y { get; set; }
 

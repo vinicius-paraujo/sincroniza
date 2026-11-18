@@ -4,10 +4,12 @@ using Modding;
 using Sincroniza.Debug.Core;
 using UnityEngine;
 
-namespace Sincroniza.Debug.Steps {
+namespace Sincroniza.Debug.Steps
+{
     // Drives the production hold and all original payment actions. Hidden menus are ticked explicitly so
     // their native waits and follow-up balance writes run without opening a dialogue on screen.
-    public sealed class NativePaymentStep : IStep {
+    public sealed class NativePaymentStep : IStep
+    {
         private readonly string _kind;
         private readonly int _amount;
         private readonly string _expected;
@@ -25,7 +27,8 @@ namespace Sincroniza.Debug.Steps {
         public void Start() { }
 
         // The menus can be briefly unavailable right after another step used them, so the lookup waits instead of failing.
-        private bool Find() {
+        private bool Find()
+        {
             var bank = _kind == "deposit" || _kind == "withdraw";
             _machine = Object.FindObjectsOfType<PlayMakerFSM>(true).FirstOrDefault(fsm => bank
                 ? fsm.FsmName == "Menu Control" && fsm.gameObject.name == (_kind == "deposit" ? "Deposit Menu" : "Withdraw Menu")
@@ -35,7 +38,8 @@ namespace Sincroniza.Debug.Steps {
             return true;
         }
 
-        private void Begin(bool bank) {
+        private void Begin(bool bank)
+        {
             if (!_machine.Fsm.Preprocessed) _machine.Preprocess();
             _enabled = _machine.enabled;
             _machine.enabled = true;
@@ -54,7 +58,8 @@ namespace Sincroniza.Debug.Steps {
             if (_expected == "cancelled") _machine.SetState("Idle");
         }
 
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             if (_machine == null && !Find()) return StepResult.Waiting($"native payment FSM for {_kind} not found yet");
             _entered |= _machine.ActiveStateName == _target;
             if (!_machine.gameObject.activeInHierarchy) _machine.Fsm.Update();
@@ -70,7 +75,8 @@ namespace Sincroniza.Debug.Steps {
             return StepResult.Succeeded($"accepted {accepted}; Geo {PlayerData.instance.geo}, bank {PlayerData.instance.bankerBalance}");
         }
 
-        private int ObserveDebit(string field, int value) {
+        private int ObserveDebit(string field, int value)
+        {
             if (field == "geo" && FsmExecutionStack.ExecutingFsm == _machine.Fsm
                 && FsmExecutionStack.ExecutingStateName == _target) _entered = true;
             return value;

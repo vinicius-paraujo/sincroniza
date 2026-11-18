@@ -1,30 +1,35 @@
 ﻿using Sincroniza.Debug.Core;
 using UnityEngine;
 
-namespace Sincroniza.Debug.Steps {
+namespace Sincroniza.Debug.Steps
+{
     /// <summary>
     /// Places the knight at the centre of a named object in the room, the way a spectator's knight
     /// would be placed next to the player it follows.
     /// </summary>
-    public sealed class MoveHeroToStep : IStep, IForcedStep {
+    public sealed class MoveHeroToStep : IStep, IForcedStep
+    {
         private readonly string _target;
         private readonly float _offsetX;
         private string _failure;
         private Vector3 _destination;
 
-        public MoveHeroToStep(string target, float offsetX = 0f) {
+        public MoveHeroToStep(string target, float offsetX = 0f)
+        {
             _target = target;
             _offsetX = offsetX;
         }
 
         public string Description => $"move the knight to {_target}";
 
-        public void Start() {
+        public void Start()
+        {
             // A boss body can be inactive until its encounter wakes it; its position is still meaningful.
             var target = GameObject.Find(_target) ?? System.Linq.Enumerable.FirstOrDefault(
                 Resources.FindObjectsOfTypeAll<GameObject>(), candidate => candidate.name == _target
                     && (candidate.scene.name == Game.Scene || candidate.scene.name == Game.Scene + "_boss"));
-            if (target == null) {
+            if (target == null)
+            {
                 _failure = $"no object named '{_target}' in {Game.Scene}";
                 return;
             }

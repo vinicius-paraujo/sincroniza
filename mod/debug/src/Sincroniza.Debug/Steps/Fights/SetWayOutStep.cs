@@ -5,17 +5,20 @@ using Sincroniza.Core.Bosses;
 using Sincroniza.Core.Bosses.Retreat;
 using Sincroniza.Debug.Core;
 
-namespace Sincroniza.Debug.Steps {
+namespace Sincroniza.Debug.Steps
+{
     /// <summary>
     /// Replaces one side of a fight's way out, for this session, with a path read from a file, such as one with a
     /// jump the knight cannot make, so what happens to a knight stuck on its way can be reproduced.
     /// </summary>
-    public sealed class SetWayOutStep : IStep {
+    public sealed class SetWayOutStep : IStep
+    {
         private readonly string _fight;
         private readonly RetreatSide _side;
         private readonly string _file;
 
-        public SetWayOutStep(string fight, string side, string file) {
+        public SetWayOutStep(string fight, string side, string file)
+        {
             _fight = fight;
             _side = side == "left" ? RetreatSide.Left : side == "right" ? RetreatSide.Right : RetreatSide.Single;
             _file = file;
@@ -24,7 +27,8 @@ namespace Sincroniza.Debug.Steps {
         public string Description => $"replace the {_side} way out of {_fight} with {Path.GetFileName(_file)}";
         public void Start() { }
 
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             var client = BarrierProbe.Client;
             if (client == null) return StepResult.Waiting("waiting for the barrier client");
             var starts = Modding.ReflectionHelper.GetField<Sincroniza.Client.Barrier.BarrierClient, Sincroniza.Client.Barrier.FightStarts>(client, "_starts");

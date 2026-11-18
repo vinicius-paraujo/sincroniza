@@ -1,14 +1,18 @@
-namespace Sincroniza.Debug.Steps {
+namespace Sincroniza.Debug.Steps
+{
     /// <summary>
     /// Read-only questions about the running game, shared by the steps.
     /// </summary>
-    internal static class Game {
+    internal static class Game
+    {
         /// <summary>
         /// The title menu is showing and accepts a save to load. The game state alone turns to MAIN_MENU
         /// before the menu finishes appearing, which is too early.
         /// </summary>
-        public static bool AtMainMenu {
-            get {
+        public static bool AtMainMenu
+        {
+            get
+            {
                 var ui = UIManager.instance;
                 return GameManager.instance != null && ui != null
                        && GameManager.instance.gameState == GlobalEnums.GameState.MAIN_MENU
@@ -18,7 +22,8 @@ namespace Sincroniza.Debug.Steps {
         }
 
         /// <summary>A one-line summary of where the game is, for reports.</summary>
-        public static string Describe() {
+        public static string Describe()
+        {
             var gm = GameManager.instance;
             var ui = UIManager.instance;
             var hero = HeroController.instance;
@@ -30,8 +35,10 @@ namespace Sincroniza.Debug.Steps {
         /// <summary>
         /// A save is running and the knight is in a room, even if it is sitting at a bench.
         /// </summary>
-        public static bool InGame {
-            get {
+        public static bool InGame
+        {
+            get
+            {
                 var gm = GameManager.instance;
                 var ui = UIManager.instance;
                 var hero = HeroController.instance;
@@ -44,8 +51,10 @@ namespace Sincroniza.Debug.Steps {
         }
 
         /// <summary>The knight is in a room and the player could move it.</summary>
-        public static bool InControl {
-            get {
+        public static bool InControl
+        {
+            get
+            {
                 var gm = GameManager.instance;
                 var hero = HeroController.instance;
                 return gm != null && hero != null

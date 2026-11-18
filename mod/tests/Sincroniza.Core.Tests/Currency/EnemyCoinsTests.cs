@@ -1,10 +1,13 @@
 using Sincroniza.Core.Currency;
 using Xunit;
 
-namespace Sincroniza.Core.Tests.Currency {
-    public class EnemyCoinsTests {
+namespace Sincroniza.Core.Tests.Currency
+{
+    public class EnemyCoinsTests
+    {
         [Fact]
-        public void Two_players_collecting_the_same_coin_credit_one_reward() {
+        public void Two_players_collecting_the_same_coin_credit_one_reward()
+        {
             var coins = new EnemyCoins();
             var coin = coins.Spawn(0, 1, "Crossroads_01", 5);
             Assert.Equal(5, coins.Collect(coin.Id, "Crossroads_01"));
@@ -12,7 +15,8 @@ namespace Sincroniza.Core.Tests.Currency {
         }
 
         [Fact]
-        public void A_repeated_spawn_does_not_create_another_coin_or_revive_a_collected_one() {
+        public void A_repeated_spawn_does_not_create_another_coin_or_revive_a_collected_one()
+        {
             var coins = new EnemyCoins();
             var coin = coins.Spawn(0, 1, "room", 1);
             coins.Collect(coin.Id, "room");
@@ -21,7 +25,8 @@ namespace Sincroniza.Core.Tests.Currency {
         }
 
         [Fact]
-        public void Another_scene_cannot_collect_a_coin() {
+        public void Another_scene_cannot_collect_a_coin()
+        {
             var coins = new EnemyCoins();
             var coin = coins.Spawn(0, 1, "arena", 25);
             Assert.Equal(0, coins.Collect(coin.Id, "Town"));
@@ -29,7 +34,8 @@ namespace Sincroniza.Core.Tests.Currency {
         }
 
         [Fact]
-        public void A_scene_host_leaving_does_not_remove_coins_still_available_to_others() {
+        public void A_scene_host_leaving_does_not_remove_coins_still_available_to_others()
+        {
             var coins = new EnemyCoins();
             var coin = coins.Spawn(0, 1, "room", 1);
             coins.Disconnect(0);
@@ -38,7 +44,8 @@ namespace Sincroniza.Core.Tests.Currency {
         }
 
         [Fact]
-        public void An_empty_room_discards_its_coins_and_rejects_delayed_spawns() {
+        public void An_empty_room_discards_its_coins_and_rejects_delayed_spawns()
+        {
             var coins = new EnemyCoins();
             var coin = coins.Spawn(0, 1, "room", 1);
             coins.LeaveScene("room");
@@ -51,7 +58,8 @@ namespace Sincroniza.Core.Tests.Currency {
         [InlineData(-1)]
         [InlineData(2)]
         [InlineData(1000)]
-        public void Only_native_coin_denominations_can_be_spawned(int value) {
+        public void Only_native_coin_denominations_can_be_spawned(int value)
+        {
             Assert.Null(new EnemyCoins().Spawn(0, 1, "room", value));
         }
     }

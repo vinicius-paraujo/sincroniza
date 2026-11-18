@@ -17,11 +17,13 @@ using Sincroniza.Core.Localization;
 using Sincroniza.Core.Versioning;
 using Sincroniza.Protocol;
 
-namespace Sincroniza.Client {
+namespace Sincroniza.Client
+{
     /// <summary>
     /// The client side registered with HKMP. It only composes the client features; the rules live in their own classes.
     /// </summary>
-    public sealed class SincronizaClientAddon : ClientAddon {
+    public sealed class SincronizaClientAddon : ClientAddon
+    {
         protected override string Name => AddonIdentity.Name;
 
         protected override string Version => AddonIdentity.Version;
@@ -39,7 +41,8 @@ namespace Sincroniza.Client {
 
         internal CombatPlayers CombatPlayers { get; private set; }
 
-        public override void Initialize(IClientApi clientApi) {
+        public override void Initialize(IClientApi clientApi)
+        {
             var log = ModLog.Create(Logger, "Client");
             Diagnostics.LogContext.Attach(clientApi.ClientManager, clientApi.NetClient, ModLog.Session);
             Texts = new Localizer(EmbeddedTextLoader.Load(), GameLanguage.Current);

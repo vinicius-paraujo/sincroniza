@@ -2,10 +2,13 @@ using Sincroniza.Core.Bosses;
 using Sincroniza.Core.Session;
 using Xunit;
 
-namespace Sincroniza.Core.Tests.Bosses {
-    public class FightParticipantsTests {
+namespace Sincroniza.Core.Tests.Bosses
+{
+    public class FightParticipantsTests
+    {
         [Fact]
-        public void A_departure_forfeits_only_that_player_and_preserves_the_original_balance() {
+        public void A_departure_forfeits_only_that_player_and_preserves_the_original_balance()
+        {
             var fight = new FightParticipants(new ushort[] { 1, 2, 3 });
             Assert.False(fight.LeaveArena(99));
             Assert.True(fight.LeaveArena(2));
@@ -19,7 +22,8 @@ namespace Sincroniza.Core.Tests.Bosses {
         [Theory]
         [InlineData(CombatStatus.Dead)]
         [InlineData(CombatStatus.Spectating)]
-        public void Native_death_travel_is_not_a_second_withdrawal(CombatStatus status) {
+        public void Native_death_travel_is_not_a_second_withdrawal(CombatStatus status)
+        {
             var fight = new FightParticipants(new ushort[] { 1, 2 });
             fight.Report(1, status);
             Assert.False(fight.LeaveArena(1)); Assert.True(fight.Active);
@@ -27,7 +31,8 @@ namespace Sincroniza.Core.Tests.Bosses {
         }
 
         [Fact]
-        public void The_last_death_ends_the_fight_without_a_victory() {
+        public void The_last_death_ends_the_fight_without_a_victory()
+        {
             var fight = new FightParticipants(new ushort[] { 1, 2 });
             Assert.False(fight.Report(1, CombatStatus.Dead));
             Assert.False(fight.Report(99, CombatStatus.Dead));
@@ -38,7 +43,8 @@ namespace Sincroniza.Core.Tests.Bosses {
         }
 
         [Fact]
-        public void Respawning_does_not_reintroduce_a_dead_participant() {
+        public void Respawning_does_not_reintroduce_a_dead_participant()
+        {
             var fight = new FightParticipants(new ushort[] { 1, 2 });
             fight.Report(1, CombatStatus.Dead);
             fight.Report(1, CombatStatus.Alive);
@@ -46,7 +52,8 @@ namespace Sincroniza.Core.Tests.Bosses {
         }
 
         [Fact]
-        public void An_abandoned_fight_ends_once_without_a_victory() {
+        public void An_abandoned_fight_ends_once_without_a_victory()
+        {
             var fight = new FightParticipants(new ushort[] { 1, 2 });
             Assert.True(fight.Abandon());
             Assert.False(fight.Abandon());
@@ -56,7 +63,8 @@ namespace Sincroniza.Core.Tests.Bosses {
         }
 
         [Fact]
-        public void Victory_is_applied_only_once() {
+        public void Victory_is_applied_only_once()
+        {
             var fight = new FightParticipants(new ushort[] { 1, 2 });
             Assert.True(fight.Complete());
             Assert.False(fight.Complete());

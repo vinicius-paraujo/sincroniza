@@ -5,20 +5,24 @@ using Sincroniza.Client.Hero;
 using Sincroniza.Debug.Core;
 using UnityEngine;
 
-namespace Sincroniza.Debug.Steps {
-    internal static class EncounterObjects {
+namespace Sincroniza.Debug.Steps
+{
+    internal static class EncounterObjects
+    {
         internal static PlayMakerFSM Find(string name, string fsm) => Object.FindObjectsOfType<PlayMakerFSM>(true)
             .FirstOrDefault(machine => (machine.gameObject.scene.name == Game.Scene || machine.gameObject.scene.name == Game.Scene + "_boss") && machine.name == name && machine.FsmName == fsm);
     }
 
-    public sealed class EnterEncounterStep : IStep, IForcedStep {
+    public sealed class EnterEncounterStep : IStep, IForcedStep
+    {
         private readonly string _name;
         private readonly string _fsm;
         private readonly float _offsetY;
         public EnterEncounterStep(string name, string fsm, float offsetY = 0f) { _name = name; _fsm = fsm; _offsetY = offsetY; }
         public string Description => $"enter the trigger of {_name} / {_fsm}";
         public void Start() { }
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             var machine = EncounterObjects.Find(_name, _fsm);
             if (!Game.InGame || machine == null) return StepResult.Waiting("waiting for encounter trigger");
             var area = machine.GetComponent<Collider2D>();
@@ -31,14 +35,16 @@ namespace Sincroniza.Debug.Steps {
         }
     }
 
-    public sealed class ExpectEncounterStep : IStep {
+    public sealed class ExpectEncounterStep : IStep
+    {
         private readonly string _name;
         private readonly string _fsm;
         private readonly string _state;
         public ExpectEncounterStep(string name, string fsm, string state) { _name = name; _fsm = fsm; _state = state; }
         public string Description => $"expect {_name} / {_fsm} in {_state}";
         public void Start() { }
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             var machine = EncounterObjects.Find(_name, _fsm);
             var current = machine?.ActiveStateName;
             // "not:A|B" waits for any state outside the list, for bosses whose fighting states pass too quickly to name one.
@@ -50,13 +56,15 @@ namespace Sincroniza.Debug.Steps {
         }
     }
 
-    public sealed class ExpectBattleGatesStep : IStep {
+    public sealed class ExpectBattleGatesStep : IStep
+    {
         private readonly bool _closed;
         private readonly string[] _objects;
         public ExpectBattleGatesStep(bool closed, string[] objects) { _closed = closed; _objects = objects; }
         public string Description => $"expect battle gates {(_closed ? "closed" : "open")}";
         public void Start() { }
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             // Named gates may live in the boss part of the room and be named with their scene, as the fights name them.
             var gates = Object.FindObjectsOfType<PlayMakerFSM>().Where(machine => machine.FsmName == "BG Control")
                 .Where(machine => _objects.Length == 0
@@ -71,11 +79,13 @@ namespace Sincroniza.Debug.Steps {
         }
     }
 
-    public sealed class LeaveEncounterWaitStep : IStep {
+    public sealed class LeaveEncounterWaitStep : IStep
+    {
         private float _start, _least, _most, _began;
         private string _early;
         public string Description => "leave the wait through the barrier's dash input";
-        public void Start() {
+        public void Start()
+        {
             _start = _least = _most = HeroController.instance.transform.position.x;
             _began = Time.unscaledTime;
             ReflectionHelper.GetField<BarrierInput, BarrierClient>(Object.FindObjectOfType<BarrierInput>(), "_client").Tick(true);
@@ -84,12 +94,13 @@ namespace Sincroniza.Debug.Steps {
         private static object Field(System.Type type, object owner, string name) =>
             type.GetField(name, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Instance)?.GetValue(owner);
 
-        public StepResult Poll() {
-            var position = (Vector2) HeroController.instance.transform.position;
+        public StepResult Poll()
+        {
+            var position = (Vector2)HeroController.instance.transform.position;
             _least = Mathf.Min(_least, position.x);
             _most = Mathf.Max(_most, position.x);
             var exit = GameObject.Find("right1");
-            var detail = $"from x {_start:F1} to {position}, x range {_least:F1}..{_most:F1}, right1 at {(exit == null ? "none" : ((Vector2) exit.transform.position).ToString())}"
+            var detail = $"from x {_start:F1} to {position}, x range {_least:F1}..{_most:F1}, right1 at {(exit == null ? "none" : ((Vector2)exit.transform.position).ToString())}"
                 + $", walk target {Field(typeof(HeroWalk), null, "_target") ?? "none"}"
                 + ", solid gates " + Object.FindObjectsOfType<BoxCollider2D>().Count(c => c.name == "Sincroniza Wait Gate" && c.enabled)
                 + $", locked {HeroLock.Locked}, input {HeroController.instance.acceptingInput}, control {!HeroController.instance.controlReqlinquished}";
@@ -99,7 +110,8 @@ namespace Sincroniza.Debug.Steps {
         }
     }
 
-    public sealed class DefeatEncounterStep : IStep {
+    public sealed class DefeatEncounterStep : IStep
+    {
         private readonly string _name;
         private readonly string _fsm;
         private readonly string _end;
@@ -110,23 +122,34 @@ namespace Sincroniza.Debug.Steps {
         public DefeatEncounterStep(string name, string fsm, string end, bool everyEnemy = false) { _name = name; _fsm = fsm; _end = end; _everyEnemy = everyEnemy; }
         public string Description => $"defeat native waves of {_name} until {_end}";
         public void Start() { }
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             var machine = EncounterObjects.Find(_name, _fsm);
-            if (machine == null) {
+            if (machine == null)
+            {
                 var seen = Object.FindObjectsOfType<PlayMakerFSM>(true).Where(candidate => candidate.name == _name)
                     .Select(candidate => $"{candidate.FsmName}@{candidate.gameObject.scene.name}");
                 return StepResult.Waiting($"waiting for encounter in {Game.Scene}; seen {string.Join(", ", seen)}");
             }
             if (machine.ActiveStateName == _end) return StepResult.Succeeded($"{_defeated} enemies defeated; state {_end}");
-            if (Time.unscaledTime - _last > 0.5f) {
+            if (Time.unscaledTime - _last > 0.5f)
+            {
                 _last = Time.unscaledTime;
                 var enemies = Object.FindObjectsOfType<HealthManager>().Where(enemy => !enemy.isDead
                     && (_everyEnemy || ReflectionHelper.GetField<HealthManager, GameObject>(enemy, "battleScene") == machine.gameObject)).ToArray();
-                foreach (var enemy in enemies) {
+                foreach (var enemy in enemies)
+                {
                     enemy.ApplyExtraDamage(100000);
                     // Extra damage ignores a body that only answers to hits.
-                    if (!enemy.isDead) enemy.Hit(new HitInstance { Source = HeroController.instance.gameObject, AttackType = AttackTypes.Nail,
-                        DamageDealt = 100, Multiplier = 1f, MagnitudeMultiplier = 1f, IgnoreInvulnerable = true });
+                    if (!enemy.isDead) enemy.Hit(new HitInstance
+                    {
+                        Source = HeroController.instance.gameObject,
+                        AttackType = AttackTypes.Nail,
+                        DamageDealt = 100,
+                        Multiplier = 1f,
+                        MagnitudeMultiplier = 1f,
+                        IgnoreInvulnerable = true
+                    });
                     _defeated++;
                 }
             }

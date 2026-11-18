@@ -2,9 +2,11 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Sincroniza.Core.Bosses {
+namespace Sincroniza.Core.Bosses
+{
     /// <summary>Where a knight that gives up waiting is walked back to: the room's entrance, short of the fight.</summary>
-    public sealed class WaitGateSettings {
+    public sealed class WaitGateSettings
+    {
         /// <summary>
         /// The way out recorded by a player, from deep in the arena to a place where the fight is not started.
         /// A knight that gives up joins it at the nearest point and follows it to the end.
@@ -21,12 +23,14 @@ namespace Sincroniza.Core.Bosses {
         public List<RetreatPoint> RightPath { get; set; } = new List<RetreatPoint>();
 
         /// <summary>The way out recorded for one side, or the single one; never null.</summary>
-        public List<RetreatPoint> PathOf(RetreatSide side) {
+        public List<RetreatPoint> PathOf(RetreatSide side)
+        {
             var path = side == RetreatSide.Left ? LeftPath : side == RetreatSide.Right ? RightPath : Path;
             return path ?? new List<RetreatPoint>();
         }
 
-        public void SetPath(RetreatSide side, List<RetreatPoint> path) {
+        public void SetPath(RetreatSide side, List<RetreatPoint> path)
+        {
             if (side == RetreatSide.Left) LeftPath = path;
             else if (side == RetreatSide.Right) RightPath = path;
             else Path = path;
@@ -46,9 +50,11 @@ namespace Sincroniza.Core.Bosses {
         /// single one, then the other side's, so a knight is always walked out along something recorded when
         /// anything is. Null when nothing is recorded and the knight is walked straight at <see cref="Exit"/>.
         /// </summary>
-        public List<RetreatPoint> PathFor(RetreatSide entered) {
+        public List<RetreatPoint> PathFor(RetreatSide entered)
+        {
             var other = entered == RetreatSide.Left ? RetreatSide.Right : RetreatSide.Left;
-            foreach (var side in new[] { entered, RetreatSide.Single, other }) {
+            foreach (var side in new[] { entered, RetreatSide.Single, other })
+            {
                 var path = PathOf(side);
                 if (path.Count > 0) return path;
             }

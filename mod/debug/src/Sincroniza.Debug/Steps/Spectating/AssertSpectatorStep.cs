@@ -5,10 +5,13 @@ using Sincroniza.Core.Session;
 using Sincroniza.Debug.Core;
 using UnityEngine;
 
-namespace Sincroniza.Debug.Steps {
-    public sealed class AssertSpectatorStep : IStep {
+namespace Sincroniza.Debug.Steps
+{
+    public sealed class AssertSpectatorStep : IStep
+    {
         private readonly string _expected;
-        public AssertSpectatorStep(string expected) {
+        public AssertSpectatorStep(string expected)
+        {
             if (!new[] { "activeFight", "liveBoss", "remoteHidden", "remoteHiddenUntilLeft", "bench", "returning", "waitingForTarget", "watching", "locked" }.Contains(expected))
                 throw new ScenarioException($"Unknown spectator expectation '{expected}'.");
             _expected = expected;
@@ -17,7 +20,8 @@ namespace Sincroniza.Debug.Steps {
         public void Start() => _arena = Game.Scene;
         private string _arena;
 
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             var client = Object.FindObjectOfType<SpectatorClient>();
             var combat = Object.FindObjectOfType<CombatPlayers>();
             var hero = HeroController.instance;
@@ -30,21 +34,24 @@ namespace Sincroniza.Debug.Steps {
             if (_expected == "activeFight") return client.Fight?.Active == true
                 ? StepResult.Succeeded($"fight {client.Fight.FightId}, instance {client.Fight.Instance}")
                 : StepResult.Waiting("waiting for authoritative fight start");
-            if (_expected == "liveBoss") {
+            if (_expected == "liveBoss")
+            {
                 var boss = Object.FindObjectsOfType<HealthManager>(true).FirstOrDefault(enemy => enemy.gameObject.name == "False Knight New");
                 var fsm = boss?.GetComponents<PlayMakerFSM>().FirstOrDefault(machine => machine.FsmName == "FalseyControl");
                 return boss != null && boss.gameObject.activeInHierarchy && boss.hp > 0 && fsm != null && fsm.enabled
                     ? StepResult.Succeeded($"boss alive: hp {boss.hp}, state {fsm.ActiveStateName}")
                     : StepResult.Waiting($"boss {boss?.hp}, active {boss?.gameObject.activeInHierarchy}, state {fsm?.ActiveStateName}");
             }
-            if (_expected == "remoteHidden") {
+            if (_expected == "remoteHidden")
+            {
                 var player = HkmpMenu.Find().ClientManager.Players.FirstOrDefault();
                 if (player == null || combat.StatusOf(player.Id) != CombatStatus.Spectating || player.PlayerContainer == null)
                     return StepResult.Waiting("waiting for remote spectator return");
                 return !player.PlayerContainer.activeSelf && player.IsInLocalScene
                     ? StepResult.Succeeded("remote spectator present and hidden") : StepResult.Waiting("remote not hidden or not present");
             }
-            if (_expected == "remoteHiddenUntilLeft") {
+            if (_expected == "remoteHiddenUntilLeft")
+            {
                 // The spectator stops spectating when the fight ends but stays in the arena until its bench loads.
                 var player = HkmpMenu.Find().ClientManager.Players.FirstOrDefault();
                 if (player == null || !player.IsInLocalScene)
@@ -55,7 +62,8 @@ namespace Sincroniza.Debug.Steps {
                     ? StepResult.Failed($"remote shown in the arena with status {combat.StatusOf(player.Id)}")
                     : StepResult.Waiting($"remote hidden, status {combat.StatusOf(player.Id)}");
             }
-            if (_expected == "bench") {
+            if (_expected == "bench")
+            {
                 if (client.Phase.ToString() != "None" || !Game.InGame || Game.Scene != PlayerData.instance.respawnScene)
                     return StepResult.Waiting($"phase {client.Phase}, {Game.Describe()}");
                 var fade = GameCameras.instance?.cameraFadeFSM;
@@ -71,7 +79,8 @@ namespace Sincroniza.Debug.Steps {
             if (DieStep.VisitedBench) return StepResult.Failed("the bench was loaded before spectator arrival");
             if (_expected == "locked" && GameManager.instance.cameraCtrl.lockZoneList.Count == 0)
                 return StepResult.Waiting($"waiting for camera lock; knight {hero.transform.position}, " +
-                    $"areas {string.Join("; ", Object.FindObjectsOfType<CameraLockArea>().Select(area => {
+                    $"areas {string.Join("; ", Object.FindObjectsOfType<CameraLockArea>().Select(area =>
+                    {
                         var collider = area.GetComponent<Collider2D>();
                         return $"{area.name}: enabled {collider?.enabled}, inside {collider?.OverlapPoint(hero.transform.position)}";
                     }))}");

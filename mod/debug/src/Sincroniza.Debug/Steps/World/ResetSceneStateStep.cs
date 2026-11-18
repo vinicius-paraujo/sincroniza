@@ -1,18 +1,21 @@
 using System.Linq;
 using Sincroniza.Debug.Core;
 
-namespace Sincroniza.Debug.Steps {
+namespace Sincroniza.Debug.Steps
+{
     /// <summary>
     /// Clears, in memory only, what a room remembers about some of its objects, such as a finished battle,
     /// so those objects behave as on a first visit. Saving is off during scenarios.
     /// Without object ids, everything the room remembers is cleared, including walls the player opened.
     /// </summary>
-    public sealed class ResetSceneStateStep : IStep {
+    public sealed class ResetSceneStateStep : IStep
+    {
         private readonly string _scene;
         private readonly string[] _ids;
         private string _result;
 
-        public ResetSceneStateStep(string scene, string[] ids) {
+        public ResetSceneStateStep(string scene, string[] ids)
+        {
             _scene = scene;
             _ids = ids;
         }
@@ -21,7 +24,8 @@ namespace Sincroniza.Debug.Steps {
             ? $"reset everything {_scene} remembers"
             : $"reset {string.Join(", ", _ids)} in {_scene}";
 
-        public void Start() {
+        public void Start()
+        {
             var data = SceneData.instance;
             var known = data.persistentBoolItems.Where(item => item.sceneName == _scene).Select(item => item.id)
                 .Concat(data.persistentIntItems.Where(item => item.sceneName == _scene).Select(item => item.id))

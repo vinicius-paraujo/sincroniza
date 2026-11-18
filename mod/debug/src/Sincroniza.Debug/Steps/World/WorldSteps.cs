@@ -2,9 +2,11 @@ using System.Collections.Generic;
 using Sincroniza.Debug.Core;
 using UnityEngine;
 
-namespace Sincroniza.Debug.Steps {
+namespace Sincroniza.Debug.Steps
+{
     // Places a red marker on the map at a fixed point, as the map's marker menu does.
-    public sealed class AddMapMarkerStep : IStep {
+    public sealed class AddMapMarkerStep : IStep
+    {
         internal static readonly Vector3 Point = new Vector3(123f, 45f, 0f);
 
         public string Description => "place a red map marker";
@@ -14,7 +16,8 @@ namespace Sincroniza.Debug.Steps {
         public StepResult Poll() => StepResult.Succeeded();
     }
 
-    public sealed class ExpectMapMarkerStep : IStep {
+    public sealed class ExpectMapMarkerStep : IStep
+    {
         public string Description => "expect the red map marker placed by another player";
 
         public void Start() { }
@@ -26,11 +29,13 @@ namespace Sincroniza.Debug.Steps {
 
     // Changes the saved state of a room object in the current scene, such as a lever or a breakable wall,
     // through the "Activated" variable of its FSM, which HKMP watches.
-    public sealed class SetRoomObjectStep : IStep {
+    public sealed class SetRoomObjectStep : IStep
+    {
         private readonly string _object;
         private readonly bool _value;
 
-        public SetRoomObjectStep(string obj, bool value) {
+        public SetRoomObjectStep(string obj, bool value)
+        {
             _object = obj;
             _value = value;
         }
@@ -39,7 +44,8 @@ namespace Sincroniza.Debug.Steps {
 
         public void Start() { }
 
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             var activated = RoomObject.Activated(_object);
             if (activated == null) return StepResult.Waiting($"{_object} not in the room");
             activated.Value = _value;
@@ -47,11 +53,13 @@ namespace Sincroniza.Debug.Steps {
         }
     }
 
-    public sealed class ExpectRoomObjectStep : IStep {
+    public sealed class ExpectRoomObjectStep : IStep
+    {
         private readonly string _object;
         private readonly bool _value;
 
-        public ExpectRoomObjectStep(string obj, bool value) {
+        public ExpectRoomObjectStep(string obj, bool value)
+        {
             _object = obj;
             _value = value;
         }
@@ -60,7 +68,8 @@ namespace Sincroniza.Debug.Steps {
 
         public void Start() { }
 
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             var activated = RoomObject.Activated(_object);
             return activated != null && activated.Value == _value
                 ? StepResult.Succeeded()
@@ -68,9 +77,12 @@ namespace Sincroniza.Debug.Steps {
         }
     }
 
-    internal static class RoomObject {
-        public static HutongGames.PlayMaker.FsmBool Activated(string name) {
-            foreach (var fsm in Object.FindObjectsOfType<PlayMakerFSM>()) {
+    internal static class RoomObject
+    {
+        public static HutongGames.PlayMaker.FsmBool Activated(string name)
+        {
+            foreach (var fsm in Object.FindObjectsOfType<PlayMakerFSM>())
+            {
                 if (fsm.gameObject.name != name) continue;
                 var activated = fsm.FsmVariables.FindFsmBool("Activated");
                 if (activated != null) return activated;
@@ -81,14 +93,17 @@ namespace Sincroniza.Debug.Steps {
     }
 }
 
-namespace Sincroniza.Debug.Steps {
+namespace Sincroniza.Debug.Steps
+{
     // Writes a room object's state straight into the game's scene memory, as if the object had changed there.
-    public sealed class SetSceneStateStep : IStep {
+    public sealed class SetSceneStateStep : IStep
+    {
         private readonly string _scene;
         private readonly string _id;
         private readonly bool _value;
 
-        public SetSceneStateStep(string scene, string id, bool value) {
+        public SetSceneStateStep(string scene, string id, bool value)
+        {
             _scene = scene;
             _id = id;
             _value = value;
@@ -96,20 +111,26 @@ namespace Sincroniza.Debug.Steps {
 
         public string Description => $"set {_scene} / {_id} to {_value} in scene memory";
 
-        public void Start() => SceneData.instance.SaveMyState(new PersistentBoolData {
-            sceneName = _scene, id = _id, activated = _value, semiPersistent = true,
+        public void Start() => SceneData.instance.SaveMyState(new PersistentBoolData
+        {
+            sceneName = _scene,
+            id = _id,
+            activated = _value,
+            semiPersistent = true,
         });
 
         public StepResult Poll() => StepResult.Succeeded();
     }
 
     // Waits until a room object's state in scene memory is the expected one; a missing entry counts as false.
-    public sealed class ExpectSceneStateStep : IStep {
+    public sealed class ExpectSceneStateStep : IStep
+    {
         private readonly string _scene;
         private readonly string _id;
         private readonly bool _value;
 
-        public ExpectSceneStateStep(string scene, string id, bool value) {
+        public ExpectSceneStateStep(string scene, string id, bool value)
+        {
             _scene = scene;
             _id = id;
             _value = value;
@@ -119,7 +140,8 @@ namespace Sincroniza.Debug.Steps {
 
         public void Start() { }
 
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             var data = SceneData.instance.FindMyState(new PersistentBoolData { sceneName = _scene, id = _id });
             var value = data != null && data.activated;
             return value == _value ? StepResult.Succeeded() : StepResult.Waiting($"state {value}");
@@ -127,7 +149,8 @@ namespace Sincroniza.Debug.Steps {
     }
 
     // Rests the way a bench does: the game's own reset of semi-persistent room objects.
-    public sealed class RestStep : IStep {
+    public sealed class RestStep : IStep
+    {
         public string Description => "rest at a bench";
 
         public void Start() => GameManager.instance.ResetSemiPersistentItems();
@@ -136,13 +159,15 @@ namespace Sincroniza.Debug.Steps {
     }
 
     // Saves the way a bench does, with saving switched back on, to see which slot a player's game writes.
-    public sealed class SaveGameStep : IStep {
+    public sealed class SaveGameStep : IStep
+    {
         private bool _done;
         private bool _ok;
 
         public string Description => "save the game as a bench does";
 
-        public void Start() {
+        public void Start()
+        {
             var game = GameManager.instance;
             game.gameConfig.disableSaveGame = false;
             game.SaveGame(ok => { _ok = ok; _done = true; });

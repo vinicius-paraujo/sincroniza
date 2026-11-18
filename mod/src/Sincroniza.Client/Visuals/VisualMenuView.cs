@@ -8,8 +8,10 @@ using Sincroniza.Core.Visuals;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace Sincroniza.Client.Visuals {
-    internal sealed class VisualMenuView {
+namespace Sincroniza.Client.Visuals
+{
+    internal sealed class VisualMenuView
+    {
         private readonly Localizer _texts;
         private readonly VisualSheets _sheets;
         private readonly List<MenuButton> _rows = new List<MenuButton>();
@@ -20,7 +22,8 @@ namespace Sincroniza.Client.Visuals {
         public MenuScreen Screen { get; }
         public IReadOnlyList<MenuButton> Rows => _rows;
 
-        public VisualMenuView(VisualSheets sheets, Localizer texts, Action<byte> browse, Action<byte> confirm, Action back) {
+        public VisualMenuView(VisualSheets sheets, Localizer texts, Action<byte> browse, Action<byte> confirm, Action back)
+        {
             _texts = texts; _sheets = sheets;
             // The convenience builder applies vanilla menu scaling and anchors; this screen owns one reference frame.
             var builder = new MenuBuilder("SincronizaVisualsScreen");
@@ -42,7 +45,8 @@ namespace Sincroniza.Client.Visuals {
             _description.fontStyle = FontStyle.Italic;
             _description.horizontalOverflow = HorizontalWrapMode.Wrap;
 
-            for (var i = 0; i < sheets.Available.Count; i++) {
+            for (var i = 0; i < sheets.Available.Count; i++)
+            {
                 var visual = sheets.Available[i];
                 var box = VisualMenuLayout.Row(i, sheets.Available.Count);
                 var row = Button(root, "Visual" + visual, box, () => confirm(visual), back, 35);
@@ -72,18 +76,21 @@ namespace Sincroniza.Client.Visuals {
 
         public byte Browsed { get; private set; }
 
-        public void Refresh(byte applied) {
+        public void Refresh(byte applied)
+        {
             _title.text = _texts.Get("visuals.title");
             _confirmLabel.text = _texts.Get("visuals.confirm");
             _backLabel.text = _texts.Get("visuals.back");
-            for (var i = 0; i < _rows.Count; i++) {
+            for (var i = 0; i < _rows.Count; i++)
+            {
                 var id = _sheets.Available[i];
                 _rows[i].GetComponentInChildren<Text>().text = Name(id) + (id == applied
                     ? "  <size=21><i><color=#EBB23C>" + _texts.Get("visuals.inUse") + "</color></i></size>" : string.Empty);
             }
         }
 
-        public void Browse(byte visual) {
+        public void Browse(byte visual)
+        {
             Browsed = visual;
             for (var i = 0; i < _rows.Count; i++) _highlights[i].SetActive(_sheets.Available[i] == visual);
             _name.text = Name(visual);
@@ -91,24 +98,30 @@ namespace Sincroniza.Client.Visuals {
             _preview.Show(_sheets, visual);
         }
 
-        public void Highlight(byte visual) {
+        public void Highlight(byte visual)
+        {
             for (var i = 0; i < _rows.Count; i++) if (_sheets.Available[i] == visual) Screen.defaultHighlight = _rows[i];
         }
         public void Flash() => _flash.color = new Color(1, 1, 1, 0.6f);
         private string Name(byte id) => _texts.Get("visuals." + VisualCatalog.Key(id) + ".name");
 
-        private void SetNavigation(MenuButton confirm, MenuButton back) {
-            for (var i = 0; i < _rows.Count; i++) _rows[i].navigation = new Navigation {
-                mode = Navigation.Mode.Explicit, selectOnUp = _rows[(i + _rows.Count - 1) % _rows.Count],
-                selectOnDown = _rows[(i + 1) % _rows.Count], selectOnRight = confirm,
+        private void SetNavigation(MenuButton confirm, MenuButton back)
+        {
+            for (var i = 0; i < _rows.Count; i++) _rows[i].navigation = new Navigation
+            {
+                mode = Navigation.Mode.Explicit,
+                selectOnUp = _rows[(i + _rows.Count - 1) % _rows.Count],
+                selectOnDown = _rows[(i + 1) % _rows.Count],
+                selectOnRight = confirm,
             };
             confirm.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnLeft = _rows[0], selectOnRight = back, selectOnUp = _rows[0] };
             back.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnLeft = confirm, selectOnRight = _rows[0], selectOnUp = _rows[0] };
         }
 
-        internal static void Fit(MenuScreen screen) {
-            var rect = (RectTransform) screen.transform;
-            var canvas = (RectTransform) rect.parent;
+        internal static void Fit(MenuScreen screen)
+        {
+            var rect = (RectTransform)screen.transform;
+            var canvas = (RectTransform)rect.parent;
             var scale = VisualMenuLayout.Scale(canvas.rect.width, canvas.rect.height);
             rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one / 2;
             rect.anchoredPosition = Vector2.zero;
@@ -116,30 +129,37 @@ namespace Sincroniza.Client.Visuals {
             rect.localScale = new Vector3(scale, scale, 1);
         }
 
-        internal static void Place(RectTransform rect, MenuBox box) {
+        internal static void Place(RectTransform rect, MenuBox box)
+        {
             rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one / 2;
             rect.localScale = Vector3.one;
             rect.sizeDelta = new Vector2(box.Width, box.Height);
             rect.anchoredPosition = new Vector2(box.CenterX - 960, 540 - box.CenterY);
         }
 
-        internal static CanvasGroup Group(Transform parent, string name) {
+        internal static CanvasGroup Group(Transform parent, string name)
+        {
             var node = UiFactory.Node(parent, name, Vector2.one / 2, Vector2.zero, new Vector2(1920, 1080));
             return node.gameObject.AddComponent<CanvasGroup>();
         }
 
-        internal static Text Text(Transform parent, string name, int size, MenuBox box, Font font = null) {
+        internal static Text Text(Transform parent, string name, int size, MenuBox box, Font font = null)
+        {
             var text = UiFactory.Text(parent, name, font ?? GameFonts.Title, size, Palette.LilacWhite, Vector2.zero, Vector2.one);
             Place(text.rectTransform, box);
             text.verticalOverflow = VerticalWrapMode.Truncate;
             return text;
         }
 
-        internal static MenuButton Button(Transform parent, string name, MenuBox box, Action submit, Action cancel, int fontSize) {
-            new ContentArea(parent.gameObject, new NullContentLayout()).AddMenuButton(name, new MenuButtonConfig {
-                SubmitAction = _ => submit(), CancelAction = _ => cancel(), Style = new MenuButtonStyle { TextSize = fontSize, Height = new RelLength(box.Height) },
+        internal static MenuButton Button(Transform parent, string name, MenuBox box, Action submit, Action cancel, int fontSize)
+        {
+            new ContentArea(parent.gameObject, new NullContentLayout()).AddMenuButton(name, new MenuButtonConfig
+            {
+                SubmitAction = _ => submit(),
+                CancelAction = _ => cancel(),
+                Style = new MenuButtonStyle { TextSize = fontSize, Height = new RelLength(box.Height) },
             }, out var button);
-            Place((RectTransform) button.transform, box);
+            Place((RectTransform)button.transform, box);
             var label = button.GetComponentInChildren<Text>();
             label.GetComponent<ContentSizeFitter>().enabled = false;
             label.GetComponent<FixVerticalAlign>().enabled = false;
@@ -158,7 +178,8 @@ namespace Sincroniza.Client.Visuals {
             return button;
         }
 
-        private static GameObject Selection(Transform parent, float width, float height) {
+        private static GameObject Selection(Transform parent, float width, float height)
+        {
             var root = UiFactory.Node(parent, "Selection", Vector2.one / 2, Vector2.zero, new Vector2(width, height));
             var fill = UiFactory.Image(root, "Fill", DrawnSprites.FadeIn, new Color(0.17f, 0.13f, 0.09f, 0.85f), Vector2.zero, new Vector2(width, height));
             fill.transform.localRotation = Quaternion.Euler(0, 0, 180);

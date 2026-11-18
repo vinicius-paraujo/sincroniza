@@ -1,17 +1,21 @@
 using System;
 using System.Globalization;
 
-namespace Sincroniza.Core.Versioning {
+namespace Sincroniza.Core.Versioning
+{
     /// <summary>
     /// A major.minor.patch version. Players can only share a session when the major numbers match.
     /// </summary>
-    public sealed class SemanticVersion : IEquatable<SemanticVersion> {
+    public sealed class SemanticVersion : IEquatable<SemanticVersion>
+    {
         public int Major { get; }
         public int Minor { get; }
         public int Patch { get; }
 
-        public SemanticVersion(int major, int minor, int patch) {
-            if (major < 0 || minor < 0 || patch < 0) {
+        public SemanticVersion(int major, int minor, int patch)
+        {
+            if (major < 0 || minor < 0 || patch < 0)
+            {
                 throw new ArgumentOutOfRangeException(nameof(major), "Version numbers cannot be negative.");
             }
 
@@ -20,20 +24,25 @@ namespace Sincroniza.Core.Versioning {
             Patch = patch;
         }
 
-        public static bool TryParse(string text, out SemanticVersion version) {
+        public static bool TryParse(string text, out SemanticVersion version)
+        {
             version = null;
-            if (string.IsNullOrEmpty(text)) {
+            if (string.IsNullOrEmpty(text))
+            {
                 return false;
             }
 
             var parts = text.Split('.');
-            if (parts.Length != 3) {
+            if (parts.Length != 3)
+            {
                 return false;
             }
 
             var numbers = new int[3];
-            for (var i = 0; i < 3; i++) {
-                if (!int.TryParse(parts[i], NumberStyles.None, CultureInfo.InvariantCulture, out numbers[i])) {
+            for (var i = 0; i < 3; i++)
+            {
+                if (!int.TryParse(parts[i], NumberStyles.None, CultureInfo.InvariantCulture, out numbers[i]))
+                {
                     return false;
                 }
             }

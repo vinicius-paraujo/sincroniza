@@ -1,12 +1,14 @@
 ﻿using System.Collections.Generic;
 
-namespace Sincroniza.Core.Bosses.Retreat {
+namespace Sincroniza.Core.Bosses.Retreat
+{
     /// <summary>
     /// Turns the knight's state, sampled every frame, into a recorded path: a point every <see cref="Spacing"/>
     /// units and, while the knight moves, at least every <see cref="Interval"/> seconds, plus every place where a
     /// jump begins or is let go and where an ability begins.
     /// </summary>
-    public sealed class RetreatRecording {
+    public sealed class RetreatRecording
+    {
         public const float Spacing = 0.2f;
 
         /// <summary>
@@ -29,10 +31,16 @@ namespace Sincroniza.Core.Bosses.Retreat {
         /// <summary>The ability last kept, for the recorder to show; empty before any.</summary>
         public string LastAction { get; private set; } = "";
 
-        public void Sample(RetreatSample now) {
+        public void Sample(RetreatSample now)
+        {
             var turned = Points.Count > 0 && now.Input != _last.Input;
-            var point = new RetreatPoint {
-                X = now.X, Y = now.Y, Grounded = now.Grounded, FacingRight = now.FacingRight, Input = now.Input,
+            var point = new RetreatPoint
+            {
+                X = now.X,
+                Y = now.Y,
+                Grounded = now.Grounded,
+                FacingRight = now.FacingRight,
+                Input = now.Input,
                 Jump = now.Jumping && !_last.Jumping,
                 Release = !now.Jumping && _last.Jumping,
                 Dash = now.Dashing && !_last.Dashing,
@@ -43,11 +51,13 @@ namespace Sincroniza.Core.Bosses.Retreat {
                 WallJump = (now.WallJumping && !_last.WallJumping) || (now.Jumping && !_last.Jumping && _last.WallSliding),
             };
             _last = now;
-            if (point.Jump || point.WallJump || point.DoubleJump) {
+            if (point.Jump || point.WallJump || point.DoubleJump)
+            {
                 _jump = point;
                 _jumpedAt = now.Time;
             }
-            else if (_jump != null && !now.JumpHeld) {
+            else if (_jump != null && !now.JumpHeld)
+            {
                 _jump.Hold = now.Time - _jumpedAt;
                 _jump = null;
             }
@@ -59,12 +69,14 @@ namespace Sincroniza.Core.Bosses.Retreat {
         }
 
         /// <summary>Keeps the place where the recording stops, which is where a replay ends.</summary>
-        public void Finish(float x, float y, bool grounded) {
+        public void Finish(float x, float y, bool grounded)
+        {
             var last = Points.Count > 0 ? Points[Points.Count - 1] : null;
             if (last == null || last.X != x || last.Y != y) Points.Add(new RetreatPoint { X = x, Y = y, Grounded = grounded });
         }
 
-        private bool Due(RetreatSample now) {
+        private bool Due(RetreatSample now)
+        {
             var last = Points[Points.Count - 1];
             // Frame times are not exact multiples of the interval; a frame a hair early still counts.
             var dx = now.X - last.X;
@@ -73,7 +85,8 @@ namespace Sincroniza.Core.Bosses.Retreat {
             return now.Time - _keptAt >= Interval - 0.001f && dx * dx + dy * dy >= Still * Still;
         }
 
-        private bool Far(float x, float y) {
+        private bool Far(float x, float y)
+        {
             var last = Points[Points.Count - 1];
             return (last.X - x) * (last.X - x) + (last.Y - y) * (last.Y - y) >= Spacing * Spacing;
         }

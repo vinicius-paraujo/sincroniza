@@ -3,12 +3,15 @@ using System.Linq;
 using Sincroniza.Debug.Core.Handover;
 using Xunit;
 
-namespace Sincroniza.Debug.Core.Tests {
-    public class ProgressTrackerTests {
+namespace Sincroniza.Debug.Core.Tests
+{
+    public class ProgressTrackerTests
+    {
         private static BossPulse Pulse(string state, int health = 100, float x = 49.4f, bool reachable = true, bool dead = false) =>
             new BossPulse { Entity = "5 MassiveMossCharger", State = state, Health = health, X = x, Y = 9.8f, Reachable = reachable, Dead = dead };
 
-        private static List<Finding> Run(ProgressTracker tracker, double from, double to, System.Func<double, BossPulse> pulse) {
+        private static List<Finding> Run(ProgressTracker tracker, double from, double to, System.Func<double, BossPulse> pulse)
+        {
             var found = new List<Finding>();
             for (var t = from; t <= to + 1e-9; t += 0.1) found.AddRange(tracker.Observe(t, pulse(t)));
             return found;
@@ -17,10 +20,11 @@ namespace Sincroniza.Debug.Core.Tests {
         // The pilot's failure: after a change of host in the middle of a dive, the boss stayed in Hidden with full
         // health, invincible and without a body, while the room changed hands every few seconds.
         [Fact]
-        public void A_boss_stuck_hidden_across_changes_of_host_is_reported() {
+        public void A_boss_stuck_hidden_across_changes_of_host_is_reported()
+        {
             var tracker = new ProgressTracker();
             tracker.FightActive(true, 0);
-            var found = Run(tracker, 0, 70, t => Pulse(t < 5 ? "Submerge " + (int) (t + 1) : "Hidden", reachable: t < 5));
+            var found = Run(tracker, 0, 70, t => Pulse(t < 5 ? "Submerge " + (int)(t + 1) : "Hidden", reachable: t < 5));
             Assert.Single(found, f => f.Code == "NOPROGRESS");
             Assert.Single(found, f => f.Code == "UNREACHABLE");
             var record = tracker.Bosses.Values.Single();
@@ -30,37 +34,42 @@ namespace Sincroniza.Debug.Core.Tests {
 
         // A dive keeps the boss invincible for a long stretch; the control fights reached 16 s without a stall.
         [Fact]
-        public void A_long_dive_is_not_reported_as_unreachable() {
+        public void A_long_dive_is_not_reported_as_unreachable()
+        {
             var tracker = new ProgressTracker();
             tracker.FightActive(true, 0);
             var states = new[] { "Submerge 1", "Hidden", "Emerge", "In Air" };
-            Assert.Empty(Run(tracker, 0, 20, t => Pulse(states[(int) (t / 5) % states.Length], reachable: false)));
+            Assert.Empty(Run(tracker, 0, 20, t => Pulse(states[(int)(t / 5) % states.Length], reachable: false)));
         }
 
         [Fact]
-        public void A_fighting_boss_is_not_reported() {
+        public void A_fighting_boss_is_not_reported()
+        {
             var tracker = new ProgressTracker();
             tracker.FightActive(true, 0);
             var states = new[] { "Charge", "Hit Left", "Submerge 1", "Hidden", "Emerge" };
-            Assert.Empty(Run(tracker, 0, 60, t => Pulse(states[(int) (t / 3) % states.Length], reachable: (int) (t / 3) % states.Length != 3)));
+            Assert.Empty(Run(tracker, 0, 60, t => Pulse(states[(int)(t / 3) % states.Length], reachable: (int)(t / 3) % states.Length != 3)));
         }
 
         [Fact]
-        public void Losing_health_is_progress_even_in_one_state() {
+        public void Losing_health_is_progress_even_in_one_state()
+        {
             var tracker = new ProgressTracker();
             tracker.FightActive(true, 0);
-            Assert.Empty(Run(tracker, 0, 30, t => Pulse("Charge", health: 100 - (int) t)));
+            Assert.Empty(Run(tracker, 0, 30, t => Pulse("Charge", health: 100 - (int)t)));
         }
 
         [Fact]
-        public void Moving_is_progress_even_in_one_state() {
+        public void Moving_is_progress_even_in_one_state()
+        {
             var tracker = new ProgressTracker();
             tracker.FightActive(true, 0);
-            Assert.Empty(Run(tracker, 0, 30, t => Pulse("Charge", x: (float) t)));
+            Assert.Empty(Run(tracker, 0, 30, t => Pulse("Charge", x: (float)t)));
         }
 
         [Fact]
-        public void Nothing_is_judged_before_the_fight() {
+        public void Nothing_is_judged_before_the_fight()
+        {
             var tracker = new ProgressTracker();
             Assert.Empty(Run(tracker, 0, 30, _ => Pulse("Sleep", reachable: false)));
             tracker.FightActive(true, 30);
@@ -68,14 +77,16 @@ namespace Sincroniza.Debug.Core.Tests {
         }
 
         [Fact]
-        public void A_dead_boss_is_not_reported() {
+        public void A_dead_boss_is_not_reported()
+        {
             var tracker = new ProgressTracker();
             tracker.FightActive(true, 0);
             Assert.Empty(Run(tracker, 0, 30, _ => Pulse("Death", health: 0, reachable: false, dead: true)));
         }
 
         [Fact]
-        public void A_second_stuck_spell_is_reported_again() {
+        public void A_second_stuck_spell_is_reported_again()
+        {
             var tracker = new ProgressTracker();
             tracker.FightActive(true, 0);
             var found = Run(tracker, 0, 50, t => Pulse(t < 20 ? "Hidden" : t < 21 ? "Emerge" : "Charge"));
@@ -83,7 +94,8 @@ namespace Sincroniza.Debug.Core.Tests {
         }
 
         [Fact]
-        public void The_summary_declares_the_worst_spell_even_below_the_limits() {
+        public void The_summary_declares_the_worst_spell_even_below_the_limits()
+        {
             var tracker = new ProgressTracker();
             tracker.FightActive(true, 0);
             Assert.Empty(Run(tracker, 0, 8, t => Pulse("Hidden", reachable: false)));

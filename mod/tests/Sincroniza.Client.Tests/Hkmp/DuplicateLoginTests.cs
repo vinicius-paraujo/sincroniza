@@ -7,26 +7,30 @@ using System.Runtime.Serialization;
 using Hkmp.Api.Server;
 using Xunit;
 
-namespace Sincroniza.Client.Tests.Hkmp {
-    public class DuplicateLoginTests {
+namespace Sincroniza.Client.Tests.Hkmp
+{
+    public class DuplicateLoginTests
+    {
         private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         [Theory]
         [InlineData("Lia", "same-key")]
         [InlineData("lia", "same-key")]
         [InlineData("LIA", "different-key")]
-        public void Real_HKMP_login_rejects_duplicate_names_without_touching_the_existing_session(string name, string key) {
+        public void Real_HKMP_login_rejects_duplicate_names_without_touching_the_existing_session(string name, string key)
+        {
             var assembly = typeof(IServerManager).Assembly;
             var type = assembly.GetType("Hkmp.Game.Server.ServerManager", true);
             var manager = FormatterServices.GetUninitializedObject(assembly.GetType("Hkmp.Game.Server.ModServerManager", true));
-            foreach (var fieldName in new[] { "_banList", "_whiteList" }) {
+            foreach (var fieldName in new[] { "_banList", "_whiteList" })
+            {
                 var field = type.GetField(fieldName, Flags);
                 field.SetValue(manager, Activator.CreateInstance(field.FieldType, true));
             }
             var fieldPlayers = type.GetField("_playerData", Flags);
-            var players = (IDictionary) Activator.CreateInstance(fieldPlayers.FieldType);
+            var players = (IDictionary)Activator.CreateInstance(fieldPlayers.FieldType);
             var existing = Activator.CreateInstance(assembly.GetType("Hkmp.Game.Server.ServerPlayerData", true),
-                new object[] { (ushort) 1, "127.0.0.1", "Lia", "same-key", null });
-            players.Add((ushort) 1, existing); fieldPlayers.SetValue(manager, players);
+                new object[] { (ushort)1, "127.0.0.1", "Lia", "same-key", null });
+            players.Add((ushort)1, existing); fieldPlayers.SetValue(manager, players);
             var clientType = assembly.GetType("Hkmp.Networking.Server.NetServerClient", true);
             var client = FormatterServices.GetUninitializedObject(clientType);
             clientType.GetField("EndPoint", Flags).SetValue(client, new IPEndPoint(IPAddress.Loopback, 1234));
@@ -37,7 +41,7 @@ namespace Sincroniza.Client.Tests.Hkmp {
             type.GetMethod("OnConnectionRequest", Flags).Invoke(manager, new[] { client, info, result });
             Assert.Equal("RejectedOther", result.GetType().GetProperty("ConnectionResult").GetValue(result).ToString());
             Assert.Equal("Username already in use", result.GetType().GetProperty("ConnectionRejectedMessage").GetValue(result));
-            Assert.Single(players.Keys.Cast<object>()); Assert.Same(existing, players[(ushort) 1]);
+            Assert.Single(players.Keys.Cast<object>()); Assert.Same(existing, players[(ushort)1]);
         }
     }
 }

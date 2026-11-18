@@ -2,12 +2,14 @@ using Sincroniza.Client.Diagnostics;
 using Sincroniza.Debug.Core;
 using UnityEngine;
 
-namespace Sincroniza.Debug.Steps {
+namespace Sincroniza.Debug.Steps
+{
     /// <summary>
     /// Does what F6 does and checks the result: paused collection keeps no samples and hides the border,
     /// resumed collection samples again and shows it.
     /// </summary>
-    public sealed class FlightCollectionStep : IStep {
+    public sealed class FlightCollectionStep : IStep
+    {
         private readonly bool _collecting;
         private float _changed;
 
@@ -15,12 +17,14 @@ namespace Sincroniza.Debug.Steps {
 
         public string Description => (_collecting ? "resume" : "pause") + " flight collection and check the border";
 
-        public void Start() {
+        public void Start()
+        {
             if (FlightRecorder.Current != null) FlightRecorder.Current.Collecting = _collecting;
             _changed = Time.unscaledTime;
         }
 
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             var recorder = FlightRecorder.Current;
             if (recorder == null) return StepResult.Failed("no flight recorder");
             if (Time.unscaledTime - _changed < 1f) return StepResult.Waiting("letting a second pass");

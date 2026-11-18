@@ -1,11 +1,14 @@
 using UnityEngine;
 
-namespace Sincroniza.Client.Currency {
-    public sealed class EnemyCoinBody : MonoBehaviour {
+namespace Sincroniza.Client.Currency
+{
+    public sealed class EnemyCoinBody : MonoBehaviour
+    {
         internal EnemyCoinView View { get; set; }
     }
 
-    internal sealed class EnemyCoinView {
+    internal sealed class EnemyCoinView
+    {
         internal GeoControl Control;
         internal string Scene;
         internal uint Token;
@@ -13,7 +16,8 @@ namespace Sincroniza.Client.Currency {
         internal bool Picked;
         internal bool Current => Control != null && Control.GetComponent<EnemyCoinBody>()?.View == this;
 
-        internal void Remove() {
+        internal void Remove()
+        {
             if (Current) Control.Disable(0);
         }
     }

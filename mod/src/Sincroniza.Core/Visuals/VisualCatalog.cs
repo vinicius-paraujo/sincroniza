@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 
-namespace Sincroniza.Core.Visuals {
-    public static class VisualCatalog {
+namespace Sincroniza.Core.Visuals
+{
+    public static class VisualCatalog
+    {
         // IDs belong to the network protocol, so installing another visual must never renumber them.
         public const byte Default = 0;
         public const byte Bobao = 1;

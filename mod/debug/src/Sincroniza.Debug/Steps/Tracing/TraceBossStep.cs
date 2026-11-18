@@ -5,12 +5,14 @@ using System.Linq;
 using Sincroniza.Debug.Core;
 using UnityEngine;
 
-namespace Sincroniza.Debug.Steps {
+namespace Sincroniza.Debug.Steps
+{
     /// <summary>
     /// Samples a boss every frame and fails if it leaves the room. Room bounds are the scene size the game
     /// uses for its camera, so a boss beyond them is outside every wall the player can see.
     /// </summary>
-    public sealed class TraceBossStep : IStep {
+    public sealed class TraceBossStep : IStep
+    {
         private const float Margin = 2f;
         private readonly string _folder, _boss, _fsm;
         private readonly float _seconds;
@@ -19,7 +21,8 @@ namespace Sincroniza.Debug.Steps {
         private string _states = string.Empty;
         private Vector2 _min = Vector2.positiveInfinity, _max = Vector2.negativeInfinity;
 
-        public TraceBossStep(string folder, string boss, string fsm, float seconds) {
+        public TraceBossStep(string folder, string boss, string fsm, float seconds)
+        {
             _folder = folder; _boss = boss; _fsm = fsm; _seconds = seconds;
         }
 
@@ -32,22 +35,24 @@ namespace Sincroniza.Debug.Steps {
                 + (fsm.enabled ? "" : "(off)") + string.Concat(fsm.FsmVariables.BoolVariables.Where(flag => flag.Value).Select(flag => "+" + flag.Name).ToArray())).ToArray());
 
         // Solid colliders just around the boss's body, so a boss that stops moving shows what it ran into.
-        private static string Touching(Collider2D body) {
+        private static string Touching(Collider2D body)
+        {
             if (body == null) return "";
             var bounds = body.bounds;
-            var near = Physics2D.OverlapBoxAll(bounds.center, (Vector2) bounds.size + new Vector2(0.4f, 0.1f), 0f)
+            var near = Physics2D.OverlapBoxAll(bounds.center, (Vector2)bounds.size + new Vector2(0.4f, 0.1f), 0f)
                 .Where(other => other != null && !other.isTrigger && other.attachedRigidbody != body.attachedRigidbody);
             return string.Join(" ", near.Select(other => string.Format(CultureInfo.InvariantCulture, "{0}[{1}]@{2:F1}..{3:F1}",
                 other.gameObject.name, LayerMask.LayerToName(other.gameObject.layer), other.bounds.min.x, other.bounds.max.x)).ToArray());
         }
 
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             if (!Game.InGame) return StepResult.Waiting(Game.Describe());
             var boss = BarrierProbe.Boss(_boss);
             if (boss == null || !boss.gameObject.activeInHierarchy) return StepResult.Waiting("waiting for the active boss");
             if (_started == 0f) _started = Time.unscaledTime;
             var machine = BarrierProbe.Machine(_boss, _fsm);
-            var position = (Vector2) boss.transform.position;
+            var position = (Vector2)boss.transform.position;
             var velocity = boss.GetComponent<Rigidbody2D>()?.velocity ?? Vector2.zero;
             var host = HkmpMenu.Find().ClientManager.IsSceneHost;
             var state = machine?.ActiveStateName;
@@ -59,7 +64,8 @@ namespace Sincroniza.Debug.Steps {
             // Every copy of the boss, original and HKMP clone, with its physics; a handover swaps which one is active.
             var copies = UnityEngine.Object.FindObjectsOfType<HealthManager>(true)
                 .Where(h => h.gameObject.name == _boss || h.gameObject.name == _boss + "(Clone)")
-                .Select(h => {
+                .Select(h =>
+                {
                     var body = h.GetComponent<Rigidbody2D>(); var area = h.GetComponent<Collider2D>();
                     return string.Format(CultureInfo.InvariantCulture, "{0}:{1}:{2:F1}:{3:F1}:k{4}:g{5:F1}:c{6}:fsm{7}",
                         h.gameObject.name, h.gameObject.activeInHierarchy ? "on" : "off", h.transform.position.x, h.transform.position.y,

@@ -1,8 +1,10 @@
 using Hkmp.Networking.Packet;
 using Sincroniza.Core.Currency;
 
-namespace Sincroniza.Protocol {
-    public sealed class WalletHelloPacket : ReliablePacket {
+namespace Sincroniza.Protocol
+{
+    public sealed class WalletHelloPacket : ReliablePacket
+    {
         public int Geo { get; set; }
         public int Essence { get; set; }
         public int SpentEssence { get; set; }
@@ -16,17 +18,19 @@ namespace Sincroniza.Protocol {
     }
 
     // Every pickup and purchase matters, including two operations made in the same frame.
-    public sealed class WalletRequestPacket : ReliablePacket {
+    public sealed class WalletRequestPacket : ReliablePacket
+    {
         public uint Sequence { get; set; }
         public WalletOperation Operation { get; set; }
         public CurrencyKind Currency { get; set; }
         public int Amount { get; set; }
-        public override void WriteData(IPacket packet) { packet.Write(Sequence); packet.Write((byte) Operation); packet.Write((byte) Currency); packet.Write(Amount); }
-        public override void ReadData(IPacket packet) { Sequence = packet.ReadUInt(); Operation = (WalletOperation) packet.ReadByte(); Currency = (CurrencyKind) packet.ReadByte(); Amount = packet.ReadInt(); }
+        public override void WriteData(IPacket packet) { packet.Write(Sequence); packet.Write((byte)Operation); packet.Write((byte)Currency); packet.Write(Amount); }
+        public override void ReadData(IPacket packet) { Sequence = packet.ReadUInt(); Operation = (WalletOperation)packet.ReadByte(); Currency = (CurrencyKind)packet.ReadByte(); Amount = packet.ReadInt(); }
     }
 
     // An earlier receipt can release a native purchase even if another player's balance arrived first.
-    public sealed class WalletStatePacket : ReliablePacket {
+    public sealed class WalletStatePacket : ReliablePacket
+    {
         public uint Revision { get; set; }
         public uint Acknowledged { get; set; }
         public bool Accepted { get; set; }
@@ -36,12 +40,14 @@ namespace Sincroniza.Protocol {
         public int SpentEssence { get; set; }
         public int Bank { get; set; }
 
-        public override void WriteData(IPacket packet) {
+        public override void WriteData(IPacket packet)
+        {
             packet.Write(Revision); packet.Write(Acknowledged); packet.Write(Accepted); packet.Write(Result);
             packet.Write(Geo); packet.Write(Essence); packet.Write(SpentEssence); packet.Write(Bank);
         }
 
-        public override void ReadData(IPacket packet) {
+        public override void ReadData(IPacket packet)
+        {
             Revision = packet.ReadUInt(); Acknowledged = packet.ReadUInt(); Accepted = packet.ReadBool(); Result = packet.ReadInt();
             Geo = packet.ReadInt(); Essence = packet.ReadInt(); SpentEssence = packet.ReadInt(); Bank = packet.ReadInt();
         }

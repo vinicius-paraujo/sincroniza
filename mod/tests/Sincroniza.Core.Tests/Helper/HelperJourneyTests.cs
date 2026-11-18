@@ -3,19 +3,23 @@ using Sincroniza.Core.Bosses.Retreat;
 using Sincroniza.Core.Helper;
 using Xunit;
 
-namespace Sincroniza.Core.Tests.Helper {
-    public class HelperJourneyTests {
+namespace Sincroniza.Core.Tests.Helper
+{
+    public class HelperJourneyTests
+    {
         [Theory]
         [InlineData(0f, 1.5f)]
         [InlineData(10f, 1.75f)]
         [InlineData(20f, 2f)]
         [InlineData(80f, 2f)]
-        public void A_carry_takes_longer_the_farther_it_goes_within_its_bounds(float distance, float seconds) {
+        public void A_carry_takes_longer_the_farther_it_goes_within_its_bounds(float distance, float seconds)
+        {
             Assert.Equal(seconds, HelperFlight.DurationFor(distance), 3);
         }
 
         [Fact]
-        public void A_carry_appears_holds_flies_and_lets_go_at_the_destination() {
+        public void A_carry_appears_holds_flies_and_lets_go_at_the_destination()
+        {
             var flight = new HelperFlight(0f, 0f, 10f, 4f);
             Assert.Equal(HelperPhase.Appear, flight.At(0f).Phase);
             Assert.False(flight.At(0f).Holding);
@@ -32,7 +36,8 @@ namespace Sincroniza.Core.Tests.Helper {
         }
 
         [Fact]
-        public void The_helper_flies_away_as_soon_as_it_sets_the_knight_down() {
+        public void The_helper_flies_away_as_soon_as_it_sets_the_knight_down()
+        {
             var journey = new HelperJourney(0f, 0f, 5f, 0f, 30f, 2f);
             Assert.Equal(HelperMessageKind.Carry, journey.TakeAnnounced()?.Kind);
             journey.Advance(0.5f);
@@ -50,7 +55,8 @@ namespace Sincroniza.Core.Tests.Helper {
         }
 
         [Fact]
-        public void A_stuck_knight_is_carried_once_to_the_end_from_where_the_helper_hovered() {
+        public void A_stuck_knight_is_carried_once_to_the_end_from_where_the_helper_hovered()
+        {
             var journey = new HelperJourney(0f, 0f, 5f, 0f, 30f, 2f);
             journey.Advance(2.5f);
             journey.TakeAnnounced();
@@ -69,7 +75,8 @@ namespace Sincroniza.Core.Tests.Helper {
         }
 
         [Fact]
-        public void Another_players_game_draws_the_same_flight_from_the_announced_points() {
+        public void Another_players_game_draws_the_same_flight_from_the_announced_points()
+        {
             var journey = new HelperJourney(0f, 0f, 12f, 3f, 30f, 2f);
             var replay = new HelperReplay();
             replay.Receive(journey.TakeAnnounced().Value);
@@ -84,7 +91,8 @@ namespace Sincroniza.Core.Tests.Helper {
         }
 
         [Fact]
-        public void The_helper_sets_the_knight_on_the_nearest_ground_point_whatever_floor_it_is_on() {
+        public void The_helper_sets_the_knight_on_the_nearest_ground_point_whatever_floor_it_is_on()
+        {
             var path = new List<RetreatPoint> {
                 new RetreatPoint { X = 44f, Y = 8f, Grounded = true },
                 new RetreatPoint { X = 34f, Y = 9f, Grounded = false },

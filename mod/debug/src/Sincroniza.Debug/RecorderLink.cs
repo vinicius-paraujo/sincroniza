@@ -4,12 +4,14 @@ using System.IO;
 using Newtonsoft.Json;
 using UnityEngine;
 
-namespace Sincroniza.Debug {
+namespace Sincroniza.Debug
+{
     /// <summary>
     /// Ties the recorders of two copies of the game on one computer. Both copies keep their data in the same
     /// folder, so the leading copy writes there where it last went and the other reads it.
     /// </summary>
-    public sealed class RecorderLink {
+    public sealed class RecorderLink
+    {
         // Read a few times a second: often enough that the follower enters close behind, rarely enough to cost nothing.
         private const float PollSeconds = 0.25f;
 
@@ -17,7 +19,8 @@ namespace Sincroniza.Debug {
         private float _wait;
         private int _seen;
 
-        private RecorderLink(bool follows) {
+        private RecorderLink(bool follows)
+        {
             Follows = follows;
             // A file left by an earlier run is older than this copy of the game and is not followed.
             _since = Process.GetCurrentProcess().StartTime;
@@ -33,7 +36,8 @@ namespace Sincroniza.Debug {
         private static string Answer => Path.Combine(Folder, "recorder-link-follower.json");
 
         /// <summary>Where the leading copy went and in which mode; every journey counts a new visit.</summary>
-        public sealed class State {
+        public sealed class State
+        {
             public int Index { get; set; }
             public Sincroniza.Core.Bosses.Retreat.ArenaSpot Anchor { get; set; }
             public string FightId { get; set; }
@@ -66,47 +70,56 @@ namespace Sincroniza.Debug {
             public float WidenRight { get; set; }
         }
 
-        public void Share(State state) {
+        public void Share(State state)
+        {
             Directory.CreateDirectory(Path.GetDirectoryName(File));
             System.IO.File.WriteAllText(File, JsonConvert.SerializeObject(state));
         }
 
         /// <summary>The following copy's word that it stands outside a room, for the journey it answers.</summary>
-        private sealed class Away {
+        private sealed class Away
+        {
             public int Visit { get; set; }
             public string Scene { get; set; }
         }
 
-        public void Report(int visit, string scene) {
+        public void Report(int visit, string scene)
+        {
             Directory.CreateDirectory(Folder);
             System.IO.File.WriteAllText(Answer, JsonConvert.SerializeObject(new Away { Visit = visit, Scene = scene }));
         }
 
         /// <summary>Whether the following copy said, for this journey, that it stands outside the room.</summary>
-        public bool Left(int visit, string room) {
-            try {
+        public bool Left(int visit, string room)
+        {
+            try
+            {
                 if (!System.IO.File.Exists(Answer) || System.IO.File.GetLastWriteTime(Answer) < _since) return false;
                 var away = JsonConvert.DeserializeObject<Away>(System.IO.File.ReadAllText(Answer));
                 return away != null && away.Visit == visit && away.Scene != room;
             }
-            catch (IOException) {
+            catch (IOException)
+            {
                 return false;
             }
         }
 
         /// <summary>The leading copy's latest journey, once, or null while there is nothing new.</summary>
-        public State Next() {
+        public State Next()
+        {
             _wait -= Time.unscaledDeltaTime;
             if (_wait > 0f) return null;
             _wait = PollSeconds;
-            try {
+            try
+            {
                 if (!System.IO.File.Exists(File) || System.IO.File.GetLastWriteTime(File) < _since) return null;
                 var state = JsonConvert.DeserializeObject<State>(System.IO.File.ReadAllText(File));
                 if (state == null || (!state.Done && state.Visit == _seen)) return null;
                 _seen = state.Visit;
                 return state;
             }
-            catch (IOException) {
+            catch (IOException)
+            {
                 // Caught while the other copy writes; read again on the next poll.
                 return null;
             }

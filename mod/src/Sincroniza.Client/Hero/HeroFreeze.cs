@@ -1,10 +1,12 @@
 using UnityEngine;
 
-namespace Sincroniza.Client.Hero {
+namespace Sincroniza.Client.Hero
+{
     /// <summary>
     /// Keeps the knight still and unharmed while it waits, and gives it back exactly as it was.
     /// </summary>
-    public sealed class HeroFreeze {
+    public sealed class HeroFreeze
+    {
         private bool _frozen;
 
         // A knight caught in mid-air keeps its jump until it lands; taking control away there would stop it dead in
@@ -21,9 +23,11 @@ namespace Sincroniza.Client.Hero {
         /// walk to the waiting point keeps its movement, which the walk drives, until <see cref="Hold"/>; one in the
         /// air keeps its jump until it lands.
         /// </summary>
-        public void Freeze(bool walking = false) {
+        public void Freeze(bool walking = false)
+        {
             var hero = HeroController.instance;
-            if (_frozen || hero == null) {
+            if (_frozen || hero == null)
+            {
                 return;
             }
 
@@ -38,7 +42,8 @@ namespace Sincroniza.Client.Hero {
         }
 
         /// <summary>Takes the movement away too, once a walking knight has arrived.</summary>
-        public void Hold() {
+        public void Hold()
+        {
             var hero = HeroController.instance;
             if (!_frozen || hero == null) return;
             if (_landing && !hero.cState.onGround) return;
@@ -50,7 +55,8 @@ namespace Sincroniza.Client.Hero {
         /// Lets the walk move a frozen knight that started its wait outside the gates; the player still has no
         /// control, through <see cref="HeroLock"/>, until <see cref="Hold"/>.
         /// </summary>
-        public void Steer() {
+        public void Steer()
+        {
             var hero = HeroController.instance;
             if (!_frozen || hero == null) return;
             _landing = false;
@@ -60,7 +66,8 @@ namespace Sincroniza.Client.Hero {
         }
 
         /// <summary>Stops the knight where it settled.</summary>
-        public void Pin() {
+        public void Pin()
+        {
             if (!_frozen || _body == null) return;
             // One that never landed, such as on a wall, is held where it is all the same.
             if (_landing && HeroController.instance != null) HeroController.instance.RelinquishControl();
@@ -74,7 +81,8 @@ namespace Sincroniza.Client.Hero {
         /// Gives movement back to a knight that waits behind Sincroniza's gates, which keep it inside instead.
         /// It stays protected until <see cref="Unfreeze"/>.
         /// </summary>
-        public void Loosen() {
+        public void Loosen()
+        {
             var hero = HeroController.instance;
             if (!_frozen || hero == null) return;
             _landing = false;
@@ -83,9 +91,11 @@ namespace Sincroniza.Client.Hero {
             hero.AcceptInput();
         }
 
-        public void Unfreeze() {
+        public void Unfreeze()
+        {
             var hero = HeroController.instance;
-            if (!_frozen) {
+            if (!_frozen)
+            {
                 return;
             }
 
@@ -93,7 +103,8 @@ namespace Sincroniza.Client.Hero {
             _landing = false;
             if (_body != null) _body.constraints = _constraints;
             _body = null;
-            if (hero != null) {
+            if (hero != null)
+            {
                 hero.RegainControl();
                 hero.AcceptInput();
             }

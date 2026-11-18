@@ -3,18 +3,22 @@ using Sincroniza.Core.Benches;
 using Sincroniza.Debug.Core;
 using UnityEngine;
 
-namespace Sincroniza.Debug.Steps {
-    internal static class Bench {
+namespace Sincroniza.Debug.Steps
+{
+    internal static class Bench
+    {
         public static PlayMakerFSM Fsm() => Object.FindObjectsOfType<PlayMakerFSM>()
             .FirstOrDefault(fsm => fsm.FsmName == "Bench Control" && fsm.Fsm.GetState("Start Rest") != null);
     }
 
-    public sealed class ExpectBenchCapacityStep : IStep {
+    public sealed class ExpectBenchCapacityStep : IStep
+    {
         private readonly int _count;
         public ExpectBenchCapacityStep(int count) => _count = count;
         public string Description => $"expect the bench to fit {_count} seats";
         public void Start() { }
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             var bench = Bench.Fsm();
             if (bench == null) return StepResult.Waiting("waiting for the bench");
             var width = Sincroniza.Client.Benches.BenchGeometry.Width(bench.gameObject);
@@ -24,14 +28,16 @@ namespace Sincroniza.Debug.Steps {
         }
     }
 
-    public sealed class ExpectRemoteSeatStep : IStep {
+    public sealed class ExpectRemoteSeatStep : IStep
+    {
         private readonly string _username;
         private readonly int _seat;
         private float _stableSince = -1f;
         public ExpectRemoteSeatStep(string username, int seat) { _username = username; _seat = seat; }
         public string Description => $"expect {_username} visible in seat {_seat} for two seconds";
         public void Start() { }
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             var bench = Bench.Fsm();
             var player = HkmpMenu.Find().ClientManager.Players.FirstOrDefault(p => p.Username == _username);
             if (bench == null || player?.PlayerObject == null || !player.IsInLocalScene)
@@ -47,12 +53,14 @@ namespace Sincroniza.Debug.Steps {
     }
 
     // Stands the knight beside the bench and starts the game's own "sit" flow, as pressing up there would.
-    public sealed class SitOnBenchStep : IStep {
+    public sealed class SitOnBenchStep : IStep
+    {
         private readonly float _offset;
         private bool _placed;
         private float _since;
 
-        public SitOnBenchStep(float offset) {
+        public SitOnBenchStep(float offset)
+        {
             _offset = offset;
         }
 
@@ -60,12 +68,14 @@ namespace Sincroniza.Debug.Steps {
 
         public void Start() { }
 
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             var bench = Bench.Fsm();
             var hero = HeroController.instance;
             if (bench == null || hero == null) return StepResult.Waiting("waiting for the bench");
 
-            if (!_placed) {
+            if (!_placed)
+            {
                 var position = hero.transform.position;
                 hero.transform.position = new Vector3(bench.transform.position.x + _offset, position.y + 0.3f, position.z);
                 hero.GetComponent<Rigidbody2D>().isKinematic = false;
@@ -83,12 +93,14 @@ namespace Sincroniza.Debug.Steps {
         }
     }
 
-    public sealed class GetUpStep : IStep {
+    public sealed class GetUpStep : IStep
+    {
         public string Description => "get up from the bench";
 
         public void Start() { }
 
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             if (Game.InControl && !PlayerData.instance.atBench) return StepResult.Succeeded("already standing");
             var bench = Bench.Fsm();
             if (bench == null || bench.ActiveStateName != "Resting") return StepResult.Waiting($"bench in {bench?.ActiveStateName}");
@@ -98,13 +110,15 @@ namespace Sincroniza.Debug.Steps {
     }
 
     // Waits until the knight sits in the given seat: at the bench, at the seat's offset from the centre.
-    public sealed class ExpectSeatStep : IStep {
+    public sealed class ExpectSeatStep : IStep
+    {
         private const float Tolerance = 0.2f;
         private readonly int _seat;
         private readonly bool _strict;
         private float _stableSince = -1f;
 
-        public ExpectSeatStep(int seat, bool strict = false) {
+        public ExpectSeatStep(int seat, bool strict = false)
+        {
             _seat = seat;
             _strict = strict;
         }
@@ -113,7 +127,8 @@ namespace Sincroniza.Debug.Steps {
 
         public void Start() { }
 
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             var bench = Bench.Fsm();
             var hero = HeroController.instance;
             if (bench == null || hero == null) return StepResult.Waiting("waiting for the bench");

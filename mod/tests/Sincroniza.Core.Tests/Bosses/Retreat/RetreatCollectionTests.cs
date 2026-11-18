@@ -4,19 +4,23 @@ using Sincroniza.Core.Bosses;
 using Sincroniza.Core.Bosses.Retreat;
 using Xunit;
 
-namespace Sincroniza.Core.Tests.Bosses.Retreat {
-    public class RetreatCollectionTests {
+namespace Sincroniza.Core.Tests.Bosses.Retreat
+{
+    public class RetreatCollectionTests
+    {
         private static RetreatCollection Two() =>
             new RetreatCollection(new[] { new RetreatItem("a", "Room_A"), new RetreatItem("b", "Room_B") });
 
-        private static void Walk(RetreatCollection collection, float to) {
+        private static void Walk(RetreatCollection collection, float to)
+        {
             collection.Begin();
             collection.Recording.Sample(new RetreatSample { X = 0f, Grounded = true });
             collection.Recording.Sample(new RetreatSample { X = to, Grounded = true });
         }
 
         [Fact]
-        public void Finishing_a_recording_keeps_it_on_the_same_way_out_until_moving_on() {
+        public void Finishing_a_recording_keeps_it_on_the_same_way_out_until_moving_on()
+        {
             var collection = Two();
             collection.Next();
             Assert.Equal("a", collection.Current.FightId);
@@ -32,7 +36,8 @@ namespace Sincroniza.Core.Tests.Bosses.Retreat {
         }
 
         [Fact]
-        public void Fights_are_grouped_by_family_with_the_base_case_first_and_enter_through_a_known_door() {
+        public void Fights_are_grouped_by_family_with_the_base_case_first_and_enter_through_a_known_door()
+        {
             var catalog = new BossCatalog(new List<BossFight> {
                 new BossFight { Id = "loose", Scenes = new List<string> { "Room_L" } },
                 new BossFight { Id = "b", Scenes = new List<string> { "Room_B" }, WaitGate = new WaitGateSettings { Door = "right1" } },
@@ -55,7 +60,8 @@ namespace Sincroniza.Core.Tests.Bosses.Retreat {
         }
 
         [Fact]
-        public void The_base_can_be_lowered_below_the_gates_without_limit() {
+        public void The_base_can_be_lowered_below_the_gates_without_limit()
+        {
             var item = Two().Current;
             item.Lift(-3);
             Assert.Equal(-1.5f, item.Raise);
@@ -64,7 +70,8 @@ namespace Sincroniza.Core.Tests.Bosses.Retreat {
         }
 
         [Fact]
-        public void A_saved_record_gives_back_exactly_what_the_editor_held() {
+        public void A_saved_record_gives_back_exactly_what_the_editor_held()
+        {
             var collection = Two();
             collection.SetFork();
             Walk(collection, 1f);
@@ -94,7 +101,8 @@ namespace Sincroniza.Core.Tests.Bosses.Retreat {
         }
 
         [Fact]
-        public void A_saved_record_replaces_what_the_fight_data_held() {
+        public void A_saved_record_replaces_what_the_fight_data_held()
+        {
             var stored = new List<RetreatPoint> { new RetreatPoint { X = 1f, Grounded = true } };
             var catalog = new BossCatalog(new List<BossFight> {
                 new BossFight { Id = "a", Scenes = new List<string> { "Room_A" }, WaitGate = new WaitGateSettings { Path = stored, Height = 3f } },
@@ -108,7 +116,8 @@ namespace Sincroniza.Core.Tests.Bosses.Retreat {
         }
 
         [Fact]
-        public void Starting_over_drops_the_attempt_and_stays_on_the_same_way_out() {
+        public void Starting_over_drops_the_attempt_and_stays_on_the_same_way_out()
+        {
             var collection = Two();
             Walk(collection, 1f);
             collection.Restart();
@@ -118,7 +127,8 @@ namespace Sincroniza.Core.Tests.Bosses.Retreat {
         }
 
         [Fact]
-        public void Starting_over_after_keeping_a_way_out_takes_it_again() {
+        public void Starting_over_after_keeping_a_way_out_takes_it_again()
+        {
             var collection = Two();
             Walk(collection, 1f);
             collection.Finish(1f, 0f, true);
@@ -129,7 +139,8 @@ namespace Sincroniza.Core.Tests.Bosses.Retreat {
         }
 
         [Fact]
-        public void Going_back_takes_the_previous_way_out_again_and_the_new_attempt_replaces_it() {
+        public void Going_back_takes_the_previous_way_out_again_and_the_new_attempt_replaces_it()
+        {
             var collection = Two();
             Walk(collection, 1f);
             collection.Finish(1f, 0f, true);
@@ -146,7 +157,8 @@ namespace Sincroniza.Core.Tests.Bosses.Retreat {
         }
 
         [Fact]
-        public void Seeking_goes_to_the_way_out_another_copy_is_at_and_drops_the_attempt_under_way() {
+        public void Seeking_goes_to_the_way_out_another_copy_is_at_and_drops_the_attempt_under_way()
+        {
             var collection = Two();
             Walk(collection, 1f);
             collection.Seek(1);
@@ -159,7 +171,8 @@ namespace Sincroniza.Core.Tests.Bosses.Retreat {
         }
 
         [Fact]
-        public void The_last_way_out_finished_ends_the_collection() {
+        public void The_last_way_out_finished_ends_the_collection()
+        {
             var collection = Two();
             Walk(collection, 1f);
             collection.Finish(1f, 0f, true);
@@ -172,7 +185,8 @@ namespace Sincroniza.Core.Tests.Bosses.Retreat {
         }
 
         [Fact]
-        public void Every_fight_is_collected_in_its_first_room_and_one_without_an_area_has_no_way_out() {
+        public void Every_fight_is_collected_in_its_first_room_and_one_without_an_area_has_no_way_out()
+        {
             var catalog = new BossCatalog(new List<BossFight> {
                 new BossFight {
                     Id = "gated", Scenes = new List<string> { "Room_A" }, WaitGate = new WaitGateSettings(),
@@ -195,7 +209,8 @@ namespace Sincroniza.Core.Tests.Bosses.Retreat {
         }
 
         [Fact]
-        public void The_area_height_starts_from_the_fight_and_falls_back_to_no_limit_when_lowered_to_nothing() {
+        public void The_area_height_starts_from_the_fight_and_falls_back_to_no_limit_when_lowered_to_nothing()
+        {
             var item = new RetreatItem("a", "Room_A", null, new WaitGateSettings { Gates = new List<string> { "L", "R" }, Height = 1f });
             Assert.Equal(new[] { "L", "R" }, item.Gates);
             item.Adjust(1);
@@ -209,7 +224,8 @@ namespace Sincroniza.Core.Tests.Bosses.Retreat {
         }
 
         [Fact]
-        public void Every_fight_with_a_wait_gate_is_collected_with_the_door_and_flags_of_its_own_data() {
+        public void Every_fight_with_a_wait_gate_is_collected_with_the_door_and_flags_of_its_own_data()
+        {
             var catalog = new BossCatalog(new List<BossFight> {
                 new BossFight { Id = "a", Scenes = new List<string> { "Room_A" }, WaitGate = new WaitGateSettings { Door = "left1", FalseFields = new List<string> { "killedA" } } },
                 new BossFight { Id = "b", Scenes = new List<string> { "Room_B" }, WaitGate = new WaitGateSettings() },
@@ -223,7 +239,8 @@ namespace Sincroniza.Core.Tests.Bosses.Retreat {
         }
 
         [Fact]
-        public void A_way_out_stored_with_its_fight_starts_kept_and_can_be_recorded_again() {
+        public void A_way_out_stored_with_its_fight_starts_kept_and_can_be_recorded_again()
+        {
             var stored = new List<RetreatPoint> { new RetreatPoint { X = 1f, Grounded = true }, new RetreatPoint { X = 5f, Grounded = true } };
             var catalog = new BossCatalog(new List<BossFight> {
                 new BossFight { Id = "a", Scenes = new List<string> { "Room_A" }, WaitGate = new WaitGateSettings { Path = stored } },
@@ -239,9 +256,10 @@ namespace Sincroniza.Core.Tests.Bosses.Retreat {
             Assert.Equal("b", collection.Current.FightId);
             Assert.Null(collection.Kept);
         }
-    
+
         [Fact]
-        public void An_arena_reached_from_both_sides_keeps_a_way_out_for_each_side() {
+        public void An_arena_reached_from_both_sides_keeps_a_way_out_for_each_side()
+        {
             var collection = new RetreatCollection(new[] { new RetreatItem("a", "Room_A") { TwoSided = true } });
             collection.Seek(0);
             Assert.Equal(RetreatSide.Left, collection.Side);
@@ -257,7 +275,8 @@ namespace Sincroniza.Core.Tests.Bosses.Retreat {
         }
 
         [Fact]
-        public void Switching_an_arena_between_one_and_two_ways_out_drops_the_other_kind() {
+        public void Switching_an_arena_between_one_and_two_ways_out_drops_the_other_kind()
+        {
             var collection = Two();
             Walk(collection, 1f);
             collection.Finish(1f, 0f, true);
@@ -269,7 +288,8 @@ namespace Sincroniza.Core.Tests.Bosses.Retreat {
         }
 
         [Fact]
-        public void A_forked_arena_keeps_a_way_out_for_each_half_and_turning_it_into_two_sides_drops_them() {
+        public void A_forked_arena_keeps_a_way_out_for_each_half_and_turning_it_into_two_sides_drops_them()
+        {
             var collection = Two();
             collection.SetFork();
             Assert.True(collection.Current.Fork);
@@ -282,7 +302,8 @@ namespace Sincroniza.Core.Tests.Bosses.Retreat {
         }
 
         [Fact]
-        public void Moving_to_an_arena_opens_its_first_way_out_still_missing() {
+        public void Moving_to_an_arena_opens_its_first_way_out_still_missing()
+        {
             var collection = new RetreatCollection(new[] { new RetreatItem("a", "Room_A"), new RetreatItem("b", "Room_B") { TwoSided = true } });
             collection.Seek(1);
             collection.Choose(RetreatSide.Left);
@@ -292,5 +313,5 @@ namespace Sincroniza.Core.Tests.Bosses.Retreat {
             collection.Seek(1);
             Assert.Equal(RetreatSide.Right, collection.Side);
         }
-}
+    }
 }

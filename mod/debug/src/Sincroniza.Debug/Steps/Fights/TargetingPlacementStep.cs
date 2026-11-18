@@ -2,12 +2,15 @@ using System.Linq;
 using Sincroniza.Debug.Core;
 using UnityEngine;
 
-namespace Sincroniza.Debug.Steps {
-    public sealed class TargetingPlacementStep : IStep, IForcedStep {
+namespace Sincroniza.Debug.Steps
+{
+    public sealed class TargetingPlacementStep : IStep, IForcedStep
+    {
         private readonly string _boss;
         private readonly float _offset;
 
-        public TargetingPlacementStep(string boss, float offset) {
+        public TargetingPlacementStep(string boss, float offset)
+        {
             _boss = boss;
             _offset = offset;
         }
@@ -16,7 +19,8 @@ namespace Sincroniza.Debug.Steps {
 
         public void Start() { }
 
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             var boss = Object.FindObjectsOfType<HealthManager>(true).FirstOrDefault(h => h.gameObject.name == _boss);
             if (boss == null || !Game.InGame) return StepResult.Waiting($"waiting for {_boss}");
 

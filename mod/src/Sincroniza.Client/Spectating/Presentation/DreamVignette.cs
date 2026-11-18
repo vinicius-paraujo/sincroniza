@@ -2,9 +2,11 @@ using System.Collections.Generic;
 using Sincroniza.Client.Ui;
 using UnityEngine;
 
-namespace Sincroniza.Client.Spectating.Presentation {
+namespace Sincroniza.Client.Spectating.Presentation
+{
     // The dream border: a still light rim, with particles rising only inside it so the arena stays clear.
-    public sealed class DreamVignette : MonoBehaviour {
+    public sealed class DreamVignette : MonoBehaviour
+    {
         private const int ParticleCount = 36;
         private const float Edge = 110f;
         private const float Width = 1920f;
@@ -14,7 +16,8 @@ namespace Sincroniza.Client.Spectating.Presentation {
         private CanvasGroup _group;
         private float _targetAlpha;
 
-        public static DreamVignette Create() {
+        public static DreamVignette Create()
+        {
             var canvas = UiFactory.Canvas("Sincroniza Dream Vignette", sortingOrder: 48);
             var vignette = canvas.gameObject.AddComponent<DreamVignette>();
             vignette.Build(canvas.transform);
@@ -27,7 +30,8 @@ namespace Sincroniza.Client.Spectating.Presentation {
 
         public bool Hidden => _group.alpha <= 0f;
 
-        private void Build(Transform root) {
+        private void Build(Transform root)
+        {
             _group = root.GetComponent<CanvasGroup>();
             _group.alpha = 0f;
             _group.blocksRaycasts = false;
@@ -38,7 +42,8 @@ namespace Sincroniza.Client.Spectating.Presentation {
             rect.anchorMax = Vector2.one;
             rect.sizeDelta = Vector2.zero;
 
-            for (var i = 0; i < ParticleCount; i++) {
+            for (var i = 0; i < ParticleCount; i++)
+            {
                 var image = UiFactory.Image(root, "Particle", DrawnSprites.Dot, Palette.LilacWhite, Vector2.zero, Vector2.one * 8f);
                 var particle = new Particle(image.rectTransform, image);
                 particle.Respawn(Random.value);
@@ -46,25 +51,29 @@ namespace Sincroniza.Client.Spectating.Presentation {
             }
         }
 
-        private void Update() {
+        private void Update()
+        {
             _group.alpha = Mathf.MoveTowards(_group.alpha, _targetAlpha, 1.5f * Time.unscaledDeltaTime);
             if (_group.alpha <= 0f) return;
             foreach (var particle in _particles) particle.Advance(Time.unscaledDeltaTime);
         }
 
-        private sealed class Particle {
+        private sealed class Particle
+        {
             private readonly RectTransform _rect;
             private readonly UnityEngine.UI.Image _image;
             private float _speed;
             private float _life;
             private float _age;
 
-            public Particle(RectTransform rect, UnityEngine.UI.Image image) {
+            public Particle(RectTransform rect, UnityEngine.UI.Image image)
+            {
                 _rect = rect;
                 _image = image;
             }
 
-            public void Respawn(float progress) {
+            public void Respawn(float progress)
+            {
                 // A point inside the border band, on any side of the screen.
                 var side = Random.Range(0, 4);
                 var along = Random.value;
@@ -78,9 +87,11 @@ namespace Sincroniza.Client.Spectating.Presentation {
                 _age = progress * _life;
             }
 
-            public void Advance(float delta) {
+            public void Advance(float delta)
+            {
                 _age += delta;
-                if (_age >= _life) {
+                if (_age >= _life)
+                {
                     Respawn(0f);
                     return;
                 }

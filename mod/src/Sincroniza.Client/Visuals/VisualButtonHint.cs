@@ -3,13 +3,16 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-namespace Sincroniza.Client.Visuals {
-    public sealed class VisualButtonHint : MonoBehaviour, ISelectHandler, IDeselectHandler {
+namespace Sincroniza.Client.Visuals
+{
+    public sealed class VisualButtonHint : MonoBehaviour, ISelectHandler, IDeselectHandler
+    {
         private bool _cancel;
         private Image _image;
         private Text _symbol, _label;
 
-        public static void Attach(MenuButton button, bool cancel) {
+        public static void Attach(MenuButton button, bool cancel)
+        {
             var hint = button.gameObject.AddComponent<VisualButtonHint>();
             hint._cancel = cancel;
             hint._label = button.GetComponentInChildren<Text>();
@@ -18,7 +21,8 @@ namespace Sincroniza.Client.Visuals {
             hint._symbol = UiFactory.Text(hint._image.transform, "Symbol", GameFonts.Title, 22, Palette.LilacWhite, Vector2.zero, new Vector2(80, 40));
         }
 
-        private void Update() {
+        private void Update()
+        {
             var input = InputHandler.Instance;
             var skins = UIManager.instance?.uiButtonSkins;
             if (input == null || skins == null) return;

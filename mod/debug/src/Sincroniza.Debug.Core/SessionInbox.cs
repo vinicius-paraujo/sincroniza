@@ -3,8 +3,10 @@ using System.IO;
 using System.Text.RegularExpressions;
 using Newtonsoft.Json;
 
-namespace Sincroniza.Debug.Core {
-    public sealed class SessionRequest {
+namespace Sincroniza.Debug.Core
+{
+    public sealed class SessionRequest
+    {
         public string Ticket { get; set; }
         public string Scenario { get; set; }
         public bool Cancel { get; set; }
@@ -12,16 +14,19 @@ namespace Sincroniza.Debug.Core {
     }
 
     /// <summary>Accepts one local request at a time; old requests never replay after a process restart.</summary>
-    public sealed class SessionInbox {
+    public sealed class SessionInbox
+    {
         private readonly string _path;
         private readonly DateTime _startedUtc;
         private string _lastTicket;
-        public SessionInbox(string folder, DateTime startedUtc) {
+        public SessionInbox(string folder, DateTime startedUtc)
+        {
             Directory.CreateDirectory(folder);
             _path = Path.Combine(folder, "request.json");
             _startedUtc = startedUtc.ToUniversalTime();
         }
-        public bool TryTake(out SessionRequest request) {
+        public bool TryTake(out SessionRequest request)
+        {
             request = null;
             if (!File.Exists(_path)) return false;
             try { request = JsonConvert.DeserializeObject<SessionRequest>(File.ReadAllText(_path)); }

@@ -2,12 +2,15 @@ using System.Linq;
 using Sincroniza.Debug.Core;
 using UnityEngine;
 
-namespace Sincroniza.Debug.Steps {
-    public sealed class PlaceInCameraLockStep : IStep, IForcedStep {
+namespace Sincroniza.Debug.Steps
+{
+    public sealed class PlaceInCameraLockStep : IStep, IForcedStep
+    {
         public string Description => "place the living knight inside the nearest camera lock";
         public void Start() { }
 
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             var hero = HeroController.instance;
             var area = Object.FindObjectsOfType<CameraLockArea>().Select(lockArea => lockArea.GetComponent<Collider2D>())
                 .Where(collider => collider != null && collider.enabled)

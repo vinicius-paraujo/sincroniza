@@ -1,11 +1,13 @@
 using Hkmp.Networking.Packet;
 
-namespace Sincroniza.Protocol {
+namespace Sincroniza.Protocol
+{
     /// <summary>
     /// A player rested at a bench. Sent by that player's client to the server, and by the server to everyone else,
     /// so the room objects that a rest brings back return for the whole group.
     /// </summary>
-    public sealed class BenchRestPacket : ReliablePacket {
+    public sealed class BenchRestPacket : ReliablePacket
+    {
         // The packet carries no data; arriving is the whole message.
         public override void WriteData(IPacket packet) => packet.Write(true);
 

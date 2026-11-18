@@ -2,13 +2,15 @@
 using System.Linq;
 using UnityEngine;
 
-namespace Sincroniza.Client.Barrier {
+namespace Sincroniza.Client.Barrier
+{
     /// <summary>
     /// Sincroniza's own gates, placed where the arena's battle gates close, while someone waits for a fight. Everyone
     /// in the room sees them, but only a knight that waits inside collides with them: the native gates are shared
     /// through HKMP and would also shut out the players still on their way.
     /// </summary>
-    public sealed class WaitGate {
+    public sealed class WaitGate
+    {
         private const int TerrainLayer = 8;
         private const string GateFsm = "BG Control";
 
@@ -23,7 +25,8 @@ namespace Sincroniza.Client.Barrier {
         /// Whether the position lies inside the arena the named gates enclose: between them, and no lower than
         /// their base. The way into a room can pass beneath the arena, and a knight there has not arrived.
         /// </summary>
-        public bool Encloses(Vector2 position, Sincroniza.Core.Bosses.WaitGateSettings settings) {
+        public bool Encloses(Vector2 position, Sincroniza.Core.Bosses.WaitGateSettings settings)
+        {
             if (Anchored(settings))
                 return Sincroniza.Core.Bosses.WaitArea.Contains(settings.Anchor.X, settings.Anchor.X, settings.Anchor.Y, settings.Height, position.x, position.y, settings.Below, settings.Raise, settings.WidenLeft, settings.WidenRight);
             var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
@@ -44,7 +47,8 @@ namespace Sincroniza.Client.Barrier {
         private static bool Anchored(Sincroniza.Core.Bosses.WaitGateSettings settings) =>
             settings.Anchor != null && (settings.Gates == null || settings.Gates.Count == 0);
 
-        public static Rect? Span(IList<string> names) {
+        public static Rect? Span(IList<string> names)
+        {
             var gates = Gates(UnityEngine.SceneManagement.SceneManager.GetActiveScene(), names).ToList();
             if (gates.Count == 0) return null;
             var bounds = Bounds(gates);
@@ -54,14 +58,16 @@ namespace Sincroniza.Client.Barrier {
         // Measured once per room: the gates never move, and searching every frame would cost too much.
         private string _told;
 
-        private void Measure(UnityEngine.SceneManagement.Scene scene, IList<string> gates, string key) {
+        private void Measure(UnityEngine.SceneManagement.Scene scene, IList<string> gates, string key)
+        {
             _left = _bottom = float.MaxValue;
             _right = float.MinValue;
             var found = Gates(scene, gates).ToList();
             // A boss part of the room loads after the room itself, with its gates; measured before then, the area
             // would stay without them for good, so it is measured again until every gate is there.
             _measured = found.Count >= gates.Count ? key : null;
-            if (found.Count > 0) {
+            if (found.Count > 0)
+            {
                 var bounds = Bounds(found);
                 _left = bounds.x;
                 _right = bounds.y;
@@ -83,10 +89,12 @@ namespace Sincroniza.Client.Barrier {
         /// raised base down by the reach below, up to its height, or to the gates' top when it has no limit. Null
         /// when the room holds none of the gates.
         /// </summary>
-        public static Rect? Area(Sincroniza.Core.Bosses.WaitGateSettings settings) {
+        public static Rect? Area(Sincroniza.Core.Bosses.WaitGateSettings settings)
+        {
             Vector3 bounds;
             if (Anchored(settings)) bounds = new Vector3(settings.Anchor.X, settings.Anchor.X, settings.Anchor.Y);
-            else {
+            else
+            {
                 var gates = Gates(UnityEngine.SceneManagement.SceneManager.GetActiveScene(), settings.Gates).ToList();
                 if (gates.Count == 0) return null;
                 bounds = Bounds(gates);
@@ -113,11 +121,13 @@ namespace Sincroniza.Client.Barrier {
 
         // Left, right and base of the area before the fight's own settings. Two or more gates bound the arena
         // themselves; a single one is only one end of it, or a lid above it, and needs a starting area of its own.
-        private static Vector3 Bounds(IList<Rect> gates) {
-            if (gates.Count == 1) {
+        private static Vector3 Bounds(IList<Rect> gates)
+        {
+            if (gates.Count == 1)
+            {
                 var gate = gates[0];
                 var below = Physics2D.Raycast(new Vector2(gate.center.x, gate.yMin - 0.1f), Vector2.down, FloorSearch, 1 << TerrainLayer);
-                var floor = below.collider != null ? below.point.y : (float?) null;
+                var floor = below.collider != null ? below.point.y : (float?)null;
                 var single = Sincroniza.Core.Bosses.WaitArea.SingleGate(gate.xMin, gate.xMax, gate.yMin, gate.yMax, floor);
                 return new Vector3(single.Left, single.Right, single.Bottom);
             }
@@ -128,7 +138,8 @@ namespace Sincroniza.Client.Barrier {
         // A lid can stand well above the floor of the arena it closes.
         private const float FloorSearch = 20f;
 
-        private static Vector2 Sides(IList<Rect> gates) {
+        private static Vector2 Sides(IList<Rect> gates)
+        {
             var standing = gates.Where(gate => !Lying(gate)).ToList();
             var lying = gates.Where(Lying).ToList();
             if (lying.Count == 0) return new Vector2(standing.Min(gate => gate.center.x), standing.Max(gate => gate.center.x));
@@ -146,7 +157,8 @@ namespace Sincroniza.Client.Barrier {
         /// Places the gates of the given fight, once, on the two sides of its waiting area, so what blocks the knight
         /// is the area it counts as waiting in.
         /// </summary>
-        public void Show(string fightId, Sincroniza.Core.Bosses.WaitGateSettings settings) {
+        public void Show(string fightId, Sincroniza.Core.Bosses.WaitGateSettings settings)
+        {
             if (FightId == fightId) return;
             Hide();
             FightId = fightId;
@@ -154,7 +166,8 @@ namespace Sincroniza.Client.Barrier {
             var gates = Gates(scene, settings.Gates).ToList();
             var shown = Area(settings);
             Modding.Logger.Log($"[Sincroniza] Wait gates of {fightId}: area {(shown is Rect r ? $"x {r.xMin:F2}-{r.xMax:F2}, y {r.yMin:F2}-{r.yMax:F2}" : "none")}; base +{settings.Raise:F2}, left {settings.WidenLeft:F2}, right {settings.WidenRight:F2}, height {settings.Height:F2}. {Describe(scene, settings.Gates)}");
-            if (shown is Rect area && (gates.Count > 0 || Anchored(settings))) {
+            if (shown is Rect area && (gates.Count > 0 || Anchored(settings)))
+            {
                 var width = gates.Count > 0 ? gates.Average(gate => Mathf.Min(gate.width, gate.height)) : AnchoredWall;
                 // The area counts the knight by its middle, which stands this far above its feet: the floor is put
                 // where the feet of a knight at the area's base are, and the ceiling where its head is at the top.
@@ -174,7 +187,8 @@ namespace Sincroniza.Client.Barrier {
         }
 
         // A player who does not host the room sees HKMP's copies of the gates, which Unity names "(Clone)".
-        private static string Name(GameObject gate) {
+        private static string Name(GameObject gate)
+        {
             const string clone = "(Clone)";
             var name = gate.name;
             return name.EndsWith(clone) ? name.Substring(0, name.Length - clone.Length) : name;
@@ -183,10 +197,12 @@ namespace Sincroniza.Client.Barrier {
         private static IEnumerable<Rect> Gates(UnityEngine.SceneManagement.Scene scene, IList<string> names) =>
             Found(scene, names).Select(pair => pair.Value);
 
-        private static IEnumerable<KeyValuePair<string, Rect>> Found(UnityEngine.SceneManagement.Scene scene, IList<string> names) {
+        private static IEnumerable<KeyValuePair<string, Rect>> Found(UnityEngine.SceneManagement.Scene scene, IList<string> names)
+        {
             // Inactive gates count too: on a guest's game HKMP switches off the arena that holds them, since the
             // arena only runs on the scene host, yet they still stand where the area is.
-            foreach (var machine in Object.FindObjectsOfType<PlayMakerFSM>(true)) {
+            foreach (var machine in Object.FindObjectsOfType<PlayMakerFSM>(true))
+            {
                 // A boss room loaded over its main room keeps some of the arena's gates in the boss part.
                 var own = machine.gameObject.scene;
                 if (machine.FsmName != GateFsm || (own != scene && own.name != scene.name + "_boss") || !Sincroniza.Core.Bosses.WaitArea.Names(names, own.name, Name(machine.gameObject))) continue;
@@ -198,8 +214,9 @@ namespace Sincroniza.Client.Barrier {
                 var half = area.size / 2f;
                 var min = new Vector2(float.MaxValue, float.MaxValue);
                 var max = new Vector2(float.MinValue, float.MinValue);
-                foreach (var corner in new[] { new Vector2(-1f, -1f), new Vector2(-1f, 1f), new Vector2(1f, -1f), new Vector2(1f, 1f) }) {
-                    var point = (Vector2) machine.transform.TransformPoint(area.offset + Vector2.Scale(half, corner));
+                foreach (var corner in new[] { new Vector2(-1f, -1f), new Vector2(-1f, 1f), new Vector2(1f, -1f), new Vector2(1f, 1f) })
+                {
+                    var point = (Vector2)machine.transform.TransformPoint(area.offset + Vector2.Scale(half, corner));
                     min = Vector2.Min(min, point);
                     max = Vector2.Max(max, point);
                 }
@@ -208,9 +225,11 @@ namespace Sincroniza.Client.Barrier {
         }
 
         /// <summary>Blocks this player's knight, which is only right while it waits inside.</summary>
-        public void Solid(bool solid) {
+        public void Solid(bool solid)
+        {
             Continuous(solid);
-            foreach (var block in _blocks) {
+            foreach (var block in _blocks)
+            {
                 if (block == null) continue;
                 block.enabled = solid;
                 // A gate the knight can walk through looks fainter, so the player outside reads it as passable.
@@ -223,14 +242,18 @@ namespace Sincroniza.Client.Barrier {
         // the gate instead of passing it. Only while the gates hold the knight, then back as the game had it.
         private CollisionDetectionMode2D? _detection;
 
-        private void Continuous(bool solid) {
+        private void Continuous(bool solid)
+        {
             var hero = HeroController.instance;
             var body = hero == null ? null : hero.GetComponent<Rigidbody2D>();
             if (body == null) return;
-            if (solid) {
+            if (solid)
+            {
                 if (_detection == null) _detection = body.collisionDetectionMode;
                 body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
-            } else if (_detection is CollisionDetectionMode2D previous) {
+            }
+            else if (_detection is CollisionDetectionMode2D previous)
+            {
                 body.collisionDetectionMode = previous;
                 _detection = null;
             }
@@ -247,14 +270,16 @@ namespace Sincroniza.Client.Barrier {
         public bool Closing => _closing != null;
 
         /// <summary>Takes Sincroniza's gates away once the fight's own gates have closed.</summary>
-        public void HideOnceClosed(Sincroniza.Core.Bosses.WaitGateSettings settings) {
+        public void HideOnceClosed(Sincroniza.Core.Bosses.WaitGateSettings settings)
+        {
             if (settings == null || _blocks.Count == 0) { Hide(); return; }
             _closing = settings;
             _closingSince = Time.unscaledTime;
         }
 
         /// <summary>Called every frame.</summary>
-        public void Tick() {
+        public void Tick()
+        {
             if (_closing == null) return;
             var waited = Time.unscaledTime - _closingSince;
             if (!Closed(_closing) && waited < CloseLimit) return;
@@ -266,10 +291,12 @@ namespace Sincroniza.Client.Barrier {
         // keep theirs on while open. A copy whose gates never report it is covered by the time limit.
         private static readonly string[] ClosedStates = { "Close 2", "Double Close" };
 
-        private static bool Closed(Sincroniza.Core.Bosses.WaitGateSettings settings) {
+        private static bool Closed(Sincroniza.Core.Bosses.WaitGateSettings settings)
+        {
             var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
             var any = false;
-            foreach (var machine in Object.FindObjectsOfType<PlayMakerFSM>()) {
+            foreach (var machine in Object.FindObjectsOfType<PlayMakerFSM>())
+            {
                 var own = machine.gameObject.scene;
                 if (machine.FsmName != GateFsm || (own != scene && own.name != scene.name + "_boss") || !Sincroniza.Core.Bosses.WaitArea.Names(settings.Gates, own.name, Name(machine.gameObject))) continue;
                 any = true;
@@ -278,7 +305,8 @@ namespace Sincroniza.Client.Barrier {
             return any;
         }
 
-        public void Hide() {
+        public void Hide()
+        {
             _closing = null;
             Continuous(false);
             foreach (var block in _blocks) if (block != null) Object.Destroy(block.gameObject);
@@ -290,7 +318,8 @@ namespace Sincroniza.Client.Barrier {
         private const float Feet = 1.3f;
 
         // A gate is drawn standing; one laid across is the same gate turned, so it looks the same.
-        internal static BoxCollider2D Block(Vector2 centre, Vector2 size, bool across) {
+        internal static BoxCollider2D Block(Vector2 centre, Vector2 size, bool across)
+        {
             var block = new GameObject("Sincroniza Wait Gate") { layer = TerrainLayer };
             block.transform.position = new Vector3(centre.x, centre.y, 0f);
             if (across) block.transform.rotation = Quaternion.Euler(0f, 0f, 90f);

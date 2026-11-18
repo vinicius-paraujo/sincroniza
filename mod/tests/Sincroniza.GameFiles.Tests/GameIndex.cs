@@ -5,12 +5,14 @@ using System.Linq;
 using System.Reflection;
 using Newtonsoft.Json;
 
-namespace Sincroniza.GameFiles.Tests {
+namespace Sincroniza.GameFiles.Tests
+{
     /// <summary>
     /// The state machines of the installed game, per scene: object, then FSM, then state, then the events
     /// that leave that state.
     /// </summary>
-    public sealed class GameIndex {
+    public sealed class GameIndex
+    {
         private static readonly Lazy<GameIndex> Instance = new Lazy<GameIndex>(Load);
 
         [JsonProperty("scenes")]
@@ -34,10 +36,13 @@ namespace Sincroniza.GameFiles.Tests {
         public Dictionary<string, Dictionary<string, Dictionary<string, Dictionary<string, List<string>>>>> StateActions { get; set; }
 
         /// <summary>The actions of a state of an FSM in any of the given scenes, or null when the index lacks them.</summary>
-        public List<string> Actions(IEnumerable<string> scenes, string obj, string fsm, string state) {
-            foreach (var scene in scenes) {
+        public List<string> Actions(IEnumerable<string> scenes, string obj, string fsm, string state)
+        {
+            foreach (var scene in scenes)
+            {
                 if (StateActions != null && StateActions.TryGetValue(scene, out var objects) && objects.TryGetValue(obj, out var fsms)
-                    && fsms.TryGetValue(fsm, out var states) && states.TryGetValue(state, out var actions)) {
+                    && fsms.TryGetValue(fsm, out var states) && states.TryGetValue(state, out var actions))
+                {
                     return actions;
                 }
             }
@@ -56,11 +61,14 @@ namespace Sincroniza.GameFiles.Tests {
         private static GameIndex Load() => JsonConvert.DeserializeObject<GameIndex>(File.ReadAllText(Path));
 
         /// <summary>Finds an FSM on an object in any of the given scenes.</summary>
-        public Dictionary<string, List<string>> Fsm(IEnumerable<string> scenes, string obj, string fsm) {
-            foreach (var scene in scenes) {
+        public Dictionary<string, List<string>> Fsm(IEnumerable<string> scenes, string obj, string fsm)
+        {
+            foreach (var scene in scenes)
+            {
                 if (Scenes.TryGetValue(scene, out var objects)
                     && objects.TryGetValue(obj, out var fsms)
-                    && fsms.TryGetValue(fsm, out var states)) {
+                    && fsms.TryGetValue(fsm, out var states))
+                {
                     return states;
                 }
             }
@@ -81,9 +89,11 @@ namespace Sincroniza.GameFiles.Tests {
     }
 }
 
-namespace Sincroniza.GameFiles.Tests {
+namespace Sincroniza.GameFiles.Tests
+{
     /// <summary>What a scene's FSM actions reveal about a fight: whether the room shuts and what each FSM does.</summary>
-    public sealed class SceneFacts {
+    public sealed class SceneFacts
+    {
         /// <summary>True when the scene has a battle gate or an FSM that sends BG CLOSE.</summary>
         [JsonProperty("closesRoom")]
         public bool ClosesRoom { get; set; }
@@ -92,7 +102,8 @@ namespace Sincroniza.GameFiles.Tests {
         public Dictionary<string, Dictionary<string, FsmFacts>> Fsms { get; set; } = new Dictionary<string, Dictionary<string, FsmFacts>>();
     }
 
-    public sealed class FsmFacts {
+    public sealed class FsmFacts
+    {
         /// <summary>The enemy count the arena sets when it starts, or null when it is not a fixed number.</summary>
         [JsonProperty("battleEnemies")]
         public int? BattleEnemies { get; set; }

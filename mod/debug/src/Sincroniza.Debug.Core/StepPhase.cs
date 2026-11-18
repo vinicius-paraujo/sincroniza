@@ -1,9 +1,11 @@
-namespace Sincroniza.Debug.Core {
+namespace Sincroniza.Debug.Core
+{
     /// <summary>
     /// What a step is for. Arrange may take shortcuts, because it only sets the stage; Act is what the scenario
     /// claims to prove, so it must be what a player can do.
     /// </summary>
-    public enum StepPhase {
+    public enum StepPhase
+    {
         Undeclared,
         Arrange,
         Act,

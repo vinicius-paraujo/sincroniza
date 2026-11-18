@@ -1,15 +1,19 @@
 using Sincroniza.Core.Session;
 using Xunit;
 
-namespace Sincroniza.Core.Tests.Session {
-    public class ConnectedPlayersTests {
+namespace Sincroniza.Core.Tests.Session
+{
+    public class ConnectedPlayersTests
+    {
         [Fact]
-        public void Starts_with_no_players() {
+        public void Starts_with_no_players()
+        {
             Assert.Equal(0, new ConnectedPlayers().Count);
         }
 
         [Fact]
-        public void Each_connection_increases_n() {
+        public void Each_connection_increases_n()
+        {
             var players = new ConnectedPlayers();
             Assert.True(players.Add(1));
             Assert.True(players.Add(2));
@@ -17,7 +21,8 @@ namespace Sincroniza.Core.Tests.Session {
         }
 
         [Fact]
-        public void A_repeated_connection_does_not_count_twice() {
+        public void A_repeated_connection_does_not_count_twice()
+        {
             var players = new ConnectedPlayers();
             players.Add(1);
             Assert.False(players.Add(1));
@@ -25,7 +30,8 @@ namespace Sincroniza.Core.Tests.Session {
         }
 
         [Fact]
-        public void A_disconnection_decreases_n() {
+        public void A_disconnection_decreases_n()
+        {
             var players = new ConnectedPlayers();
             players.Add(1);
             players.Add(2);
@@ -34,7 +40,8 @@ namespace Sincroniza.Core.Tests.Session {
         }
 
         [Fact]
-        public void An_unknown_disconnection_is_ignored() {
+        public void An_unknown_disconnection_is_ignored()
+        {
             var players = new ConnectedPlayers();
             players.Add(1);
             Assert.False(players.Remove(7));

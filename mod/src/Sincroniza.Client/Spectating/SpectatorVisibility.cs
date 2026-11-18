@@ -4,22 +4,28 @@ using Sincroniza.Client.Session;
 using Sincroniza.Core.Session;
 using UnityEngine;
 
-namespace Sincroniza.Client.Spectating {
-    public sealed class SpectatorVisibility {
+namespace Sincroniza.Client.Spectating
+{
+    public sealed class SpectatorVisibility
+    {
         private readonly HashSet<ushort> _hidden = new HashSet<ushort>();
         private readonly IClientManager _manager;
         private readonly CombatPlayers _combat;
 
-        public SpectatorVisibility(IClientManager manager, CombatPlayers combat) {
+        public SpectatorVisibility(IClientManager manager, CombatPlayers combat)
+        {
             _manager = manager;
             _combat = combat;
             manager.PlayerDisconnectEvent += player => { if (player != null) _hidden.Remove(player.Id); };
             manager.DisconnectEvent += () => _hidden.Clear();
         }
 
-        public void Apply() {
-            foreach (var player in _manager.Players) {
-                if (!player.IsInLocalScene) {
+        public void Apply()
+        {
+            foreach (var player in _manager.Players)
+            {
+                if (!player.IsInLocalScene)
+                {
                     // HKMP hides the container on leaving and activates it again on the next entry.
                     _hidden.Remove(player.Id);
                     continue;

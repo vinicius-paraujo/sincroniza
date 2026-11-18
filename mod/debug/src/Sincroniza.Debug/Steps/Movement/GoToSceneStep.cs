@@ -1,20 +1,23 @@
 ﻿using Sincroniza.Debug.Core;
 using System.Linq;
 
-namespace Sincroniza.Debug.Steps {
+namespace Sincroniza.Debug.Steps
+{
     /// <summary>
     /// Moves the knight to a room through one of its gates, as a normal room transition would,
     /// and waits until the room is loaded. A spectator's knight never regains control, so control
     /// is not part of the condition.
     /// </summary>
-    public sealed class GoToSceneStep : IStep {
+    public sealed class GoToSceneStep : IStep
+    {
         private readonly string _scene;
         private readonly string _gate;
         private readonly string _anchor;
         private readonly string _from;
         private float _readySince;
 
-        public GoToSceneStep(string scene, string gate, string anchor = null, string from = null) {
+        public GoToSceneStep(string scene, string gate, string anchor = null, string from = null)
+        {
             _scene = scene;
             _gate = gate;
             _anchor = anchor;
@@ -23,11 +26,13 @@ namespace Sincroniza.Debug.Steps {
 
         public string Description => $"go to {_scene} through {_gate}";
 
-        public void Start() {
+        public void Start()
+        {
             // Some rooms load their boss only for a knight that walked in through a given passage of the room
             // before; the passage is what the game remembers of the walk.
             if (_from != null) TransitionPoint.lastEntered = _from;
-            GameManager.instance.BeginSceneTransition(new GameManager.SceneLoadInfo {
+            GameManager.instance.BeginSceneTransition(new GameManager.SceneLoadInfo
+            {
                 SceneName = _scene,
                 EntryGateName = _gate,
                 EntryDelay = 0f,
@@ -36,9 +41,11 @@ namespace Sincroniza.Debug.Steps {
             });
         }
 
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             if (!Game.InGame || Game.Scene != _scene) return StepResult.Waiting(Game.Describe());
-            if (_anchor != null) {
+            if (_anchor != null)
+            {
                 if (!Game.InControl) { _readySince = 0f; return StepResult.Waiting(Game.Describe()); }
                 if (_readySince == 0f) _readySince = UnityEngine.Time.unscaledTime;
                 if (UnityEngine.Time.unscaledTime - _readySince < 0.25f) return StepResult.Waiting("waiting for stable entry control");

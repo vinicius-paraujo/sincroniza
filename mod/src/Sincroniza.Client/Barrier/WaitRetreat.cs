@@ -8,14 +8,16 @@ using Sincroniza.Core.Bosses.Retreat;
 using Sincroniza.Core.Helper;
 using UnityEngine;
 
-namespace Sincroniza.Client.Barrier {
+namespace Sincroniza.Client.Barrier
+{
     /// <summary>
     /// Walks a knight that gave up waiting out of the arena along the way a player recorded for it. The player has
     /// no control and enemies cannot hurt the knight on the way, so giving up never doubles as a way past the fight
     /// or into another event. Spikes and other hazards still work: an invincible knight that falls among them is
     /// never sent back to safe ground, and would stay there.
     /// </summary>
-    public sealed class WaitRetreat {
+    public sealed class WaitRetreat
+    {
         // A knight stopped by something nobody recorded must not stay without control.
         private const float TimeLimit = 20f;
 
@@ -83,9 +85,11 @@ namespace Sincroniza.Client.Barrier {
         // An arena reached from both sides is left the way the knight came: the door it entered the room through
         // stands to one side of the gates.
         // An arena whose one entrance forks is left by the way of the half of the room the knight is in.
-        private static RetreatSide Entered(WaitGateSettings gate) {
+        private static RetreatSide Entered(WaitGateSettings gate)
+        {
             if (!gate.TwoSided) return RetreatSide.Single;
-            if (gate.Fork) {
+            if (gate.Fork)
+            {
                 var hero = HeroController.instance;
                 if (hero == null || GameManager.instance == null) return RetreatSide.Single;
                 return RetreatSides.Entered(hero.transform.position.x, GameManager.instance.sceneWidth / 2f);
@@ -97,10 +101,11 @@ namespace Sincroniza.Client.Barrier {
             return RetreatSides.Entered(door.transform.position.x, span.Value.center.x);
         }
 
-        public bool Begin(WaitGateSettings gate, Func<Vector2, bool> inside, RetreatSide entered) {
+        public bool Begin(WaitGateSettings gate, Func<Vector2, bool> inside, RetreatSide entered)
+        {
             var hero = HeroController.instance;
             if (Active || hero == null) return false;
-            var whole = (IList<RetreatPoint>) gate.PathFor(entered) ?? Straight(gate, hero);
+            var whole = (IList<RetreatPoint>)gate.PathFor(entered) ?? Straight(gate, hero);
             var path = whole;
             if (path != null && GameManager.instance != null)
                 path = RetreatPath.InRoom(path, GameManager.instance.sceneWidth, GameManager.instance.sceneHeight);
@@ -132,7 +137,8 @@ namespace Sincroniza.Client.Barrier {
         }
 
         /// <summary>Called every frame; true on the frame the knight is given back to the player.</summary>
-        public bool Tick() {
+        public bool Tick()
+        {
             var hero = HeroController.instance;
             if (_path == null) return _crossing != null && Cross(hero);
             _elapsed += Time.unscaledDeltaTime;
@@ -141,32 +147,39 @@ namespace Sincroniza.Client.Barrier {
             if (Carry(hero, out var gaveBack)) return gaveBack;
             if (_elapsed >= TimeLimit) return Stuck(hero);
             // Sent back to safe ground by a hazard, the knight rejoins the way from where it stands again.
-            if (hero.cState.hazardRespawning) {
+            if (hero.cState.hazardRespawning)
+            {
                 _index = -1;
                 _stalled = 0f;
                 return false;
             }
-            if (_index != _lastIndex) {
+            if (_index != _lastIndex)
+            {
                 _lastIndex = _index;
                 _stalled = 0f;
-            } else if ((_stalled += Time.unscaledDeltaTime) >= StallLimit) {
+            }
+            else if ((_stalled += Time.unscaledDeltaTime) >= StallLimit)
+            {
                 return Stuck(hero);
             }
 
             var position = hero.transform.position;
             // A jump is let go as long after it began as the player held it.
-            if (_releaseAt >= 0f && _elapsed >= _releaseAt) {
+            if (_releaseAt >= 0f && _elapsed >= _releaseAt)
+            {
                 _releaseAt = -1f;
                 // Let go even after the jumping state ended: the knight keeps rising while the button is down.
                 JumpReleased.Invoke(hero, null);
             }
-            if (_index < 0) {
+            if (_index < 0)
+            {
                 if (!hero.cState.onGround) return false;
                 _index = RetreatPath.Start(_path, position.x, position.y);
                 if (_index < 0) return Done();
             }
 
-            if (hero.cState.onGround && RetreatPath.Landed(_path, _index, position.y) is int landed && landed > 0) {
+            if (hero.cState.onGround && RetreatPath.Landed(_path, _index, position.y) is int landed && landed > 0)
+            {
                 // Already up where the player only got later: what was left of the way there is not needed.
                 _index = landed;
                 _clinging = 0f;
@@ -190,13 +203,15 @@ namespace Sincroniza.Client.Barrier {
             if (!near && !passed) return false;
             // The game refuses an ability for a few frames at a time, such as a jump just before landing or a wall
             // jump before the knight clings; waiting for it keeps the climb that a single refusal would end.
-            if (!ready && _clinging < ClingLimit) {
+            if (!ready && _clinging < ClingLimit)
+            {
                 _clinging += Time.unscaledDeltaTime;
                 return false;
             }
             _clinging = 0f;
             Act(hero, point);
-            if (_index < _path.Count - 1) {
+            if (_index < _path.Count - 1)
+            {
                 _index++;
                 // A dash or a fall covers more points in a frame than a dense recording spaces; taking them one
                 // per frame would leave the replay behind the knight and its next jump late. Points where the
@@ -204,7 +219,8 @@ namespace Sincroniza.Client.Barrier {
                 while (_index < _path.Count - 1 && !_path[_index].Acts && RetreatPath.Passed(_path, _index, position.x, position.y)) _index++;
                 return false;
             }
-            if (_inside(position)) {
+            if (_inside(position))
+            {
                 var previous = _path[Mathf.Max(0, _index - 1)];
                 var away = Mathf.Sign(point.X - previous.X);
                 if (away == 0f) away = 1f;
@@ -219,12 +235,14 @@ namespace Sincroniza.Client.Barrier {
         // While the Helper holds the knight, the knight goes only where it is carried; once let go, it starts on
         // the point it was set down on. True when this frame is spent on the carry; gaveBack then says whether the
         // knight was given back to the player, after a rescue.
-        private bool Carry(HeroController hero, out bool gaveBack) {
+        private bool Carry(HeroController hero, out bool gaveBack)
+        {
             gaveBack = false;
             if (_helper == null) return false;
             if (!HelperDirector.Plays) _helper.Advance(Time.deltaTime);
             var carrying = _helper.Stage == HelperStage.Carrying || _helper.Stage == HelperStage.Rescuing;
-            if (carrying) {
+            if (carrying)
+            {
                 var pose = _helper.Pose;
                 hero.AffectedByGravity(false);
                 var body = hero.GetComponent<Rigidbody2D>();
@@ -237,9 +255,11 @@ namespace Sincroniza.Client.Barrier {
             if (!_carried) return false;
             _carried = false;
             hero.AffectedByGravity(true);
-            if (_helper.Rescued) {
+            if (_helper.Rescued)
+            {
                 // Carried to the door, the knight goes through it; the rest of the way is the Helper's in the next room.
-                if (_beyond != null) {
+                if (_beyond != null)
+                {
                     _crossing = _beyond;
                     _crossingWaited = 0f;
                 }
@@ -254,7 +274,8 @@ namespace Sincroniza.Client.Barrier {
 
         // A knight that gets nowhere on its own is carried once more, to the way's end; one that got stuck after
         // that is given back where it is.
-        private bool Stuck(HeroController hero) {
+        private bool Stuck(HeroController hero)
+        {
             if (_helper == null || _helper.Rescued || _helper.Stage != HelperStage.Watching) return Done();
             HeroWalk.Stop();
             var at = hero.transform.position;
@@ -267,7 +288,8 @@ namespace Sincroniza.Client.Barrier {
         // The game's physics carry a knight in the air while it stays near the recorded way; one that strays, such
         // as a jump short of the platform the player reached, is put back on it, and a fall that the way does not
         // make is stopped, or gravity would take it straight back off.
-        private void KeepOnTheWay(HeroController hero, ref Vector3 position) {
+        private void KeepOnTheWay(HeroController hero, ref Vector3 position)
+        {
             var kept = RetreatPath.Kept(_path, _index, position.x, position.y);
             if (kept.X == position.x && kept.Y == position.y) return;
             var body = hero.GetComponent<Rigidbody2D>();
@@ -278,13 +300,16 @@ namespace Sincroniza.Client.Barrier {
 
         // The abilities the player used at this point, through the game's own checks, so a replay never does
         // what the knight could not, such as a second double jump.
-        private void Act(HeroController hero, RetreatPoint point) {
+        private void Act(HeroController hero, RetreatPoint point)
+        {
             var jumped = false;
-            if (point.WallJump && Can(CanWallJump, hero)) {
+            if (point.WallJump && Can(CanWallJump, hero))
+            {
                 DoWallJump.Invoke(hero, null);
                 jumped = true;
             }
-            else if (point.Jump && Can(CanJump, hero)) {
+            else if (point.Jump && Can(CanJump, hero))
+            {
                 HeroJump.Invoke(hero, null);
                 jumped = true;
             }
@@ -292,12 +317,14 @@ namespace Sincroniza.Client.Barrier {
             // Buttons are not read during the walk, so a jump only ends early where the player let it go; a jump
             // whose hold was recorded is let go by time instead.
             if (point.Release && _releaseAt < 0f && hero.cState.jumping) JumpReleased.Invoke(hero, null);
-            if (point.DoubleJump && Can(CanDoubleJump, hero)) {
+            if (point.DoubleJump && Can(CanDoubleJump, hero))
+            {
                 DoDoubleJump.Invoke(hero, null);
                 jumped = true;
             }
             if (jumped && point.Hold is float held) _releaseAt = _elapsed + held;
-            if (point.Dash && Can(CanDash, hero)) {
+            if (point.Dash && Can(CanDash, hero))
+            {
                 // With no direction held, the game dashes the way the knight faces, except from a wall, where it
                 // turns the knight round first: there it must face the wall to dash the way the player did.
                 var right = hero.cState.wallSliding ? !point.FacingRight : point.FacingRight;
@@ -306,7 +333,7 @@ namespace Sincroniza.Client.Barrier {
             }
         }
 
-        private static bool Can(MethodInfo check, HeroController hero) => (bool) check.Invoke(hero, null);
+        private static bool Can(MethodInfo check, HeroController hero) => (bool)check.Invoke(hero, null);
 
         // Whether every ability recorded at this point is one the game allows the knight now; a dash recorded off
         // a wall also needs the knight on the wall, or it would go the other way.
@@ -319,11 +346,14 @@ namespace Sincroniza.Client.Barrier {
 
         // In the next room, once the knight is in control again: the Helper comes in, carries it to where the way
         // out ends and flies off, and the knight is given back there.
-        private bool Cross(HeroController hero) {
+        private bool Cross(HeroController hero)
+        {
             _crossingWaited += Time.unscaledDeltaTime;
             var here = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
-            if (_arrival == null) {
-                if (_crossingWaited > CrossingLimit) {
+            if (_arrival == null)
+            {
+                if (_crossingWaited > CrossingLimit)
+                {
                     CancelCrossing();
                     return true;
                 }
@@ -336,12 +366,14 @@ namespace Sincroniza.Client.Barrier {
                 HelperDirector.Begin(_arrival);
                 return false;
             }
-            if (hero == null) {
+            if (hero == null)
+            {
                 CancelCrossing();
                 return true;
             }
             if (!HelperDirector.Plays) _arrival.Advance(Time.deltaTime);
-            if (_arrival.Stage == HelperStage.Carrying) {
+            if (_arrival.Stage == HelperStage.Carrying)
+            {
                 var pose = _arrival.Pose;
                 hero.AffectedByGravity(false);
                 var body = hero.GetComponent<Rigidbody2D>();
@@ -350,7 +382,8 @@ namespace Sincroniza.Client.Barrier {
                 return false;
             }
             // Set down, the knight is the player's again while the Helper is still seen flying off.
-            if (HeroLock.Locked) {
+            if (HeroLock.Locked)
+            {
                 hero.AffectedByGravity(true);
                 HeroLock.Unlock();
                 _crossingWaited = 0f;
@@ -363,8 +396,10 @@ namespace Sincroniza.Client.Barrier {
         }
 
         /// <summary>Drops a crossing still pending, such as when the session ends.</summary>
-        public void CancelCrossing() {
-            if (_arrival != null) {
+        public void CancelCrossing()
+        {
+            if (_arrival != null)
+            {
                 _arrival.Abandon();
                 var hero = HeroController.instance;
                 if (hero != null) hero.AffectedByGravity(true);
@@ -374,7 +409,8 @@ namespace Sincroniza.Client.Barrier {
             _crossing = null;
         }
 
-        public void Finish() {
+        public void Finish()
+        {
             if (_path == null) return;
             _path = null;
             HeroWalk.Stop();
@@ -386,13 +422,15 @@ namespace Sincroniza.Client.Barrier {
             _helper = null;
         }
 
-        private bool Done() {
+        private bool Done()
+        {
             Finish();
             return true;
         }
 
         // The entrance less a margin towards the knight, for fights nobody has recorded yet.
-        private static IList<RetreatPoint> Straight(WaitGateSettings gate, HeroController hero) {
+        private static IList<RetreatPoint> Straight(WaitGateSettings gate, HeroController hero)
+        {
             var door = string.IsNullOrEmpty(gate.Exit) ? null : GameObject.Find(gate.Exit);
             if (door == null) return null;
             var x = door.transform.position.x + gate.Margin * Mathf.Sign(hero.transform.position.x - door.transform.position.x);

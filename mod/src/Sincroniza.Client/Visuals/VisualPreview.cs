@@ -2,23 +2,28 @@ using UnityEngine;
 using UnityEngine.UI;
 using Sincroniza.Core.Visuals;
 
-namespace Sincroniza.Client.Visuals {
-    public sealed class VisualPreview : MaskableGraphic {
+namespace Sincroniza.Client.Visuals
+{
+    public sealed class VisualPreview : MaskableGraphic
+    {
         private tk2dSpriteDefinition _frame;
         private Texture _texture;
         private Vector2 _origin;
         private float _scale;
         public override Texture mainTexture => _texture != null ? _texture : base.mainTexture;
 
-        public void Show(VisualSheets sheets, byte visual) {
+        public void Show(VisualSheets sheets, byte visual)
+        {
             _texture = sheets.Preview(visual);
             _frame = null;
-            if (_texture == null) {
+            if (_texture == null)
+            {
                 // Older art packages have no portrait; these frontal poses also keep Silly Knight's lollipop visible.
                 var silly = visual == VisualCatalog.Bobao;
                 var clip = HeroController.instance?.GetComponent<tk2dSpriteAnimator>()?.GetClipByName(silly ? "Exit Door To Idle" : "Turn");
                 var frame = silly ? 1 : 0;
-                if (clip != null && clip.frames.Length > frame) {
+                if (clip != null && clip.frames.Length > frame)
+                {
                     var first = clip.frames[frame];
                     _frame = first.spriteCollection.inst.spriteDefinitions[first.spriteId];
                     _texture = sheets.Texture(visual, false) ?? _frame.material.mainTexture;
@@ -32,11 +37,14 @@ namespace Sincroniza.Client.Visuals {
             SetAllDirty();
         }
 
-        protected override void OnPopulateMesh(VertexHelper mesh) {
+        protected override void OnPopulateMesh(VertexHelper mesh)
+        {
             mesh.Clear();
             if (_texture == null) return;
-            if (_frame != null) {
-                for (var i = 0; i < _frame.positions.Length; i++) {
+            if (_frame != null)
+            {
+                for (var i = 0; i < _frame.positions.Length; i++)
+                {
                     var position = _frame.positions[i];
                     mesh.AddVert(new Vector3((position.x - _origin.x) * _scale, (position.y - _origin.y) * _scale), color, _frame.uvs[i]);
                 }

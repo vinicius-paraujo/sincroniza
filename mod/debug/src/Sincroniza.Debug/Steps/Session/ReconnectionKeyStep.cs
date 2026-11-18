@@ -6,14 +6,16 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-namespace Sincroniza.Debug.Steps {
+namespace Sincroniza.Debug.Steps
+{
     /// <summary>
     /// Presses Enter on the reconnection screen the way a player does, through a key sent to the game window
     /// instead of calling the button. Fails when the button is not selected, since the key could not press it then.
     /// The report also says whether the cursor is shown and what a click at the button would hit; the click itself
     /// is checked by hand, because Unity reads mouse buttons as raw input and ignores posted clicks.
     /// </summary>
-    public sealed class ReconnectionKeyStep : IStep {
+    public sealed class ReconnectionKeyStep : IStep
+    {
         private const uint KeyDown = 0x0100, KeyUp = 0x0101;
         private const int Return = 0x0D;
 
@@ -21,7 +23,8 @@ namespace Sincroniza.Debug.Steps {
 
         public void Start() { }
 
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             var screen = GameObject.Find("Sincroniza Reconnection");
             var button = screen != null ? screen.GetComponentInChildren<Button>() : null;
             var group = screen != null ? screen.GetComponent<CanvasGroup>() : null;
@@ -32,18 +35,19 @@ namespace Sincroniza.Debug.Steps {
             var window = Process.GetCurrentProcess().MainWindowHandle;
             {
                 if (!selected) return StepResult.Failed(state);
-                PostMessage(window, KeyDown, (IntPtr) Return, (IntPtr) 1);
-                PostMessage(window, KeyUp, (IntPtr) Return, unchecked((IntPtr) (int) 0xC0000001));
+                PostMessage(window, KeyDown, (IntPtr)Return, (IntPtr)1);
+                PostMessage(window, KeyUp, (IntPtr)Return, unchecked((IntPtr)(int)0xC0000001));
             }
 
             return StepResult.Succeeded(state);
         }
 
         // What Unity's event system would do with a pointer over the button: which module is active and what it hits.
-        private static string EventSystemState(Button button) {
+        private static string EventSystemState(Button button)
+        {
             var events = EventSystem.current;
             if (events == null) return "no event system";
-            var rect = (RectTransform) button.transform;
+            var rect = (RectTransform)button.transform;
             var data = new PointerEventData(events) { position = RectTransformUtility.WorldToScreenPoint(null, rect.TransformPoint(rect.rect.center)) };
             var hits = new System.Collections.Generic.List<RaycastResult>();
             events.RaycastAll(data, hits);

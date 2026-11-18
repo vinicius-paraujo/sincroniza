@@ -1,14 +1,16 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Sincroniza.Core.Bosses.Fights {
+namespace Sincroniza.Core.Bosses.Fights
+{
     /// <summary>
     /// How far the group has come along a corridor of gates on the way to a fight. Stretch k lies between gate k
     /// and gate k+1; the last stretch is the arena. Gate k shuts once every player stands in stretch k, and only
     /// then may anyone go on to the next stretch. Someone giving up sends everyone back to the start, so the
     /// corridor begins again with every gate open.
     /// </summary>
-    public sealed class CorridorProgress {
+    public sealed class CorridorProgress
+    {
         /// <summary>A knight before the first gate, or not in the room.</summary>
         public const int Outside = -1;
 
@@ -29,7 +31,8 @@ namespace Sincroniza.Core.Bosses.Fights {
         public void Report(ushort player, int stretch) => _stretch[player] = stretch;
 
         /// <returns>Whether another gate shuts: everyone, as listed, stands in the stretch behind it.</returns>
-        public bool Update(IEnumerable<ushort> everyone) {
+        public bool Update(IEnumerable<ushort> everyone)
+        {
             var players = everyone.ToList();
             if (Closed >= Gates || players.Count == 0) return false;
             if (!players.All(player => _stretch.TryGetValue(player, out var at) && at == Closed)) return false;
@@ -37,7 +40,8 @@ namespace Sincroniza.Core.Bosses.Fights {
             return true;
         }
 
-        public void StartOver() {
+        public void StartOver()
+        {
             Closed = 0;
             Round++;
             _stretch.Clear();

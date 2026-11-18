@@ -4,17 +4,20 @@ using Sincroniza.Core.Bosses;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-namespace Sincroniza.Client.Barrier {
+namespace Sincroniza.Client.Barrier
+{
     /// <summary>
     /// A held start and the object whose area marks it.
     /// </summary>
-    public sealed class HeldStart {
+    public sealed class HeldStart
+    {
         // How far the knight must move from a start without its own area before it counts as away.
         private const float AwayDistance = 4f;
 
         private readonly GameObject _marker;
 
-        public HeldStart(string fightId, FsmHold hold, PlayMakerFSM fsm, FightStart start) {
+        public HeldStart(string fightId, FsmHold hold, PlayMakerFSM fsm, FightStart start)
+        {
             FightId = fightId;
             Hold = hold;
             _marker = fsm.gameObject;
@@ -57,8 +60,10 @@ namespace Sincroniza.Client.Barrier {
         public bool MatchesObject(string name) => _marker != null
             && (_marker.name == name || _marker.name == name + "(Clone)");
 
-        public bool IsAway(Vector2 knight) {
-            if (_marker == null) {
+        public bool IsAway(Vector2 knight)
+        {
+            if (_marker == null)
+            {
                 return true;
             }
 

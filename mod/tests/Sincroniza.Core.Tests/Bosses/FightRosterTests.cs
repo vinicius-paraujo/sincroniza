@@ -1,10 +1,13 @@
 using Sincroniza.Core.Bosses;
 using Xunit;
 
-namespace Sincroniza.Core.Tests.Bosses {
-    public class FightRosterTests {
+namespace Sincroniza.Core.Tests.Bosses
+{
+    public class FightRosterTests
+    {
         [Fact]
-        public void Withdrawal_restricts_only_the_arena_until_the_attempt_ends() {
+        public void Withdrawal_restricts_only_the_arena_until_the_attempt_ends()
+        {
             var roster = new FightRoster();
             roster.Update("fight", "arena", 1, 1, 3, true, true, new ushort[] { 1, 2, 3 });
             roster.LeaveLocally("arena");
@@ -18,7 +21,8 @@ namespace Sincroniza.Core.Tests.Bosses {
             Assert.True(roster.LocalCanFight("arena"));
         }
         [Fact]
-        public void Delayed_packets_cannot_restore_eligibility_and_new_attempts_restore_it() {
+        public void Delayed_packets_cannot_restore_eligibility_and_new_attempts_restore_it()
+        {
             var roster = new FightRoster();
             roster.Update("fight", "arena", 1, 2, 2, true, false, new ushort[] { 2 });
             Assert.False(roster.Update("fight", "arena", 1, 1, 2, true, true, new ushort[] { 1, 2 }));

@@ -1,15 +1,18 @@
 using Sincroniza.Debug.Core;
 
-namespace Sincroniza.Debug.Steps {
+namespace Sincroniza.Debug.Steps
+{
     /// <summary>
     /// Changes a save field in memory only, for example to bring a defeated boss back for a test.
     /// Saving is off during scenarios, so the save file is never touched.
     /// </summary>
-    public sealed class SetPlayerBoolStep : IStep {
+    public sealed class SetPlayerBoolStep : IStep
+    {
         private readonly string _field;
         private readonly bool _value;
 
-        public SetPlayerBoolStep(string field, bool value) {
+        public SetPlayerBoolStep(string field, bool value)
+        {
             _field = field;
             _value = value;
         }

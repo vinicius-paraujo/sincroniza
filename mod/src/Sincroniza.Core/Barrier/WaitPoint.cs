@@ -1,7 +1,10 @@
-namespace Sincroniza.Core.Barrier {
+namespace Sincroniza.Core.Barrier
+{
     /// <summary>A position in a room, in world units.</summary>
-    public struct WaitPoint {
-        public WaitPoint(float x, float y) {
+    public struct WaitPoint
+    {
+        public WaitPoint(float x, float y)
+        {
             X = x;
             Y = y;
         }

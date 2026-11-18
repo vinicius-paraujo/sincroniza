@@ -1,9 +1,12 @@
-namespace Sincroniza.Debug.Core {
+namespace Sincroniza.Debug.Core
+{
     /// <summary>
     /// What happened to one step, as written to the report.
     /// </summary>
-    public sealed class StepRecord {
-        public StepRecord(string description, StepResult result, double seconds, StepPhase phase = StepPhase.Undeclared) {
+    public sealed class StepRecord
+    {
+        public StepRecord(string description, StepResult result, double seconds, StepPhase phase = StepPhase.Undeclared)
+        {
             Description = description;
             Result = result;
             Seconds = seconds;

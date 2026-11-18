@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
 
-namespace Sincroniza.Debug.Core.Handover {
+namespace Sincroniza.Debug.Core.Handover
+{
     /// <summary>
     /// How long each kind of lack of progress is tolerated before it counts as a finding.
     /// </summary>
-    public sealed class LivenessLimits {
+    public sealed class LivenessLimits
+    {
         /// <summary>A machine taken over must leave the state it resumed in within this time (L1).</summary>
         public double ResumeSeconds { get; set; } = 6;
 
@@ -26,8 +28,10 @@ namespace Sincroniza.Debug.Core.Handover {
     }
 
     /// <summary>One broken invariant: its code, the body or object, when, and what was seen.</summary>
-    public sealed class Finding {
-        public Finding(string code, string key, double time, string detail) {
+    public sealed class Finding
+    {
+        public Finding(string code, string key, double time, string detail)
+        {
             Code = code; Key = key; Time = time; Detail = detail;
         }
 
@@ -40,7 +44,8 @@ namespace Sincroniza.Debug.Core.Handover {
     }
 
     /// <summary>What a copy sees of one body it runs, in one frame.</summary>
-    public sealed class BodySample {
+    public sealed class BodySample
+    {
         public string Entity { get; set; }
         public bool HasHealth { get; set; }
         public int Health { get; set; }
@@ -57,8 +62,10 @@ namespace Sincroniza.Debug.Core.Handover {
     }
 
     /// <summary>A state a machine left, with how long it was held, for calibrating the limits.</summary>
-    public sealed class StateDwell {
-        public StateDwell(string entity, string machine, string state, double seconds, bool resumed) {
+    public sealed class StateDwell
+    {
+        public StateDwell(string entity, string machine, string state, double seconds, bool resumed)
+        {
             Entity = entity; Machine = machine; State = state; Seconds = seconds; Resumed = resumed;
         }
 
@@ -77,7 +84,8 @@ namespace Sincroniza.Debug.Core.Handover {
     /// values. Whether a boss keeps making progress across changes is judged by <see cref="ProgressTracker"/>, since
     /// one copy alone runs the room only between two changes.
     /// </summary>
-    public sealed class LivenessMonitor {
+    public sealed class LivenessMonitor
+    {
         private readonly LivenessLimits _limits;
         private readonly Dictionary<string, Machine> _machines = new Dictionary<string, Machine>();
         private readonly Dictionary<string, double> _zeroHealthSince = new Dictionary<string, double>();
@@ -90,7 +98,8 @@ namespace Sincroniza.Debug.Core.Handover {
         private bool _fightActive;
         private int _episode;
 
-        public LivenessMonitor(LivenessLimits limits = null) {
+        public LivenessMonitor(LivenessLimits limits = null)
+        {
             _limits = limits ?? new LivenessLimits();
         }
 
@@ -98,7 +107,8 @@ namespace Sincroniza.Debug.Core.Handover {
         public List<StateDwell> Dwells { get; } = new List<StateDwell>();
 
         /// <summary>This copy became the scene host: the next state of each machine is the one it resumed in.</summary>
-        public void TookRole(double time) {
+        public void TookRole(double time)
+        {
             _episode++;
             _running = true;
             _tookAt = time;
@@ -108,14 +118,16 @@ namespace Sincroniza.Debug.Core.Handover {
         }
 
         /// <summary>This copy runs the room from its start, so nothing was resumed.</summary>
-        public void RunsFromStart() {
+        public void RunsFromStart()
+        {
             _episode++;
             _running = true;
             _tookAt = null;
         }
 
         /// <summary>Another copy runs the room now; what this copy shows is not judged.</summary>
-        public void LostRole() {
+        public void LostRole()
+        {
             _running = false;
             _tookAt = null;
             _machines.Clear();
@@ -123,36 +135,47 @@ namespace Sincroniza.Debug.Core.Handover {
             _fallingSince.Clear();
         }
 
-        public void FightActive(bool active, double time) {
+        public void FightActive(bool active, double time)
+        {
             if (_fightActive && !active) _bossDiedAt = null;
             _fightActive = active;
         }
 
-        public void BossDied(double time) {
+        public void BossDied(double time)
+        {
             if (_bossDiedAt == null) _bossDiedAt = time;
         }
 
-        public IList<Finding> Observe(double time, BodySample body) {
+        public IList<Finding> Observe(double time, BodySample body)
+        {
             var found = new List<Finding>();
             if (!_running || body == null) return found;
             foreach (var pair in body.States) ObserveMachine(time, body, pair.Key, pair.Value, found);
-            if (body.HasHealth && !body.Dead && body.Shown && body.Health <= 0) {
+            if (body.HasHealth && !body.Dead && body.Shown && body.Health <= 0)
+            {
                 if (!_zeroHealthSince.TryGetValue(body.Entity, out var since)) _zeroHealthSince[body.Entity] = since = time;
-                if (time - since > _limits.ZeroHealthSeconds) {
+                if (time - since > _limits.ZeroHealthSeconds)
+                {
                     Report(found, "L2", body.Entity, time, $"alive with {body.Health} health for {time - since:0.0} s");
                 }
-            } else {
+            }
+            else
+            {
                 _zeroHealthSince.Remove(body.Entity);
             }
 
             var alive = !body.HasHealth || !body.Dead;
             if (alive && body.Shown && body.OutOfRoom) Report(found, "L6", body.Entity + " out", time, "outside the room");
-            if (alive && body.Shown && body.Falling) {
+            if (alive && body.Shown && body.Falling)
+            {
                 if (!_fallingSince.TryGetValue(body.Entity, out var since)) _fallingSince[body.Entity] = since = time;
-                if (time - since > _limits.FallingSeconds) {
+                if (time - since > _limits.FallingSeconds)
+                {
                     Report(found, "L6", body.Entity + " falling", time, $"dynamic with no solid collider for {time - since:0.0} s");
                 }
-            } else {
+            }
+            else
+            {
                 _fallingSince.Remove(body.Entity);
             }
 
@@ -164,15 +187,18 @@ namespace Sincroniza.Debug.Core.Handover {
         /// A damaging object that is not an entity. Objects already in the room before the fight, such as thorns,
         /// are part of the room and never judged.
         /// </summary>
-        public IList<Finding> ObserveHazard(double time, string key, bool partOfRoom, float x, float y) {
+        public IList<Finding> ObserveHazard(double time, string key, bool partOfRoom, float x, float y)
+        {
             var found = new List<Finding>();
             if (partOfRoom) return found;
-            if (!_hazards.TryGetValue(key, out var hazard) || Math.Abs(hazard.X - x) > 0.05f || Math.Abs(hazard.Y - y) > 0.05f) {
+            if (!_hazards.TryGetValue(key, out var hazard) || Math.Abs(hazard.X - x) > 0.05f || Math.Abs(hazard.Y - y) > 0.05f)
+            {
                 _hazards[key] = new Hazard { X = x, Y = y, StillSince = time };
                 return found;
             }
 
-            if (time - hazard.StillSince > _limits.StillHazardSeconds) {
+            if (time - hazard.StillSince > _limits.StillHazardSeconds)
+            {
                 Report(found, "L3", key, time, $"still at {x:0.0},{y:0.0} for {time - hazard.StillSince:0.0} s");
             }
 
@@ -184,9 +210,11 @@ namespace Sincroniza.Debug.Core.Handover {
         public void HazardGone(string key) => _hazards.Remove(key);
 
         /// <summary>Rules that depend on time alone, checked once per frame.</summary>
-        public IList<Finding> Tick(double time) {
+        public IList<Finding> Tick(double time)
+        {
             var found = new List<Finding>();
-            if (_bossDiedAt.HasValue && _fightActive && time - _bossDiedAt.Value > _limits.EndSeconds) {
+            if (_bossDiedAt.HasValue && _fightActive && time - _bossDiedAt.Value > _limits.EndSeconds)
+            {
                 Report(found, "L4", "fight", time, $"still on {time - _bossDiedAt.Value:0.0} s after the last boss died");
             }
 
@@ -194,15 +222,18 @@ namespace Sincroniza.Debug.Core.Handover {
             return found;
         }
 
-        private void ObserveMachine(double time, BodySample body, string machine, string state, List<Finding> found) {
+        private void ObserveMachine(double time, BodySample body, string machine, string state, List<Finding> found)
+        {
             var key = body.Entity + "/" + machine;
-            if (!_machines.TryGetValue(key, out var entry)) {
+            if (!_machines.TryGetValue(key, out var entry))
+            {
                 // The first state seen after a change of scene host is the one the machine resumed in.
                 _machines[key] = new Machine { State = state, Since = time, Resumed = _tookAt.HasValue };
                 return;
             }
 
-            if (entry.State != state) {
+            if (entry.State != state)
+            {
                 Dwells.Add(new StateDwell(body.Entity, machine, entry.State, time - entry.Since, entry.Resumed));
                 _machines[key] = new Machine { State = state, Since = time };
                 return;
@@ -211,23 +242,27 @@ namespace Sincroniza.Debug.Core.Handover {
             var held = time - entry.Since;
             var waits = _limits.WaitStates.Contains(state);
             var alive = !body.HasHealth || !body.Dead;
-            if (entry.Resumed && !waits && alive && held > _limits.ResumeSeconds) {
+            if (entry.Resumed && !waits && alive && held > _limits.ResumeSeconds)
+            {
                 Report(found, "L1", key + "/" + state, time, $"resumed in {state} and still there after {held:0.0} s");
             }
         }
 
         // Each change of scene host is judged on its own, so the same failure after a later change counts again.
-        private void Report(List<Finding> found, string code, string key, double time, string detail) {
+        private void Report(List<Finding> found, string code, string key, double time, string detail)
+        {
             if (_reported.Add(code + "|" + key + "|" + _episode)) found.Add(new Finding(code, key, time, detail));
         }
 
-        private sealed class Machine {
+        private sealed class Machine
+        {
             public string State;
             public double Since;
             public bool Resumed;
         }
 
-        private sealed class Hazard {
+        private sealed class Hazard
+        {
             public float X, Y;
             public double StillSince;
         }

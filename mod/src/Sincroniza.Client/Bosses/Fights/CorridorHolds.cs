@@ -10,7 +10,8 @@ using Sincroniza.Protocol;
 using UnityEngine;
 using UnitySceneManager = UnityEngine.SceneManagement.SceneManager;
 
-namespace Sincroniza.Client.Bosses.Fights {
+namespace Sincroniza.Client.Bosses.Fights
+{
     /// <summary>
     /// The corridor of gates on the way to a fight such as Nosk's. The game shuts each gate behind the first knight
     /// to cross its trigger, and the gates are shared, so a knight ahead would shut the others out. Here the
@@ -18,7 +19,8 @@ namespace Sincroniza.Client.Bosses.Fights {
     /// shuts the gate behind once everyone stands in it. A knight still outside or in the doorway is moved in
     /// first. Someone giving up has everyone carried back to the start, with every gate open.
     /// </summary>
-    public sealed class CorridorHolds : MonoBehaviour {
+    public sealed class CorridorHolds : MonoBehaviour
+    {
         private const string TriggerFsm = "Close";
         private const string TriggerState = "Detect";
         private const string TriggerEvent = "HIT";
@@ -51,14 +53,16 @@ namespace Sincroniza.Client.Bosses.Fights {
         // The corridor runs left to right or the other way; read from where the first gate stands against its trigger.
         private float _direction = 1f;
 
-        private sealed class Gate {
+        private sealed class Gate
+        {
             public PlayMakerFSM Machine;
             public Rect Area;
             public BoxCollider2D Wall;
         }
 
         public static void Attach(BossCatalog catalog, BarrierClient barrier, IClientAddonNetworkSender<PacketId> sender,
-            IClientAddonNetworkReceiver<PacketId> receiver, INetClient network, ILog log) {
+            IClientAddonNetworkReceiver<PacketId> receiver, INetClient network, ILog log)
+        {
             var host = new GameObject("Sincroniza Corridor");
             DontDestroyOnLoad(host);
             var holds = host.AddComponent<CorridorHolds>();
@@ -68,7 +72,8 @@ namespace Sincroniza.Client.Bosses.Fights {
             barrier.GaveUp += holds.GaveUp;
         }
 
-        private void Update() {
+        private void Update()
+        {
             var scene = UnitySceneManager.GetActiveScene().name;
             var fight = _catalog.InScene(scene).FirstOrDefault(candidate => candidate.Corridor.Count > 0);
             if (fight == null || !_network.IsConnected) { Clear(); return; }
@@ -78,16 +83,19 @@ namespace Sincroniza.Client.Bosses.Fights {
             Report();
         }
 
-        private void Build(string key, BossFight fight) {
+        private void Build(string key, BossFight fight)
+        {
             Clear();
             _built = key;
             _fight = fight;
-            foreach (var name in fight.Corridor) {
+            foreach (var name in fight.Corridor)
+            {
                 var trigger = FindObjectsOfType<PlayMakerFSM>().FirstOrDefault(fsm => fsm.FsmName == TriggerFsm && fsm.gameObject.name == name);
                 var gate = trigger?.FsmVariables.GetFsmGameObject(GateVariable)?.Value;
                 var machine = gate == null ? null : gate.GetComponents<PlayMakerFSM>().FirstOrDefault(fsm => fsm.FsmName == GateFsm);
                 // The trigger never shuts its gate itself; the hold keeps it from doing so for good.
-                if (machine == null || FsmHold.Install(trigger, TriggerState, TriggerEvent, () => { }) == null) {
+                if (machine == null || FsmHold.Install(trigger, TriggerState, TriggerEvent, () => { }) == null)
+                {
                     _log.Warn($"Corridor trigger {name} or its gate is missing.");
                     continue;
                 }
@@ -99,8 +107,10 @@ namespace Sincroniza.Client.Bosses.Fights {
         }
 
         // A wall short of every gate whose stretch the group may not enter yet.
-        private void Walls() {
-            for (var i = Mathf.Max(1, _closed + 1); i < _gates.Count; i++) {
+        private void Walls()
+        {
+            for (var i = Mathf.Max(1, _closed + 1); i < _gates.Count; i++)
+            {
                 if (_gates[i].Wall != null) continue;
                 var near = _direction > 0f ? _gates[i].Area.xMin : _gates[i].Area.xMax;
                 var x = near - _direction * (WallGap + WallWidth / 2f);
@@ -109,23 +119,26 @@ namespace Sincroniza.Client.Bosses.Fights {
         }
 
         // A gate's collider is empty while it stands open, so its area is rebuilt from the collider's corners.
-        private static Rect Area(GameObject gate) {
+        private static Rect Area(GameObject gate)
+        {
             var box = gate.GetComponent<BoxCollider2D>();
             var half = box.size / 2f;
-            var a = (Vector2) gate.transform.TransformPoint(box.offset - half);
-            var b = (Vector2) gate.transform.TransformPoint(box.offset + half);
+            var a = (Vector2)gate.transform.TransformPoint(box.offset - half);
+            var b = (Vector2)gate.transform.TransformPoint(box.offset + half);
             return Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y));
         }
 
         private float Far(Gate gate) => _direction > 0f ? gate.Area.xMax : gate.Area.xMin;
 
-        private int StretchOf(float x) {
+        private int StretchOf(float x)
+        {
             var stretch = CorridorProgress.Outside;
             for (var i = 0; i < _gates.Count; i++) if ((x - Far(_gates[i])) * _direction >= Through) stretch = i;
             return stretch;
         }
 
-        private void Report() {
+        private void Report()
+        {
             var hero = HeroController.instance;
             if (hero == null) return;
             var stretch = StretchOf(hero.transform.position.x);
@@ -134,42 +147,53 @@ namespace Sincroniza.Client.Bosses.Fights {
             Send(stretch, false);
         }
 
-        private void Send(int stretch, bool gaveUp) {
-            _sender.SendSingleData(PacketId.CorridorPass, new CorridorPassPacket {
-                FightId = _fight.Id, Scene = UnitySceneManager.GetActiveScene().name, Gates = (byte) _gates.Count,
-                Stretch = (sbyte) stretch, GaveUp = gaveUp,
+        private void Send(int stretch, bool gaveUp)
+        {
+            _sender.SendSingleData(PacketId.CorridorPass, new CorridorPassPacket
+            {
+                FightId = _fight.Id,
+                Scene = UnitySceneManager.GetActiveScene().name,
+                Gates = (byte)_gates.Count,
+                Stretch = (sbyte)stretch,
+                GaveUp = gaveUp,
             });
         }
 
-        private void GaveUp(string fightId) {
+        private void GaveUp(string fightId)
+        {
             if (_fight == null || fightId != _fight.Id || _gates.Count == 0) return;
             Send(_stretch, true);
         }
 
-        private void Changed(CorridorStatePacket packet) {
+        private void Changed(CorridorStatePacket packet)
+        {
             if (_fight == null || packet.FightId != _fight.Id || packet.Scene != UnitySceneManager.GetActiveScene().name) return;
             if (!_heard) { _heard = true; _round = packet.Round; }
             else if (packet.Round != _round) StartOver(packet.Round);
             while (_closed < packet.Closed && _closed < _gates.Count) Shut(_closed++);
         }
 
-        private void Shut(int index) {
+        private void Shut(int index)
+        {
             var gate = _gates[index];
             var hero = HeroController.instance;
             // A knight left outside, or standing in the doorway, would be shut out or caught; it is put inside first.
-            if (hero != null && (hero.transform.position.x - Far(gate)) * _direction < Through) {
+            if (hero != null && (hero.transform.position.x - Far(gate)) * _direction < Through)
+            {
                 Place(hero, new Vector2(Far(gate) + _direction * Inside, gate.Area.yMin + Feet));
                 _log.Info($"Corridor gate {index}: the knight was not clear of it; moved inside.");
             }
             gate.Machine.SendEvent("BG CLOSE");
-            if (index + 1 < _gates.Count && _gates[index + 1].Wall != null) {
+            if (index + 1 < _gates.Count && _gates[index + 1].Wall != null)
+            {
                 Destroy(_gates[index + 1].Wall.gameObject);
                 _gates[index + 1].Wall = null;
             }
             _log.Info($"Corridor gate {index} of {_fight.Id}: everyone is behind it; it shuts.");
         }
 
-        private void StartOver(uint round) {
+        private void StartOver(uint round)
+        {
             _round = round;
             for (var i = 0; i < _closed && i < _gates.Count; i++) _gates[i].Machine.SendEvent("BG OPEN");
             _closed = 0;
@@ -180,13 +204,15 @@ namespace Sincroniza.Client.Bosses.Fights {
             _log.Info($"Corridor of {_fight.Id}: someone gave up; everyone is carried back to the start.");
         }
 
-        private static void Place(HeroController hero, Vector2 at) {
+        private static void Place(HeroController hero, Vector2 at)
+        {
             hero.transform.position = new Vector3(at.x, at.y, hero.transform.position.z);
             var body = hero.GetComponent<Rigidbody2D>();
             if (body != null) body.velocity = Vector2.zero;
         }
 
-        private void Clear() {
+        private void Clear()
+        {
             if (_built == null) return;
             foreach (var gate in _gates) if (gate.Wall != null) Destroy(gate.Wall.gameObject);
             _gates.Clear();

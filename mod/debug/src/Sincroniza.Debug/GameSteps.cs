@@ -4,12 +4,15 @@ using System.Linq;
 using Sincroniza.Debug.Core;
 using Sincroniza.Debug.Steps;
 
-namespace Sincroniza.Debug {
+namespace Sincroniza.Debug
+{
     /// <summary>
     /// The actions available to scenario files. Each action is one small step class.
     /// </summary>
-    public static class GameSteps {
-        public static StepCatalog Catalog(Func<double> clock, string outputFolder) {
+    public static class GameSteps
+    {
+        public static StepCatalog Catalog(Func<double> clock, string outputFolder)
+        {
             return new StepCatalog()
                 .AddSessionSteps(clock, outputFolder)
                 .AddMovementSteps(outputFolder)
@@ -41,7 +44,7 @@ namespace Sincroniza.Debug {
                 Optional(spec, "min") == null ? 1.5 : Number(spec, "min"), Optional(spec, "max") == null ? 4.5 : Number(spec, "max"),
                 Optional(spec, "count") == null ? 1000 : Int(spec, "count"), Optional(spec, "object"), Optional(spec, "fsm"), List(spec, "states")))
             .Add("stopHandovers", _ => new StopHandoversStep())
-            .Add("silenceConnection", spec => new ConnectionSilenceStep((float) Number(spec, "seconds"), Optional(spec, "host"), Flag(spec, "allowDrop"), Optional(spec, "target")))
+            .Add("silenceConnection", spec => new ConnectionSilenceStep((float)Number(spec, "seconds"), Optional(spec, "host"), Flag(spec, "allowDrop"), Optional(spec, "target")))
             .Add("packetLoss", spec => new PacketLossStep(Number(spec, "percent"), Flag(spec, "server"), Flag(spec, "loopback")))
             .Add("enterReconnection", _ => new ReconnectionKeyStep())
             .Add("signal", spec => new SignalStep(SignalPath(outputFolder, spec.Arg("name")), false))
@@ -49,20 +52,20 @@ namespace Sincroniza.Debug {
 
         private static StepCatalog AddMovementSteps(this StepCatalog catalog, string outputFolder) => catalog
             .Add("approachPlayer", spec => new ApproachPlayerStep(spec.Arg("boss")))
-            .Add("walk", spec => new WalkStep(spec.Arg("direction"), (float) Number(spec, "seconds"), Flag(spec, "through")))
+            .Add("walk", spec => new WalkStep(spec.Arg("direction"), (float)Number(spec, "seconds"), Flag(spec, "through")))
             .Add("expectWaitingAt", spec => new ExpectWaitingAtStep(Optional(spec, "fight")))
-            .Add("expectHeroNear", spec => new ExpectHeroNearStep((float) Number(spec, "x"), (float) Number(spec, "y"), (float) Number(spec, "tolerance")))
+            .Add("expectHeroNear", spec => new ExpectHeroNearStep((float)Number(spec, "x"), (float)Number(spec, "y"), (float)Number(spec, "tolerance")))
             .Add("abilityCourse", spec => new AbilityCourseStep(outputFolder, spec.Arg("name"), spec.Arg("script")))
             .Add("buttons", spec => new ButtonsStep(spec.Arg("script")))
             .Add("buildStage", _ => new BuildStageStep())
-            .Add("abilityBattery", spec => new AbilityBatteryStep(outputFolder, spec.Arg("courses"), (float) Number(spec, "x"), (float) Number(spec, "y")))
-            .Add("placeKnight", spec => new PlaceKnightStep((float) Number(spec, "x"), (float) Number(spec, "y")))
+            .Add("abilityBattery", spec => new AbilityBatteryStep(outputFolder, spec.Arg("courses"), (float)Number(spec, "x"), (float)Number(spec, "y")))
+            .Add("placeKnight", spec => new PlaceKnightStep((float)Number(spec, "x"), (float)Number(spec, "y")))
             .Add("recordWaysOut", spec => new RecordWaysOutStep())
             .Add("expectInsideGates", _ => new ExpectInsideGatesStep())
             .Add("goToScene", spec => new GoToSceneStep(spec.Arg("scene"), spec.Arg("gate"), Optional(spec, "anchor"), Optional(spec, "from")))
             .Add("moveHeroTo", spec => new MoveHeroToStep(spec.Arg("target"), float.Parse(Optional(spec, "offsetX") ?? "0", CultureInfo.InvariantCulture)))
             .Add("freeKnight", _ => new FreeKnightStep())
-            .Add("goTo", spec => new GoToStep(spec.Arg("route"), Optional(spec, "minY") == null ? (float?) null : (float) Number(spec, "minY")))
+            .Add("goTo", spec => new GoToStep(spec.Arg("route"), Optional(spec, "minY") == null ? (float?)null : (float)Number(spec, "minY")))
             .Add("breakPhysics", spec => new BreakPhysicsStep(spec.Arg("kind")))
             .Add("placeInCameraLock", _ => new PlaceInCameraLockStep());
 
@@ -71,10 +74,10 @@ namespace Sincroniza.Debug {
             .Add("releasedDamage", spec => new ReleasedDamageStep(spec.Arg("boss")))
             .Add("surveyArena", spec => new SurveyArenaStep(outputFolder, Optional(spec, "triggers")))
             .Add("setWayOut", spec => new SetWayOutStep(spec.Arg("fight"), spec.Arg("side"), spec.Arg("file")))
-            .Add("setWaitArea", spec => new SetWaitAreaStep(spec.Arg("fight"), (float) Number(spec, "height"), (float) Number(spec, "raise"), (float) Number(spec, "left"), (float) Number(spec, "right")))
+            .Add("setWaitArea", spec => new SetWaitAreaStep(spec.Arg("fight"), (float)Number(spec, "height"), (float)Number(spec, "raise"), (float)Number(spec, "left"), (float)Number(spec, "right")))
             .Add("touchStart", spec => new TouchStartStep(spec.Arg("how"), spec.Arg("target"), Optional(spec, "fsm"), Optional(spec, "state"), Optional(spec, "event"), List(spec, "gates")))
             .Add("joinPeer", _ => new JoinPeerStep())
-            .Add("recordStart",spec => new RecordStartStep(outputFolder, spec.Arg("case"), spec.Arg("fight"), spec.Arg("expect"), (float) Number(spec, "seconds")))
+            .Add("recordStart", spec => new RecordStartStep(outputFolder, spec.Arg("case"), spec.Arg("fight"), spec.Arg("expect"), (float)Number(spec, "seconds")))
             .Add("enterEncounter", spec => new EnterEncounterStep(spec.Arg("object"), spec.Arg("fsm"), float.Parse(Optional(spec, "offsetY") ?? "0", CultureInfo.InvariantCulture)))
             .Add("expectEncounter", spec => new ExpectEncounterStep(spec.Arg("object"), spec.Arg("fsm"), spec.Arg("state")))
             .Add("expectBattleGates", spec => new ExpectBattleGatesStep(Flag(spec, "closed"), List(spec, "objects")))
@@ -83,7 +86,7 @@ namespace Sincroniza.Debug {
             .Add("indicatorShow", spec => new DriveIndicatorStep("Show", Int(spec, "waiting"), Int(spec, "required")))
             .Add("indicatorStart", _ => new DriveIndicatorStep("FightStarting"))
             .Add("indicatorHide", _ => new DriveIndicatorStep("Hide"))
-            .Add("placeForTargeting", spec => new TargetingPlacementStep(spec.Arg("boss"), (float) Number(spec, "offset")))
+            .Add("placeForTargeting", spec => new TargetingPlacementStep(spec.Arg("boss"), (float)Number(spec, "offset")))
             .Add("fightFsm", spec => new FightFsmStep(spec.Arg("object"), spec.Arg("fsm"), Optional(spec, "event"), Optional(spec, "state")))
             .Add("hitBoss", spec => new HitBossStep(spec.Arg("boss"), Flag(spec, "held"), spec.Arg("fsm"), spec.Arg("readyState")))
             .Add("challengeBoss", spec => new ChallengeBossStep(Flag(spec, "reject")))
@@ -108,19 +111,19 @@ namespace Sincroniza.Debug {
             .Add("expectDamageShare", spec => new ExpectDamageShareStep(Int(spec, "players"), List(spec, "kinds"), outputFolder, List(spec, "refused")))
             .Add("nailSwings", spec => new NailSwingsStep(spec.Arg("enemy"), Int(spec, "count"), Flag(spec, "shut")))
             .Add("castSpell", spec => new CastSpellStep(spec.Arg("enemy")))
-            .Add("traceDrawing", spec => new TraceDrawingStep(List(spec, "names"), (float) Number(spec, "seconds"), outputFolder))
-            .Add("traceColliders", spec => new TraceCollidersStep(spec.Arg("enemy"), (float) Number(spec, "seconds"), outputFolder))
-            .Add("stayBeside", spec => new StayBesideStep(spec.Arg("enemy"), (float) Number(spec, "seconds"),
+            .Add("traceDrawing", spec => new TraceDrawingStep(List(spec, "names"), (float)Number(spec, "seconds"), outputFolder))
+            .Add("traceColliders", spec => new TraceCollidersStep(spec.Arg("enemy"), (float)Number(spec, "seconds"), outputFolder))
+            .Add("stayBeside", spec => new StayBesideStep(spec.Arg("enemy"), (float)Number(spec, "seconds"),
                 float.Parse(Optional(spec, "gap") ?? "1", CultureInfo.InvariantCulture)))
             .Add("collectGeo", _ => new CollectGeoStep())
             .Add("nailProbe", spec => new NailProbeStep(outputFolder, spec.Arg("case"), spec.Arg("phase")))
             .Add("cloneShooters", spec => new CloneShootersStep(Optional(spec, "scene"), Optional(spec, "template"), Int(spec, "count"),
-                new UnityEngine.Vector2((float) Number(spec, "fromX"), (float) Number(spec, "fromY")),
-                new UnityEngine.Vector2((float) Number(spec, "toX"), (float) Number(spec, "toY")), Optional(spec, "wake") ?? "ALERT"))
+                new UnityEngine.Vector2((float)Number(spec, "fromX"), (float)Number(spec, "fromY")),
+                new UnityEngine.Vector2((float)Number(spec, "toX"), (float)Number(spec, "toY")), Optional(spec, "wake") ?? "ALERT"))
             .Add("expectNoEnemies", spec => new ExpectNoEnemiesStep(float.Parse(Optional(spec, "seconds") ?? "0", CultureInfo.InvariantCulture), Flag(spec, "record")))
             .Add("die", _ => new DieStep())
             .Add("keepInvincible", spec => new KeepInvincibleStep(!string.Equals(Optional(spec, "value"), "false", StringComparison.OrdinalIgnoreCase)))
-            .Add("killEnemies", spec => new KillEnemiesStep(spec.Arg("prefix"), (float) Number(spec, "seconds"), spec.Arg("controller"), spec.Arg("watched"), Flag(spec, "onlyFighting")))
+            .Add("killEnemies", spec => new KillEnemiesStep(spec.Arg("prefix"), (float)Number(spec, "seconds"), spec.Arg("controller"), spec.Arg("watched"), Flag(spec, "onlyFighting")))
             .Add("dieToEnemy", spec => new DieToEnemyStep(spec.Arg("enemy")))
             .Add("fatalHit", _ => new FatalHitStep())
             .Add("fatalSpike", spec => new FatalSpikeStep(spec.Arg("target")))
@@ -167,26 +170,26 @@ namespace Sincroniza.Debug {
             .Add("expectEntityCopy", spec => new ExpectEntityCopyStep(spec.Arg("object"), Flag(spec, "clone")))
             .Add("shareObject", spec => new ShareObjectStep(spec.Arg("object"), SignalPath(outputFolder, spec.Arg("name"))))
             .Add("expectObjectAtShared", spec => new ExpectObjectAtSharedStep(spec.Arg("object"), SignalPath(outputFolder, spec.Arg("name"))))
-            .Add("expectObjectMoved", spec => new ExpectObjectMovedStep(spec.Arg("object"), (float) Number(spec, "distance")))
-            .Add("delayWalletReplies", spec => new DelayWalletRepliesStep((float) Number(spec, "seconds"), Flag(spec, "disconnect")));
+            .Add("expectObjectMoved", spec => new ExpectObjectMovedStep(spec.Arg("object"), (float)Number(spec, "distance")))
+            .Add("delayWalletReplies", spec => new DelayWalletRepliesStep((float)Number(spec, "seconds"), Flag(spec, "disconnect")));
 
         private static StepCatalog AddBenchSteps(this StepCatalog catalog, string outputFolder) => catalog
-            .Add("sitOnBench", spec => new SitOnBenchStep((float) Number(spec, "offset")))
+            .Add("sitOnBench", spec => new SitOnBenchStep((float)Number(spec, "offset")))
             .Add("getUp", _ => new GetUpStep())
             .Add("expectSeat", spec => new ExpectSeatStep(int.Parse(spec.Arg("seat"), CultureInfo.InvariantCulture)))
             .Add("assertSeatStable", spec => new ExpectSeatStep(int.Parse(spec.Arg("seat"), CultureInfo.InvariantCulture), true))
             .Add("traceBenchSeats", spec => new TraceBenchSeatsStep(outputFolder, Flag(spec, "ignoreInput")))
-            .Add("delaySeatReplies", spec => new DelaySeatRepliesStep((float) Number(spec, "seconds")))
+            .Add("delaySeatReplies", spec => new DelaySeatRepliesStep((float)Number(spec, "seconds")))
             .Add("expectRemoteSeat", spec => new ExpectRemoteSeatStep(spec.Arg("username"), int.Parse(spec.Arg("seat"), CultureInfo.InvariantCulture)))
             .Add("expectBenchCapacity", spec => new ExpectBenchCapacityStep(Int(spec, "count")))
-            .Add("poseAtBench", spec => new PoseAtBenchStep(spec.Arg("clip"), (float) Number(spec, "offset"), Flag(spec, "faceRight")));
+            .Add("poseAtBench", spec => new PoseAtBenchStep(spec.Arg("clip"), (float)Number(spec, "offset"), Flag(spec, "faceRight")));
 
         private static StepCatalog AddVisualSteps(this StepCatalog catalog, string outputFolder) => catalog
             .Add("setLanguage", spec => new SetLanguageStep(spec.Arg("code")))
             .Add("cleanCapture", _ => new CleanCaptureStep())
             .Add("screenshot", spec => new ScreenshotStep(outputFolder, spec.Arg("name")))
-            .Add("visualMenu", spec => new VisualMenuStep(spec.Arg("kind"), (byte) Int(spec, "visual")))
-            .Add("expectVisual", spec => new ExpectVisualStep((byte) Int(spec, "visual"), Optional(spec, "username")))
+            .Add("visualMenu", spec => new VisualMenuStep(spec.Arg("kind"), (byte)Int(spec, "visual")))
+            .Add("expectVisual", spec => new ExpectVisualStep((byte)Int(spec, "visual"), Optional(spec, "username")))
             .Add("previewMultiplayerMenu", spec => new PreviewMultiplayerMenuStep(spec.Arg("state")))
             .Add("menuEvent", spec => new MenuEventStep(spec.Arg("kind"), spec.Arg("expected")))
             .Add("assertVisualLayout", _ => new VisualLayoutStep())
@@ -194,14 +197,14 @@ namespace Sincroniza.Debug {
             .Add("assertVisualRenderer", _ => new VisualRendererStep(outputFolder))
             .Add("visualContinuity", spec => new VisualContinuityStep(outputFolder, Flag(spec, "verify")))
             .Add("visualNetwork", spec => new VisualNetworkStep(outputFolder, spec.Arg("kind"),
-                (byte) (Optional(spec, "visual") == null ? 0 : Int(spec, "visual"))))
+                (byte)(Optional(spec, "visual") == null ? 0 : Int(spec, "visual"))))
             .Add("listAudioClips", spec => new ListAudioClipsStep(spec.Arg("contains")));
 
         private static StepCatalog AddTracingSteps(this StepCatalog catalog, string outputFolder) => catalog
             .Add("describeObject", spec => new DescribeObjectStep(spec.Arg("object")))
             .Add("flightCollection", spec => new FlightCollectionStep(Flag(spec, "value")))
             .Add("flightRecorder", spec => new FlightRecorderStep(spec.Arg("kind"), Optional(spec, "peers") == null ? 2 : Int(spec, "peers"), outputFolder, Optional(spec, "reason")))
-            .Add("watchHandovers", spec => new HandoverWatchStep(outputFolder, List(spec, "bosses"), Optional(spec, "stopAfter") == null ? 0f : (float) Number(spec, "stopAfter")))
+            .Add("watchHandovers", spec => new HandoverWatchStep(outputFolder, List(spec, "bosses"), Optional(spec, "stopAfter") == null ? 0f : (float)Number(spec, "stopAfter")))
             .Add("handoverVerdict", spec => new HandoverVerdictStep(Flag(spec, "fail")))
             .Add("handoverSnapshot", spec => new HandoverSnapshotStep(outputFolder, spec.Arg("case"), spec.Arg("phase"), Flag(spec, "probe")))
             .Add("traceModLog", _ => new TraceModLogStep(outputFolder))
@@ -209,8 +212,8 @@ namespace Sincroniza.Debug {
             .Add("traceDeaths", _ => new TraceDeathsStep(outputFolder))
             .Add("traceActive", _ => new TraceActiveStep(outputFolder))
             .Add("traceEvents", spec => new TraceEventsStep(outputFolder, Optional(spec, "names")))
-            .Add("handoverStress", spec => new HandoverStressStep((float) Number(spec, "factor"), Optional(spec, "always") == "true"))
-            .Add("traceBody", spec => new TraceBodyStep(outputFolder, Optional(spec, "name"), (float) Number(spec, "seconds"), Optional(spec, "phase")))
+            .Add("handoverStress", spec => new HandoverStressStep((float)Number(spec, "factor"), Optional(spec, "always") == "true"))
+            .Add("traceBody", spec => new TraceBodyStep(outputFolder, Optional(spec, "name"), (float)Number(spec, "seconds"), Optional(spec, "phase")))
             .Add("observeFsm", spec => new ObserveFsmStep(spec.Arg("object"), spec.Arg("fsm")))
             .Add("traceBoss", spec => new TraceBossStep(outputFolder, spec.Arg("boss"), spec.Arg("fsm"), float.Parse(spec.Arg("seconds"), CultureInfo.InvariantCulture)));
 
@@ -219,8 +222,10 @@ namespace Sincroniza.Debug {
 
         private static int Direction(string side) => side == "left" ? -1 : side == "right" ? 1 : 0;
 
-        private static int Int(StepSpec spec, string name) {
-            if (!int.TryParse(spec.Arg(name), NumberStyles.None, CultureInfo.InvariantCulture, out var value)) {
+        private static int Int(StepSpec spec, string name)
+        {
+            if (!int.TryParse(spec.Arg(name), NumberStyles.None, CultureInfo.InvariantCulture, out var value))
+            {
                 throw new ScenarioException($"Step '{spec.Action}' needs a whole number for '{name}'.");
             }
 
@@ -241,17 +246,21 @@ namespace Sincroniza.Debug {
 
         // "name=value, name=value", for save fields that hold whole numbers.
         private static System.Collections.Generic.Dictionary<string, int> Numbers(StepSpec spec, string name) =>
-            List(spec, name).ToDictionary(pair => pair.Split('=')[0].Trim(), pair => {
+            List(spec, name).ToDictionary(pair => pair.Split('=')[0].Trim(), pair =>
+            {
                 var parts = pair.Split('=');
-                if (parts.Length != 2 || !int.TryParse(parts[1].Trim(), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var value)) {
+                if (parts.Length != 2 || !int.TryParse(parts[1].Trim(), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var value))
+                {
                     throw new ScenarioException($"Step '{spec.Action}' needs '{name}' as name=number pairs, got '{pair}'.");
                 }
 
                 return value;
             });
 
-        private static double Number(StepSpec spec, string name) {
-            if (!double.TryParse(spec.Arg(name), NumberStyles.Float, CultureInfo.InvariantCulture, out var value)) {
+        private static double Number(StepSpec spec, string name)
+        {
+            if (!double.TryParse(spec.Arg(name), NumberStyles.Float, CultureInfo.InvariantCulture, out var value))
+            {
                 throw new ScenarioException($"Step '{spec.Action}' needs a number for '{name}'.");
             }
 

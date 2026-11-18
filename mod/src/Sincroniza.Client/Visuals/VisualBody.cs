@@ -1,8 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Sincroniza.Client.Visuals {
-    public sealed class VisualBody : MonoBehaviour {
+namespace Sincroniza.Client.Visuals
+{
+    public sealed class VisualBody : MonoBehaviour
+    {
         private static bool _registered;
         private readonly Dictionary<Material, Material> _materials = new Dictionary<Material, Material>();
         private tk2dSprite _sprite;
@@ -12,18 +14,21 @@ namespace Sincroniza.Client.Visuals {
         private VisualSheets _sheets;
         private byte _selected;
 
-        public static void Register() {
+        public static void Register()
+        {
             if (_registered) return;
             _registered = true;
             On.tk2dSprite.UpdateMaterial += UpdateMaterial;
         }
 
-        private static void UpdateMaterial(On.tk2dSprite.orig_UpdateMaterial orig, tk2dSprite sprite) {
+        private static void UpdateMaterial(On.tk2dSprite.orig_UpdateMaterial orig, tk2dSprite sprite)
+        {
             var body = sprite.GetComponent<VisualBody>();
             if (body == null || !body.SetMaterial()) orig(sprite);
         }
 
-        public static void Apply(GameObject body, VisualSheets sheets, byte selected) {
+        public static void Apply(GameObject body, VisualSheets sheets, byte selected)
+        {
             var visual = body.GetComponent<VisualBody>() ?? body.AddComponent<VisualBody>();
             selected = sheets.Resolve(selected);
             if (visual._sheets == sheets && visual._selected == selected) return;
@@ -34,7 +39,8 @@ namespace Sincroniza.Client.Visuals {
                 visual._renderer.sharedMaterial = visual._sprite?.GetCurrentSpriteDef()?.materialInst;
         }
 
-        private void Awake() {
+        private void Awake()
+        {
             _sprite = GetComponent<tk2dSprite>();
             _renderer = GetComponent<Renderer>();
             var animator = GetComponent<tk2dSpriteAnimator>();
@@ -42,14 +48,16 @@ namespace Sincroniza.Client.Visuals {
             _sprint = animator?.GetClipByName("Sprint")?.frames[0].spriteCollection.inst;
         }
 
-        private bool SetMaterial() {
+        private bool SetMaterial()
+        {
             if (_sprite == null || _renderer == null || _sheets == null) return false;
             var collection = _sprite.Collection?.inst;
             var texture = collection == _knight ? _sheets.Texture(_selected, false)
                 : collection == _sprint ? _sheets.Texture(_selected, true) : null;
             var source = _sprite.GetCurrentSpriteDef()?.materialInst;
             if (texture == null || source == null) return false;
-            if (!_materials.TryGetValue(source, out var material)) {
+            if (!_materials.TryGetValue(source, out var material))
+            {
                 material = new Material(source);
                 _materials.Add(source, material);
             }
@@ -61,7 +69,8 @@ namespace Sincroniza.Client.Visuals {
             return true;
         }
 
-        private void OnDestroy() {
+        private void OnDestroy()
+        {
             if (_renderer != null && _materials.ContainsValue(_renderer.sharedMaterial))
                 _renderer.sharedMaterial = _sprite?.GetCurrentSpriteDef()?.materialInst;
             foreach (var material in _materials.Values) Destroy(material);

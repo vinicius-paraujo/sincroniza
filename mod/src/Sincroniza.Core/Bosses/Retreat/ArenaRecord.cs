@@ -1,11 +1,13 @@
 ﻿using System.Collections.Generic;
 
-namespace Sincroniza.Core.Bosses.Retreat {
+namespace Sincroniza.Core.Bosses.Retreat
+{
     /// <summary>
     /// Everything the arena editor changes in one arena, kept whole in a single file: what is on screen is what is
     /// on disk, and reading the file back gives the editor exactly that again.
     /// </summary>
-    public sealed class ArenaRecord {
+    public sealed class ArenaRecord
+    {
         public string FightId { get; set; }
 
         /// <summary>"single", "two-sided" or "fork".</summary>
@@ -29,7 +31,8 @@ namespace Sincroniza.Core.Bosses.Retreat {
         public ArenaSpot Anchor { get; set; }
     }
 
-    public sealed class ArenaSpot {
+    public sealed class ArenaSpot
+    {
         public float X { get; set; }
         public float Y { get; set; }
     }

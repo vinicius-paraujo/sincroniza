@@ -1,24 +1,28 @@
 using Sincroniza.Debug.Core;
 using UnityEngine;
 
-namespace Sincroniza.Debug.Steps {
+namespace Sincroniza.Debug.Steps
+{
     /// <summary>
     /// Keeps the knight invincible in the background until the scenario ends or a later step stops it. A single
     /// write is not enough during a fight: releasing a fight wait restores whatever invincibility the knight had when
     /// the wait began. Long batteries need both knights alive for the whole fight, however long the boss lasts.
     /// </summary>
-    public sealed class KeepInvincibleStep : IStep {
+    public sealed class KeepInvincibleStep : IStep
+    {
         private readonly bool _keep;
 
         public KeepInvincibleStep(bool keep) { _keep = keep; }
 
         public string Description => _keep ? "keep the knight invincible in the background" : "stop keeping the knight invincible";
 
-        public static void StopAll() {
+        public static void StopAll()
+        {
             foreach (var old in Object.FindObjectsOfType<Keeper>()) Object.Destroy(old.gameObject);
         }
 
-        public void Start() {
+        public void Start()
+        {
             StopAll();
             if (!_keep) return;
             var keeper = new GameObject("Sincroniza invincibility keeper").AddComponent<Keeper>();
@@ -27,8 +31,10 @@ namespace Sincroniza.Debug.Steps {
 
         public StepResult Poll() => StepResult.Succeeded();
 
-        private sealed class Keeper : MonoBehaviour {
-            private void Update() {
+        private sealed class Keeper : MonoBehaviour
+        {
+            private void Update()
+            {
                 if (PlayerData.instance != null && !PlayerData.instance.GetBool("isInvincible")) PlayerData.instance.SetBool("isInvincible", true);
             }
         }

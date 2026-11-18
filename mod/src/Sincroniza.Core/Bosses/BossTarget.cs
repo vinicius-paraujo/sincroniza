@@ -1,7 +1,9 @@
 ﻿using System.Collections.Generic;
 
-namespace Sincroniza.Core.Bosses {
-    public sealed class BossTarget {
+namespace Sincroniza.Core.Bosses
+{
+    public sealed class BossTarget
+    {
         public string Object { get; set; }
         public string Fsm { get; set; }
         public List<string> Variables { get; set; } = new List<string>();

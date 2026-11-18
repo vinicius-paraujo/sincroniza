@@ -1,16 +1,19 @@
 using System;
 using System.Globalization;
 
-namespace Sincroniza.Debug.Core {
+namespace Sincroniza.Debug.Core
+{
     /// <summary>
     /// Waits a fixed time, for example to let a room settle before a screenshot.
     /// </summary>
-    public sealed class WaitStep : IStep {
+    public sealed class WaitStep : IStep
+    {
         private readonly double _seconds;
         private readonly Func<double> _clock;
         private double _until;
 
-        public WaitStep(double seconds, Func<double> clock) {
+        public WaitStep(double seconds, Func<double> clock)
+        {
             _seconds = seconds;
             _clock = clock;
         }

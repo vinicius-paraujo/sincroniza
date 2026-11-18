@@ -1,5 +1,7 @@
-﻿namespace Sincroniza.Core.Bosses {
-    public sealed class FightLock {
+﻿namespace Sincroniza.Core.Bosses
+{
+    public sealed class FightLock
+    {
         /// <summary>The object whose state machines ignore the event.</summary>
         public string Object { get; set; }
 

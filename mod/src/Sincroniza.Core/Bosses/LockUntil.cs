@@ -1,6 +1,8 @@
-﻿namespace Sincroniza.Core.Bosses {
+﻿namespace Sincroniza.Core.Bosses
+{
     /// <summary>When a lock lets its event through again.</summary>
-    public enum LockUntil {
+    public enum LockUntil
+    {
         /// <summary>Once the fight has begun for everyone: its start has left its first state and is no longer held.</summary>
         Start,
 

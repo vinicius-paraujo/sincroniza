@@ -10,19 +10,23 @@ using Sincroniza.Debug.Core;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace Sincroniza.Debug.Steps {
-    public sealed class VisualNetworkStep : IStep {
+namespace Sincroniza.Debug.Steps
+{
+    public sealed class VisualNetworkStep : IStep
+    {
         private readonly string _folder, _kind;
         private readonly byte _visual;
         private VisualNetworkProbe _probe;
         public VisualNetworkStep(string folder, string kind, byte visual) { _folder = folder; _kind = kind; _visual = visual; }
         public string Description => $"network visual check: {_kind}, choice {_visual}";
         public void Start() { }
-        public StepResult Poll() {
+        public StepResult Poll()
+        {
             var client = Object.FindObjectOfType<VisualClient>();
             if (client == null) return StepResult.Waiting("waiting for the visual client");
             if (_kind == "choose") { client.Choose(_visual); return StepResult.Succeeded(); }
-            if (_kind == "trace") {
+            if (_kind == "trace")
+            {
                 var host = new GameObject("Debug Visual Network Trace");
                 Object.DontDestroyOnLoad(host);
                 host.AddComponent<VisualNetworkTrace>().Begin(_folder, client);
@@ -34,7 +38,8 @@ namespace Sincroniza.Debug.Steps {
                 && trace.DashSamples > 0 && trace.SprintSamples > 0 && trace.Entries >= 2
                 ? StepResult.Succeeded($"{trace.RemoteSamples} remote samples; {trace.Entries} body entries; {trace.PendingSamples} samples awaiting a choice; no texture or material isolation failures")
                 : StepResult.Failed($"remote samples {trace?.RemoteSamples}, failures {trace?.Failures}, entries {trace?.Entries}, dash {trace?.DashSamples}, sprint {trace?.SprintSamples}");
-            if (_probe == null) {
+            if (_probe == null)
+            {
                 if (HeroController.instance == null) return StepResult.Waiting("waiting for the knight");
                 _probe = HeroController.instance.gameObject.AddComponent<VisualNetworkProbe>();
                 _probe.Begin();
@@ -43,11 +48,13 @@ namespace Sincroniza.Debug.Steps {
         }
     }
 
-    public sealed class VisualNetworkProbe : MonoBehaviour {
+    public sealed class VisualNetworkProbe : MonoBehaviour
+    {
         private static readonly MethodInfo NativePlay = typeof(HeroAnimationController).GetMethod("Play", BindingFlags.Instance | BindingFlags.NonPublic);
         public bool Done { get; private set; }
         public void Begin() => StartCoroutine(Run());
-        private IEnumerator Run() {
+        private IEnumerator Run()
+        {
             var hero = HeroController.instance;
             var animator = GetComponent<tk2dSpriteAnimator>();
             var controller = GetComponent<HeroAnimationController>();
@@ -59,14 +66,18 @@ namespace Sincroniza.Debug.Steps {
             physics.isKinematic = true;
             // Separate the bodies in captures without introducing movement input or collision-dependent timing.
             hero.transform.position += new Vector3(2f, 0f, 0f);
-            try {
-                foreach (var name in new[] { "Idle", "Run", "Turn", "Dash", "Dash To Idle", "Sprint", "Idle" }) {
+            try
+            {
+                foreach (var name in new[] { "Idle", "Run", "Turn", "Dash", "Dash To Idle", "Sprint", "Idle" })
+                {
                     NativePlay.Invoke(controller, new object[] { name });
                     GetComponent<SpriteFlash>().FlashShadowRecharge();
                     yield return new WaitForSeconds(animator.GetClipByName(name).Duration + 0.1f);
                 }
                 Done = true;
-            } finally {
+            }
+            finally
+            {
                 physics.isKinematic = kinematic;
                 hero.StartAnimationControl();
                 hero.RegainControl();
@@ -74,7 +85,8 @@ namespace Sincroniza.Debug.Steps {
         }
     }
 
-    public sealed class VisualNetworkTrace : MonoBehaviour {
+    public sealed class VisualNetworkTrace : MonoBehaviour
+    {
         private static readonly FieldInfo RemoteRoster = typeof(VisualClient).GetField("_remote", BindingFlags.Instance | BindingFlags.NonPublic);
         private VisualClient _client;
         private StreamWriter _writer;
@@ -86,7 +98,8 @@ namespace Sincroniza.Debug.Steps {
         public int Entries { get; private set; }
         public int DashSamples { get; private set; }
         public int SprintSamples { get; private set; }
-        public void Begin(string folder, VisualClient client) {
+        public void Begin(string folder, VisualClient client)
+        {
             QualitySettings.vSyncCount = 0;
             QualitySettings.antiAliasing = 0;
             Application.targetFrameRate = 30;
@@ -98,22 +111,26 @@ namespace Sincroniza.Debug.Steps {
             HkmpMenu.Find().ClientManager.PlayerEnterSceneEvent += Enter;
             StartCoroutine(SampleFrames());
         }
-        private void Enter(Hkmp.Api.Client.IClientPlayer player) {
+        private void Enter(Hkmp.Api.Client.IClientPlayer player)
+        {
             Entries++;
             Sample(player, "entry");
         }
-        private IEnumerator SampleFrames() {
-            while (true) {
+        private IEnumerator SampleFrames()
+        {
+            while (true)
+            {
                 yield return new WaitForEndOfFrame();
                 if (InputHandler.Instance?.inputActions != null) InputHandler.Instance.inputActions.Enabled = false;
                 foreach (var player in HkmpMenu.Find().ClientManager.Players)
                     if (player.IsInLocalScene) Sample(player, "render");
             }
         }
-        private void Sample(Hkmp.Api.Client.IClientPlayer player, string phase) {
+        private void Sample(Hkmp.Api.Client.IClientPlayer player, string phase)
+        {
             var body = player.PlayerObject;
             if (body == null || !body.activeInHierarchy || _writer == null) return;
-            var roster = (VisualRoster) RemoteRoster.GetValue(_client);
+            var roster = (VisualRoster)RemoteRoster.GetValue(_client);
             var known = roster.Players.ContainsKey(player.Id);
             var choice = roster.Get(player.Id);
             var sprite = body.GetComponent<tk2dBaseSprite>();
@@ -132,7 +149,8 @@ namespace Sincroniza.Debug.Steps {
             var matches = actual == expected;
             _writer.WriteLine($"{Time.frameCount},{phase},{player.Username},{body.GetInstanceID()},{choice},{known},{animator.CurrentClip?.name},{matches},{isolated}");
             if (!known) PendingSamples++;
-            else {
+            else
+            {
                 RemoteSamples++;
                 if (animator.CurrentClip?.name == "Dash") DashSamples++;
                 if (animator.CurrentClip?.name == "Sprint") SprintSamples++;
@@ -142,7 +160,8 @@ namespace Sincroniza.Debug.Steps {
             if (known && animator.CurrentClip?.name == "Dash" && _captured.Add(capture))
                 ScreenCapture.CaptureScreenshot(Path.Combine(_folder, capture + ".png"));
         }
-        private void OnDestroy() {
+        private void OnDestroy()
+        {
             HkmpMenu.Find().ClientManager.PlayerEnterSceneEvent -= Enter;
             _writer?.Dispose();
             _writer = null;

@@ -17,13 +17,16 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using Xunit;
 
-namespace Sincroniza.Client.Tests.Barrier {
-    public class ActionConfirmationTests {
+namespace Sincroniza.Client.Tests.Barrier
+{
+    public class ActionConfirmationTests
+    {
         [Theory]
         [InlineData("hornet-1", "Refight Ready", "WAKE")]
         [InlineData("massive-moss-charger", "Sleep", "WAKE")]
         [InlineData("broken-vessel", "Waiting", "BATTLE START")]
-        public void Replica_without_a_running_wait_blocks_contact_and_received_damage_until_release(string id, string state, string evt) {
+        public void Replica_without_a_running_wait_blocks_contact_and_received_damage_until_release(string id, string state, string evt)
+        {
             var test = new Client(id, install: false, state: state, eventName: evt);
             var damage = 0;
             var child = new GameObject("Contact", test.Boss.scene) { Health = test.Boss.Health };
@@ -44,7 +47,8 @@ namespace Sincroniza.Client.Tests.Barrier {
         [InlineData("gruz-mother", false)]
         [InlineData("vengefly-king", true)]
         [InlineData("flukemarm", true)]
-        public void Real_nail_contact_confirms_without_the_DamageEnemies_dispatch(string id, bool install) {
+        public void Real_nail_contact_confirms_without_the_DamageEnemies_dispatch(string id, bool install)
+        {
             var test = new Client(id, install: install);
             test.Slash(); test.Slash();
             Assert.Single(test.Arrivals); Assert.Equal(id, test.ClientBarrier.WaitingAt);
@@ -54,14 +58,16 @@ namespace Sincroniza.Client.Tests.Barrier {
         }
 
         [Fact]
-        public void A_remote_slash_does_not_confirm_the_local_player() {
+        public void A_remote_slash_does_not_confirm_the_local_player()
+        {
             var test = new Client("gruz-mother");
             test.Slash(local: false);
             Assert.Empty(test.Arrivals); Assert.Null(test.ClientBarrier.WaitingAt);
         }
 
         [Fact]
-        public void Offline_nail_contact_keeps_native_behaviour() {
+        public void Offline_nail_contact_keeps_native_behaviour()
+        {
             var test = new Client("gruz-mother", connected: false);
             test.Slash(); Assert.Equal(1, test.Damage); Assert.Empty(test.Arrivals);
         }
@@ -70,7 +76,8 @@ namespace Sincroniza.Client.Tests.Barrier {
         [InlineData("gruz-mother")]
         [InlineData("vengefly-king")]
         [InlineData("flukemarm")]
-        public void Local_hit_confirms_once_before_damage_and_wake_and_server_release_starts_the_body(string id) {
+        public void Local_hit_confirms_once_before_damage_and_wake_and_server_release_starts_the_body(string id)
+        {
             var test = new Client(id);
             test.Hit(); test.Hit();
             Assert.Single(test.Arrivals);
@@ -92,7 +99,8 @@ namespace Sincroniza.Client.Tests.Barrier {
         [InlineData("gruz-mother")]
         [InlineData("vengefly-king")]
         [InlineData("flukemarm")]
-        public void Room_presence_and_an_AI_event_do_not_confirm_a_local_hit(string id) {
+        public void Room_presence_and_an_AI_event_do_not_confirm_a_local_hit(string id)
+        {
             var test = new Client(id);
             test.Receive(new BarrierStatusPacket { FightId = id, Waiting = 1, Required = 2, HasPoint = true });
             test.ClientBarrier.Tick(false);
@@ -105,7 +113,8 @@ namespace Sincroniza.Client.Tests.Barrier {
         [Theory]
         [InlineData("Idle")]
         [InlineData("Play Idle")]
-        public void Flukemarms_passive_alert_does_not_confirm_a_local_attack(string state) {
+        public void Flukemarms_passive_alert_does_not_confirm_a_local_attack(string state)
+        {
             var test = new Client("flukemarm", state: state, eventName: "ALERT");
             test.StartMachine.SendEvent("ALERT");
             Assert.Empty(test.Arrivals); Assert.Equal(0, test.Wakes);
@@ -113,7 +122,8 @@ namespace Sincroniza.Client.Tests.Barrier {
 
         [Theory]
         [InlineData("broken-vessel", "Waiting", "BATTLE START")]
-        public void Room_presence_waits_for_voluntary_approach_then_walks_to_the_waiting_knight(string id, string state, string eventName) {
+        public void Room_presence_waits_for_voluntary_approach_then_walks_to_the_waiting_knight(string id, string state, string eventName)
+        {
             var test = new Client(id, state: state, eventName: eventName);
             test.Receive(new BarrierStatusPacket { FightId = id, Waiting = 1, Required = 2, HasPoint = true, X = 20f, Y = 0f });
             test.ClientBarrier.Tick(false);
@@ -130,14 +140,16 @@ namespace Sincroniza.Client.Tests.Barrier {
         }
 
         [Fact]
-        public void A_hit_on_a_replica_without_a_running_FSM_still_confirms_only_its_local_player() {
+        public void A_hit_on_a_replica_without_a_running_FSM_still_confirms_only_its_local_player()
+        {
             var test = new Client("gruz-mother", install: false);
             test.Hit(); Assert.Single(test.Arrivals); Assert.Equal(0, test.Damage);
             Assert.Equal(0, test.Wakes);
         }
 
         [Fact]
-        public void Release_does_not_run_disabled_replica_AI_or_inactive_HKMP_originals() {
+        public void Release_does_not_run_disabled_replica_AI_or_inactive_HKMP_originals()
+        {
             var replica = new Client("gruz-mother"); replica.StartMachine.enabled = false;
             replica.Hit(); replica.Receive(new BarrierReleasePacket { FightId = replica.Fight.Id });
             Assert.Equal(0, replica.Wakes);
@@ -147,14 +159,16 @@ namespace Sincroniza.Client.Tests.Barrier {
         }
 
         [Fact]
-        public void A_host_that_did_not_receive_the_first_hit_can_wake_after_authoritative_release() {
+        public void A_host_that_did_not_receive_the_first_hit_can_wake_after_authoritative_release()
+        {
             var test = new Client("gruz-mother");
             test.Receive(new BarrierReleasePacket { FightId = test.Fight.Id });
             Assert.True(test.Wakes > 0); Assert.Empty(test.Arrivals);
         }
 
         [Fact]
-        public void Cancellation_does_not_turn_a_status_or_repeated_hit_into_another_arrival() {
+        public void Cancellation_does_not_turn_a_status_or_repeated_hit_into_another_arrival()
+        {
             var test = new Client("gruz-mother");
             test.Hit(); test.ClientBarrier.Tick(true); test.Hit();
             test.Receive(new BarrierStatusPacket { FightId = test.Fight.Id, Waiting = 1, Required = 2 });
@@ -166,7 +180,8 @@ namespace Sincroniza.Client.Tests.Barrier {
         }
 
         [Fact]
-        public void Offline_hits_keep_the_native_damage_path() {
+        public void Offline_hits_keep_the_native_damage_path()
+        {
             var test = new Client("gruz-mother", connected: false);
             test.Hit(); Assert.Equal(1, test.Damage); Assert.Empty(test.Arrivals);
         }
@@ -180,7 +195,8 @@ namespace Sincroniza.Client.Tests.Barrier {
         [InlineData("marmu", "To Fight")]
         [InlineData("galien", "To Fight")]
         [InlineData("markoth", "To Fight")]
-        public void Presence_does_not_replace_a_local_challenge_or_dream_nail(string id, string state) {
+        public void Presence_does_not_replace_a_local_challenge_or_dream_nail(string id, string state)
+        {
             var test = new Client(id, state: state);
             test.Receive(new BarrierStatusPacket { FightId = id, Waiting = 1, Required = 2, HasPoint = true });
             test.ClientBarrier.Tick(false); Assert.Empty(test.Arrivals);
@@ -197,14 +213,16 @@ namespace Sincroniza.Client.Tests.Barrier {
         [InlineData("marmu")]
         [InlineData("galien")]
         [InlineData("markoth")]
-        public void Dream_dialogue_cleanup_never_confirms_a_player(string id) {
+        public void Dream_dialogue_cleanup_never_confirms_a_player(string id)
+        {
             var test = new Client(id, state: "Box Down Yes");
             test.StartMachine.SendEvent("FINISHED");
             Assert.Empty(test.Arrivals); Assert.Equal("End", test.StartMachine.ActiveStateName);
             Assert.Equal(0, test.Wakes);
         }
 
-        internal sealed class Client {
+        internal sealed class Client
+        {
             public readonly BossFight Fight;
             public readonly BarrierClient ClientBarrier;
             public readonly GameObject Boss;
@@ -216,7 +234,8 @@ namespace Sincroniza.Client.Tests.Barrier {
             public IEnumerable<BarrierUpdatePacket> Arrivals => _sent.OfType<BarrierUpdatePacket>().Where(p => p.Waiting && !p.Query);
             public IEnumerable<IPacketData> Sent => _sent;
 
-            public Client(string id, bool install = true, bool connected = true, string state = null, string eventName = null) {
+            public Client(string id, bool install = true, bool connected = true, string state = null, string eventName = null)
+            {
                 On.HealthManager.Reset();
                 Fight = JsonConvert.DeserializeObject<BossFight>(File.ReadAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Bosses", id + ".json")));
                 var scene = new Scene(Fight.Scenes.Last()); SceneManager.Current = scene;
@@ -233,20 +252,23 @@ namespace Sincroniza.Client.Tests.Barrier {
                 from.Transitions = new[] { new FsmTransition { FsmEvent = FsmEvent.GetFsmEvent(Start.Event), ToState = wake.Name, ToFsmState = wake } };
                 StartMachine.Fsm.States = new[] { from, wake, cleanup };
                 var starts = new FightStarts(new BossCatalog(new[] { Fight }), new Log());
-                var sender = Proxy<IClientAddonNetworkSender<PacketId>>.Create(call => {
+                var sender = Proxy<IClientAddonNetworkSender<PacketId>>.Create(call =>
+                {
                     if (call.Args.Length > 1 && call.Args[1] is IPacketData p) _sent.Add(p); return null;
                 });
-                var receiver = Proxy<IClientAddonNetworkReceiver<PacketId>>.Create(call => {
-                    _handlers[call.MethodBase.GetGenericArguments()[0]] = (Delegate) call.Args[1]; return null;
+                var receiver = Proxy<IClientAddonNetworkReceiver<PacketId>>.Create(call =>
+                {
+                    _handlers[call.MethodBase.GetGenericArguments()[0]] = (Delegate)call.Args[1]; return null;
                 });
                 ClientBarrier = new BarrierClient(starts, new Indicator(), sender, Proxy<IClientManager>.Create(_ => null),
-                    Proxy<INetClient>.Create(call => call.MethodName == "get_IsConnected" ? (object) connected : null), () => 2, new Log());
+                    Proxy<INetClient>.Create(call => call.MethodName == "get_IsConnected" ? (object)connected : null), () => 2, new Log());
                 ClientBarrier.Register(receiver);
                 if (install) StartMachine.SetState(from.Name);
             }
-            public void Hit() => ((Action<Action<DamageEnemies, GameObject>, DamageEnemies, GameObject>) MonoMod.RuntimeDetour.Hook.Damage)
+            public void Hit() => ((Action<Action<DamageEnemies, GameObject>, DamageEnemies, GameObject>)MonoMod.RuntimeDetour.Hook.Damage)
                 ((_, __) => Damage++, new DamageEnemies(), Boss);
-            public void Slash(bool local = true) {
+            public void Slash(bool local = true)
+            {
                 var source = new GameObject("Slash", Boss.scene) { Hero = local ? HeroController.instance : null };
                 var hook = MonoMod.RuntimeDetour.Hook.Slash as Action<Action<NailSlash, Collider2D>, NailSlash, Collider2D>;
                 Action<NailSlash, Collider2D> original = (_, __) => Damage++;
@@ -256,28 +278,33 @@ namespace Sincroniza.Client.Tests.Barrier {
             }
             public void Receive(IPacketData packet) => _handlers[packet.GetType()].DynamicInvoke(packet);
         }
-        private sealed class Indicator : IWaitingIndicator {
+        private sealed class Indicator : IWaitingIndicator
+        {
             public void Show(int waiting, int required) { }
             public void Countdown(float seconds) { }
             public void FightStarting() { }
             public void Hide() { }
         }
-        private sealed class Run : FsmStateAction {
+        private sealed class Run : FsmStateAction
+        {
             private readonly Action _run; public Run(Action run) { _run = run; }
             public override void OnEnter() => _run();
         }
-        private sealed class Log : ILog {
+        private sealed class Log : ILog
+        {
             public void Debug(string message) { }
             public void Info(string message) { }
             public void Warn(string message) { }
             public void Error(string message) { }
         }
-        private sealed class Proxy<T> : RealProxy {
+        private sealed class Proxy<T> : RealProxy
+        {
             private readonly Func<IMethodCallMessage, object> _handle;
             private Proxy(Func<IMethodCallMessage, object> handle) : base(typeof(T)) { _handle = handle; }
-            public static T Create(Func<IMethodCallMessage, object> handle) => (T) new Proxy<T>(handle).GetTransparentProxy();
-            public override IMessage Invoke(IMessage message) {
-                var call = (IMethodCallMessage) message;
+            public static T Create(Func<IMethodCallMessage, object> handle) => (T)new Proxy<T>(handle).GetTransparentProxy();
+            public override IMessage Invoke(IMessage message)
+            {
+                var call = (IMethodCallMessage)message;
                 try { return new ReturnMessage(_handle(call), null, 0, call.LogicalCallContext, call); }
                 catch (Exception error) { return new ReturnMessage(error, call); }
             }

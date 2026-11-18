@@ -61,7 +61,7 @@ namespace Sincroniza.Installer.Core.Inspection
             }
 
             facts.GameVersion = AssemblyConstants.Read(game.GameAssembly, "Constants", "GAME_VERSION") as string;
-            _log.Read(game.GameAssembly, new Message("log.game.version", (object) facts.GameVersion ?? new Message("common.unknown")));
+            _log.Read(game.GameAssembly, new Message("log.game.version", (object)facts.GameVersion ?? new Message("common.unknown")));
             facts.SteamBranch = _steam.ReadBranch(game);
 
             (facts.Api, facts.ApiVersion) = _api.Inspect(game);
