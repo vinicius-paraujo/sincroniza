@@ -5,7 +5,7 @@ namespace Sincroniza.Client.Visuals;
 
 public sealed class VisualBody : MonoBehaviour
 {
-    private static bool _registered;
+    private static bool s_registered;
     private readonly Dictionary<Material, Material> _materials = new Dictionary<Material, Material>();
     private tk2dSprite _sprite;
     private Renderer _renderer;
@@ -16,8 +16,8 @@ public sealed class VisualBody : MonoBehaviour
 
     public static void Register()
     {
-        if (_registered) return;
-        _registered = true;
+        if (s_registered) return;
+        s_registered = true;
         On.tk2dSprite.UpdateMaterial += UpdateMaterial;
     }
 

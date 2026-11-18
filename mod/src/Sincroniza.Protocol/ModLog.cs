@@ -11,7 +11,7 @@ namespace Sincroniza.Protocol;
 public static class ModLog
 {
     public const string FolderName = "logs";
-    private static bool _hkmpCopied;
+    private static bool s_hkmpCopied;
 
     public static FileLog Session
     {
@@ -21,9 +21,9 @@ public static class ModLog
             var file = FileLog.Session(folder);
             lock (typeof(ModLog))
             {
-                if (!_hkmpCopied)
+                if (!s_hkmpCopied)
                 {
-                    _hkmpCopied = true;
+                    s_hkmpCopied = true;
                     LogSinks.Add(new HkmpSink(file));
                 }
             }

@@ -35,7 +35,7 @@ public sealed class RetreatRecorderKey : MonoBehaviour
     private bool _panel;
     private Vector2 _scroll;
 
-    private static RetreatRecorderKey _instance;
+    private static RetreatRecorderKey s_instance;
 
     private RetreatCollection _collection;
     private bool _closed;
@@ -46,27 +46,27 @@ public sealed class RetreatRecorderKey : MonoBehaviour
     {
         var obj = new GameObject("Sincroniza Debug Retreat Recorder");
         DontDestroyOnLoad(obj);
-        _instance = obj.AddComponent<RetreatRecorderKey>();
-        UnityEngine.SceneManagement.SceneManager.activeSceneChanged += (from, to) => _instance._loaded = true;
-        UnityEngine.SceneManagement.SceneManager.sceneLoaded += (scene, mode) => _instance.Forget(scene.name);
+        s_instance = obj.AddComponent<RetreatRecorderKey>();
+        UnityEngine.SceneManagement.SceneManager.activeSceneChanged += (from, to) => s_instance._loaded = true;
+        UnityEngine.SceneManagement.SceneManager.sceneLoaded += (scene, mode) => s_instance.Forget(scene.name);
         // Leaving a room writes its state, and some rooms read it while they load, before the load is reported;
         // the room travelled to is forgotten right after the one left is written.
         On.GameManager.SaveLevelState += (orig, game) =>
         {
             orig(game);
-            RetreatItem item = _instance._forgetting;
+            RetreatItem item = s_instance._forgetting;
             if (item == null) return;
             // Leaving the arena itself: what it stores now is the session's own, so a fight won stays won.
-            if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == item.Scene) _instance._forgetting = null;
+            if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == item.Scene) s_instance._forgetting = null;
             else ForgetRoom(item);
         };
         // Something can store the arena's state again between the clearing and the load, such as the
         // multiplayer save; until the knight is in the arena, every read of it finds nothing stored.
         On.SceneData.FindMyState_PersistentBoolData += (orig, data, wanted) =>
-            _instance._forgetting != null && wanted != null && _instance.Forgotten(wanted.sceneName) ? null : orig(data, wanted);
+            s_instance._forgetting != null && wanted != null && s_instance.Forgotten(wanted.sceneName) ? null : orig(data, wanted);
         On.SceneData.FindMyState_PersistentIntData += (orig, data, wanted) =>
-            _instance._forgetting != null && wanted != null && _instance.Forgotten(wanted.sceneName) ? null : orig(data, wanted);
-        _instance._text = Label(obj.transform);
+            s_instance._forgetting != null && wanted != null && s_instance.Forgotten(wanted.sceneName) ? null : orig(data, wanted);
+        s_instance._text = Label(obj.transform);
     }
 
     /// <summary>
@@ -75,10 +75,10 @@ public sealed class RetreatRecorderKey : MonoBehaviour
     /// </summary>
     public static void Open()
     {
-        _instance._closed = false;
-        _instance.OpenCollection();
+        s_instance._closed = false;
+        s_instance.OpenCollection();
         HeroController hero = HeroController.instance;
-        if (hero != null && _instance._collection != null) _instance.Panel(true, hero);
+        if (hero != null && s_instance._collection != null) s_instance.Panel(true, hero);
     }
 
     // With two copies of the game, one leads and the other follows it to the same arena and the same mode, so
@@ -99,7 +99,7 @@ public sealed class RetreatRecorderKey : MonoBehaviour
     private bool _wasInvincible;
 
     /// <summary>True once a collection was opened and then closed after its last way out.</summary>
-    public static bool Closed => _instance._closed;
+    public static bool Closed => s_instance._closed;
 
     private void OpenCollection()
     {
@@ -447,8 +447,8 @@ public sealed class RetreatRecorderKey : MonoBehaviour
     private static readonly Color Ok = new Color(0.50f, 0.78f, 0.48f);
 
     // A system font drawn at its own size reads far better at the test resolution than the built-in Arial.
-    private static Font _font;
-    private static Font PanelFont => _font != null ? _font : _font = Font.CreateDynamicFontFromOSFont(new[] { "Segoe UI", "Tahoma", "Arial" }, 12);
+    private static Font s_font;
+    private static Font PanelFont => s_font != null ? s_font : s_font = Font.CreateDynamicFontFromOSFont(new[] { "Segoe UI", "Tahoma", "Arial" }, 12);
 
     private const float RowHeight = 20f;
 
@@ -1032,15 +1032,15 @@ public sealed class RetreatRecorderKey : MonoBehaviour
 
     private static Sprite Square()
     {
-        if (_square != null) return _square;
+        if (s_square != null) return s_square;
         var texture = new Texture2D(1, 1);
         texture.SetPixel(0, 0, Color.white);
         texture.Apply();
-        return _square = Sprite.Create(texture, new Rect(0, 0, 1, 1), new Vector2(0.5f, 0.5f), 1f);
+        return s_square = Sprite.Create(texture, new Rect(0, 0, 1, 1), new Vector2(0.5f, 0.5f), 1f);
     }
 
     private readonly System.Collections.Generic.List<GameObject> _areas = new System.Collections.Generic.List<GameObject>();
-    private static Sprite _square;
+    private static Sprite s_square;
 
     // The area that starts the fight, drawn in translucent green so the recording can begin just inside it.
     private void Mark(GameObject trigger)

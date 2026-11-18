@@ -68,7 +68,7 @@ internal sealed class HandoverChaos : MonoBehaviour
     private const BindingFlags Instance = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
     private const int DwellFrames = 3;
     private const float MinimumGap = 1.5f;
-    private static HandoverChaos _current;
+    private static HandoverChaos s_current;
     private string _file;
     private HandoverSchedule _schedule;
     private string _object, _fsm;
@@ -93,17 +93,17 @@ internal sealed class HandoverChaos : MonoBehaviour
         if (_transfer == null) throw new ScenarioException("HKMP's server has no TransferSceneHost.");
         if (Players().Count == 0) throw new ScenarioException("Only the copy that runs the server can move the scene host.");
         _schedule.Begin(Time.unscaledTime);
-        _current = this;
+        s_current = this;
         Write("start", $"\"seed\":{_schedule.Seed},\"mode\":\"{(_states.Length == 0 ? "random" : "state")}\"");
     }
 
     public static int Stop()
     {
-        if (_current == null) return 0;
-        int done = _current._schedule.Done;
-        _current.Write("stop", $"\"done\":{done}");
-        Destroy(_current.gameObject);
-        _current = null;
+        if (s_current == null) return 0;
+        int done = s_current._schedule.Done;
+        s_current.Write("stop", $"\"done\":{done}");
+        Destroy(s_current.gameObject);
+        s_current = null;
         return done;
     }
 
@@ -130,7 +130,7 @@ internal sealed class HandoverChaos : MonoBehaviour
         {
             Write("error", $"\"message\":{Json(e.Message)}");
             Destroy(gameObject);
-            _current = null;
+            s_current = null;
         }
     }
 

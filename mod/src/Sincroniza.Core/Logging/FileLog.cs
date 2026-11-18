@@ -19,7 +19,7 @@ public sealed class FileLog : ILog
     private const string StampFormat = "yyyy-MM-dd_HHmmss";
 
     private static readonly object Shared = new object();
-    private static FileLog _session;
+    private static FileLog s_session;
 
     private readonly string _folder;
     private readonly string _stamp;
@@ -58,7 +58,7 @@ public sealed class FileLog : ILog
     {
         lock (Shared)
         {
-            return _session ?? (_session = new FileLog(folder, clock ?? (() => DateTime.Now), MaxBytes));
+            return s_session ?? (s_session = new FileLog(folder, clock ?? (() => DateTime.Now), MaxBytes));
         }
     }
 

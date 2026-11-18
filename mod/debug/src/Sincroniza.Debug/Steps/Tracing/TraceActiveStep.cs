@@ -15,8 +15,8 @@ namespace Sincroniza.Debug.Steps;
 /// </summary>
 public sealed class TraceActiveStep : IStep
 {
-    private static bool _installed;
-    private static string _file;
+    private static bool s_installed;
+    private static string s_file;
     private static readonly Dictionary<GameObject, bool> Last = new Dictionary<GameObject, bool>();
     private readonly string _folder;
 
@@ -26,13 +26,13 @@ public sealed class TraceActiveStep : IStep
     public void Start()
     {
         Directory.CreateDirectory(_folder);
-        _file = Path.Combine(_folder, "active.txt");
-        if (_installed) return;
-        _installed = true;
+        s_file = Path.Combine(_folder, "active.txt");
+        if (s_installed) return;
+        s_installed = true;
         ModHooks.HeroUpdateHook += Update;
     }
 
-    public StepResult Poll() => StepResult.Succeeded("tracing to " + _file);
+    public StepResult Poll() => StepResult.Succeeded("tracing to " + s_file);
 
     private static void Update()
     {
@@ -47,7 +47,7 @@ public sealed class TraceActiveStep : IStep
                 bool now = body.activeSelf;
                 if (Last.TryGetValue(body, out bool before) && before == now) continue;
                 Last[body] = now;
-                File.AppendAllText(_file, $"{DateTime.Now:HH:mm:ss.fff}\t{body.name}\t{(now ? "on" : "off")}\tshown {body.activeInHierarchy}\tparent {(body.transform.parent == null ? "-" : body.transform.parent.name)}\tarena {arena}\thost {StartReport.SceneHost}{Environment.NewLine}");
+                File.AppendAllText(s_file, $"{DateTime.Now:HH:mm:ss.fff}\t{body.name}\t{(now ? "on" : "off")}\tshown {body.activeInHierarchy}\tparent {(body.transform.parent == null ? "-" : body.transform.parent.name)}\tarena {arena}\thost {StartReport.SceneHost}{Environment.NewLine}");
             }
         }
         catch (Exception)

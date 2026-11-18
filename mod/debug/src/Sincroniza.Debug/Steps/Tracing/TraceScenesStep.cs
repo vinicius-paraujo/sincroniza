@@ -13,7 +13,7 @@ namespace Sincroniza.Debug.Steps;
 /// </summary>
 public sealed class TraceScenesStep : IStep
 {
-    private static string _file;
+    private static string s_file;
     private readonly string _folder;
 
     public TraceScenesStep(string folder) { _folder = folder; }
@@ -22,7 +22,7 @@ public sealed class TraceScenesStep : IStep
     public void Start()
     {
         Directory.CreateDirectory(_folder);
-        if (_file == null)
+        if (s_file == null)
         {
             On.GameManager.BeginSceneTransition += Transition;
             UnityEngine.SceneManagement.SceneManager.activeSceneChanged += (from, to) =>
@@ -34,7 +34,7 @@ public sealed class TraceScenesStep : IStep
             };
             UnityEngine.SceneManagement.SceneManager.sceneUnloaded += scene => Write($"UNLOADED {scene.name} {Hero()}");
         }
-        _file = Path.Combine(_folder, "scenes.txt");
+        s_file = Path.Combine(_folder, "scenes.txt");
         Watch();
     }
 
@@ -60,7 +60,7 @@ public sealed class TraceScenesStep : IStep
         private void OnDestroy() => Write($"HERO DESTROYED in {Game.Scene}, parent {(transform.parent == null ? "none" : transform.parent.name)}, scene {gameObject.scene.name}");
     }
 
-    public StepResult Poll() => StepResult.Succeeded("tracing room changes to " + _file);
+    public StepResult Poll() => StepResult.Succeeded("tracing room changes to " + s_file);
 
     private static void Transition(On.GameManager.orig_BeginSceneTransition orig, GameManager self, GameManager.SceneLoadInfo info)
     {
@@ -70,10 +70,10 @@ public sealed class TraceScenesStep : IStep
 
     private static void Write(string text)
     {
-        if (_file == null) return;
+        if (s_file == null) return;
         try
         {
-            File.AppendAllText(_file, string.Format(CultureInfo.InvariantCulture, "{0:HH:mm:ss.fff} {1}{2}", DateTime.Now, text, Environment.NewLine));
+            File.AppendAllText(s_file, string.Format(CultureInfo.InvariantCulture, "{0:HH:mm:ss.fff} {1}{2}", DateTime.Now, text, Environment.NewLine));
         }
         catch (Exception)
         {

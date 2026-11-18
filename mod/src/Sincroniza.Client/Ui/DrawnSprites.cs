@@ -8,40 +8,40 @@ namespace Sincroniza.Client.Ui;
 /// </summary>
 public static class DrawnSprites
 {
-    private static Sprite _band;
-    private static Sprite _glow;
-    private static Sprite _maskFilled;
-    private static Sprite _maskOutline;
-    private static Sprite _fadeIn;
-    private static Sprite _arrow;
-    private static Sprite _dreamRim;
-    private static Sprite _dot;
+    private static Sprite s_band;
+    private static Sprite s_glow;
+    private static Sprite s_maskFilled;
+    private static Sprite s_maskOutline;
+    private static Sprite s_fadeIn;
+    private static Sprite s_arrow;
+    private static Sprite s_dreamRim;
+    private static Sprite s_dot;
 
     /// <summary>A horizontal band that fades out at both ends.</summary>
-    public static Sprite Band => _band ? _band : _band = Draw(256, 4, (x, y) =>
+    public static Sprite Band => s_band ? s_band : s_band = Draw(256, 4, (x, y) =>
     {
         float edge = Math.Min(x, 1 - x);
         return Mathf.Clamp01(edge / 0.22f);
     });
 
     /// <summary>A soft round glow, brightest in the centre.</summary>
-    public static Sprite Glow => _glow ? _glow : _glow = Draw(128, 128, (x, y) =>
+    public static Sprite Glow => s_glow ? s_glow : s_glow = Draw(128, 128, (x, y) =>
     {
         float distance = Vector2.Distance(new Vector2(x, y), new Vector2(0.5f, 0.5f)) * 2f;
         return Mathf.Pow(Mathf.Clamp01(1 - distance), 2f);
     });
 
     /// <summary>A mask shape, filled, for a player who arrived.</summary>
-    public static Sprite MaskFilled => _maskFilled ? _maskFilled : _maskFilled = Draw(48, 62, (x, y) => Mask(x, y, filled: true));
+    public static Sprite MaskFilled => s_maskFilled ? s_maskFilled : s_maskFilled = Draw(48, 62, (x, y) => Mask(x, y, filled: true));
 
     /// <summary>A mask shape, outlined, for a player still on the way.</summary>
-    public static Sprite MaskOutline => _maskOutline ? _maskOutline : _maskOutline = Draw(48, 62, (x, y) => Mask(x, y, filled: false));
+    public static Sprite MaskOutline => s_maskOutline ? s_maskOutline : s_maskOutline = Draw(48, 62, (x, y) => Mask(x, y, filled: false));
 
     /// <summary>The menu-style arrow pointing right: a blade with a short stem and an open tip.</summary>
-    public static Sprite Arrow => _arrow ? _arrow : _arrow = Draw(48, 48, (x, y) => ArrowShape(x * 24, (1 - y) * 24));
+    public static Sprite Arrow => s_arrow ? s_arrow : s_arrow = Draw(48, 48, (x, y) => ArrowShape(x * 24, (1 - y) * 24));
 
     /// <summary>A light rim around a 16:9 screen: a thin bright edge over a wider, faint one.</summary>
-    public static Sprite DreamRim => _dreamRim ? _dreamRim : _dreamRim = Draw(320, 180, (x, y) =>
+    public static Sprite DreamRim => s_dreamRim ? s_dreamRim : s_dreamRim = Draw(320, 180, (x, y) =>
     {
         float edge = Math.Min(Math.Min(x, 1 - x), Math.Min(y, 1 - y) * 9f / 16f);
         float thin = 0.85f * Mathf.Pow(Mathf.Clamp01(1 - edge / 0.014f), 2f);
@@ -50,11 +50,11 @@ public static class DrawnSprites
     });
 
     /// <summary>A small soft dot, for particles.</summary>
-    public static Sprite Dot => _dot ? _dot : _dot = Draw(16, 16, (x, y) =>
+    public static Sprite Dot => s_dot ? s_dot : s_dot = Draw(16, 16, (x, y) =>
         Mathf.Clamp01(1 - Vector2.Distance(new Vector2(x, y), new Vector2(0.5f, 0.5f)) * 2f));
 
     /// <summary>A horizontal line that is transparent on the left and solid on the right.</summary>
-    public static Sprite FadeIn => _fadeIn ? _fadeIn : _fadeIn = Draw(256, 4, (x, y) => x);
+    public static Sprite FadeIn => s_fadeIn ? s_fadeIn : s_fadeIn = Draw(256, 4, (x, y) => x);
 
     // The arrow in a 24-unit box, y pointing down: a filled blade, a stem and a chevron at the tip.
     private static float ArrowShape(float x, float y)

@@ -15,45 +15,45 @@ namespace Sincroniza.Debug.Steps;
 /// </summary>
 public sealed class CloneShootersStep : IStep
 {
-    private static bool _installed;
-    private static string _scene, _template, _wake;
-    private static int _count;
-    private static Vector2 _from, _to;
+    private static bool s_installed;
+    private static string s_scene, s_template, s_wake;
+    private static int s_count;
+    private static Vector2 s_from, s_to;
     private static readonly List<PlayMakerFSM> Woken = new List<PlayMakerFSM>();
     private static readonly List<GameObject> Clones = new List<GameObject>();
 
     public CloneShootersStep(string scene, string template, int count, Vector2 from, Vector2 to, string wake)
     {
-        _scene = scene; _template = template; _count = count; _from = from; _to = to; _wake = wake;
+        s_scene = scene; s_template = template; s_count = count; s_from = from; s_to = to; s_wake = wake;
     }
 
-    public string Description => $"clone {_count} {_template} into {_scene}";
+    public string Description => $"clone {s_count} {s_template} into {s_scene}";
 
     public void Start()
     {
-        if (_installed) return;
-        _installed = true;
+        if (s_installed) return;
+        s_installed = true;
         UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnLoaded;
         ModHooks.HeroUpdateHook += Wake;
     }
 
-    public StepResult Poll() => StepResult.Succeeded("armed for the next load of " + _scene);
+    public StepResult Poll() => StepResult.Succeeded("armed for the next load of " + s_scene);
 
     private static void OnLoaded(Scene scene, LoadSceneMode mode)
     {
-        if (scene.name != _scene) return;
+        if (scene.name != s_scene) return;
         Clones.Clear();
         Woken.Clear();
         // The first copy in the room's own order, the same on every player.
         GameObject template = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<Transform>(true))
-            .Select(transform => transform.gameObject).FirstOrDefault(body => body.name == _template);
+            .Select(transform => transform.gameObject).FirstOrDefault(body => body.name == s_template);
         if (template == null) return;
-        for (int i = 0; i < _count; i++)
+        for (int i = 0; i < s_count; i++)
         {
-            var at = Vector2.Lerp(_from, _to, _count == 1 ? 0.5f : i / (float)(_count - 1));
+            var at = Vector2.Lerp(s_from, s_to, s_count == 1 ? 0.5f : i / (float)(s_count - 1));
             GameObject clone = UnityEngine.Object.Instantiate(template, new Vector3(at.x, at.y, template.transform.position.z),
                 template.transform.rotation);
-            clone.name = $"{_template} (stress {i})";
+            clone.name = $"{s_template} (stress {i})";
             UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(clone, scene);
             clone.SetActive(true);
             Clones.Add(clone);
@@ -64,7 +64,7 @@ public sealed class CloneShootersStep : IStep
     {
         try
         {
-            if (Clones.Count == 0 || !StartReport.RunsRoom || Game.Scene != _scene) return;
+            if (Clones.Count == 0 || !StartReport.RunsRoom || Game.Scene != s_scene) return;
             PlayMakerFSM arena = UnityEngine.Object.FindObjectsOfType<PlayMakerFSM>().FirstOrDefault(fsm => fsm.FsmName == "Battle Control");
             if (arena == null || !arena.ActiveStateName.StartsWith("Wave")) return;
             foreach (GameObject clone in Clones.Where(clone => clone != null && clone.activeInHierarchy))
@@ -73,7 +73,7 @@ public sealed class CloneShootersStep : IStep
                 {
                     if (Woken.Contains(fsm)) continue;
                     Woken.Add(fsm);
-                    fsm.SendEvent(_wake);
+                    fsm.SendEvent(s_wake);
                 }
             }
         }

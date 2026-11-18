@@ -33,16 +33,16 @@ internal static class DamageLedger
     internal static readonly List<string> Attempts = new List<string>();
 
     internal static readonly List<Entry> Entries = new List<Entry>();
-    internal static string Enemy;
-    private static bool _installed;
+    internal static string s_enemy;
+    private static bool s_installed;
 
     internal static void Watch(string enemy)
     {
-        Enemy = enemy;
+        s_enemy = enemy;
         Entries.Clear();
         Attempts.Clear();
-        if (_installed) return;
-        _installed = true;
+        if (s_installed) return;
+        s_installed = true;
         On.HealthManager.Hit += (orig, health, hit) =>
         {
             bool watched = Watched(health);
@@ -73,7 +73,7 @@ internal static class DamageLedger
     }
 
     private static bool Watched(HealthManager health) =>
-        Enemy != null && (health.name == Enemy || health.name == Enemy + "(Clone)");
+        s_enemy != null && (health.name == s_enemy || health.name == s_enemy + "(Clone)");
 
     private static string SourceOf(HitInstance hit) =>
         hit.Source == null ? "none" : hit.Source.transform.root.name + "/" + hit.Source.name;

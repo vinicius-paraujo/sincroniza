@@ -11,7 +11,7 @@ namespace Sincroniza.Debug.Steps;
 /// </summary>
 public sealed class TraceDeathsStep : IStep
 {
-    private static string _file;
+    private static string s_file;
     private readonly string _folder;
 
     public TraceDeathsStep(string folder) { _folder = folder; }
@@ -20,11 +20,11 @@ public sealed class TraceDeathsStep : IStep
     public void Start()
     {
         Directory.CreateDirectory(_folder);
-        if (_file == null) { On.HealthManager.Die += Trace; On.HealthManager.TakeDamage += Damage; }
-        _file = Path.Combine(_folder, "deaths.txt");
+        if (s_file == null) { On.HealthManager.Die += Trace; On.HealthManager.TakeDamage += Damage; }
+        s_file = Path.Combine(_folder, "deaths.txt");
     }
 
-    public StepResult Poll() => StepResult.Succeeded("tracing deaths to " + _file);
+    public StepResult Poll() => StepResult.Succeeded("tracing deaths to " + s_file);
 
     private static void Damage(On.HealthManager.orig_TakeDamage orig, HealthManager self, HitInstance hit)
     {
@@ -37,14 +37,14 @@ public sealed class TraceDeathsStep : IStep
 
     private static void Write(string text)
     {
-        try { File.AppendAllText(_file, text); } catch (Exception) { }
+        try { File.AppendAllText(s_file, text); } catch (Exception) { }
     }
 
     private static void Trace(On.HealthManager.orig_Die orig, HealthManager self, float? direction, AttackTypes type, bool ignoreEvasion)
     {
         try
         {
-            File.AppendAllText(_file, string.Format(CultureInfo.InvariantCulture,
+            File.AppendAllText(s_file, string.Format(CultureInfo.InvariantCulture,
                 "{0:HH:mm:ss.fff} DIE {1} hp {2} scene {3} type {4} host {5}{6}{7}{6}{6}",
                 DateTime.Now, self.name, self.hp, Game.Scene, type, StartReport.SceneHost, Environment.NewLine, Environment.StackTrace));
         }

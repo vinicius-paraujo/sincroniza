@@ -52,14 +52,14 @@ public sealed class BuildStageStep : IStep
         Built.Add(block);
     }
 
-    private static Sprite _square;
+    private static Sprite s_square;
 
     private static Sprite Square()
     {
-        if (_square != null) return _square;
+        if (s_square != null) return s_square;
         var texture = new Texture2D(1, 1);
         texture.SetPixel(0, 0, Color.white);
         texture.Apply();
-        return _square = Sprite.Create(texture, new Rect(0, 0, 1, 1), new Vector2(0.5f, 0.5f), 1f);
+        return s_square = Sprite.Create(texture, new Rect(0, 0, 1, 1), new Vector2(0.5f, 0.5f), 1f);
     }
 }

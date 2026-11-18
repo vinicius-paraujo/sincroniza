@@ -23,10 +23,10 @@ internal sealed class ObstacleHop : IDisposable
     private readonly Hook _release = new Hook(Method("JumpReleased"),
         (Action<Action<HeroController>, HeroController>)((original, knight) =>
         {
-            if (Time.unscaledTime > _holdUntil) original(knight);
+            if (Time.unscaledTime > s_holdUntil) original(knight);
         }));
 
-    private static float _holdUntil;
+    private static float s_holdUntil;
     private float _lastX = float.NaN;
     private float _stillSince;
 
@@ -41,7 +41,7 @@ internal sealed class ObstacleHop : IDisposable
             return;
         }
         if (Time.unscaledTime - _stillSince < StuckSeconds || !(bool)CanJump.Invoke(knight, null)) return;
-        _holdUntil = Time.unscaledTime + HoldSeconds;
+        s_holdUntil = Time.unscaledTime + HoldSeconds;
         HeroJump.Invoke(knight, null);
         _stillSince = Time.unscaledTime;
     }
@@ -50,13 +50,13 @@ internal sealed class ObstacleHop : IDisposable
     public void Jump(HeroController knight)
     {
         if (!(bool)CanJump.Invoke(knight, null)) return;
-        _holdUntil = Time.unscaledTime + HoldSeconds;
+        s_holdUntil = Time.unscaledTime + HoldSeconds;
         HeroJump.Invoke(knight, null);
     }
 
     public void Dispose()
     {
-        _holdUntil = 0f;
+        s_holdUntil = 0f;
         _release.Dispose();
     }
 

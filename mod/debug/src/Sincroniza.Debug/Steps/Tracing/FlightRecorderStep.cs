@@ -15,7 +15,7 @@ public sealed class FlightRecorderStep : IStep
     private readonly int _peers;
     private string _before;
     private float _start;
-    private static string _session;
+    private static string s_session;
     public FlightRecorderStep(string kind, int peers, string output, string reason = null) { _kind = kind; _peers = peers; _output = output; _reason = reason ?? (kind == "exception" ? "Exception" : "Mark"); }
     public string Description => "flight recorder " + _kind;
     public void Start()
@@ -23,7 +23,7 @@ public sealed class FlightRecorderStep : IStep
         _start = Time.realtimeSinceStartup; _before = FlightRecorder.Current?.LastCapture;
         if (_kind == "mark") FlightRecorder.Current?.MarkProblem();
         if (_kind == "exception") UnityEngine.Debug.LogException(new InvalidOperationException("SIN-083 controlled recorder probe"));
-        if (_kind == "remember") _session = FlightRecorder.Current?.Session;
+        if (_kind == "remember") s_session = FlightRecorder.Current?.Session;
     }
     public StepResult Poll()
     {
@@ -32,7 +32,7 @@ public sealed class FlightRecorderStep : IStep
         if (_kind == "remember") return StepResult.Succeeded("session recorded");
         if (_kind == "ready") return recorder.ClockReady && recorder.SampleCount >= 10
             ? StepResult.Succeeded("clock synchronized; samples=" + recorder.SampleCount) : StepResult.Waiting("clock/history");
-        if (_kind == "newSession") return recorder.ClockReady && recorder.Session != _session
+        if (_kind == "newSession") return recorder.ClockReady && recorder.Session != s_session
             ? StepResult.Succeeded("new session identity") : StepResult.Waiting("new session");
         if (_kind == "quiet")
         {

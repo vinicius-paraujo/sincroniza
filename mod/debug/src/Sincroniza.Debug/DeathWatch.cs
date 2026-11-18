@@ -13,21 +13,21 @@ namespace Sincroniza.Debug;
 /// </summary>
 internal static class DeathWatch
 {
-    private static string _path;
-    private static Hook _regain, _reset, _arena;
+    private static string s_path;
+    private static Hook s_regain, s_reset, s_arena;
 
     public static void Install()
     {
-        if (_path != null) return;
-        _path = Path.Combine(Path.GetDirectoryName(typeof(DeathWatch).Assembly.Location), "death-watch.log");
-        File.WriteAllText(_path, string.Empty);
-        _regain = new Hook(typeof(HeroController).GetMethod(nameof(HeroController.RegainControl), BindingFlags.Instance | BindingFlags.Public),
+        if (s_path != null) return;
+        s_path = Path.Combine(Path.GetDirectoryName(typeof(DeathWatch).Assembly.Location), "death-watch.log");
+        File.WriteAllText(s_path, string.Empty);
+        s_regain = new Hook(typeof(HeroController).GetMethod(nameof(HeroController.RegainControl), BindingFlags.Instance | BindingFlags.Public),
             (Action<Action<HeroController>, HeroController>)((original, hero) => { Note(hero, "RegainControl"); original(hero); }));
-        _reset = new Hook(typeof(HeroController).GetMethod(nameof(HeroController.ResetState), BindingFlags.Instance | BindingFlags.Public),
+        s_reset = new Hook(typeof(HeroController).GetMethod(nameof(HeroController.ResetState), BindingFlags.Instance | BindingFlags.Public),
             (Action<Action<HeroController>, HeroController>)((original, hero) => { Note(hero, "ResetState"); original(hero); }));
         Modding.ModHooks.BeforePlayerDeadHook += () => Write("BeforePlayerDead hook fired");
         // Arena controllers are not HKMP entities; their state history explains a premature end.
-        _arena = new Hook(typeof(HutongGames.PlayMaker.FsmState).GetMethod(nameof(HutongGames.PlayMaker.FsmState.OnEnter)),
+        s_arena = new Hook(typeof(HutongGames.PlayMaker.FsmState).GetMethod(nameof(HutongGames.PlayMaker.FsmState.OnEnter)),
             (Action<Action<HutongGames.PlayMaker.FsmState>, HutongGames.PlayMaker.FsmState>)((original, state) =>
             {
                 if (state.Fsm.GameObjectName == "Battle Scene")
@@ -46,5 +46,5 @@ internal static class DeathWatch
     }
 
     private static void Write(string line) =>
-        File.AppendAllText(_path, $"{DateTime.Now:HH:mm:ss.fff} {line}\n");
+        File.AppendAllText(s_path, $"{DateTime.Now:HH:mm:ss.fff} {line}\n");
 }

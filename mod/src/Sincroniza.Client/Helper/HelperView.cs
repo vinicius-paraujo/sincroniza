@@ -18,7 +18,7 @@ public sealed class HelperView
     };
     private const float FramesPerSecond = 14f;
 
-    private static Sprite[] _sprites;
+    private static Sprite[] s_sprites;
 
     private readonly GameObject _object;
     private readonly SpriteRenderer _renderer;
@@ -67,7 +67,7 @@ public sealed class HelperView
 
     private static Sprite[] Load()
     {
-        if (_sprites != null) return _sprites;
+        if (s_sprites != null) return s_sprites;
         var loaded = new Sprite[Frames.Length];
         for (int i = 0; i < Frames.Length; i++)
         {
@@ -77,7 +77,7 @@ public sealed class HelperView
             // Sprite pivots are measured from the bottom left, the frames' origins from the top left.
             loaded[i] = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), new Vector2(x / texture.width, 1f - y / texture.height), PixelsPerUnit);
         }
-        return _sprites = loaded;
+        return s_sprites = loaded;
     }
 
     private static Texture2D Texture(string name)

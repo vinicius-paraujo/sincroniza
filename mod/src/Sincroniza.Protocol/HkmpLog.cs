@@ -15,14 +15,14 @@ public sealed class HkmpLog : ILog
 
     // HKMP hands addon messages to every sink, including the one that copies HKMP into the session file;
     // the message is already there, written directly by Sincroniza.
-    [ThreadStatic] private static bool _forwarding;
+    [ThreadStatic] private static bool s_forwarding;
 
     public HkmpLog(ILogger logger)
     {
         _logger = logger;
     }
 
-    internal static bool Forwarding => _forwarding;
+    internal static bool Forwarding => s_forwarding;
 
     public void Debug(string message) => Forward(_logger.Debug, message);
     public void Info(string message) => Forward(_logger.Info, message);
@@ -31,14 +31,14 @@ public sealed class HkmpLog : ILog
 
     private static void Forward(Action<string> write, string message)
     {
-        _forwarding = true;
+        s_forwarding = true;
         try
         {
             write(Prefix + message);
         }
         finally
         {
-            _forwarding = false;
+            s_forwarding = false;
         }
     }
 }

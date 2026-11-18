@@ -7,7 +7,7 @@ namespace Sincroniza.Client.Hero;
 /// </summary>
 public static class HeroLock
 {
-    private static bool _installed;
+    private static bool s_installed;
 
     public static bool Locked { get; private set; }
 
@@ -39,8 +39,8 @@ public static class HeroLock
 
     private static void Install()
     {
-        if (_installed) return;
-        _installed = true;
+        if (s_installed) return;
+        s_installed = true;
         On.HeroController.LookForInput += (original, hero) =>
         {
             if (!Locked) original(hero);

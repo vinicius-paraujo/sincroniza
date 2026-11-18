@@ -15,28 +15,28 @@ public static class Localizer
     private static readonly Dictionary<string, IReadOnlyDictionary<string, string>> Tables =
         new Dictionary<string, IReadOnlyDictionary<string, string>>();
 
-    private static Language _current = Language.Fallback;
+    private static Language s_current = Language.Fallback;
 
     public static event Action Changed;
 
     public static Language Current
     {
-        get => _current;
+        get => s_current;
         set
         {
-            if (value == null || value == _current)
+            if (value == null || value == s_current)
             {
                 return;
             }
 
-            _current = value;
+            s_current = value;
             Changed?.Invoke();
         }
     }
 
     public static string Get(string key, params object[] args)
     {
-        string template = Lookup(_current, key) ?? Lookup(Language.Fallback, key) ?? key;
+        string template = Lookup(s_current, key) ?? Lookup(Language.Fallback, key) ?? key;
         return args.Length == 0 ? template : string.Format(CultureInfo.InvariantCulture, template, args);
     }
 

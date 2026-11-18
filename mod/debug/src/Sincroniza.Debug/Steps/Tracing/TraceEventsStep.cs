@@ -16,9 +16,9 @@ namespace Sincroniza.Debug.Steps;
 /// </summary>
 public sealed class TraceEventsStep : IStep
 {
-    private static Hook _hook, _enter;
-    private static string _file;
-    private static string[] _names = new string[0];
+    private static Hook s_hook, s_enter;
+    private static string s_file;
+    private static string[] s_names = new string[0];
     private readonly string _folder;
     private readonly string[] _requested;
 
@@ -33,18 +33,18 @@ public sealed class TraceEventsStep : IStep
     public void Start()
     {
         Directory.CreateDirectory(_folder);
-        _file = Path.Combine(_folder, "events.txt");
-        _names = _requested;
-        if (_hook == null)
+        s_file = Path.Combine(_folder, "events.txt");
+        s_names = _requested;
+        if (s_hook == null)
         {
-            _hook = new Hook(typeof(Fsm).GetMethod(nameof(Fsm.Event), new[] { typeof(FsmEvent) }),
+            s_hook = new Hook(typeof(Fsm).GetMethod(nameof(Fsm.Event), new[] { typeof(FsmEvent) }),
                 (Action<Action<Fsm, FsmEvent>, Fsm, FsmEvent>)OnEvent);
-            _enter = new Hook(typeof(FsmState).GetMethod(nameof(FsmState.OnEnter)),
+            s_enter = new Hook(typeof(FsmState).GetMethod(nameof(FsmState.OnEnter)),
                 (Action<Action<FsmState>, FsmState>)OnEnter);
         }
     }
 
-    public StepResult Poll() => StepResult.Succeeded("tracing events to " + _file);
+    public StepResult Poll() => StepResult.Succeeded("tracing events to " + s_file);
 
     // When an arena starts a wave, the group it sends the wave's events to is written with what it holds.
     private static void OnEnter(Action<FsmState> original, FsmState state)
@@ -57,9 +57,9 @@ public sealed class TraceEventsStep : IStep
                 string held = group == null ? "no group" : string.Join(", ", group.GetComponentsInChildren<UnityEngine.Transform>(true)
                     .Where(child => child != group.transform && child.parent == group.transform)
                     .Select(child => $"{child.name} ({(child.gameObject.activeSelf ? "on" : "off")}, {child.GetComponents<PlayMakerFSM>().Length} fsm)"));
-                File.AppendAllText(_file, $"{DateTime.Now:HH:mm:ss.fff}\tenter {state.Name}\tgroup {(group == null ? "-" : group.name)} holds: {held}{Environment.NewLine}");
+                File.AppendAllText(s_file, $"{DateTime.Now:HH:mm:ss.fff}\tenter {state.Name}\tgroup {(group == null ? "-" : group.name)} holds: {held}{Environment.NewLine}");
             }
-            else if (_names.Any(name => (state.Fsm.GameObjectName ?? "").Contains(name.Trim())))
+            else if (s_names.Any(name => (state.Fsm.GameObjectName ?? "").Contains(name.Trim())))
             {
                 // Each state a traced object enters, with its object variables, to follow a projectile's life.
                 GameObject owner = state.Fsm.GameObject;
@@ -70,9 +70,9 @@ public sealed class TraceEventsStep : IStep
                     // lives in a template that the extracted rooms do not contain.
                     string actions = string.Join(" | ", state.Actions.Select(action => action.GetType().Name + "(" + string.Join(", ",
                         action.GetType().GetFields().Select(field => field.Name + "=" + Describe(field.GetValue(action)))) + ")"));
-                    File.AppendAllText(_file, $"describe\t{state.Fsm.Name}\t{state.Name}\t{actions}{Environment.NewLine}");
+                    File.AppendAllText(s_file, $"describe\t{state.Fsm.Name}\t{state.Name}\t{actions}{Environment.NewLine}");
                 }
-                File.AppendAllText(_file, $"{DateTime.Now:HH:mm:ss.fff}\tstate\t{state.Fsm.GameObjectName}#{(owner == null ? 0 : owner.GetInstanceID())}\t{state.Fsm.Name}\t{state.Name}\t{refs}\thost {StartReport.SceneHost}{Environment.NewLine}");
+                File.AppendAllText(s_file, $"{DateTime.Now:HH:mm:ss.fff}\tstate\t{state.Fsm.GameObjectName}#{(owner == null ? 0 : owner.GetInstanceID())}\t{state.Fsm.Name}\t{state.Name}\t{refs}\thost {StartReport.SceneHost}{Environment.NewLine}");
             }
         }
         catch (Exception)
@@ -104,10 +104,10 @@ public sealed class TraceEventsStep : IStep
         try
         {
             string name = fsm.GameObjectName ?? "";
-            foreach (string wanted in _names)
+            foreach (string wanted in s_names)
             {
                 if (!name.Contains(wanted.Trim())) continue;
-                File.AppendAllText(_file, string.Format(CultureInfo.InvariantCulture, "{0:HH:mm:ss.fff}\t{1}\t{2}\t{3}\t{4} -> {5}\tactive {6}\thost {7}{8}",
+                File.AppendAllText(s_file, string.Format(CultureInfo.InvariantCulture, "{0:HH:mm:ss.fff}\t{1}\t{2}\t{3}\t{4} -> {5}\tactive {6}\thost {7}{8}",
                     DateTime.Now, name, fsm.Name, fsmEvent == null ? "null" : fsmEvent.Name, before, fsm.ActiveStateName,
                     fsm.GameObject != null && fsm.GameObject.activeInHierarchy, StartReport.SceneHost, Environment.NewLine));
                 break;

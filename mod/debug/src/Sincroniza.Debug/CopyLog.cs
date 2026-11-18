@@ -12,23 +12,23 @@ namespace Sincroniza.Debug;
 /// </summary>
 internal static class CopyLog
 {
-    private static Hook _hook;
-    private static StreamWriter _writer;
+    private static Hook s_hook;
+    private static StreamWriter s_writer;
 
     public static void Install()
     {
-        if (_hook != null) return;
+        if (s_hook != null) return;
         MethodInfo write = typeof(Modding.Logger).GetMethod("WriteToFile", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public);
         if (write == null) return;
         string path = Path.Combine(Path.GetDirectoryName(Application.dataPath), "ModLog-copy.txt");
-        _writer = new StreamWriter(new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.ReadWrite)) { AutoFlush = true };
-        _hook = new Hook(write, typeof(CopyLog).GetMethod(nameof(Write), BindingFlags.Static | BindingFlags.NonPublic));
+        s_writer = new StreamWriter(new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.ReadWrite)) { AutoFlush = true };
+        s_hook = new Hook(write, typeof(CopyLog).GetMethod(nameof(Write), BindingFlags.Static | BindingFlags.NonPublic));
     }
 
     private static void Write(Action<string, Modding.LogLevel> orig, string text, Modding.LogLevel level)
     {
         orig(text, level);
-        try { _writer?.Write($"{DateTime.Now:HH:mm:ss.fff} {text}"); }
+        try { s_writer?.Write($"{DateTime.Now:HH:mm:ss.fff} {text}"); }
         catch (Exception) { }
     }
 }

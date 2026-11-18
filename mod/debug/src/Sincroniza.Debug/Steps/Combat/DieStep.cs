@@ -6,9 +6,9 @@ namespace Sincroniza.Debug.Steps;
 public sealed class DieStep : IStep, IForcedStep
 {
     private static readonly List<string> Scenes = new List<string>();
-    private static bool _tracking;
-    private static bool _hooked;
-    private static bool _reached;
+    private static bool s_tracking;
+    private static bool s_hooked;
+    private static bool s_reached;
     public static bool VisitedBench => Scenes.Contains(PlayerData.instance.respawnScene);
     internal static void Track() => new DieStep().Prepare();
     public string Description => "start a complete native death";
@@ -21,17 +21,17 @@ public sealed class DieStep : IStep, IForcedStep
         HeroController.instance.StartCoroutine("Die");
     }
 
-    internal static bool Reached => _reached;
+    internal static bool Reached => s_reached;
 
     private void Prepare()
     {
         Scenes.Clear();
-        _reached = false;
-        if (!_hooked) { Modding.ModHooks.BeforePlayerDeadHook += () => _reached = true; _hooked = true; }
-        if (!_tracking)
+        s_reached = false;
+        if (!s_hooked) { Modding.ModHooks.BeforePlayerDeadHook += () => s_reached = true; s_hooked = true; }
+        if (!s_tracking)
         {
             UnityEngine.SceneManagement.SceneManager.activeSceneChanged += (_, scene) => Scenes.Add(scene.name);
-            _tracking = true;
+            s_tracking = true;
         }
     }
 
@@ -39,7 +39,7 @@ public sealed class DieStep : IStep, IForcedStep
     public StepResult Poll()
     {
         HeroController hero = HeroController.instance;
-        return _reached ? StepResult.Succeeded("native death reached GameManager.PlayerDead")
+        return s_reached ? StepResult.Succeeded("native death reached GameManager.PlayerDead")
             : StepResult.Waiting($"waiting for the death hook: dead {hero.cState.dead}, layer {hero.gameObject.layer}, input {hero.acceptingInput}");
     }
 }

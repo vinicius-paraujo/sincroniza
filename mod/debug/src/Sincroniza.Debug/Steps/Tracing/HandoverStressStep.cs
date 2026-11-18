@@ -15,23 +15,23 @@ namespace Sincroniza.Debug.Steps;
 /// </summary>
 public sealed class HandoverStressStep : IStep
 {
-    private static bool _installed, _wasGuest, _always;
-    private static string _scene;
-    private static float _enteredAt;
+    private static bool s_installed, s_wasGuest, s_always;
+    private static string s_scene;
+    private static float s_enteredAt;
     private const float SettleSeconds = 3f;
-    private static float _factor = 20f;
+    private static float s_factor = 20f;
     private static readonly HashSet<FsmStateAction> Shortened = new HashSet<FsmStateAction>();
 
     /// <param name="always">Whether the scene host is protected and speeds enemies up from the start, not only after
     /// taking the room over.</param>
-    public HandoverStressStep(float factor, bool always) { _factor = factor <= 0 ? 20f : factor; _always = always; }
+    public HandoverStressStep(float factor, bool always) { s_factor = factor <= 0 ? 20f : factor; s_always = always; }
 
-    public string Description => $"keep the knight unhurt and speed enemies up {_factor}x after a handover";
+    public string Description => $"keep the knight unhurt and speed enemies up {s_factor}x after a handover";
 
     public void Start()
     {
-        if (_installed) return;
-        _installed = true;
+        if (s_installed) return;
+        s_installed = true;
         ModHooks.HeroUpdateHook += Update;
     }
 
@@ -42,21 +42,21 @@ public sealed class HandoverStressStep : IStep
         // Only a copy that took the room over from someone else is protected and speeds its enemies up; before
         // the handover the fight runs as in normal play.
         // Being a guest elsewhere, such as in the town before the fight, says nothing about this room.
-        if (Game.Scene != _scene)
+        if (Game.Scene != s_scene)
         {
-            _scene = Game.Scene;
-            _enteredAt = UnityEngine.Time.unscaledTime;
-            _wasGuest = false;
+            s_scene = Game.Scene;
+            s_enteredAt = UnityEngine.Time.unscaledTime;
+            s_wasGuest = false;
             PlayerData.instance.SetBool("isInvincible", false);
         }
         if (!StartReport.RunsRoom)
         {
             // Right after entering, nobody is scene host until HKMP decides, so only a guest that stays one
             // once the room has settled counts.
-            if (UnityEngine.Time.unscaledTime - _enteredAt > SettleSeconds) _wasGuest = true;
+            if (UnityEngine.Time.unscaledTime - s_enteredAt > SettleSeconds) s_wasGuest = true;
             return;
         }
-        if (!_wasGuest && !_always) return;
+        if (!s_wasGuest && !s_always) return;
         PlayerData.instance.SetBool("isInvincible", true);
         foreach (KeyValuePair<string, GameObject> body in HandoverSnapshotStep.RunningBodies())
         {
@@ -66,11 +66,11 @@ public sealed class HandoverStressStep : IStep
                 foreach (FsmStateAction action in fsm.FsmStates.SelectMany(state => state.Actions))
                 {
                     if (!Shortened.Add(action)) continue;
-                    if (action is Wait wait) wait.time.Value /= _factor;
+                    if (action is Wait wait) wait.time.Value /= s_factor;
                     else if (action is WaitRandom random)
                     {
-                        random.timeMin.Value /= _factor;
-                        random.timeMax.Value /= _factor;
+                        random.timeMin.Value /= s_factor;
+                        random.timeMax.Value /= s_factor;
                     }
                 }
             }

@@ -13,7 +13,7 @@ namespace Sincroniza.Debug.Steps;
 /// </summary>
 public sealed class TraceModLogStep : IStep
 {
-    private static string _file;
+    private static string s_file;
     private readonly string _folder;
 
     public TraceModLogStep(string folder) { _folder = folder; }
@@ -23,8 +23,8 @@ public sealed class TraceModLogStep : IStep
     {
         Directory.CreateDirectory(_folder);
         string path = Path.Combine(_folder, "modlog.txt");
-        if (_file == path) return;
-        _file = path;
+        if (s_file == path) return;
+        s_file = path;
         Type logger = typeof(Modding.Logger);
         FieldInfo writerField = logger.GetField("Writer", BindingFlags.Static | BindingFlags.NonPublic);
         FieldInfo lockField = logger.GetField("Locker", BindingFlags.Static | BindingFlags.NonPublic);
@@ -41,7 +41,7 @@ public sealed class TraceModLogStep : IStep
         }
     }
 
-    public StepResult Poll() => StepResult.Succeeded("copying the mod log to " + _file);
+    public StepResult Poll() => StepResult.Succeeded("copying the mod log to " + s_file);
 
     // Writes every byte to the shared log and to this copy's file.
     private sealed class Tee : Stream

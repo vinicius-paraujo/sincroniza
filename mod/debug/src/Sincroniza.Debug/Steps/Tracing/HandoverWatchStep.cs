@@ -75,7 +75,7 @@ internal sealed class HandoverWatch : MonoBehaviour
     private const BindingFlags Instance = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
     private const float RoomMargin = 8f;
     private const float NoProgressSeconds = 10f;
-    private static HandoverWatch _current;
+    private static HandoverWatch s_current;
     private float _stopAfter;
 
     /// <summary>Why the running case must stop now, or null. Read by the scenario runner every frame.</summary>
@@ -106,15 +106,15 @@ internal sealed class HandoverWatch : MonoBehaviour
         _folder = folder;
         _file = Path.Combine(folder, "handover-watch.jsonl");
         _bosses = bosses;
-        _current = this;
+        s_current = this;
         Write("start", $"\"bosses\":{HandoverChaos.Json(string.Join(",", bosses))}");
     }
 
     public static WatchSummary Stop()
     {
         AbortReason = null;
-        if (_current == null) return null;
-        HandoverWatch watch = _current;
+        if (s_current == null) return null;
+        HandoverWatch watch = s_current;
         List<Finding> findings = watch._findings;
         string codes = string.Join(", ", findings.GroupBy(f => f.Code).Select(g => $"{g.Key} {g.Count()}"));
         // The worst each boss went through is declared even when no limit was crossed.
@@ -122,7 +122,7 @@ internal sealed class HandoverWatch : MonoBehaviour
         string text = $"took the room {watch._takes} times, lost it {watch._losses} times; findings: {(findings.Count == 0 ? "none" : codes)}; {bosses}";
         watch.Write("stop", $"\"takes\":{watch._takes},\"losses\":{watch._losses},\"findings\":{findings.Count},\"bosses\":{HandoverChaos.Json(bosses)}");
         Destroy(watch.gameObject);
-        _current = null;
+        s_current = null;
         return new WatchSummary { Findings = findings.Count, Text = text };
     }
 

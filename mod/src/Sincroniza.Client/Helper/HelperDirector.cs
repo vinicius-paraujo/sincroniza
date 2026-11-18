@@ -15,7 +15,7 @@ namespace Sincroniza.Client.Helper;
 /// </summary>
 public sealed class HelperDirector : MonoBehaviour
 {
-    private static HelperDirector _instance;
+    private static HelperDirector s_instance;
 
     private IClientAddonNetworkSender<PacketId> _sender;
     private INetClient _network;
@@ -27,16 +27,16 @@ public sealed class HelperDirector : MonoBehaviour
 
     public static void Attach(INetClient network, IClientAddonNetworkSender<PacketId> sender, IClientAddonNetworkReceiver<PacketId> receiver, ILog log)
     {
-        if (_instance != null) return;
+        if (s_instance != null) return;
         var obj = new GameObject("Sincroniza Helper Director");
         DontDestroyOnLoad(obj);
-        _instance = obj.AddComponent<HelperDirector>();
-        _instance._network = network;
-        _instance._sender = sender;
-        _instance._log = log;
-        receiver.RegisterPacketHandler<HelperPacket>(PacketId.Helper, _instance.Received);
+        s_instance = obj.AddComponent<HelperDirector>();
+        s_instance._network = network;
+        s_instance._sender = sender;
+        s_instance._log = log;
+        receiver.RegisterPacketHandler<HelperPacket>(PacketId.Helper, s_instance.Received);
         // A Helper belongs to the room it flies in; leaving the room ends this player's and drops the others'.
-        UnitySceneManager.activeSceneChanged += (from, to) => _instance.Clear();
+        UnitySceneManager.activeSceneChanged += (from, to) => s_instance.Clear();
     }
 
     /// <summary>
@@ -45,14 +45,14 @@ public sealed class HelperDirector : MonoBehaviour
     /// </summary>
     public static void Begin(HelperJourney journey)
     {
-        if (_instance == null) return;
-        _instance._journey = journey;
-        if (_instance._view == null) _instance._view = new HelperView();
-        _instance.Announce();
+        if (s_instance == null) return;
+        s_instance._journey = journey;
+        if (s_instance._view == null) s_instance._view = new HelperView();
+        s_instance.Announce();
     }
 
     /// <summary>Advances a journey that no director plays, so the way out works the same without one.</summary>
-    public static bool Plays => _instance != null;
+    public static bool Plays => s_instance != null;
 
     private void Update()
     {
