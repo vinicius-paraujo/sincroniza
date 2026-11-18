@@ -2,88 +2,87 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using Microsoft.Win32;
-using Sincroniza.Installer.Core.Logging;
 using Sincroniza.Installer.Core.Localization;
+using Sincroniza.Installer.Core.Logging;
 
-namespace Sincroniza.Installer.Core.Steam
+namespace Sincroniza.Installer.Core.Steam;
+
+public sealed class SteamLocator
 {
-    public sealed class SteamLocator
+    private const string HollowKnightAppId = "367520";
+
+    private static readonly (string Key, string Value)[] RegistryRoots =
     {
-        private const string HollowKnightAppId = "367520";
+        (@"HKEY_CURRENT_USER\Software\Valve\Steam", "SteamPath"),
+        (@"HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Valve\Steam", "InstallPath"),
+        (@"HKEY_LOCAL_MACHINE\SOFTWARE\Valve\Steam", "InstallPath")
+    };
 
-        private static readonly (string Key, string Value)[] RegistryRoots =
+    private readonly InstallLog _log;
+
+    public SteamLocator(InstallLog log)
+    {
+        _log = log;
+    }
+
+    public string FindGame()
+    {
+        foreach (var library in Libraries())
         {
-            (@"HKEY_CURRENT_USER\Software\Valve\Steam", "SteamPath"),
-            (@"HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Valve\Steam", "InstallPath"),
-            (@"HKEY_LOCAL_MACHINE\SOFTWARE\Valve\Steam", "InstallPath")
-        };
-
-        private readonly InstallLog _log;
-
-        public SteamLocator(InstallLog log)
-        {
-            _log = log;
+            var game = new GamePaths(Path.Combine(library, "steamapps", "common", "Hollow Knight"));
+            if (game.HasExecutable)
+            {
+                _log.Read(game.Root, new Message("log.steam.game"));
+                return game.Root;
+            }
         }
 
-        public string FindGame()
-        {
-            foreach (var library in Libraries())
-            {
-                var game = new GamePaths(Path.Combine(library, "steamapps", "common", "Hollow Knight"));
-                if (game.HasExecutable)
-                {
-                    _log.Read(game.Root, new Message("log.steam.game"));
-                    return game.Root;
-                }
-            }
+        return null;
+    }
 
+    public string ReadBranch(GamePaths game)
+    {
+        var manifest = Path.Combine(game.SteamAppsFolder ?? string.Empty, $"appmanifest_{HollowKnightAppId}.acf");
+        if (!File.Exists(manifest))
+        {
             return null;
         }
 
-        public string ReadBranch(GamePaths game)
+        var branch = VdfReader.BetaKey(File.ReadAllText(manifest));
+        _log.Read(manifest, new Message("log.steam.branch", (object)branch ?? new Message("log.steam.branch.default")));
+        // An empty branch means the default one; null is reserved for "no manifest found".
+        return branch ?? string.Empty;
+    }
+
+    private IEnumerable<string> Libraries()
+    {
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (key, value) in RegistryRoots)
         {
-            var manifest = Path.Combine(game.SteamAppsFolder ?? string.Empty, $"appmanifest_{HollowKnightAppId}.acf");
-            if (!File.Exists(manifest))
+            if (!(Registry.GetValue(key, value, null) is string root) || root.Length == 0)
             {
-                return null;
+                continue;
             }
 
-            var branch = VdfReader.BetaKey(File.ReadAllText(manifest));
-            _log.Read(manifest, new Message("log.steam.branch", (object)branch ?? new Message("log.steam.branch.default")));
-            // An empty branch means the default one; null is reserved for "no manifest found".
-            return branch ?? string.Empty;
-        }
-
-        private IEnumerable<string> Libraries()
-        {
-            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var (key, value) in RegistryRoots)
+            _log.Read($@"{key}\{value}", new Message("log.steam.path"));
+            var steam = Path.GetFullPath(root.Replace('/', '\\'));
+            if (seen.Add(steam))
             {
-                if (!(Registry.GetValue(key, value, null) is string root) || root.Length == 0)
-                {
-                    continue;
-                }
+                yield return steam;
+            }
 
-                _log.Read($@"{key}\{value}", new Message("log.steam.path"));
-                var steam = Path.GetFullPath(root.Replace('/', '\\'));
-                if (seen.Add(steam))
-                {
-                    yield return steam;
-                }
+            var vdf = Path.Combine(steam, "steamapps", "libraryfolders.vdf");
+            if (!File.Exists(vdf))
+            {
+                continue;
+            }
 
-                var vdf = Path.Combine(steam, "steamapps", "libraryfolders.vdf");
-                if (!File.Exists(vdf))
+            _log.Read(vdf, new Message("log.steam.libraries"));
+            foreach (var library in VdfReader.LibraryPaths(File.ReadAllText(vdf)))
+            {
+                if (seen.Add(library))
                 {
-                    continue;
-                }
-
-                _log.Read(vdf, new Message("log.steam.libraries"));
-                foreach (var library in VdfReader.LibraryPaths(File.ReadAllText(vdf)))
-                {
-                    if (seen.Add(library))
-                    {
-                        yield return library;
-                    }
+                    yield return library;
                 }
             }
         }

@@ -4,30 +4,29 @@ using Hkmp.Api.Server.Networking;
 using Sincroniza.Protocol;
 using Sincroniza.Server.Session;
 
-namespace Sincroniza.Server.Bosses.Fights
+namespace Sincroniza.Server.Bosses.Fights;
+
+// Each game keeps its own false spell, so the others in the room only learn from here that one was taken.
+public sealed class FalseSpellService
 {
-    // Each game keeps its own false spell, so the others in the room only learn from here that one was taken.
-    public sealed class FalseSpellService
+    private readonly IServerManager _manager;
+    private readonly IServerAddonNetworkSender<PacketId> _sender;
+
+    public FalseSpellService(IServerManager manager, IServerAddonNetworkSender<PacketId> sender)
     {
-        private readonly IServerManager _manager;
-        private readonly IServerAddonNetworkSender<PacketId> _sender;
+        _manager = manager;
+        _sender = sender;
+    }
 
-        public FalseSpellService(IServerManager manager, IServerAddonNetworkSender<PacketId> sender)
-        {
-            _manager = manager;
-            _sender = sender;
-        }
+    public void Register(IServerAddonNetworkReceiver<PacketId> receiver)
+    {
+        receiver.RegisterPacketHandler<FalseSpellPacket>(PacketId.FalseSpell, Relay);
+    }
 
-        public void Register(IServerAddonNetworkReceiver<PacketId> receiver)
-        {
-            receiver.RegisterPacketHandler<FalseSpellPacket>(PacketId.FalseSpell, Relay);
-        }
-
-        private void Relay(ushort id, FalseSpellPacket packet)
-        {
-            packet.Player = id;
-            var others = _manager.OthersInRoom(id, packet.Scene).ToArray();
-            if (others.Length > 0) _sender.SendSingleData(PacketId.FalseSpell, packet, others);
-        }
+    private void Relay(ushort id, FalseSpellPacket packet)
+    {
+        packet.Player = id;
+        var others = _manager.OthersInRoom(id, packet.Scene).ToArray();
+        if (others.Length > 0) _sender.SendSingleData(PacketId.FalseSpell, packet, others);
     }
 }

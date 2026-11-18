@@ -1,14 +1,13 @@
-namespace Sincroniza.Installer.Core.Domain
+namespace Sincroniza.Installer.Core.Domain;
+
+public enum ActionKind
 {
-    public enum ActionKind
-    {
-        DownloadApi,
-        SaveOriginals,
-        BackupApi,
-        InstallApi,
-        BackupHkmp,
-        InstallHkmp,
-        EnableFullSync,
-        InstallMod
-    }
+    DownloadApi,
+    SaveOriginals,
+    BackupApi,
+    InstallApi,
+    BackupHkmp,
+    InstallHkmp,
+    EnableFullSync,
+    InstallMod
 }

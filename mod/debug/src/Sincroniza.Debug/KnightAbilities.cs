@@ -5,272 +5,271 @@ using System.Linq;
 using Newtonsoft.Json;
 using UnityEngine;
 
-namespace Sincroniza.Debug
+namespace Sincroniza.Debug;
+
+/// <summary>
+/// Turns the knight's abilities on or off from the arena editor. A choice is kept in a file and enforced every
+/// frame, so it holds across rooms, deaths and game restarts until it is set back to what the save has.
+/// </summary>
+public sealed class KnightAbilities
 {
-    /// <summary>
-    /// Turns the knight's abilities on or off from the arena editor. A choice is kept in a file and enforced every
-    /// frame, so it holds across rooms, deaths and game restarts until it is set back to what the save has.
-    /// </summary>
-    public sealed class KnightAbilities
+    /// <summary>What the save says, forced on, or forced off.</summary>
+    public enum Choice { Save, On, Off }
+
+    // An ability is more than the flag the inventory shows: the knight checks a second flag before dashing,
+    // wall jumping or crystal dashing, and a spell is a level. A save that earned the ability has all of them
+    // set, a new one has none, so each ability sets every field the game reads for it.
+    private sealed class Ability
     {
-        /// <summary>What the save says, forced on, or forced off.</summary>
-        public enum Choice { Save, On, Off }
+        public string Id;
+        public string Name;
+        public string[] Flags = new string[0];
+        public string Level;
 
-        // An ability is more than the flag the inventory shows: the knight checks a second flag before dashing,
-        // wall jumping or crystal dashing, and a spell is a level. A save that earned the ability has all of them
-        // set, a new one has none, so each ability sets every field the game reads for it.
-        private sealed class Ability
+        public bool Has(PlayerData data) => Level != null ? data.GetInt(Level) > 0 : data.GetBool(Flags[0]);
+
+        public bool Matches(PlayerData data, bool on) =>
+            Flags.All(flag => data.GetBool(flag) == on) && (Level == null || (data.GetInt(Level) > 0) == on);
+
+        public void Apply(PlayerData data, bool on)
         {
-            public string Id;
-            public string Name;
-            public string[] Flags = new string[0];
-            public string Level;
+            foreach (var flag in Flags) if (data.GetBool(flag) != on) data.SetBool(flag, on);
+            if (Level != null && (data.GetInt(Level) > 0) != on) data.SetInt(Level, on ? 1 : 0);
+        }
+    }
 
-            public bool Has(PlayerData data) => Level != null ? data.GetInt(Level) > 0 : data.GetBool(Flags[0]);
+    private static readonly Ability[] Known = {
+        new Ability { Id = "hasDash", Name = "Dash", Flags = new[] { "hasDash", "canDash" } },
+        new Ability { Id = "hasShadowDash", Name = "Shade dash", Flags = new[] { "hasShadowDash", "canShadowDash" } },
+        new Ability { Id = "hasWalljump", Name = "Wall jump", Flags = new[] { "hasWalljump", "canWallJump" } },
+        new Ability { Id = "hasDoubleJump", Name = "Double jump", Flags = new[] { "hasDoubleJump" } },
+        new Ability { Id = "hasSuperDash", Name = "Crystal dash", Flags = new[] { "hasSuperDash", "canSuperDash" } },
+        new Ability { Id = "hasAcidArmour", Name = "Acid armour", Flags = new[] { "hasAcidArmour" } },
+        new Ability { Id = "hasDreamNail", Name = "Dream nail", Flags = new[] { "hasDreamNail" } },
+        new Ability { Id = "hasLantern", Name = "Lantern", Flags = new[] { "hasLantern" } },
+        new Ability { Id = "screamLevel", Name = "Howling Wraiths", Level = "screamLevel" },
+        new Ability { Id = "quakeLevel", Name = "Desolate Dive", Level = "quakeLevel" },
+    };
 
-            public bool Matches(PlayerData data, bool on) =>
-                Flags.All(flag => data.GetBool(flag) == on) && (Level == null || (data.GetInt(Level) > 0) == on);
+    // The inventory shows the spells only once the knight has one.
+    private const string SpellFlag = "hasSpell";
+    private static readonly string[] SpellLevels = { "fireballLevel", "quakeLevel", "screamLevel" };
 
-            public void Apply(PlayerData data, bool on)
+    private readonly string _file;
+    private Saved _saved = new Saved();
+
+    // Every field the save had before a choice was forced, so going back to the save gives all of them back.
+    private sealed class Saved
+    {
+        public Dictionary<string, Choice> Choices { get; set; } = new Dictionary<string, Choice>();
+        public Dictionary<string, bool> Original { get; set; } = new Dictionary<string, bool>();
+        public Dictionary<string, int> OriginalLevels { get; set; } = new Dictionary<string, int>();
+        public int? NailDamage { get; set; }
+        public int? OriginalNailDamage { get; set; }
+    }
+
+    // Each nail upgrade adds this much damage, from the first nail's 5 to the last one's 21.
+    private const int NailStep = 4;
+    private const int LowestNail = 1;
+    private const string NailField = "nailDamage";
+
+    private Dictionary<string, Choice> _choices => _saved.Choices;
+
+    public KnightAbilities(string folder)
+    {
+        _file = Path.Combine(folder, "abilities.json");
+        Load();
+        Watch(folder);
+    }
+
+    // Both copies of the game on this computer share the file. Told by the system when the other copy writes
+    // it, this one reads it again on its next frame, so a choice made in either holds in both.
+    private FileSystemWatcher _watcher;
+    private volatile bool _changed;
+
+    private void Watch(string folder)
+    {
+        try
+        {
+            Directory.CreateDirectory(folder);
+            _watcher = new FileSystemWatcher(folder, Path.GetFileName(_file))
             {
-                foreach (var flag in Flags) if (data.GetBool(flag) != on) data.SetBool(flag, on);
-                if (Level != null && (data.GetInt(Level) > 0) != on) data.SetInt(Level, on ? 1 : 0);
-            }
+                NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.FileName | NotifyFilters.Size,
+            };
+            _watcher.Changed += (sender, args) => _changed = true;
+            _watcher.Created += (sender, args) => _changed = true;
+            _watcher.EnableRaisingEvents = true;
         }
-
-        private static readonly Ability[] Known = {
-            new Ability { Id = "hasDash", Name = "Dash", Flags = new[] { "hasDash", "canDash" } },
-            new Ability { Id = "hasShadowDash", Name = "Shade dash", Flags = new[] { "hasShadowDash", "canShadowDash" } },
-            new Ability { Id = "hasWalljump", Name = "Wall jump", Flags = new[] { "hasWalljump", "canWallJump" } },
-            new Ability { Id = "hasDoubleJump", Name = "Double jump", Flags = new[] { "hasDoubleJump" } },
-            new Ability { Id = "hasSuperDash", Name = "Crystal dash", Flags = new[] { "hasSuperDash", "canSuperDash" } },
-            new Ability { Id = "hasAcidArmour", Name = "Acid armour", Flags = new[] { "hasAcidArmour" } },
-            new Ability { Id = "hasDreamNail", Name = "Dream nail", Flags = new[] { "hasDreamNail" } },
-            new Ability { Id = "hasLantern", Name = "Lantern", Flags = new[] { "hasLantern" } },
-            new Ability { Id = "screamLevel", Name = "Howling Wraiths", Level = "screamLevel" },
-            new Ability { Id = "quakeLevel", Name = "Desolate Dive", Level = "quakeLevel" },
-        };
-
-        // The inventory shows the spells only once the knight has one.
-        private const string SpellFlag = "hasSpell";
-        private static readonly string[] SpellLevels = { "fireballLevel", "quakeLevel", "screamLevel" };
-
-        private readonly string _file;
-        private Saved _saved = new Saved();
-
-        // Every field the save had before a choice was forced, so going back to the save gives all of them back.
-        private sealed class Saved
+        catch (Exception error)
         {
-            public Dictionary<string, Choice> Choices { get; set; } = new Dictionary<string, Choice>();
-            public Dictionary<string, bool> Original { get; set; } = new Dictionary<string, bool>();
-            public Dictionary<string, int> OriginalLevels { get; set; } = new Dictionary<string, int>();
-            public int? NailDamage { get; set; }
-            public int? OriginalNailDamage { get; set; }
+            Modding.Logger.LogError($"[Sincroniza Debug] Could not watch {_file}: {error}");
         }
+    }
 
-        // Each nail upgrade adds this much damage, from the first nail's 5 to the last one's 21.
-        private const int NailStep = 4;
-        private const int LowestNail = 1;
-        private const string NailField = "nailDamage";
-
-        private Dictionary<string, Choice> _choices => _saved.Choices;
-
-        public KnightAbilities(string folder)
+    private void Load()
+    {
+        if (!File.Exists(_file)) return;
+        try
         {
-            _file = Path.Combine(folder, "abilities.json");
+            _saved = JsonConvert.DeserializeObject<Saved>(File.ReadAllText(_file)) ?? new Saved();
+            _saved.Original = _saved.Original ?? new Dictionary<string, bool>();
+            _saved.OriginalLevels = _saved.OriginalLevels ?? new Dictionary<string, int>();
+        }
+        catch (Exception error)
+        {
+            Modding.Logger.LogError($"[Sincroniza Debug] Could not read {_file}: {error}");
+        }
+    }
+
+    private void Save()
+    {
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(_file));
+            File.WriteAllText(_file, JsonConvert.SerializeObject(_saved, Formatting.Indented, new Newtonsoft.Json.Converters.StringEnumConverter()));
+        }
+        catch (Exception error)
+        {
+            Modding.Logger.LogError($"[Sincroniza Debug] Could not save {_file}: {error}");
+        }
+    }
+
+    private Choice Of(string id) => _choices.TryGetValue(id, out var choice) ? choice : Choice.Save;
+
+    // The game and the shared save write these fields back on loads and room changes, so setting them once
+    // would not hold.
+    public void Enforce()
+    {
+        if (_changed)
+        {
+            _changed = false;
             Load();
-            Watch(folder);
         }
-
-        // Both copies of the game on this computer share the file. Told by the system when the other copy writes
-        // it, this one reads it again on its next frame, so a choice made in either holds in both.
-        private FileSystemWatcher _watcher;
-        private volatile bool _changed;
-
-        private void Watch(string folder)
+        var data = PlayerData.instance;
+        if (data == null) return;
+        var changed = false;
+        foreach (var ability in Known)
         {
-            try
-            {
-                Directory.CreateDirectory(folder);
-                _watcher = new FileSystemWatcher(folder, Path.GetFileName(_file))
-                {
-                    NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.FileName | NotifyFilters.Size,
-                };
-                _watcher.Changed += (sender, args) => _changed = true;
-                _watcher.Created += (sender, args) => _changed = true;
-                _watcher.EnableRaisingEvents = true;
-            }
-            catch (Exception error)
-            {
-                Modding.Logger.LogError($"[Sincroniza Debug] Could not watch {_file}: {error}");
-            }
+            var choice = Of(ability.Id);
+            if (choice == Choice.Save) continue;
+            var wanted = choice == Choice.On;
+            if (ability.Matches(data, wanted)) continue;
+            ability.Apply(data, wanted);
+            changed = true;
+            Modding.Logger.Log($"[Sincroniza Debug] {ability.Name} turned {(wanted ? "on" : "off")}.");
         }
+        if (changed) SyncSpellFlag(data);
+        if (_saved.NailDamage is int nail && data.GetInt(NailField) != nail) SetNail(data, nail);
+    }
 
-        private void Load()
+    // The nail's attacks read their damage when told it changed, as the game tells them after an upgrade.
+    private static void SetNail(PlayerData data, int damage)
+    {
+        data.SetInt(NailField, damage);
+        PlayMakerFSM.BroadcastEvent("UPDATE NAIL DAMAGE");
+        Modding.Logger.Log($"[Sincroniza Debug] Nail damage set to {damage}.");
+    }
+
+    private void ChangeNail(int steps)
+    {
+        Load();
+        var data = PlayerData.instance;
+        if (data == null) return;
+        if (_saved.OriginalNailDamage == null) _saved.OriginalNailDamage = data.GetInt(NailField);
+        var current = _saved.NailDamage ?? data.GetInt(NailField);
+        _saved.NailDamage = Math.Max(LowestNail, current + steps * NailStep);
+        Save();
+        Enforce();
+    }
+
+    private void NailAsSaved()
+    {
+        Load();
+        var data = PlayerData.instance;
+        if (_saved.OriginalNailDamage is int original && data != null) SetNail(data, original);
+        _saved.NailDamage = null;
+        _saved.OriginalNailDamage = null;
+        Save();
+    }
+
+    private static void SyncSpellFlag(PlayerData data)
+    {
+        var any = SpellLevels.Any(level => data.GetInt(level) > 0);
+        if (data.GetBool(SpellFlag) != any) data.SetBool(SpellFlag, any);
+    }
+
+    /// <summary>The abilities tab of the editor's panel: one row per ability, each choice on its own button.</summary>
+    public void Draw(GUIStyle head, GUIStyle label, GUIStyle dim, GUIStyle button, GUIStyle chosen)
+    {
+        GUILayout.BeginVertical();
+        GUILayout.Label("Abilities - kept in abilities.json and applied in every room and in both copies", head);
+        GUILayout.Space(2);
+        foreach (var ability in Known)
         {
-            if (!File.Exists(_file)) return;
-            try
-            {
-                _saved = JsonConvert.DeserializeObject<Saved>(File.ReadAllText(_file)) ?? new Saved();
-                _saved.Original = _saved.Original ?? new Dictionary<string, bool>();
-                _saved.OriginalLevels = _saved.OriginalLevels ?? new Dictionary<string, int>();
-            }
-            catch (Exception error)
-            {
-                Modding.Logger.LogError($"[Sincroniza Debug] Could not read {_file}: {error}");
-            }
-        }
-
-        private void Save()
-        {
-            try
-            {
-                Directory.CreateDirectory(Path.GetDirectoryName(_file));
-                File.WriteAllText(_file, JsonConvert.SerializeObject(_saved, Formatting.Indented, new Newtonsoft.Json.Converters.StringEnumConverter()));
-            }
-            catch (Exception error)
-            {
-                Modding.Logger.LogError($"[Sincroniza Debug] Could not save {_file}: {error}");
-            }
-        }
-
-        private Choice Of(string id) => _choices.TryGetValue(id, out var choice) ? choice : Choice.Save;
-
-        // The game and the shared save write these fields back on loads and room changes, so setting them once
-        // would not hold.
-        public void Enforce()
-        {
-            if (_changed)
-            {
-                _changed = false;
-                Load();
-            }
-            var data = PlayerData.instance;
-            if (data == null) return;
-            var changed = false;
-            foreach (var ability in Known)
-            {
-                var choice = Of(ability.Id);
-                if (choice == Choice.Save) continue;
-                var wanted = choice == Choice.On;
-                if (ability.Matches(data, wanted)) continue;
-                ability.Apply(data, wanted);
-                changed = true;
-                Modding.Logger.Log($"[Sincroniza Debug] {ability.Name} turned {(wanted ? "on" : "off")}.");
-            }
-            if (changed) SyncSpellFlag(data);
-            if (_saved.NailDamage is int nail && data.GetInt(NailField) != nail) SetNail(data, nail);
-        }
-
-        // The nail's attacks read their damage when told it changed, as the game tells them after an upgrade.
-        private static void SetNail(PlayerData data, int damage)
-        {
-            data.SetInt(NailField, damage);
-            PlayMakerFSM.BroadcastEvent("UPDATE NAIL DAMAGE");
-            Modding.Logger.Log($"[Sincroniza Debug] Nail damage set to {damage}.");
-        }
-
-        private void ChangeNail(int steps)
-        {
-            Load();
-            var data = PlayerData.instance;
-            if (data == null) return;
-            if (_saved.OriginalNailDamage == null) _saved.OriginalNailDamage = data.GetInt(NailField);
-            var current = _saved.NailDamage ?? data.GetInt(NailField);
-            _saved.NailDamage = Math.Max(LowestNail, current + steps * NailStep);
-            Save();
-            Enforce();
-        }
-
-        private void NailAsSaved()
-        {
-            Load();
-            var data = PlayerData.instance;
-            if (_saved.OriginalNailDamage is int original && data != null) SetNail(data, original);
-            _saved.NailDamage = null;
-            _saved.OriginalNailDamage = null;
-            Save();
-        }
-
-        private static void SyncSpellFlag(PlayerData data)
-        {
-            var any = SpellLevels.Any(level => data.GetInt(level) > 0);
-            if (data.GetBool(SpellFlag) != any) data.SetBool(SpellFlag, any);
-        }
-
-        /// <summary>The abilities tab of the editor's panel: one row per ability, each choice on its own button.</summary>
-        public void Draw(GUIStyle head, GUIStyle label, GUIStyle dim, GUIStyle button, GUIStyle chosen)
-        {
-            GUILayout.BeginVertical();
-            GUILayout.Label("Abilities - kept in abilities.json and applied in every room and in both copies", head);
-            GUILayout.Space(2);
-            foreach (var ability in Known)
-            {
-                var choice = Of(ability.Id);
-                var has = PlayerData.instance != null && ability.Has(PlayerData.instance);
-                GUILayout.BeginHorizontal();
-                GUILayout.Label(ability.Name, label, GUILayout.Width(120));
-                GUILayout.Label(has ? "has it" : "lacks it", dim, GUILayout.Width(70));
-                foreach (var option in new[] { Choice.Save, Choice.On, Choice.Off })
-                {
-                    var text = option == Choice.Save ? "As in the save" : option == Choice.On ? "Always on" : "Always off";
-                    if (GUILayout.Button(text, option == choice ? chosen : button, GUILayout.Width(110)) && option != choice) Set(ability, option);
-                }
-                GUILayout.FlexibleSpace();
-                GUILayout.EndHorizontal();
-            }
-            GUILayout.Space(4);
+            var choice = Of(ability.Id);
+            var has = PlayerData.instance != null && ability.Has(PlayerData.instance);
             GUILayout.BeginHorizontal();
-            GUILayout.Label("Nail damage", label, GUILayout.Width(120));
-            var damage = PlayerData.instance != null ? PlayerData.instance.GetInt(NailField) : 0;
-            GUILayout.Label(damage.ToString(), dim, GUILayout.Width(70));
-            if (GUILayout.Button("As in the save", _saved.NailDamage == null ? chosen : button, GUILayout.Width(110)) && _saved.NailDamage != null) NailAsSaved();
-            if (GUILayout.Button("-", button, GUILayout.Width(40))) ChangeNail(-1);
-            if (GUILayout.Button("+", button, GUILayout.Width(40))) ChangeNail(1);
+            GUILayout.Label(ability.Name, label, GUILayout.Width(120));
+            GUILayout.Label(has ? "has it" : "lacks it", dim, GUILayout.Width(70));
+            foreach (var option in new[] { Choice.Save, Choice.On, Choice.Off })
+            {
+                var text = option == Choice.Save ? "As in the save" : option == Choice.On ? "Always on" : "Always off";
+                if (GUILayout.Button(text, option == choice ? chosen : button, GUILayout.Width(110)) && option != choice) Set(ability, option);
+            }
             GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
-            GUILayout.EndVertical();
         }
+        GUILayout.Space(4);
+        GUILayout.BeginHorizontal();
+        GUILayout.Label("Nail damage", label, GUILayout.Width(120));
+        var damage = PlayerData.instance != null ? PlayerData.instance.GetInt(NailField) : 0;
+        GUILayout.Label(damage.ToString(), dim, GUILayout.Width(70));
+        if (GUILayout.Button("As in the save", _saved.NailDamage == null ? chosen : button, GUILayout.Width(110)) && _saved.NailDamage != null) NailAsSaved();
+        if (GUILayout.Button("-", button, GUILayout.Width(40))) ChangeNail(-1);
+        if (GUILayout.Button("+", button, GUILayout.Width(40))) ChangeNail(1);
+        GUILayout.FlexibleSpace();
+        GUILayout.EndHorizontal();
+        GUILayout.EndVertical();
+    }
 
-        private void Set(Ability ability, Choice choice)
+    private void Set(Ability ability, Choice choice)
+    {
+        // Read first, so what the other copy chose meanwhile is kept and not written over.
+        Load();
+        var data = PlayerData.instance;
+        if (choice == Choice.Save)
         {
-            // Read first, so what the other copy chose meanwhile is kept and not written over.
-            Load();
-            var data = PlayerData.instance;
-            if (choice == Choice.Save)
-            {
-                _choices.Remove(ability.Id);
-                Restore(ability, data);
-            }
-            else
-            {
-                Remember(ability, data);
-                _choices[ability.Id] = choice;
-            }
-            Save();
-            Enforce();
-            if (data != null) SyncSpellFlag(data);
+            _choices.Remove(ability.Id);
+            Restore(ability, data);
         }
+        else
+        {
+            Remember(ability, data);
+            _choices[ability.Id] = choice;
+        }
+        Save();
+        Enforce();
+        if (data != null) SyncSpellFlag(data);
+    }
 
-        private void Remember(Ability ability, PlayerData data)
-        {
-            if (data == null) return;
-            foreach (var flag in ability.Flags)
-                if (!_saved.Original.ContainsKey(flag)) _saved.Original[flag] = data.GetBool(flag);
-            if (ability.Level != null && !_saved.OriginalLevels.ContainsKey(ability.Level))
-                _saved.OriginalLevels[ability.Level] = data.GetInt(ability.Level);
-        }
+    private void Remember(Ability ability, PlayerData data)
+    {
+        if (data == null) return;
+        foreach (var flag in ability.Flags)
+            if (!_saved.Original.ContainsKey(flag)) _saved.Original[flag] = data.GetBool(flag);
+        if (ability.Level != null && !_saved.OriginalLevels.ContainsKey(ability.Level))
+            _saved.OriginalLevels[ability.Level] = data.GetInt(ability.Level);
+    }
 
-        private void Restore(Ability ability, PlayerData data)
+    private void Restore(Ability ability, PlayerData data)
+    {
+        foreach (var flag in ability.Flags)
         {
-            foreach (var flag in ability.Flags)
-            {
-                if (_saved.Original.TryGetValue(flag, out var original) && data != null) data.SetBool(flag, original);
-                _saved.Original.Remove(flag);
-            }
-            if (ability.Level == null) return;
-            if (_saved.OriginalLevels.TryGetValue(ability.Level, out var level) && data != null) data.SetInt(ability.Level, level);
-            _saved.OriginalLevels.Remove(ability.Level);
+            if (_saved.Original.TryGetValue(flag, out var original) && data != null) data.SetBool(flag, original);
+            _saved.Original.Remove(flag);
         }
+        if (ability.Level == null) return;
+        if (_saved.OriginalLevels.TryGetValue(ability.Level, out var level) && data != null) data.SetInt(ability.Level, level);
+        _saved.OriginalLevels.Remove(ability.Level);
     }
 }

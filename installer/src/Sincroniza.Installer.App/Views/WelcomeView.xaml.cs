@@ -1,12 +1,11 @@
 using System.Windows.Controls;
 
-namespace Sincroniza.Installer.App.Views
+namespace Sincroniza.Installer.App.Views;
+
+public partial class WelcomeView : UserControl
 {
-    public partial class WelcomeView : UserControl
+    public WelcomeView()
     {
-        public WelcomeView()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

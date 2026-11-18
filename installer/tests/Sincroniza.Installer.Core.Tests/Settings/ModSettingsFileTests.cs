@@ -5,56 +5,55 @@ using Sincroniza.Installer.Core.Logging;
 using Sincroniza.Installer.Core.Settings;
 using Xunit;
 
-namespace Sincroniza.Installer.Core.Tests.Settings
+namespace Sincroniza.Installer.Core.Tests.Settings;
+
+public sealed class ModSettingsFileTests : IDisposable
 {
-    public sealed class ModSettingsFileTests : IDisposable
+    private readonly string _folder = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+    private readonly InstallLog _log = new InstallLog();
+
+    public ModSettingsFileTests() => Directory.CreateDirectory(_folder);
+
+    public void Dispose() => Directory.Delete(_folder, true);
+
+    private ModSettingsFile File(string json = null)
     {
-        private readonly string _folder = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
-        private readonly InstallLog _log = new InstallLog();
+        var path = Path.Combine(_folder, ModSettingsFile.FileName);
+        if (json != null) System.IO.File.WriteAllText(path, json);
+        return new ModSettingsFile(path, _log);
+    }
 
-        public ModSettingsFileTests() => Directory.CreateDirectory(_folder);
+    private void Write(ModSettingsFile file, bool enabled)
+    {
+        var transaction = new Transaction(Path.Combine(_folder, "transaction"), _log);
+        file.WriteSkinsEnabled(enabled, transaction);
+        transaction.Commit();
+    }
 
-        public void Dispose() => Directory.Delete(_folder, true);
+    [Theory]
+    [InlineData(null)]
+    [InlineData("{}")]
+    [InlineData("{\"Selected\": 2}")]
+    [InlineData("not json")]
+    public void Skins_default_to_on(string json) => Assert.True(File(json).ReadSkinsEnabled());
 
-        private ModSettingsFile File(string json = null)
-        {
-            var path = Path.Combine(_folder, ModSettingsFile.FileName);
-            if (json != null) System.IO.File.WriteAllText(path, json);
-            return new ModSettingsFile(path, _log);
-        }
+    [Fact]
+    public void A_missing_file_is_created_with_the_choice()
+    {
+        var file = File();
 
-        private void Write(ModSettingsFile file, bool enabled)
-        {
-            var transaction = new Transaction(Path.Combine(_folder, "transaction"), _log);
-            file.WriteSkinsEnabled(enabled, transaction);
-            transaction.Commit();
-        }
+        Write(file, false);
 
-        [Theory]
-        [InlineData(null)]
-        [InlineData("{}")]
-        [InlineData("{\"Selected\": 2}")]
-        [InlineData("not json")]
-        public void Skins_default_to_on(string json) => Assert.True(File(json).ReadSkinsEnabled());
+        Assert.False(file.ReadSkinsEnabled());
+    }
 
-        [Fact]
-        public void A_missing_file_is_created_with_the_choice()
-        {
-            var file = File();
+    [Fact]
+    public void Changing_skins_keeps_the_selected_visual()
+    {
+        var file = File("{\"Selected\": 2, \"SkinsEnabled\": true}");
 
-            Write(file, false);
+        Write(file, false);
 
-            Assert.False(file.ReadSkinsEnabled());
-        }
-
-        [Fact]
-        public void Changing_skins_keeps_the_selected_visual()
-        {
-            var file = File("{\"Selected\": 2, \"SkinsEnabled\": true}");
-
-            Write(file, false);
-
-            Assert.Equal("{\"Selected\": 2, \"SkinsEnabled\": false}", System.IO.File.ReadAllText(file.Path));
-        }
+        Assert.Equal("{\"Selected\": 2, \"SkinsEnabled\": false}", System.IO.File.ReadAllText(file.Path));
     }
 }

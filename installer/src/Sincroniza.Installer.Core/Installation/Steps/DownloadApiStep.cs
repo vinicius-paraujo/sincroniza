@@ -2,22 +2,21 @@ using System.Threading.Tasks;
 using Sincroniza.Installer.Core.Domain;
 using Sincroniza.Installer.Core.Packages;
 
-namespace Sincroniza.Installer.Core.Installation.Steps
+namespace Sincroniza.Installer.Core.Installation.Steps;
+
+public sealed class DownloadApiStep : IInstallStep
 {
-    public sealed class DownloadApiStep : IInstallStep
+    private readonly ApiDownload _download;
+
+    public DownloadApiStep(ApiDownload download)
     {
-        private readonly ApiDownload _download;
+        _download = download;
+    }
 
-        public DownloadApiStep(ApiDownload download)
-        {
-            _download = download;
-        }
+    public ActionKind Kind => ActionKind.DownloadApi;
 
-        public ActionKind Kind => ActionKind.DownloadApi;
-
-        public async Task RunAsync(InstallContext context)
-        {
-            context.ApiStagingFolder = await _download.FetchAsync(context.WorkFolder).ConfigureAwait(false);
-        }
+    public async Task RunAsync(InstallContext context)
+    {
+        context.ApiStagingFolder = await _download.FetchAsync(context.WorkFolder).ConfigureAwait(false);
     }
 }

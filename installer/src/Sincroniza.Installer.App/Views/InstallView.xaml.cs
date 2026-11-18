@@ -1,12 +1,11 @@
 using System.Windows.Controls;
 
-namespace Sincroniza.Installer.App.Views
+namespace Sincroniza.Installer.App.Views;
+
+public partial class InstallView : UserControl
 {
-    public partial class InstallView : UserControl
+    public InstallView()
     {
-        public InstallView()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

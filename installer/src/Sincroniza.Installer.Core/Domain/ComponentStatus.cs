@@ -1,26 +1,25 @@
-namespace Sincroniza.Installer.Core.Domain
+namespace Sincroniza.Installer.Core.Domain;
+
+public enum ApiStatus
 {
-    public enum ApiStatus
-    {
-        Missing,
-        RestoredBySteam,
-        OtherVersion,
-        Altered,
-        Ok
-    }
+    Missing,
+    RestoredBySteam,
+    OtherVersion,
+    Altered,
+    Ok
+}
 
-    public enum HkmpStatus
-    {
-        Missing,
-        Old,
-        Unknown,
-        UpToDate
-    }
+public enum HkmpStatus
+{
+    Missing,
+    Old,
+    Unknown,
+    UpToDate
+}
 
-    public enum ModStatus
-    {
-        Missing,
-        OtherBuild,
-        UpToDate
-    }
+public enum ModStatus
+{
+    Missing,
+    OtherBuild,
+    UpToDate
 }

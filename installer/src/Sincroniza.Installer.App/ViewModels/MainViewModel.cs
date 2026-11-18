@@ -8,109 +8,108 @@ using Sincroniza.Installer.Core;
 using Sincroniza.Installer.Core.Domain;
 using Sincroniza.Installer.Core.Localization;
 
-namespace Sincroniza.Installer.App.ViewModels
+namespace Sincroniza.Installer.App.ViewModels;
+
+/// <summary>
+/// Decides which screen is shown; each screen view model owns its own flow.
+/// Screens receive an existing diagnosis, so switching between them never reads the disk again.
+/// </summary>
+public sealed class MainViewModel : ObservableObject
 {
-    /// <summary>
-    /// Decides which screen is shown; each screen view model owns its own flow.
-    /// Screens receive an existing diagnosis, so switching between them never reads the disk again.
-    /// </summary>
-    public sealed class MainViewModel : ObservableObject
+    private readonly InstallerServices _services;
+    private readonly LanguagePreference _preference;
+    private readonly Action _shutdown;
+    private readonly bool _detected;
+    private readonly Task<Diagnosis> _initialDiagnosis;
+    private object _screen;
+
+    public MainViewModel(InstallerServices services, LanguagePreference preference, string folderArgument, Action shutdown)
     {
-        private readonly InstallerServices _services;
-        private readonly LanguagePreference _preference;
-        private readonly Action _shutdown;
-        private readonly bool _detected;
-        private readonly Task<Diagnosis> _initialDiagnosis;
-        private object _screen;
+        _services = services;
+        _preference = preference;
+        _shutdown = shutdown;
+        ShowLogCommand = new RelayCommand(() => LogRequested?.Invoke());
+        Localizer.Changed += OnLanguageChanged;
 
-        public MainViewModel(InstallerServices services, LanguagePreference preference, string folderArgument, Action shutdown)
+        var folder = folderArgument ?? services.Steam.FindGame();
+        _detected = folderArgument == null && folder != null;
+
+        // Hashing the Modding API takes a moment; doing it while the welcome screen is read hides that wait.
+        _initialDiagnosis = Task.Run(() => services.Diagnostician.Diagnose(folder));
+
+        var saved = preference.Load();
+        if (saved == null)
         {
-            _services = services;
-            _preference = preference;
-            _shutdown = shutdown;
-            ShowLogCommand = new RelayCommand(() => LogRequested?.Invoke());
-            Localizer.Changed += OnLanguageChanged;
-
-            var folder = folderArgument ?? services.Steam.FindGame();
-            _detected = folderArgument == null && folder != null;
-
-            // Hashing the Modding API takes a moment; doing it while the welcome screen is read hides that wait.
-            _initialDiagnosis = Task.Run(() => services.Diagnostician.Diagnose(folder));
-
-            var saved = preference.Load();
-            if (saved == null)
-            {
-                Localizer.Current = Language.FromCulture(CultureInfo.CurrentUICulture);
-                Screen = new WelcomeViewModel(ContinueFromWelcome);
-            }
-            else
-            {
-                Localizer.Current = saved;
-                ShowFor(_initialDiagnosis.Result);
-            }
+            Localizer.Current = Language.FromCulture(CultureInfo.CurrentUICulture);
+            Screen = new WelcomeViewModel(ContinueFromWelcome);
         }
-
-        public event Action LogRequested;
-
-        public ICommand ShowLogCommand { get; }
-        public IReadOnlyList<Language> Languages => Language.Supported;
-
-        public Language CurrentLanguage
+        else
         {
-            get => Localizer.Current;
-            set
+            Localizer.Current = saved;
+            ShowFor(_initialDiagnosis.Result);
+        }
+    }
+
+    public event Action LogRequested;
+
+    public ICommand ShowLogCommand { get; }
+    public IReadOnlyList<Language> Languages => Language.Supported;
+
+    public Language CurrentLanguage
+    {
+        get => Localizer.Current;
+        set
+        {
+            if (value != null && value != Localizer.Current)
             {
-                if (value != null && value != Localizer.Current)
-                {
-                    Localizer.Current = value;
-                    _preference.Save(value);
-                }
+                Localizer.Current = value;
+                _preference.Save(value);
             }
         }
+    }
 
-        public object Screen
+    public object Screen
+    {
+        get => _screen;
+        private set
         {
-            get => _screen;
-            private set
-            {
-                Set(ref _screen, value);
-            }
+            Set(ref _screen, value);
         }
+    }
 
-        private async void ContinueFromWelcome()
-        {
-            _preference.Save(Localizer.Current);
-            ShowFor(await _initialDiagnosis);
-        }
+    private async void ContinueFromWelcome()
+    {
+        _preference.Save(Localizer.Current);
+        ShowFor(await _initialDiagnosis);
+    }
 
-        private void ShowFor(Diagnosis diagnosis)
+    private void ShowFor(Diagnosis diagnosis)
+    {
+        if (diagnosis.IsInstalled)
         {
-            if (diagnosis.IsInstalled)
-            {
-                ShowManage(diagnosis);
-            }
-            else
-            {
-                ShowInstall(diagnosis);
-            }
+            ShowManage(diagnosis);
         }
+        else
+        {
+            ShowInstall(diagnosis);
+        }
+    }
 
-        private void ShowInstall(Diagnosis diagnosis)
-        {
-            // The check after installing can be cut short, for example by an open game, and then proves nothing.
-            Screen = new InstallViewModel(_services, diagnosis, _detected, ShowFor, _shutdown);
-        }
+    private void ShowInstall(Diagnosis diagnosis)
+    {
+        // The check after installing can be cut short, for example by an open game, and then proves nothing.
+        Screen = new InstallViewModel(_services, diagnosis, _detected, ShowFor, _shutdown);
+    }
 
-        private void ShowManage(Diagnosis diagnosis)
-        {
-            Screen = new ManageViewModel(_services, diagnosis.Facts,
-                () => ShowInstall(_services.Diagnostician.Replan(diagnosis, reinstall: true)));
-        }
+    private void ShowManage(Diagnosis diagnosis)
+    {
+        Screen = new ManageViewModel(_services, diagnosis.Facts,
+            () => ShowInstall(_services.Diagnostician.Replan(diagnosis, reinstall: true)));
+    }
 
-        private void OnLanguageChanged()
-        {
-            (Screen as ILocalizedScreen)?.RefreshTexts();
-            Raise(nameof(CurrentLanguage));
-        }
+    private void OnLanguageChanged()
+    {
+        (Screen as ILocalizedScreen)?.RefreshTexts();
+        Raise(nameof(CurrentLanguage));
     }
 }
