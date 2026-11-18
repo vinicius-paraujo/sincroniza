@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using Hkmp.Api.Client;
 using HutongGames.PlayMaker;
 
 namespace Sincroniza.Client.StateMachines;
@@ -111,7 +112,11 @@ public sealed class FsmHold
         }
     }
 
-    /// <summary>Reports that the game tried to begin the fight, then keeps the state machine waiting.</summary>
+    /// <summary>
+    /// Reports that the game tried to begin the fight, then keeps the state machine waiting. It runs again when a new
+    /// scene host takes the enemy over while held, so the new host reports the held start too.
+    /// </summary>
+    [ReentrantAction]
     private sealed class ReachedAction : FsmStateAction
     {
         private readonly Action _reached;

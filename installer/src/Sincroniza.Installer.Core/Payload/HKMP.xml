@@ -1954,6 +1954,13 @@
             <typeparam name="TPacketId">The type of the packet ID enum.</typeparam>
             <returns>The network receiver interface.</returns>
         </member>
+        <member name="T:Hkmp.Api.Client.ReentrantActionAttribute">
+            <summary>
+            Marks a state action that an addon added to an enemy's state machine and that must run again when a new scene
+            host takes the enemy over in that state. Such an action re-checks its own condition, so the machine does not
+            stay in a state whose way out the previous host already took.
+            </summary>
+        </member>
         <member name="T:Hkmp.Api.Client.TogglableClientAddon">
             <summary>
             Abstract class for a client addon that can be toggled. Extends <see cref="T:Hkmp.Api.Client.ClientAddon"/>.
@@ -3882,45 +3889,6 @@
             On hook for when the HeroController starts, so we can invoke our custom event.
             </summary>
         </member>
-        <member name="T:Hkmp.Game.Client.Entity.Action.ActionRegistry">
-            <summary>
-            Static class that manages loading and storing of action data. Specifically, which actions execute every frame.
-            </summary>
-        </member>
-        <member name="F:Hkmp.Game.Client.Entity.Action.ActionRegistry.ActionRegistryFilePath">
-            <summary>
-            The file path of the embedded resource file for the action registry.
-            </summary>
-        </member>
-        <member name="P:Hkmp.Game.Client.Entity.Action.ActionRegistry.Entries">
-            <summary>
-            List of all entity registry entries that are loaded from the embedded file.
-            </summary>
-        </member>
-        <member name="M:Hkmp.Game.Client.Entity.Action.ActionRegistry.IsActionContinuous(HutongGames.PlayMaker.FsmStateAction)">
-            <summary>
-            Checks whether the given FSM action is an action that executes continuously. This is the case for actions
-            that have the "everyFrame" field and the value for this field is true or in several other specific cases
-            (such as actions related to collisions).
-            </summary>
-            <param name="action">The FSM action to check.</param>
-            <returns>true if the action executes continuously; otherwise false.</returns>
-        </member>
-        <member name="T:Hkmp.Game.Client.Entity.Action.ActionRegistryEntry">
-            <summary>
-            Class representing a single entry in the action registry that contains the relevant data for an action.
-            </summary>
-        </member>
-        <member name="P:Hkmp.Game.Client.Entity.Action.ActionRegistryEntry.Type">
-            <summary>
-            The type of the action.
-            </summary>
-        </member>
-        <member name="P:Hkmp.Game.Client.Entity.Action.ActionRegistryEntry.UpdateField">
-            <summary>
-            The name of the field that controls whether the actions is checked every frame.
-            </summary>
-        </member>
         <member name="T:Hkmp.Game.Client.Entity.Action.EntityFsmActions">
             <summary>
             Static class containing method that transform FSM actions into network-able data and applying networked data
@@ -4182,6 +4150,114 @@
         <member name="P:Hkmp.Game.Client.Entity.Action.HookedEntityAction.ActionIndex">
             <summary>
             The index of the hooked action.
+            </summary>
+        </member>
+        <member name="T:Hkmp.Game.Client.Entity.Action.ReentryAnchors">
+            <summary>
+            The state a new scene host enters instead of a state it cannot enter again, such as one that returns to whichever
+            state came before it. The anchor is the nearest earlier state that chooses what to do next.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Action.ReentryAnchors.StateToEnter(System.String,System.String,System.String)">
+            <summary>The state to enter for the given one: its anchor if it has one, otherwise the state itself.</summary>
+        </member>
+        <member name="T:Hkmp.Game.Client.Entity.Action.ReentryCategory">
+            <summary>
+            What a state action does, as far as a new scene host is concerned when it enters the state again. Each category
+            either runs on re-entry or not; <see cref="M:Hkmp.Game.Client.Entity.Action.ReentryRules.Runs(Hkmp.Game.Client.Entity.Action.ReentryCategory)"/> holds that choice in one place.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.Action.ReentryCategory.Decide">
+            <summary>Chooses the way out of the state, such as a test or a random event.</summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.Action.ReentryCategory.Wait">
+            <summary>Counts time or follows an animation and raises the way out; the time starts again.</summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.Action.ReentryCategory.Detect">
+            <summary>Watches collisions or line of sight and raises the way out.</summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.Action.ReentryCategory.Move">
+            <summary>Drives the body while the state lasts and never finishes by itself.</summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.Action.ReentryCategory.Set">
+            <summary>Sets an absolute value; doing it again gives the same result.</summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.Action.ReentryCategory.Read">
+            <summary>Reads a value into the machine's variables without changing anything else.</summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.Action.ReentryCategory.Accumulate">
+            <summary>Changes a value from its current one; the previous host's result is already in the snapshot.</summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.Action.ReentryCategory.Create">
+            <summary>Creates an object, which already exists or belongs to the previous host.</summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.Action.ReentryCategory.Notify">
+            <summary>Sends an event or value to another object, which the previous host already delivered.</summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.Action.ReentryCategory.Global">
+            <summary>Changes player or game data, which the scene host does not own.</summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.Action.ReentryCategory.Health">
+            <summary>Changes health or death, which the scene host does not own.</summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.Action.ReentryCategory.Cosmetic">
+            <summary>Plays sound, particles, colour or camera effects; doing it again would only repeat them.</summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.Action.ReentryCategory.Structure">
+            <summary>Changes the hierarchy or destroys objects; done once, by the first initialization.</summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.Action.ReentryCategory.Unsafe">
+            <summary>Depends on history a new scene host does not have; the machine enters an anchor state instead.</summary>
+        </member>
+        <member name="T:Hkmp.Game.Client.Entity.Action.ReentryRegistry">
+            <summary>
+            Loads the re-entry table and anchors from the embedded file and applies them to PlayMaker states: which actions
+            run when a new scene host enters a state again, and which state it enters.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Action.ReentryRegistry.StateToEnter(Hkmp.Game.Client.Entity.EntityType,System.String,System.String)">
+            <summary>The state a new scene host enters for the state the machine was in.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Action.ReentryRegistry.ActionsToRun(HutongGames.PlayMaker.FsmStateAction[])">
+            <summary>The actions of the state that run again on re-entry, in their original order.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Action.ReentryRegistry.IsMarkedReentrant(HutongGames.PlayMaker.FsmStateAction)">
+            <summary>Whether an addon marked the action's type to run again on re-entry.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Action.ReentryRegistry.RepeatsEveryFrame(HutongGames.PlayMaker.FsmStateAction)">
+            <summary>Whether the action repeats every frame, read from its own "everyFrame" field when it has one.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Action.ReentryRegistry.SendsEventOffBody(HutongGames.PlayMaker.FsmStateAction)">
+            <summary>
+            Whether the action sends an event somewhere other than the enemy's own body. Events to the machine itself, to
+            machines linked to it, or to the object that owns it stay on the body; everything else leaves it.
+            </summary>
+        </member>
+        <member name="T:Hkmp.Game.Client.Entity.Action.ReentryRules">
+            <summary>
+            Decides which actions of a state a new scene host runs when it takes an enemy over in that state. The rule is to
+            run every action except the ones that must not happen twice, so a state that chooses its way out chooses again
+            and a state's own effects are made again.
+            </summary>
+            <remarks>
+            Two facts about an action come before its type. An action repeated every frame is the state's behaviour while it
+            lasts, so it runs. An event that stays on the enemy's own body is the machine choosing its own way out, so it
+            runs; an event sent anywhere else is a notification the previous host already delivered.
+            </remarks>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Action.ReentryRules.Runs(Hkmp.Game.Client.Entity.Action.ReentryCategory)">
+            <summary>Whether actions of the given category run when a state is entered again.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Action.ReentryRules.Categorize(System.String,System.Boolean,System.Boolean)">
+            <summary>The category of an action, or null for a type the table does not know.</summary>
+            <param name="typeName">The action's type name.</param>
+            <param name="everyFrame">Whether the action repeats every frame.</param>
+            <param name="eventLeavesBody">Whether the action sends an event to an object other than the enemy's body.</param>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Action.ReentryRules.RunsOnReentry(System.String,System.Boolean,System.Boolean,System.Boolean)">
+            <summary>
+            Whether an action runs on re-entry. An action an addon marks as re-entrant always runs; an action the table
+            does not know never does, so nothing runs twice without a decision written down for it.
             </summary>
         </member>
         <member name="T:Hkmp.Game.Client.Entity.Component.ChallengePromptComponent">
