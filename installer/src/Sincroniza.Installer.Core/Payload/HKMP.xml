@@ -4188,6 +4188,12 @@
         <member name="F:Hkmp.Game.Client.Entity.Action.ReentryCategory.Accumulate">
             <summary>Changes a value from its current one; the previous host's result is already in the snapshot.</summary>
         </member>
+        <member name="F:Hkmp.Game.Client.Entity.Action.ReentryCategory.Restored">
+            <summary>
+            Writes one of the machine's own variables. The snapshot already holds what it wrote there, with every later
+            change, such as an arena's count of enemies left; writing it again would undo those changes.
+            </summary>
+        </member>
         <member name="F:Hkmp.Game.Client.Entity.Action.ReentryCategory.Create">
             <summary>Creates an object, which already exists or belongs to the previous host.</summary>
         </member>

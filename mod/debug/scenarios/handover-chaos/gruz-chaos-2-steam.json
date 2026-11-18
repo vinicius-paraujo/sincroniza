@@ -64,7 +64,7 @@
   {
    "action": "watchHandovers",
    "args": {
-    "bosses": "Giant Fly",
+    "bosses": "Giant Fly, Battle Scene",
     "stopAfter": "20"
    }
   },
@@ -123,6 +123,15 @@
    "action": "aimedNail",
    "args": {
     "boss": "Giant Fly"
+   },
+   "timeoutSeconds": 420,
+   "phase": "act"
+  },
+  {
+   "action": "aimedNail",
+   "args": {
+    "boss": "Fly",
+    "every": "true"
    },
    "timeoutSeconds": 420,
    "phase": "act"

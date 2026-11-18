@@ -52,6 +52,8 @@ GRUZ = {
     "forget": "Crossroads_04/*",
     # Placing the knight next to the sleeping boss lands it inside the terrain; the room entrance is used instead.
     "anchor": False,
+    # Her corpse bursts into seven young, "Fly" to "Fly 6", and the arena ends only once they are dead too.
+    "young": "Fly",
 }
 
 # Hornet (Greenpath), in her refight: she wakes when a knight comes close, without the first encounter's dialogue.
@@ -107,6 +109,13 @@ def enter(fight, first):
     return [hit, step("expectFightWait", 30, fight=fight["fight"], boss=fight["boss"], fsm=fight["fsm"], kind="waiting")]
 
 
+def young(fight):
+    """The enemies a boss leaves behind that its arena counts, killed after it."""
+    if "young" not in fight:
+        return []
+    return [step("aimedNail", FIGHT_SECONDS, "act", boss=fight["young"], every="true")]
+
+
 def case(fight, kind, n, seed=None):
     k = f"{fight['id']}-{kind}-{n}"
     sig = lambda name: f"{k}-{name}"
@@ -136,6 +145,7 @@ def case(fight, kind, n, seed=None):
     # Both knights fight, so whichever copy runs the boss has its own knight near enough to draw it out.
     gog += [
         step("aimedNail", FIGHT_SECONDS, "act", boss=fight["boss"]),
+    ] + young(fight) + [
         step("expectFightActive", 60, fight=fight["fight"], active="false"),
         step("stopHandovers"), step("keepInvincible", value="false"), step("wait", seconds=3), step("handoverVerdict"),
         step("waitForSignal", 60, name=sig("done")),
@@ -155,6 +165,7 @@ def case(fight, kind, n, seed=None):
         step("expectFightActive", 60, fight=fight["fight"], active="true"),
         step("keepInvincible", phase="arrange"),
         step("aimedNail", FIGHT_SECONDS, "act", boss=fight["boss"]),
+    ] + young(fight) + [
         step("expectFightActive", 60, fight=fight["fight"], active="false"),
         step("keepInvincible", value="false"), step("wait", seconds=3), step("handoverVerdict"), step("signal", name=sig("done")),
     ]
@@ -177,6 +188,9 @@ def main():
                                case(GRUZ, "chaos", 1, seed=1), case(GRUZ, "chaos", 2, seed=2)],
         # Gruz Mother alone, once her scenario could start.
         "body-state-gruz": lambda: [case(GRUZ, "chaos", 1, seed=1), case(GRUZ, "chaos", 2, seed=2)],
+        # Gruz Mother's death across a change of host: the arena's count of enemies left and her corpse.
+        "gruz-death-trace": lambda: [case(dict(GRUZ, watch="Giant Fly, Battle Scene"), "chaos", 1, seed=1),
+                                     case(dict(GRUZ, watch="Giant Fly, Battle Scene"), "chaos", 2, seed=2)],
         # Hornet and her needle: random changes of host and changes during a throw.
         # One directed case that also follows the needle, state by state, on both copies.
         "hornet-needle-trace": lambda: [case(dict(HORNET, watch="Hornet Boss 1, Needle"), "state", 1, seed=1)],

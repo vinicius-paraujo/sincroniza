@@ -144,6 +144,7 @@ internal sealed class HandoverWatch : MonoBehaviour
             Fight(now);
             foreach (DictionaryEntry entry in entities) Body((ushort)entry.Key, entry.Value, now);
             Hazards(entities, now);
+            Corpses(now);
             Report(_monitor.Tick(now));
         }
         catch (Exception e)
@@ -309,7 +310,9 @@ internal sealed class HandoverWatch : MonoBehaviour
             X = at.x,
             Y = at.y,
             Reachable = shown && hittable && !invincible,
-            Active = body.activeInHierarchy,
+            // Only a body with health is fought; a watched arena controller or needle waits by design while off
+            // or between waves, and is followed without being judged.
+            Active = body.activeInHierarchy && health != null,
         }));
         BossRecord record = _progress.Bosses[key];
         double without = now - record.LastProgress;
@@ -331,7 +334,36 @@ internal sealed class HandoverWatch : MonoBehaviour
             $"\"at\":{HandoverChaos.Json(at.x.ToString("0.0", CultureInfo.InvariantCulture) + "," + at.y.ToString("0.0", CultureInfo.InvariantCulture))}",
             $"\"indicator\":{HandoverChaos.Json(Indicator())}",
             $"\"knights\":{HandoverChaos.Json(Knights())}",
+            $"\"ints\":{HandoverChaos.Json(Ints(body))}",
         }));
+    }
+
+    /// <summary>
+    /// The whole-number variables of a body's machines, such as an arena's count of enemies left, which decide
+    /// when a fight ends and travel to a new host only inside the machine's snapshot.
+    /// </summary>
+    private static string Ints(GameObject body) => string.Join(";", body.GetComponents<PlayMakerFSM>()
+        .SelectMany(fsm => fsm.FsmVariables.IntVariables.Select(variable => fsm.FsmName + "." + variable.Name + "=" + variable.Value)));
+
+    private float _lastCorpses = -1f;
+    private string _corpses;
+
+    /// <summary>
+    /// The room's corpses, switched on or off, with the state of their machines. A corpse is not an entity, yet some
+    /// release enemies the arena counts, such as Gruz Mother's young; it is written whenever it changes.
+    /// </summary>
+    private void Corpses(float now)
+    {
+        if (now - _lastCorpses < PulseSeconds) return;
+        _lastCorpses = now;
+        string corpses = string.Join("; ", Resources.FindObjectsOfTypeAll<GameObject>()
+            .Where(go => go.scene.name == Game.Scene && go.name.Contains("Corpse"))
+            .Select(go => go.name + (go.activeInHierarchy ? " on " : " off ") + Point(go.transform.position) + " " +
+                string.Join(",", go.GetComponents<PlayMakerFSM>().Select(fsm => fsm.FsmName + "=" + fsm.ActiveStateName)))
+            .OrderBy(text => text));
+        if (corpses == _corpses) return;
+        _corpses = corpses;
+        Write("corpses", $"\"list\":{HandoverChaos.Json(corpses)}");
     }
 
     /// <summary>

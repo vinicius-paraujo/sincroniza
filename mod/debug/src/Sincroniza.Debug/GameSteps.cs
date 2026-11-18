@@ -131,7 +131,7 @@ public static class GameSteps
         .Add("defeatBoss", spec => new DefeatBossStep(spec.Arg("boss")))
         .Add("strikeUntilEnd", spec => new StrikeUntilEndStep(spec.Arg("bodies")))
         .Add("nailFight", spec => new NailFightStep(spec.Arg("boss")))
-        .Add("aimedNail", spec => new AimedNailStep(spec.Arg("boss")));
+        .Add("aimedNail", spec => new AimedNailStep(spec.Arg("boss"), Optional(spec, "every") == "true"));
 
     private static StepCatalog AddSpectatingSteps(this StepCatalog catalog) => catalog
         .Add("setSpectator", spec => new SetSpectatorStep(Flag(spec, "keepLayer")))
