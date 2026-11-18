@@ -450,7 +450,7 @@ internal sealed class HandoverWatch : MonoBehaviour
     {
         Type type = entity.GetType();
         object pair = type.GetProperty("Object").GetValue(entity, null);
-        original = !(bool)Field(type, "_isControlled").GetValue(entity);
+        original = (bool)type.GetProperty("IsHost", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(entity);
         return (GameObject)pair.GetType().GetProperty(original ? "Host" : "Client").GetValue(pair, null);
     }
 

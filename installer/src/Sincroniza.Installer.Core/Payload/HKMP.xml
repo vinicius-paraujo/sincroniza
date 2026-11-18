@@ -4260,6 +4260,108 @@
             does not know never does, so nothing runs twice without a decision written down for it.
             </summary>
         </member>
+        <member name="T:Hkmp.Game.Client.Entity.BodyChildren">
+            <summary>
+            Reads and sets which own children of a body are switched on. Own children are the descendants that are not
+            entities of their own: registered children have their own handover, and the replica no longer has them.
+            </summary>
+            <remarks>
+            Children are matched by name and by occurrence among siblings of the same name, never by position: the order of
+            siblings can differ between copies of the game, for example once an object was reparented at runtime, and
+            switching on the wrong child can hide or break the body.
+            </remarks>
+        </member>
+        <member name="T:Hkmp.Game.Client.Entity.BodyChildren.Node">
+            <summary>One own child: its name, whether it is switched on, and its own children.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.BodyChildren.Read(UnityEngine.GameObject)">
+            <summary>The own children of the body, as a tree.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.BodyChildren.Apply(UnityEngine.GameObject,System.Collections.Generic.List{Hkmp.Game.Client.Entity.BodyChildren.Node})">
+            <summary>
+            Switches the own children of the body on or off as listed. A listed child the body does not have is skipped,
+            and a child of the body that is not listed is left as it is.
+            </summary>
+            <returns>How many listed children the body did not have.</returns>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.BodyChildren.Count(System.Collections.Generic.List{Hkmp.Game.Client.Entity.BodyChildren.Node})">
+            <summary>How many children the tree lists, at every depth.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.BodyChildren.Same(System.Collections.Generic.List{Hkmp.Game.Client.Entity.BodyChildren.Node},System.Collections.Generic.List{Hkmp.Game.Client.Entity.BodyChildren.Node})">
+            <summary>Whether two trees list the same children, switched on the same way.</summary>
+        </member>
+        <member name="T:Hkmp.Game.Client.Entity.BodyState">
+            <summary>
+            Everything the state machines of an entity can set on its body: whether it is shown, alive and still carried by
+            another entity, its collider, renderer, animation, physics, invincibility, the damage it deals, and which of its
+            own children are switched on.
+            </summary>
+            <remarks>
+            The scene host otherwise sends only changes, so whatever happened before a player arrived, before the room had
+            a scene host, or in a message that was lost never reaches the other players. A new scene host also resumes the
+            machines in their current state only, so what earlier states did to the body would be lost. This state is sent
+            whole, on every change and again at intervals, and each copy replaces the last; replicas are drawn from it and a
+            new scene host rebuilds the original from it.
+            </remarks>
+        </member>
+        <member name="P:Hkmp.Game.Client.Entity.BodyState.HasBody">
+            <summary>Whether the original has a physics body, so <see cref="P:Hkmp.Game.Client.Entity.BodyState.Gravity"/> and <see cref="P:Hkmp.Game.Client.Entity.BodyState.Kinematic"/> describe it.</summary>
+        </member>
+        <member name="P:Hkmp.Game.Client.Entity.BodyState.Gravity">
+            <summary>
+            The body's gravity. States such as a leap switch it on and a later state switches it off; an original that did
+            not run those states keeps whatever it had, and without its collider it falls out of the room when taken over.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Game.Client.Entity.BodyState.Kinematic">
+            <summary>
+            Whether physics leaves the body alone. A waiting enemy keeps still and a fight can make a boss dynamic; an
+            original that did not run those states would otherwise stand still or fall through the floor.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Game.Client.Entity.BodyState.Invincible">
+            <summary>Whether the body ignores hits, as a boss does between phases.</summary>
+        </member>
+        <member name="P:Hkmp.Game.Client.Entity.BodyState.HasDamage">
+            <summary>Whether the body deals damage on contact, so <see cref="P:Hkmp.Game.Client.Entity.BodyState.Damage"/> describes it.</summary>
+        </member>
+        <member name="P:Hkmp.Game.Client.Entity.BodyState.Damage">
+            <summary>The damage the body deals on contact, which states switch off while it waits or hides.</summary>
+        </member>
+        <member name="P:Hkmp.Game.Client.Entity.BodyState.Children">
+            <summary>
+            Which children of the body that are not entities of their own are switched on, by name. States switch on
+            children such as hitboxes once and never again, so a resumed machine does not switch them back on.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Game.Client.Entity.BodyState.Visible">
+            <summary>Whether a replica drawn from this state should be visible.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.BodyState.Of(UnityEngine.GameObject,System.Boolean)">
+            <summary>Reads the state of a body: the original on the scene host, or the replica when nothing arrived.</summary>
+            <param name="body">The object to read.</param>
+            <param name="carried">Whether another entity still holds it, such as a summon before releasing it.</param>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.BodyState.ApplyTo(UnityEngine.GameObject,System.String)">
+            <summary>
+            Sets on the original what the machines can set on a body and do not set again when resumed: the collider,
+            renderer, physics, invincibility, contact damage and children. Being shown and the animation are applied by
+            the handover itself, which decides them together with the replica.
+            </summary>
+            <param name="original">The original object this client now runs.</param>
+            <param name="entity">The entity's description, for the log.</param>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.BodyState.ApplyChildrenTo(UnityEngine.GameObject,System.String)">
+            <summary>
+            Switches the original's own children on or off as listed. Applied after the machines resume, since entering
+            a state can switch children too.
+            </summary>
+            <param name="original">The original object this client now runs.</param>
+            <param name="entity">The entity's description, for the log.</param>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.BodyState.WriteChildren(Hkmp.Networking.Packet.Packet,System.Collections.Generic.List{Hkmp.Game.Client.Entity.BodyChildren.Node})">
+            <summary>Writes the children depth first: each one's name, whether it is on, and how many children it has.</summary>
+        </member>
         <member name="T:Hkmp.Game.Client.Entity.Component.ChallengePromptComponent">
             <inheritdoc />
             This component manages the challenge prompt that appears for Mantis Lords.
@@ -5087,6 +5189,23 @@
             A networked entity that is either sending behaviour updates to the server or is entirely controlled by
             updates from the server.
             </summary>
+            <summary>
+            Hooks into the game that keep the pair of objects of an entity apart: the replica out of the object pool, and
+            the original's activation recorded while the scene host is not known yet.
+            </summary>
+            <summary>
+            Moves an entity between the roles when the scene host changes.
+            </summary>
+            <summary>
+            The scene host side of an entity: sends what the original does, every frame.
+            </summary>
+            <summary>
+            The replica side of an entity: applies what the scene host sends.
+            </summary>
+            <summary>
+            The roles an entity can have on this client. Each role decides what the entity does every frame and with what
+            the original does; the work itself stays in the entity.
+            </summary>
         </member>
         <member name="F:Hkmp.Game.Client.Entity.Entity._netClient">
             <summary>
@@ -5148,10 +5267,14 @@
             Whether the unity game object for the host entity was originally active.
             </summary>
         </member>
-        <member name="F:Hkmp.Game.Client.Entity.Entity._isControlled">
+        <member name="F:Hkmp.Game.Client.Entity.Entity._role">
             <summary>
-            Whether the entity is controlled, i.e. in control by updates from the server.
+            What this client does with the entity now: waits for the scene host to be known, runs the original as
+            scene host, or follows the scene host with the replica.
             </summary>
+        </member>
+        <member name="P:Hkmp.Game.Client.Entity.Entity.IsHost">
+            <summary>Whether this client runs the original as scene host.</summary>
         </member>
         <member name="F:Hkmp.Game.Client.Entity.Entity._isSceneHostDetermined">
             <summary>
@@ -5251,18 +5374,6 @@
             Check the host and client objects for components that are supported for networking.
             </summary>
         </member>
-        <member name="M:Hkmp.Game.Client.Entity.Entity.HandleEnemyDeathEffects">
-            <summary>
-            Handle specifics for a set of enemies that rely on EnemyDeathEffects for additional enemies.
-            </summary>
-        </member>
-        <member name="M:Hkmp.Game.Client.Entity.Entity.CheckGodhome">
-            <summary>
-            Checks whether this is an enemy in a godhome fight. If that's the case, the health manager of the client
-            object will have their death be registered as a trigger for the boss scene controller. This ensures that
-            fights will end on scene clients if the client objects die.
-            </summary>
-        </member>
         <member name="M:Hkmp.Game.Client.Entity.Entity.OnActionEntered(HutongGames.PlayMaker.FsmStateAction)">
             <summary>
             Callback method for entering a hooked FSM action.
@@ -5274,6 +5385,17 @@
             Callback method for handling updates.
             </summary>
         </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.KeepOriginalOffUntilSceneHostKnown(System.Boolean)">
+            <summary>
+            Keeps the original switched off while the scene host is not known yet, and remembers that the room wanted
+            it active, so the scene host can switch it on once known.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.KeepOriginalOff(System.Boolean)">
+            <summary>
+            Keeps the original switched off while the replica follows the scene host.
+            </summary>
+        </member>
         <member name="M:Hkmp.Game.Client.Entity.Entity.OnAnimationPlayed(On.tk2dSpriteAnimator.orig_Play_tk2dSpriteAnimationClip_float_float,tk2dSpriteAnimator,tk2dSpriteAnimationClip,System.Single,System.Single)">
             <summary>
             Callback method for when the sprite animator plays an animation.
@@ -5283,6 +5405,34 @@
             <param name="clip">The animation clip that was played.</param>
             <param name="clipStartTime">The start time of the animation clip.</param>
             <param name="overrideFps">The FPS override for the clip.</param>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.InitializeHost">
+            <summary>
+            Initializes the entity when the client user is the scene host.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.InitializeClient">
+            <summary>
+            Initializes the entity when the client user is a scene client. Only sets a variable to indicate the scene
+            host has been determined.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.SwitchRole(System.Boolean)">
+            <summary>
+            Enters the host role, or the role a client has: the replica once the scene host is known, and waiting
+            before that.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.Destroy">
+            <summary>
+            Destroys the entity.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.GetClientFsms">
+            <summary>
+            Get the list of client FSMs.
+            </summary>
+            <returns>A list containing the client FSM instances.</returns>
         </member>
         <member name="M:Hkmp.Game.Client.Entity.Entity.ObjectPoolOnRecycleGameObject(On.ObjectPool.orig_Recycle_GameObject,UnityEngine.GameObject)">
             <summary>
@@ -5296,26 +5446,145 @@
             game object should return to what active state after the scene host is determined.
             </summary>
         </member>
-        <member name="M:Hkmp.Game.Client.Entity.Entity.InitializeHost">
-            <summary>
-            Initializes the entity when the client user is the scene host.
-            </summary>
-        </member>
-        <member name="M:Hkmp.Game.Client.Entity.Entity.InitializeClient">
-            <summary>
-            Initializes the entity when the client user is a scene client. Only sets a variable to indicate the scene
-            host has been determined.
-            </summary>
-        </member>
         <member name="M:Hkmp.Game.Client.Entity.Entity.MakeClient">
             <summary>
             Makes the entity a client entity again if the server moved the scene host role away from this player while
             it was stalled. The client copy takes over where the host object was and follows the new host from then on.
             </summary>
         </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.HandBodyToReplica">
+            <summary>
+            Puts the replica where the original is, as it is shown, and switches the original off.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.AdoptReplicaRole">
+            <summary>
+            From here on the replica follows the new scene host.
+            </summary>
+        </member>
         <member name="M:Hkmp.Game.Client.Entity.Entity.MakeHost">
             <summary>
             Makes the entity a host entity if the client user became the scene host.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.Entity._handoverBodyState">
+            <summary>
+            The body state a handover in progress applies: the previous host's, or the replica's when none arrived.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.EndsWithoutTakingOver">
+            <summary>
+            Handles the entities there is nothing to take over for, and says whether one of them was this one.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.PlaceBody">
+            <summary>
+            Places the original where the previous scene host last showed the entity, at the same scale.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.RestoreActivity">
+            <summary>
+            Switches the original on or off as the previous scene host showed it, and the replica off.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.RestorePhysicsBody">
+            <summary>
+            Sets the body as the previous scene host last had it: collider, renderer, physics, invincibility and contact
+            damage. Without a state from the previous host, the replica's own body stands in, since it follows that host.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.AdoptHostRole">
+            <summary>
+            From here on this client runs the original and sends what it does.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.ResumeAnimation">
+            <summary>
+            Shows on the original the clip the replica was showing.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.RestoreMachines">
+            <summary>
+            Initializes each machine when needed, restores its snapshot and enters its state again.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.InitializeMachine(PlayMakerFSM,System.Boolean)">
+            <summary>
+            Initializes the machine the first time, or only prepares it when it already ran on this client.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.RestoreSnapshot(PlayMakerFSM,System.Int32)">
+            <summary>
+            Copies the previous scene host's variables into the machine and resolves its object references.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.Reenter(PlayMakerFSM,System.Int32)">
+            <summary>
+            Enters the snapshot state again, or its anchor, running the actions the re-entry table allows.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.SettleBody">
+            <summary>
+            Settles what resuming the machines can disturb: child hitboxes, the position and the health.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.ShowParents">
+            <summary>
+            Switches on the parents that keep this entity's original hidden after it was taken over.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.KeepShown">
+            <summary>
+            Shows this entity again if its room hid it after the handover while it is still alive.
+            </summary>
+            <remarks>
+            An arena resumed mid-fight can replay a state that switches its wave groups off, hiding enemies that were
+            fighting. Only an enemy shown at the handover and not dead is brought back.
+            </remarks>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.SettleAfterHandover">
+            <summary>
+            Stops keeping this entity shown, once the room has settled after a handover.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.PublishFrame">
+            <summary>
+            Sends what the original did this frame: its position, scale, presentation, activity and the changes of its
+            machines.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.PublishAction(HutongGames.PlayMaker.FsmStateAction)">
+            <summary>
+            Sends a hooked action the original entered, so the replicas can run it too.
+            </summary>
+            <param name="self">The FSM action instance that was entered.</param>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.PublishAnimation(tk2dSpriteAnimationClip)">
+            <summary>
+            Sends an animation the original played, so the replicas play it too.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.Entity.BodyStateRefreshSeconds">
+            <summary>
+            How often the scene host sends the whole presentation again even without a change, so a lost message is
+            corrected by the next one.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.Entity._publishedBodyState">
+            <summary>The presentation this client last sent as scene host.</summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.Entity._bodyState">
+            <summary>The presentation the scene host last sent, or null before the first one arrives.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.PublishBodyState">
+            <summary>
+            Sends how the original appears whenever that changes and again at intervals.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.IsCarried(UnityEngine.GameObject)">
+            <summary>
+            Whether another entity still holds the given body, such as a summon that has not released its enemy yet.
+            An arena controller holds every enemy of its arena and does not count.
             </summary>
         </member>
         <member name="M:Hkmp.Game.Client.Entity.Entity.UpdatePosition(Hkmp.Math.Vector2)">
@@ -5347,57 +5616,17 @@
             <param name="clipName">The name of the animation clip.</param>
             <param name="wrapMode">The wrap mode for the animation.</param>
         </member>
-        <member name="M:Hkmp.Game.Client.Entity.Entity.ShowParents">
-            <summary>
-            Updates whether the game object for the client entity is active.
-            </summary>
-            <param name="active">The new value for active.</param>
-            <summary>
-            Switches on the parents that keep this entity's original hidden after it was taken over.
-            </summary>
-        </member>
-        <member name="M:Hkmp.Game.Client.Entity.Entity.KeepShown">
-            <summary>
-            Shows this entity again if its room hid it after the handover while it is still alive.
-            </summary>
-            <remarks>
-            An arena resumed mid-fight can replay a state that switches its wave groups off, hiding enemies that were
-            fighting. Only an enemy shown at the handover and not dead is brought back.
-            </remarks>
-        </member>
-        <member name="M:Hkmp.Game.Client.Entity.Entity.SettleAfterHandover">
-            <summary>
-            Stops keeping this entity shown, once the room has settled after a handover.
-            </summary>
-        </member>
-        <member name="F:Hkmp.Game.Client.Entity.Entity.PresentationRefreshSeconds">
-            <summary>
-            How often the scene host sends the whole presentation again even without a change, so a lost message is
-            corrected by the next one.
-            </summary>
-        </member>
-        <member name="F:Hkmp.Game.Client.Entity.Entity._publishedPresentation">
-            <summary>The presentation this client last sent as scene host.</summary>
-        </member>
-        <member name="F:Hkmp.Game.Client.Entity.Entity._presentation">
-            <summary>The presentation the scene host last sent, or null before the first one arrives.</summary>
-        </member>
-        <member name="M:Hkmp.Game.Client.Entity.Entity.PublishPresentation">
-            <summary>
-            Sends how the original appears whenever that changes and again at intervals.
-            </summary>
-        </member>
-        <member name="M:Hkmp.Game.Client.Entity.Entity.IsCarried(UnityEngine.GameObject)">
-            <summary>
-            Whether another entity still holds the given body, such as a summon that has not released its enemy yet.
-            An arena controller holds every enemy of its arena and does not count.
-            </summary>
-        </member>
-        <member name="M:Hkmp.Game.Client.Entity.Entity.ApplyPresentation(Hkmp.Game.Client.Entity.PresentationState)">
+        <member name="M:Hkmp.Game.Client.Entity.Entity.ApplyBodyState(Hkmp.Game.Client.Entity.BodyState)">
             <summary>
             Draws the replica the way the scene host shows the entity: visible only when the host shows it alive and
             released, with the same body and animation.
             </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.UpdateIsActive(System.Boolean)">
+            <summary>
+            Updates whether the game object for the client entity is active.
+            </summary>
+            <param name="active">The new value for active.</param>
         </member>
         <member name="M:Hkmp.Game.Client.Entity.Entity.UpdateData(System.Collections.Generic.List{Hkmp.Networking.Packet.Data.EntityNetworkData},System.Boolean)">
             <summary>
@@ -5412,19 +5641,46 @@
             </summary>
             <param name="hostFsmData">Dictionary mapping FSM index to data.</param>
         </member>
-        <member name="M:Hkmp.Game.Client.Entity.Entity.Destroy">
+        <member name="T:Hkmp.Game.Client.Entity.Entity.Role">
             <summary>
-            Destroys the entity.
+            What this client does with the entity in one role.
             </summary>
         </member>
-        <member name="M:Hkmp.Game.Client.Entity.Entity.GetClientFsms">
-            <summary>
-            Get the list of client FSMs.
-            </summary>
-            <returns>A list containing the client FSM instances.</returns>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.Role.Update(System.Boolean)">
+            <summary>Runs once a frame while the original exists.</summary>
+            <param name="hostObjectActive">Whether the original is switched on.</param>
         </member>
-        <member name="T:Hkmp.Game.Client.Entity.EntityChildState">
-            <summary>Preserves independently activated child objects when their owner changes scene host.</summary>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.Role.OnActionEntered(HutongGames.PlayMaker.FsmStateAction)">
+            <summary>The original entered a hooked action. Only the scene host acts on it.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.Role.OnAnimationPlayed(tk2dSpriteAnimationClip)">
+            <summary>The original played an animation. Only the scene host acts on it.</summary>
+        </member>
+        <member name="T:Hkmp.Game.Client.Entity.Entity.UndeterminedRole">
+            <summary>
+            The scene host is not known yet. The original stays switched off, and what the room wants of it is kept
+            until the scene host is known.
+            </summary>
+        </member>
+        <member name="T:Hkmp.Game.Client.Entity.Entity.HostRole">
+            <summary>
+            This client is the scene host. The original runs, and what it does is sent to the other players.
+            </summary>
+        </member>
+        <member name="T:Hkmp.Game.Client.Entity.Entity.ReplicaRole">
+            <summary>
+            Another player is the scene host. The original stays switched off, and the replica follows what arrives.
+            </summary>
+        </member>
+        <member name="T:Hkmp.Game.Client.Entity.EntityDeathEffects">
+            <summary>
+            The enemies whose corpse is an enemy of its own, so the replica must not leave one behind when it dies.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.EntityDeathEffects.RemoveFromReplica(Hkmp.Game.Client.Entity.EntityType,UnityEngine.GameObject,System.String)">
+            <summary>
+            Handle specifics for a set of enemies that rely on EnemyDeathEffects for additional enemies.
+            </summary>
         </member>
         <member name="T:Hkmp.Game.Client.Entity.EntityInitializer">
             <summary>
@@ -5899,6 +6155,18 @@
             Dictionary of names of vector3 variables and corresponding (current/last) value.
             </summary>
         </member>
+        <member name="T:Hkmp.Game.Client.Entity.GodhomeBossDeath">
+            <summary>
+            Ends a Godhome fight on players that are not the scene host when the replica of one of its bosses dies.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.GodhomeBossDeath.Register(UnityEngine.GameObject,UnityEngine.GameObject,System.String)">
+            <summary>
+            Checks whether this is an enemy in a godhome fight. If that's the case, the health manager of the client
+            object will have their death be registered as a trigger for the boss scene controller. This ensures that
+            fights will end on scene clients if the client objects die.
+            </summary>
+        </member>
         <member name="T:Hkmp.Game.Client.Entity.HandoverActivity">
             <summary>
             Chooses whether the original object is switched on when this client becomes its scene host.
@@ -5917,21 +6185,6 @@
             <param name="reportedAlive">Whether the previous host last had the object alive, or null without a report.</param>
             <param name="replicaActive">Whether the replica is switched on.</param>
             <param name="replicaDead">Whether the replica died by the host's announcement.</param>
-        </member>
-        <member name="T:Hkmp.Game.Client.Entity.HandoverBody">
-            <summary>
-            Chooses whether the body of an original object is kinematic when this client becomes its scene host.
-            </summary>
-        </member>
-        <member name="M:Hkmp.Game.Client.Entity.HandoverBody.Kinematic(System.Nullable{System.Boolean},System.Boolean,System.Boolean)">
-            <summary>
-            What the previous host reported is what the body was, whether a waiting enemy kept still or a boss made
-            dynamic by its fight. Without a report, the earlier rule stands: a body that can stand on something is made
-            dynamic, since the state that would have done so may have run on the previous host only.
-            </summary>
-            <param name="reported">The previous host's last report, or null when none arrived.</param>
-            <param name="current">The body's own value on this client.</param>
-            <param name="makeDynamic">Whether the earlier rule makes this body dynamic.</param>
         </member>
         <member name="T:Hkmp.Game.Client.Entity.HandoverFsmReferences">
             <summary>
@@ -5973,6 +6226,22 @@
             nothing, so a search repeated after the game moved its target cannot erase a reference that still works.
             </summary>
         </member>
+        <member name="T:Hkmp.Game.Client.Entity.HandoverParents">
+            <summary>
+            Shows the original of an entity taken over inside a group that only the previous scene host switched on.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.HandoverParents.Show(UnityEngine.GameObject,System.String)">
+            <summary>
+            Switches on the parents that keep a shown original hidden.
+            </summary>
+            <remarks>
+            Arenas keep their waves under groups that only the scene host switches on. On a client that watched the
+            wave through replicas, the group is still off, so the original would take over hidden inside it.
+            </remarks>
+            <param name="original">The original object this client now runs, already set active.</param>
+            <param name="entity">The entity's description, for the log.</param>
+        </member>
         <member name="T:Hkmp.Game.Client.Entity.HandoverPosition">
             <summary>
             Chooses where the original object of an entity is placed when this client becomes its scene host.
@@ -5986,36 +6255,6 @@
             authoritative one; without any, the previous host never moved the object from where the room placed it.
             The original object here cannot be trusted either: it may also have been simulated while inactive for AI.
             </summary>
-        </member>
-        <member name="T:Hkmp.Game.Client.Entity.HandoverSpawnState">
-            <summary>
-            Brings the original object up to the replica's visible state when this client becomes its scene host.
-            </summary>
-            <remarks>
-            Many enemies start hidden or without a body and switch their collider and renderer on in a spawn state.
-            An original that stayed off while the replica fought never ran that state, so it would take over invisible or
-            without a collider and, being dynamic, fall through the floor. The replica follows the previous host, so its
-            state is the one to keep.
-            </remarks>
-        </member>
-        <member name="M:Hkmp.Game.Client.Entity.HandoverSpawnState.Apply(UnityEngine.GameObject,UnityEngine.GameObject,System.String)">
-            <summary>
-            Copies the enabled state of the root collider and mesh renderer from the replica to the original.
-            </summary>
-            <param name="original">The original object this client now runs.</param>
-            <param name="replica">The replica that showed the previous host's state.</param>
-            <param name="entity">The entity's description, for the log.</param>
-        </member>
-        <member name="M:Hkmp.Game.Client.Entity.HandoverSpawnState.ShowParents(UnityEngine.GameObject,System.String)">
-            <summary>
-            Switches on the parents that keep a shown original hidden.
-            </summary>
-            <remarks>
-            Arenas keep their waves under groups that only the scene host switches on. On a client that watched the
-            wave through replicas, the group is still off, so the original would take over hidden inside it.
-            </remarks>
-            <param name="original">The original object this client now runs, already set active.</param>
-            <param name="entity">The entity's description, for the log.</param>
         </member>
         <member name="T:Hkmp.Game.Client.Entity.HostClientPair`1">
             <summary>
@@ -6032,35 +6271,6 @@
             <summary>
             The host object.
             </summary>
-        </member>
-        <member name="T:Hkmp.Game.Client.Entity.PresentationState">
-            <summary>
-            How an entity appears on the scene host: whether it is shown, alive, still carried by another entity, whether
-            its body can be hit and seen, and which animation it plays.
-            </summary>
-            <remarks>
-            The scene host otherwise sends only changes, so whatever happened before a player arrived, before the room had
-            a scene host, or in a message that was lost never reaches the other players, and their replica shows something
-            the enemy is not. This state is sent whole, on every change and again at intervals, and each copy replaces the
-            last; replicas are drawn from it and a new scene host rebuilds the original from it.
-            </remarks>
-        </member>
-        <member name="P:Hkmp.Game.Client.Entity.PresentationState.HasBody">
-            <summary>Whether the original has a physics body, so <see cref="P:Hkmp.Game.Client.Entity.PresentationState.Gravity"/> describes it.</summary>
-        </member>
-        <member name="P:Hkmp.Game.Client.Entity.PresentationState.Gravity">
-            <summary>
-            The body's gravity. States such as a leap switch it on and a later state switches it off; an original that did
-            not run those states keeps whatever it had, and without its collider it falls out of the room when taken over.
-            </summary>
-        </member>
-        <member name="P:Hkmp.Game.Client.Entity.PresentationState.Visible">
-            <summary>Whether a replica drawn from this state should be visible.</summary>
-        </member>
-        <member name="M:Hkmp.Game.Client.Entity.PresentationState.Of(UnityEngine.GameObject,System.Boolean)">
-            <summary>Reads the state of an original running on the scene host.</summary>
-            <param name="body">The original object.</param>
-            <param name="carried">Whether another entity still holds it, such as a summon before releasing it.</param>
         </member>
         <member name="T:Hkmp.Game.Client.GamePatcher">
             <summary>

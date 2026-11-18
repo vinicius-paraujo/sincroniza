@@ -75,7 +75,7 @@ public sealed class HandoverSnapshotStep : IStep
         {
             Type type = entry.Value.GetType();
             object pair = type.GetProperty("Object").GetValue(entry.Value, null);
-            bool controlled = (bool)Field(type, "_isControlled").GetValue(entry.Value);
+            bool controlled = !(bool)type.GetProperty("IsHost", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(entry.Value);
             var body = (GameObject)pair.GetType().GetProperty(controlled ? "Client" : "Host").GetValue(pair, null);
             yield return new KeyValuePair<string, GameObject>($"{entry.Key} {(controlled ? "replica" : "original")}", body);
         }
@@ -101,7 +101,7 @@ public sealed class HandoverSnapshotStep : IStep
         object pair = type.GetProperty("Object").GetValue(entity, null);
         var original = (GameObject)pair.GetType().GetProperty("Host").GetValue(pair, null);
         var replica = (GameObject)pair.GetType().GetProperty("Client").GetValue(pair, null);
-        bool controlled = (bool)Field(type, "_isControlled").GetValue(entity);
+        bool controlled = !(bool)type.GetProperty("IsHost", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(entity);
         GameObject running = controlled ? replica : original;
         if (replica != null && replica.GetComponent<ReplicaWatch>() == null)
         {

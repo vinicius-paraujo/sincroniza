@@ -62,6 +62,7 @@ namespace Sincroniza.Debug.Steps
                 // let a hovering boss pass above the slash.
                 Bounds box = boss.GetComponent<Collider2D>().bounds;
                 hero.transform.position = new Vector3(box.min.x - Reach, box.center.y, hero.transform.position.z);
+                StandOnGround(hero);
                 hero.FaceRight();
                 _placed = true;
                 return StepResult.Waiting("placed beside the boss");
@@ -74,6 +75,20 @@ namespace Sincroniza.Debug.Steps
             // The same attack as the controller. While waiting it proves a real slash neither wakes nor damages.
             hero.Attack(GlobalEnums.AttackDirection.normal);
             return StepResult.Waiting("waiting for the native slash collider");
+        }
+
+        /// <summary>
+        /// Lifts the knight onto the ground when its height beside a boss resting on the floor, such as a sleeping
+        /// Gruz Mother, puts its feet inside the terrain. A knight beside a hovering boss is left in the air.
+        /// </summary>
+        private static void StandOnGround(HeroController hero)
+        {
+            const int Terrain = 1 << 8;
+            Bounds knight = hero.GetComponent<Collider2D>().bounds;
+            if (Physics2D.OverlapBox(knight.center, knight.size, 0f, Terrain) == null) return;
+            RaycastHit2D ground = Physics2D.Raycast(new Vector2(knight.center.x, knight.max.y + 2f), Vector2.down, 4f + knight.size.y, Terrain);
+            if (ground.collider == null) return;
+            hero.transform.position += new Vector3(0f, ground.point.y + 0.05f - knight.min.y, 0f);
         }
     }
     public sealed class ExpectFightWaitStep : IStep

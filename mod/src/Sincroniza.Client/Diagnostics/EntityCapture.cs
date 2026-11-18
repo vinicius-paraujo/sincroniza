@@ -14,7 +14,7 @@ internal sealed class EntityCapture
     private readonly object _entities;
     private readonly FieldInfo _entries;
     private readonly PropertyInfo _objects, _type, _host, _client;
-    private readonly FieldInfo _controlled;
+    private readonly PropertyInfo _isHost;
     public EntityCapture(IClientManager manager)
     {
         _entities = Field(manager.GetType(), "_entityManager").GetValue(manager);
@@ -22,7 +22,7 @@ internal sealed class EntityCapture
         Type entityType = _entries.FieldType.GetGenericArguments()[1];
         _objects = entityType.GetProperty("Object"); _type = entityType.GetProperty("Type");
         _host = _objects.PropertyType.GetProperty("Host"); _client = _objects.PropertyType.GetProperty("Client");
-        _controlled = Field(entityType, "_isControlled");
+        _isHost = entityType.GetProperty("IsHost", BindingFlags.Instance | BindingFlags.NonPublic);
     }
     private static FieldInfo Field(Type type, string name)
     {
@@ -48,7 +48,7 @@ internal sealed class EntityCapture
             {
                 id = (ushort)entry.Key,
                 type = _type.GetValue(entry.Value, null).ToString(),
-                controlled = (bool)_controlled.GetValue(entry.Value),
+                controlled = !(bool)_isHost.GetValue(entry.Value),
                 host = Body((GameObject)_host.GetValue(pair, null)),
                 replica = Body((GameObject)_client.GetValue(pair, null))
             });

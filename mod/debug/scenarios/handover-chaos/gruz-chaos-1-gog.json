@@ -1,0 +1,221 @@
+{
+ "name": "gruz-chaos-1-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "armNextLoad",
+   "args": {
+    "slot": "4",
+    "scene": "Town",
+    "gate": "bot1",
+    "falseFields": "giantFlyDefeated",
+    "intFields": "nailDamage=1, health=9, maxHealth=9, maxHealthBase=9",
+    "forget": "Crossroads_04/*"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "timeoutSeconds": 90,
+   "phase": "arrange"
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "gruz-chaos-1-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "gruz-chaos-1-joined"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "prepareBossWorld",
+   "args": {
+    "scenes": "Crossroads_04",
+    "falseFields": "giantFlyDefeated",
+    "intFields": "nailDamage=1, health=9, maxHealth=9, maxHealthBase=9",
+    "server": "true"
+   },
+   "timeoutSeconds": 60,
+   "phase": "arrange"
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "gruz-mother",
+    "active": "false"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "gruz-chaos-1-clean"
+   }
+  },
+  {
+   "action": "traceDeaths",
+   "args": {}
+  },
+  {
+   "action": "watchHandovers",
+   "args": {
+    "bosses": "Giant Fly",
+    "stopAfter": "20"
+   }
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Crossroads_04",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90,
+   "phase": "arrange"
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "hitBoss",
+   "args": {
+    "boss": "Giant Fly",
+    "fsm": "Big Fly Control",
+    "readyState": "Sleep"
+   },
+   "timeoutSeconds": 30,
+   "phase": "act"
+  },
+  {
+   "action": "expectFightWait",
+   "args": {
+    "fight": "gruz-mother",
+    "boss": "Giant Fly",
+    "fsm": "Big Fly Control",
+    "kind": "waiting"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "gruz-chaos-1-held"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "gruz-chaos-1-guest-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "gruz-mother",
+    "active": "true"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "keepInvincible",
+   "args": {},
+   "phase": "arrange"
+  },
+  {
+   "action": "forceHandover",
+   "args": {
+    "seed": "1",
+    "min": "1.5",
+    "max": "4.5"
+   }
+  },
+  {
+   "action": "aimedNail",
+   "args": {
+    "boss": "Giant Fly"
+   },
+   "timeoutSeconds": 420,
+   "phase": "act"
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "gruz-mother",
+    "active": "false"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "stopHandovers",
+   "args": {}
+  },
+  {
+   "action": "keepInvincible",
+   "args": {
+    "value": "false"
+   }
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "handoverVerdict",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "gruz-chaos-1-done"
+   },
+   "timeoutSeconds": 60
+  }
+ ]
+}

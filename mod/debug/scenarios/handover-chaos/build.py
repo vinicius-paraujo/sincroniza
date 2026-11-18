@@ -36,6 +36,24 @@ MOSS = {
     "directed": "Submerge 4",
 }
 
+# Gruz Mother: she wakes when hit, and her body switches hitboxes such as the Hero Damager on and off by state,
+# which only the body state carries to a new host.
+GRUZ = {
+    "id": "gruz",
+    "fight": "gruz-mother",
+    "boss": "Giant Fly",
+    "fsm": "Big Fly Control",
+    "wake": "Sleep",
+    "scene": "Crossroads_04",
+    "gate": "left1",
+    "scenes": "Crossroads_04",
+    "falseFields": "giantFlyDefeated",
+    "intFields": "nailDamage=1, health=9, maxHealth=9, maxHealthBase=9",
+    "forget": "Crossroads_04/*",
+    # Placing the knight next to the sleeping boss lands it inside the terrain; the room entrance is used instead.
+    "anchor": False,
+}
+
 FIGHT_SECONDS = 420
 # A boss reported without progress that stays so this much longer has failed for good; waiting longer only costs time.
 STOP_AFTER = 20
@@ -48,6 +66,19 @@ def step(action, timeout=None, phase=None, **args):
     if phase:
         s["phase"] = phase
     return s
+
+
+def enter(fight, first):
+    """How a player enters the encounter: standing in its sensor, or hitting a boss that wakes when hit."""
+    if "sensor" in fight:
+        return [step("enterEncounter", 30, "act", object=fight["sensor"][0], fsm=fight["sensor"][1]),
+                step("wait", seconds=1), step("expectWaitingAt", 30, fight=fight["fight"])]
+    # The second knight is placed where the first one struck, which is where it arrives at the one waiting; its
+    # slash at the held boss deals no damage. The boss runs on the other copy, so no wake state is checked here.
+    hit = step("hitBoss", 30, "act", boss=fight["boss"], fsm=fight["fsm"], readyState=fight["wake"] if first else "*")
+    if not first:
+        return [hit]
+    return [hit, step("expectFightWait", 30, fight=fight["fight"], boss=fight["boss"], fsm=fight["fsm"], kind="waiting")]
 
 
 def case(fight, kind, n, seed=None):
@@ -64,11 +95,9 @@ def case(fight, kind, n, seed=None):
         step("expectFightActive", fight=fight["fight"], active="false"), step("signal", name=sig("clean")),
         step("traceDeaths"), step("watchHandovers", bosses=fight["boss"], stopAfter=STOP_AFTER),
         # The fight starts the current way: each player enters the encounter and waits; the second one starts it.
-        step("goToScene", 90, "arrange", scene=fight["scene"], gate=fight["gate"], anchor=fight["boss"]),
+        step("goToScene", 90, "arrange", scene=fight["scene"], gate=fight["gate"], **({"anchor": fight["boss"]} if fight.get("anchor", True) else {})),
         step("expectSceneHost", 90, value="true"),
-        step("enterEncounter", 30, "act", object=fight["sensor"][0], fsm=fight["sensor"][1]),
-        step("wait", seconds=1),
-        step("expectWaitingAt", 30, fight=fight["fight"]),
+    ] + enter(fight, first=True) + [
         step("signal", name=sig("held")),
         step("waitForSignal", 180, name=sig("guest-in")),
         step("expectFightActive", 60, fight=fight["fight"], active="true"),
@@ -93,11 +122,9 @@ def case(fight, kind, n, seed=None):
         step("expectFightActive", fight=fight["fight"], active="false"), step("waitForSignal", 90, name=sig("clean")),
         step("traceDeaths"), step("watchHandovers", bosses=fight["boss"], stopAfter=STOP_AFTER),
         step("waitForSignal", 180, name=sig("held")),
-        step("goToScene", 90, "arrange", scene=fight["scene"], gate=fight["gate"], anchor=fight["boss"]),
+        step("goToScene", 90, "arrange", scene=fight["scene"], gate=fight["gate"], **({"anchor": fight["boss"]} if fight.get("anchor", True) else {})),
         step("wait", seconds=1),
-        step("enterEncounter", 30, "act", object=fight["sensor"][0], fsm=fight["sensor"][1]),
-        step("wait", seconds=1),
-        step("expectWaitingAt", 30, fight=fight["fight"]),
+    ] + enter(fight, first=False) + [
         step("signal", name=sig("guest-in")),
         step("expectFightActive", 60, fight=fight["fight"], active="true"),
         step("keepInvincible", phase="arrange"),
@@ -119,6 +146,11 @@ def main():
         # The directed case, which the pilot could not start, and a second random seed.
         "pilot-rerun": lambda: [case(MOSS, "state", 1, seed=1), case(MOSS, "chaos", 2, seed=2)],
         # After the one-time initialization fix: the seeds that stuck, the directed case and a control.
+        # The body state: the Moss's gravity and physics across leaps and dives, and Gruz Mother's hitboxes.
+        "body-state": lambda: [case(MOSS, "chaos", 1, seed=1), case(MOSS, "state", 1, seed=1),
+                               case(GRUZ, "chaos", 1, seed=1), case(GRUZ, "chaos", 2, seed=2)],
+        # Gruz Mother alone, once her scenario could start.
+        "body-state-gruz": lambda: [case(GRUZ, "chaos", 1, seed=1), case(GRUZ, "chaos", 2, seed=2)],
         "fix-check": lambda: [case(MOSS, "chaos", 1, seed=1), case(MOSS, "chaos", 2, seed=2), case(MOSS, "state", 1, seed=1),
                               case(MOSS, "control", 1)],
     }

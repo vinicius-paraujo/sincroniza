@@ -1,0 +1,25 @@
+{
+ "card": "HANDOVER-BODY-STATE",
+ "cases": [
+  {
+   "id": "moss-chaos-1",
+   "gog": "moss-chaos-1-gog.json",
+   "steam": "moss-chaos-1-steam.json"
+  },
+  {
+   "id": "moss-state-1",
+   "gog": "moss-state-1-gog.json",
+   "steam": "moss-state-1-steam.json"
+  },
+  {
+   "id": "gruz-chaos-1",
+   "gog": "gruz-chaos-1-gog.json",
+   "steam": "gruz-chaos-1-steam.json"
+  },
+  {
+   "id": "gruz-chaos-2",
+   "gog": "gruz-chaos-2-gog.json",
+   "steam": "gruz-chaos-2-steam.json"
+  }
+ ]
+}

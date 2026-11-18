@@ -1,0 +1,10 @@
+{
+ "card": "HANDOVER-FIX-CHECK-RERUN",
+ "cases": [
+  {
+   "id": "moss-chaos-2",
+   "gog": "moss-chaos-2-gog.json",
+   "steam": "moss-chaos-2-steam.json"
+  }
+ ]
+}
