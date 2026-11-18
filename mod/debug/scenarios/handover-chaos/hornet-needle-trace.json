@@ -1,0 +1,10 @@
+{
+ "card": "HANDOVER-HORNET-NEEDLE-TRACE",
+ "cases": [
+  {
+   "id": "hornet-state-1",
+   "gog": "hornet-state-1-gog.json",
+   "steam": "hornet-state-1-steam.json"
+  }
+ ]
+}

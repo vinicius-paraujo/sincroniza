@@ -51,6 +51,17 @@ public class ProgressTrackerTests
         Assert.Empty(Run(tracker, 0, 60, t => Pulse(states[(int)(t / 3) % states.Length], reachable: (int)(t / 3) % states.Length != 3)));
     }
 
+    // Hornet keeps her needle switched off until she throws it, which can take longer than any limit.
+    [Fact]
+    public void A_part_switched_off_until_used_is_not_judged()
+    {
+        var tracker = new ProgressTracker();
+        tracker.FightActive(true, 0);
+        Assert.Empty(Run(tracker, 0, 60, t => new BossPulse { Entity = "12 HornetNeedle", State = "Control=", Active = false }));
+        List<Finding> found = Run(tracker, 60.1, 65, t => new BossPulse { Entity = "12 HornetNeedle", State = "Control=Out", Reachable = true });
+        Assert.Empty(found);
+    }
+
     [Fact]
     public void Losing_health_is_progress_even_in_one_state()
     {

@@ -20,6 +20,12 @@ public sealed class BossPulse
 
     /// <summary>Shown, with a collider the nail can reach and not invincible: a player could hit it.</summary>
     public bool Reachable { get; set; }
+
+    /// <summary>
+    /// Switched on. A part a boss keeps switched off until it uses it, such as Hornet's needle before a throw, is
+    /// not judged while off: waiting is all it can do then.
+    /// </summary>
+    public bool Active { get; set; } = true;
 }
 
 /// <summary>How a boss has fared so far, reported even when no limit was crossed.</summary>
@@ -88,7 +94,7 @@ public sealed class ProgressTracker
                 Dead = pulse.Dead,
                 X = pulse.X,
                 Y = pulse.Y,
-                UnreachableSince = _fightActive && !pulse.Dead && !pulse.Reachable ? time : (double?)null,
+                UnreachableSince = _fightActive && pulse.Active && !pulse.Dead && !pulse.Reachable ? time : (double?)null,
             };
             return found;
         }
@@ -103,7 +109,7 @@ public sealed class ProgressTracker
         }
         record.Health = pulse.Health;
         record.Dead = pulse.Dead;
-        if (progressed || pulse.Dead || !_fightActive)
+        if (progressed || pulse.Dead || !pulse.Active || !_fightActive)
         {
             record.LastProgress = time;
             record.X = pulse.X;
@@ -122,7 +128,7 @@ public sealed class ProgressTracker
                 FormattableString.Invariant($"no new state, health or movement for {without:0.0} s, in {record.State} with {record.Health} health"));
         }
 
-        if (_fightActive && !pulse.Dead && !pulse.Reachable)
+        if (_fightActive && pulse.Active && !pulse.Dead && !pulse.Reachable)
         {
             if (record.UnreachableSince == null) record.UnreachableSince = time;
             double unreachable = time - record.UnreachableSince.Value;

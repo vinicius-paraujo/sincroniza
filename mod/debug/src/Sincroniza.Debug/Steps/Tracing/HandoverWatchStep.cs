@@ -309,6 +309,7 @@ internal sealed class HandoverWatch : MonoBehaviour
             X = at.x,
             Y = at.y,
             Reachable = shown && hittable && !invincible,
+            Active = body.activeInHierarchy,
         }));
         BossRecord record = _progress.Bosses[key];
         double without = now - record.LastProgress;

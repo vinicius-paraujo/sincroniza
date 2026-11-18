@@ -4334,13 +4334,20 @@
             children such as hitboxes once and never again, so a resumed machine does not switch them back on.
             </summary>
         </member>
+        <member name="P:Hkmp.Game.Client.Entity.BodyState.Detached">
+            <summary>
+            Whether the game took a child entity out of the entity it is declared a child of, as Hornet's needle is taken
+            out of her when thrown. Its position is then sent in the room's space instead of relative to that parent.
+            </summary>
+        </member>
         <member name="P:Hkmp.Game.Client.Entity.BodyState.Visible">
             <summary>Whether a replica drawn from this state should be visible.</summary>
         </member>
-        <member name="M:Hkmp.Game.Client.Entity.BodyState.Of(UnityEngine.GameObject,System.Boolean)">
+        <member name="M:Hkmp.Game.Client.Entity.BodyState.Of(UnityEngine.GameObject,System.Boolean,System.Boolean)">
             <summary>Reads the state of a body: the original on the scene host, or the replica when nothing arrived.</summary>
             <param name="body">The object to read.</param>
             <param name="carried">Whether another entity still holds it, such as a summon before releasing it.</param>
+            <param name="detached">Whether it is a child entity the game took out of its parent.</param>
         </member>
         <member name="M:Hkmp.Game.Client.Entity.BodyState.ApplyTo(UnityEngine.GameObject,System.String)">
             <summary>
@@ -5190,6 +5197,16 @@
             updates from the server.
             </summary>
             <summary>
+            A child entity the game takes out of its parent, such as Hornet's needle, which her own machines move out of her
+            when she throws it and back in when she catches it.
+            </summary>
+            <remarks>
+            A child entity sends its position relative to its parent. Once the game took the original out of the parent, that
+            position is in the room's space, while the replica is still inside the parent's replica, so the replica was drawn
+            far from the room. Each copy therefore keeps the same hierarchy as the scene host's original, and the position is
+            sent in the space the original is in.
+            </remarks>
+            <summary>
             Hooks into the game that keep the pair of objects of an entity apart: the replica out of the object pool, and
             the original's activation recorded while the scene host is not known yet.
             </summary>
@@ -5434,6 +5451,36 @@
             </summary>
             <returns>A list containing the client FSM instances.</returns>
         </member>
+        <member name="F:Hkmp.Game.Client.Entity.Entity._declaredParent">
+            <summary>The parent the original was declared under, or null for an entity without a parent.</summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.Entity._declaredReplicaParent">
+            <summary>The parent the replica was declared under, or null for an entity without a parent.</summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.Entity._detached">
+            <summary>
+            Whether the original is out of its declared parent: read from the original on the scene host, and from the
+            last body state elsewhere.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Game.Client.Entity.Entity.UsesParentSpace">
+            <summary>Whether the position of this entity is sent and applied relative to its declared parent.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.RememberDeclaredParents">
+            <summary>Remembers the declared parents of both objects, before the game can move either.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.OriginalIsDetached">
+            <summary>Whether the game took the original out of its declared parent on this client.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.MatchHierarchy(UnityEngine.GameObject,UnityEngine.Transform,System.Boolean)">
+            <summary>
+            Puts the given object in or out of its declared parent, as the scene host's original is, keeping where it is
+            in the room.
+            </summary>
+            <param name="body">The original or the replica.</param>
+            <param name="declaredParent">The parent that object was declared under.</param>
+            <param name="detached">Whether the scene host's original is out of its parent.</param>
+        </member>
         <member name="M:Hkmp.Game.Client.Entity.Entity.ObjectPoolOnRecycleGameObject(On.ObjectPool.orig_Recycle_GameObject,UnityEngine.GameObject)">
             <summary>
             Callback method for when a game object is recycled. Used to prevent client objects from being recycled, which
@@ -5603,7 +5650,8 @@
         <member name="M:Hkmp.Game.Client.Entity.Entity.IsCarried(UnityEngine.GameObject)">
             <summary>
             Whether another entity still holds the given body, such as a summon that has not released its enemy yet.
-            An arena controller holds every enemy of its arena and does not count.
+            An arena controller holds every enemy of its arena and does not count, and neither does the entity this one is
+            declared a child of, such as Hornet for her needle: the needle is part of her, not held until released.
             </summary>
         </member>
         <member name="M:Hkmp.Game.Client.Entity.Entity.UpdatePosition(Hkmp.Math.Vector2)">
@@ -6289,6 +6337,24 @@
         <member name="P:Hkmp.Game.Client.Entity.HostClientPair`1.Host">
             <summary>
             The host object.
+            </summary>
+        </member>
+        <member name="T:Hkmp.Game.Client.Entity.RegisteredEntities">
+            <summary>
+            The objects that belong to an entity right now: the original and the replica of every registered entity,
+            children of other entities included.
+            </summary>
+            <remarks>
+            The registry file only says which objects can become entities, and its lookup sees the top-level entries alone.
+            A child declared under another entry, such as Hornet's needle, is an entity all the same, and must be treated as
+            one: its actions are not sent as plain actions, its parent's body does not count it as an own child, and it is
+            not carried by its parent.
+            </remarks>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.RegisteredEntities.IsEntity(UnityEngine.GameObject)">
+            <summary>
+            Whether the object is an entity: registered now, or matching a top-level entry of the registry, as an object
+            spawned from a pool is before its registration completes.
             </summary>
         </member>
         <member name="T:Hkmp.Game.Client.GamePatcher">

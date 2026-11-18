@@ -54,6 +54,26 @@ GRUZ = {
     "anchor": False,
 }
 
+# Hornet (Greenpath), in her refight: she wakes when a knight comes close, without the first encounter's dialogue.
+# Her needle is an entity of its own, thrown and pulled back; she waits for it to return, so a change of host
+# during a throw tells whether the two change hands together.
+HORNET = {
+    "id": "hornet",
+    "fight": "hornet-1",
+    "boss": "Hornet Boss 1",
+    "fsm": "Control",
+    "approach": -4,
+    "scene": "Fungus1_04",
+    "gate": "right1",
+    "scenes": "Fungus1_04, Fungus1_04_boss",
+    "falseFields": "hornet1Defeated",
+    "intFields": "nailDamage=1, health=9, maxHealth=9, maxHealthBase=9, hornetGreenpath=4",
+    "forget": "Fungus1_04/*, Fungus1_04_boss/*",
+    "anchor": False,
+    # The states of a throw: the needle flies out and Hornet waits for it to come back.
+    "directed": "Throw, Thrown",
+}
+
 FIGHT_SECONDS = 420
 # A boss reported without progress that stays so this much longer has failed for good; waiting longer only costs time.
 STOP_AFTER = 20
@@ -70,6 +90,12 @@ def step(action, timeout=None, phase=None, **args):
 
 def enter(fight, first):
     """How a player enters the encounter: standing in its sensor, or hitting a boss that wakes when hit."""
+    if "approach" in fight:
+        walk = step("moveHeroTo", 60, "act", target=fight["boss"], offsetX=fight["approach"])
+        if not first:
+            return [walk]
+        # A knight waiting in an area keeps moving, so only the wait itself is checked, as for a sensor.
+        return [walk, step("wait", seconds=1), step("expectWaitingAt", 30, fight=fight["fight"])]
     if "sensor" in fight:
         return [step("enterEncounter", 30, "act", object=fight["sensor"][0], fsm=fight["sensor"][1]),
                 step("wait", seconds=1), step("expectWaitingAt", 30, fight=fight["fight"])]
@@ -93,7 +119,7 @@ def case(fight, kind, n, seed=None):
         step("prepareBossWorld", 60, "arrange", scenes=fight["scenes"], falseFields=fight["falseFields"],
              intFields=fight["intFields"], server="true"),
         step("expectFightActive", fight=fight["fight"], active="false"), step("signal", name=sig("clean")),
-        step("traceDeaths"), step("watchHandovers", bosses=fight["boss"], stopAfter=STOP_AFTER),
+        step("traceDeaths"), step("watchHandovers", bosses=fight.get("watch", fight["boss"]), stopAfter=STOP_AFTER),
         # The fight starts the current way: each player enters the encounter and waits; the second one starts it.
         step("goToScene", 90, "arrange", scene=fight["scene"], gate=fight["gate"], **({"anchor": fight["boss"]} if fight.get("anchor", True) else {})),
         step("expectSceneHost", 90, value="true"),
@@ -120,7 +146,7 @@ def case(fight, kind, n, seed=None):
         step("joinServer", 90, "arrange", username="Steam"), step("wait", seconds=1),
         step("expectConnected", others=1), step("signal", name=sig("joined")),
         step("expectFightActive", fight=fight["fight"], active="false"), step("waitForSignal", 90, name=sig("clean")),
-        step("traceDeaths"), step("watchHandovers", bosses=fight["boss"], stopAfter=STOP_AFTER),
+        step("traceDeaths"), step("watchHandovers", bosses=fight.get("watch", fight["boss"]), stopAfter=STOP_AFTER),
         step("waitForSignal", 180, name=sig("held")),
         step("goToScene", 90, "arrange", scene=fight["scene"], gate=fight["gate"], **({"anchor": fight["boss"]} if fight.get("anchor", True) else {})),
         step("wait", seconds=1),
@@ -151,6 +177,11 @@ def main():
                                case(GRUZ, "chaos", 1, seed=1), case(GRUZ, "chaos", 2, seed=2)],
         # Gruz Mother alone, once her scenario could start.
         "body-state-gruz": lambda: [case(GRUZ, "chaos", 1, seed=1), case(GRUZ, "chaos", 2, seed=2)],
+        # Hornet and her needle: random changes of host and changes during a throw.
+        # One directed case that also follows the needle, state by state, on both copies.
+        "hornet-needle-trace": lambda: [case(dict(HORNET, watch="Hornet Boss 1, Needle"), "state", 1, seed=1)],
+        "hornet-needle": lambda: [case(HORNET, "chaos", 1, seed=1), case(HORNET, "chaos", 2, seed=2),
+                                  case(HORNET, "state", 1, seed=1)],
         "fix-check": lambda: [case(MOSS, "chaos", 1, seed=1), case(MOSS, "chaos", 2, seed=2), case(MOSS, "state", 1, seed=1),
                               case(MOSS, "control", 1)],
     }

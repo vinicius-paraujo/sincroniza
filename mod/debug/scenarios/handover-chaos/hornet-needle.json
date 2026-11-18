@@ -1,0 +1,20 @@
+{
+ "card": "HANDOVER-HORNET-NEEDLE",
+ "cases": [
+  {
+   "id": "hornet-chaos-1",
+   "gog": "hornet-chaos-1-gog.json",
+   "steam": "hornet-chaos-1-steam.json"
+  },
+  {
+   "id": "hornet-chaos-2",
+   "gog": "hornet-chaos-2-gog.json",
+   "steam": "hornet-chaos-2-steam.json"
+  },
+  {
+   "id": "hornet-state-1",
+   "gog": "hornet-state-1-gog.json",
+   "steam": "hornet-state-1-steam.json"
+  }
+ ]
+}

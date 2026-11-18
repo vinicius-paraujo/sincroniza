@@ -1,0 +1,223 @@
+{
+ "name": "hornet-chaos-2-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "armNextLoad",
+   "args": {
+    "slot": "4",
+    "scene": "Town",
+    "gate": "bot1",
+    "falseFields": "hornet1Defeated",
+    "intFields": "nailDamage=1, health=9, maxHealth=9, maxHealthBase=9, hornetGreenpath=4",
+    "forget": "Fungus1_04/*, Fungus1_04_boss/*"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "timeoutSeconds": 90,
+   "phase": "arrange"
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "hornet-chaos-2-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "hornet-chaos-2-joined"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "prepareBossWorld",
+   "args": {
+    "scenes": "Fungus1_04, Fungus1_04_boss",
+    "falseFields": "hornet1Defeated",
+    "intFields": "nailDamage=1, health=9, maxHealth=9, maxHealthBase=9, hornetGreenpath=4",
+    "server": "true"
+   },
+   "timeoutSeconds": 60,
+   "phase": "arrange"
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "hornet-1",
+    "active": "false"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "hornet-chaos-2-clean"
+   }
+  },
+  {
+   "action": "traceDeaths",
+   "args": {}
+  },
+  {
+   "action": "watchHandovers",
+   "args": {
+    "bosses": "Hornet Boss 1",
+    "stopAfter": "20"
+   }
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus1_04",
+    "gate": "right1"
+   },
+   "timeoutSeconds": 90,
+   "phase": "arrange"
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "moveHeroTo",
+   "args": {
+    "target": "Hornet Boss 1",
+    "offsetX": "-4"
+   },
+   "timeoutSeconds": 60,
+   "phase": "act"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "expectWaitingAt",
+   "args": {
+    "fight": "hornet-1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "hornet-chaos-2-held"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "hornet-chaos-2-guest-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "hornet-1",
+    "active": "true"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "keepInvincible",
+   "args": {},
+   "phase": "arrange"
+  },
+  {
+   "action": "forceHandover",
+   "args": {
+    "seed": "2",
+    "min": "1.5",
+    "max": "4.5"
+   }
+  },
+  {
+   "action": "aimedNail",
+   "args": {
+    "boss": "Hornet Boss 1"
+   },
+   "timeoutSeconds": 420,
+   "phase": "act"
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "hornet-1",
+    "active": "false"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "stopHandovers",
+   "args": {}
+  },
+  {
+   "action": "keepInvincible",
+   "args": {
+    "value": "false"
+   }
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "handoverVerdict",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "hornet-chaos-2-done"
+   },
+   "timeoutSeconds": 60
+  }
+ ]
+}
