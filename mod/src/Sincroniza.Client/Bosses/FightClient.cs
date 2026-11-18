@@ -27,6 +27,9 @@ public sealed class FightClient
     public BossFight Description => _catalog.All.FirstOrDefault(fight => fight.Id == State?.FightId);
     public event Action<FightStatePacket> Changed;
 
+    /// <summary>A death the server recorded in the fight under way.</summary>
+    public event Action<BossDeathPacket> BossDied;
+
     public void Register(IClientManager manager, IClientAddonNetworkReceiver<PacketId> receiver)
     {
         receiver.RegisterPacketHandler<FightRosterPacket>(PacketId.FightRoster, packet =>
@@ -34,6 +37,11 @@ public sealed class FightClient
             if (!_catalog.All.Any(fight => fight.Id == packet.FightId && fight.Scenes.Contains(packet.Scene))) return;
             if (Roster.Update(packet.FightId, packet.Scene, packet.Instance, packet.Sequence, packet.InitialCount,
                 packet.Active, packet.LocalEligible, packet.Eligible)) RosterChanged?.Invoke();
+        });
+        receiver.RegisterPacketHandler<BossDeathPacket>(PacketId.BossDeath, packet =>
+        {
+            if (State == null || packet.FightId != State.FightId || packet.Instance != State.Instance) return;
+            BossDied?.Invoke(packet);
         });
         receiver.RegisterPacketHandler<FightStatePacket>(PacketId.FightState, packet =>
         {

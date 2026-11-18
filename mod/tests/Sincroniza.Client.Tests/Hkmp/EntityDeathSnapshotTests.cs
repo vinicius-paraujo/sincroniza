@@ -44,6 +44,14 @@ public class EntityDeathSnapshotTests
         var test = new Server(); test.Send("Death"); test.Send("Death");
         Assert.Single(test.Saved.Cast<object>());
     }
+    // A player that lost the scene host role keeps sending what it ran until it hears so; that state would undo the
+    // new host's, so the server neither keeps nor relays it.
+    [Fact]
+    public void An_update_from_a_player_that_does_not_host_the_room_is_discarded()
+    {
+        var test = new Server(host: false); test.Send("Health"); test.Active(false);
+        Assert.Equal(0, test.EntityCount);
+    }
     private static object Property(object obj, string name) => obj.GetType().GetProperty(name).GetValue(obj, null);
     private sealed class Server
     {
@@ -51,7 +59,7 @@ public class EntityDeathSnapshotTests
         private readonly object _manager;
         private readonly Type _type;
         private readonly IDictionary _entities;
-        public Server()
+        public Server(bool host = true)
         {
             _type = _assembly.GetType("Hkmp.Game.Server.ServerManager", true);
             _manager = FormatterServices.GetUninitializedObject(_assembly.GetType("Hkmp.Game.Server.ModServerManager", true));
@@ -61,12 +69,15 @@ public class EntityDeathSnapshotTests
             object player = Activator.CreateInstance(_assembly.GetType("Hkmp.Game.Server.ServerPlayerData", true),
                 new object[] { (ushort)1, "127.0.0.1", "Host", "test", null });
             player.GetType().GetProperty("CurrentScene").SetValue(player, "Fungus1_29", null);
-            player.GetType().GetProperty("IsSceneHost").SetValue(player, true, null);
+            player.GetType().GetProperty("IsSceneHost").SetValue(player, host, null);
             players.GetType().GetMethod("TryAdd").Invoke(players, new[] { (object)(ushort)1, player });
             playersField.SetValue(_manager, players);
             FieldInfo entitiesField = _type.GetField("_entityData", Fields);
             _entities = (IDictionary)Activator.CreateInstance(entitiesField.FieldType);
             entitiesField.SetValue(_manager, _entities);
+            // The manager is built without its constructor, so the room authorities it keeps are created here too.
+            FieldInfo roomsField = _type.GetField("_rooms", Fields);
+            roomsField.SetValue(_manager, Activator.CreateInstance(roomsField.FieldType));
         }
         public void Send(string kind)
         {
@@ -89,6 +100,7 @@ public class EntityDeathSnapshotTests
             types.GetType().GetMethod("Add").Invoke(types, new[] { Enum.Parse(types.GetType().GetGenericArguments()[0], "Active") });
             _type.GetMethod("OnReliableEntityUpdate", Fields).Invoke(_manager, new[] { (object)(ushort)1, packet });
         }
+        public int EntityCount => _entities.Count;
         public IList Saved => (IList)Property(_entities.Values.Cast<object>().Single(), "GenericData");
     }
 }

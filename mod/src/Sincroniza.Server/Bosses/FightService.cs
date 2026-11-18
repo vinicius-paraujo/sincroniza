@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Hkmp.Api.Eventing.ServerEvents;
 using Hkmp.Api.Server;
 using Hkmp.Api.Server.Networking;
 using Sincroniza.Core.Bosses;
@@ -36,6 +37,7 @@ public sealed class FightService
             if (_participants.Complete()) Announce();
         });
         _manager.PlayerLeaveSceneEvent += player => LeftArena(player.Id);
+        _manager.EntityDeathEvent += BossDied;
         _manager.PlayerEnterSceneEvent += player =>
         {
             if (_state == null) return;
@@ -51,6 +53,21 @@ public sealed class FightService
             bool ended = _participants.Disconnect(id);
             if (eligible || ended) Announce();
         };
+    }
+
+    // HKMP's server records each death once, from the player that hosted the room when it happened, so the fight
+    // counts its defeated bosses from these rather than from whichever copy happened to run the boss's death.
+    private void BossDied(IEntityDeathEvent death)
+    {
+        if (_state == null || !_state.Active || death.Scene != _state.Scene) return;
+        _log.Info($"Fight {_state.FightId} instance {_state.Instance}: {death.EntityName} died.");
+        _sender.BroadcastCollectionData(PacketId.BossDeath, new BossDeathPacket
+        {
+            FightId = _state.FightId,
+            Instance = _state.Instance,
+            Scene = death.Scene,
+            EntityName = death.EntityName,
+        });
     }
 
     private void LeftArena(ushort id)

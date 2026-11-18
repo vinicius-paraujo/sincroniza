@@ -46,7 +46,7 @@ public sealed class FightEndObserver
         {
             _log.Error($"Fight end state observation unavailable: {e}");
         }
-        On.HealthManager.Die += EnemyDied;
+        _fight.BossDied += BossDied;
     }
 
     private void EnterState(Action<FsmState> original, FsmState state)
@@ -70,19 +70,15 @@ public sealed class FightEndObserver
         original(state);
     }
 
-    private void EnemyDied(On.HealthManager.orig_Die original, HealthManager enemy, float? direction,
-        AttackTypes attackType, bool ignoreEvasion)
+    // The deaths come from the server's record, not from this copy's Die: a new scene host takes a dead boss over
+    // without dying it again, and a replica can die locally without the death being accepted.
+    private void BossDied(Sincroniza.Protocol.BossDeathPacket death)
     {
-        string name = enemy.gameObject.name;
-        string scene = enemy.gameObject.scene.name;
-        original(enemy, direction, attackType, ignoreEvasion);
         try
         {
-            // HKMP can reject a client-side Die call. Only an actual native death may end the fight.
-            if (!enemy.isDead) return;
             BossFight fight = _fight.Description;
-            if (fight?.End == null || _fight.State?.Active != true || !fight.Scenes.Contains(scene)) return;
-            string boss = fight.Bosses.FirstOrDefault(expected => Matches(name, expected));
+            if (fight?.End == null || _fight.State?.Active != true || !fight.Scenes.Contains(death.Scene)) return;
+            string boss = fight.Bosses.FirstOrDefault(expected => Matches(death.EntityName, expected));
             if (boss == null) return;
             _defeated.Add(boss);
             if (_defeated.Count != fight.Bosses.Count) return;

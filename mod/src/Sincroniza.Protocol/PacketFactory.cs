@@ -66,6 +66,7 @@ public static class PacketFactory
             case PacketId.MimicAppear: return new PacketDataCollection<MimicAppearPacket>();
             case PacketId.CorridorPass: return new CorridorPassPacket();
             case PacketId.CorridorState: return new CorridorStatePacket();
+            case PacketId.BossDeath: return new PacketDataCollection<BossDeathPacket>();
             default:
                 throw new ArgumentOutOfRangeException(nameof(id), id, "Unknown packet identifier.");
         }

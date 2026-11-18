@@ -14,4 +14,6 @@ internal static class PacketLimits
     public const int Guid = 36;
     public const int Version = 32;
     public const int Bench = 192;
+    /// <summary>The name of a game object, as an entity's death names it.</summary>
+    public const int EntityName = 128;
 }

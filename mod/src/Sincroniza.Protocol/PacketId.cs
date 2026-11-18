@@ -38,4 +38,5 @@ public enum PacketId
     MimicAppear = 29,
     CorridorPass = 30,
     CorridorState = 31,
+    BossDeath = 32,
 }

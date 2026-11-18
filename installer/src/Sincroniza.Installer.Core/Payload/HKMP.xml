@@ -2183,6 +2183,32 @@
             Abstract base class for server-side events.
             </summary>
         </member>
+        <member name="T:Hkmp.Api.Eventing.ServerEvents.IEntityDeathEvent">
+            <summary>
+            Event for when the server records the death of an entity in a room. It is raised once per death, by the server's
+            authority over the room, whichever player hosted the room at the time.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Api.Eventing.ServerEvents.IEntityDeathEvent.Scene">
+            <summary>
+            The name of the scene of the room.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Api.Eventing.ServerEvents.IEntityDeathEvent.EntityId">
+            <summary>
+            The ID of the entity in the room.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Api.Eventing.ServerEvents.IEntityDeathEvent.EntityType">
+            <summary>
+            The name of the entity's type, such as "GruzMother".
+            </summary>
+        </member>
+        <member name="P:Hkmp.Api.Eventing.ServerEvents.IEntityDeathEvent.EntityName">
+            <summary>
+            The name of the entity's object in the room, such as "Giant Fly".
+            </summary>
+        </member>
         <member name="T:Hkmp.Api.Eventing.ServerEvents.IPlayerChatEvent">
             <summary>
             Event for when a player sends a chat message.
@@ -2357,6 +2383,11 @@
         <member name="E:Hkmp.Api.Server.IServerManager.PlayerChatEvent">
             <summary>
             Event that is called when a player sends a chat message.
+            </summary>
+        </member>
+        <member name="E:Hkmp.Api.Server.IServerManager.EntityDeathEvent">
+            <summary>
+            Event that is called when the server records the death of an entity in a room.
             </summary>
         </member>
         <member name="T:Hkmp.Api.Server.IServerPlayer">
@@ -3181,6 +3212,21 @@
             <summary>
             The strategy to execute for this particular subscription.
             </summary>
+        </member>
+        <member name="T:Hkmp.Eventing.ServerEvents.EntityDeathEvent">
+            <inheritdoc cref="T:Hkmp.Api.Eventing.ServerEvents.IEntityDeathEvent" />
+        </member>
+        <member name="P:Hkmp.Eventing.ServerEvents.EntityDeathEvent.Scene">
+            <inheritdoc />
+        </member>
+        <member name="P:Hkmp.Eventing.ServerEvents.EntityDeathEvent.EntityId">
+            <inheritdoc />
+        </member>
+        <member name="P:Hkmp.Eventing.ServerEvents.EntityDeathEvent.EntityType">
+            <inheritdoc />
+        </member>
+        <member name="P:Hkmp.Eventing.ServerEvents.EntityDeathEvent.EntityName">
+            <inheritdoc />
         </member>
         <member name="T:Hkmp.Eventing.ServerEvents.PlayerChatEvent">
             <inheritdoc cref="T:Hkmp.Api.Eventing.ServerEvents.IPlayerChatEvent" />
@@ -4823,6 +4869,9 @@
             The last health the host reported, kept after a handover consumes <see cref="F:Hkmp.Game.Client.Entity.Component.HealthManagerComponent._receivedHealth"/>.
             </summary>
         </member>
+        <member name="F:Hkmp.Game.Client.Entity.Component.HealthManagerComponent._entityType">
+            <summary>The type of the entity, sent with its death so the server can tell addons which entity died.</summary>
+        </member>
         <member name="M:Hkmp.Game.Client.Entity.Component.HealthManagerComponent.HealthManagerOnDie(On.HealthManager.orig_Die,HealthManager,System.Nullable{System.Single},AttackTypes,System.Boolean)">
             <summary>
             Callback method for when the health manager dies.
@@ -4840,6 +4889,22 @@
         </member>
         <member name="M:Hkmp.Game.Client.Entity.Component.HealthManagerComponent.InitializeHost">
             <inheritdoc />
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Component.HealthManagerComponent.AdoptDeath">
+            <summary>
+            Leaves the original dead, as the death on the previous scene host made it, without dying a second time.
+            </summary>
+            <remarks>
+            Dying again would repeat what the previous host already did: the corpse, which can release enemies of its own,
+            the geo and the notifications. The arena's count of enemies left travels in the arena's own snapshot, so it is
+            only marked as told, which keeps a later death from counting this enemy twice.
+            </remarks>
+        </member>
+        <member name="P:Hkmp.Game.Client.Entity.Component.HealthManagerComponent.OriginalDied">
+            <summary>Whether the original died on this client, as it does for the scene host that killed it.</summary>
+        </member>
+        <member name="P:Hkmp.Game.Client.Entity.Component.HealthManagerComponent.OriginalState">
+            <summary>The original's health and death, for the log.</summary>
         </member>
         <member name="M:Hkmp.Game.Client.Entity.Component.HealthManagerComponent.Update(Hkmp.Networking.Packet.Data.EntityNetworkData,System.Boolean)">
             <inheritdoc />
@@ -5515,7 +5580,7 @@
             From here on the replica follows the new scene host.
             </summary>
         </member>
-        <member name="M:Hkmp.Game.Client.Entity.Entity.MakeHost">
+        <member name="M:Hkmp.Game.Client.Entity.Entity.MakeHost(Hkmp.Game.Client.Entity.KnownDeaths)">
             <summary>
             Makes the entity a host entity if the client user became the scene host.
             </summary>
@@ -5524,15 +5589,16 @@
             again in <see cref="M:Hkmp.Game.Client.Entity.Entity.ReenterAfterHandover"/>, so no machine runs while another one, such as the boss a
             projectile reports to, is not ready yet.
             </remarks>
+            <param name="deaths">The entities of the room known to be dead, from the server's authority over it.</param>
         </member>
         <member name="M:Hkmp.Game.Client.Entity.Entity.ReenterAfterHandover">
             <summary>
             The second phase of taking an entity over: enters each machine in its snapshot state again and settles the
-            body. Called once every entity of the room was prepared by <see cref="M:Hkmp.Game.Client.Entity.Entity.MakeHost"/>.
+            body. Called once every entity of the room was prepared by <see cref="M:Hkmp.Game.Client.Entity.Entity.MakeHost(Hkmp.Game.Client.Entity.KnownDeaths)"/>.
             </summary>
         </member>
         <member name="F:Hkmp.Game.Client.Entity.Entity._awaitsReentry">
-            <summary>Whether <see cref="M:Hkmp.Game.Client.Entity.Entity.MakeHost"/> prepared this entity and its machines still have to enter again.</summary>
+            <summary>Whether <see cref="M:Hkmp.Game.Client.Entity.Entity.MakeHost(Hkmp.Game.Client.Entity.KnownDeaths)"/> prepared this entity and its machines still have to enter again.</summary>
         </member>
         <member name="F:Hkmp.Game.Client.Entity.Entity._handoverBodyState">
             <summary>
@@ -5543,6 +5609,17 @@
             <summary>
             Handles the entities there is nothing to take over for, and says whether one of them was this one.
             </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.TakesOverDead(Hkmp.Game.Client.Entity.KnownDeaths)">
+            <summary>
+            Takes over a dead entity dead: the original stays switched off and dead, and its machines are not resumed.
+            </summary>
+            <remarks>
+            The server's list decides, and so does the original's own death on this client, since a player that killed
+            the entity while hosting has it dead before the server's list reaches it.
+            </remarks>
+            <param name="deaths">The entities of the room known to be dead.</param>
+            <returns>Whether the entity was dead.</returns>
         </member>
         <member name="M:Hkmp.Game.Client.Entity.Entity.PlaceBody">
             <summary>
@@ -5827,6 +5904,14 @@
             enters a new scene.
             </summary>
         </member>
+        <member name="P:Hkmp.Game.Client.Entity.EntityManager.RoomEpoch">
+            <summary>
+            The current room's epoch, as the server last told this client: the one it hosts in, or the one of the host.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.EntityManager._knownDeaths">
+            <summary>The entities of the current room this client knows to be dead.</summary>
+        </member>
         <member name="M:Hkmp.Game.Client.Entity.EntityManager.Initialize">
             <summary>
             Initialize the entity manager by initializing the processor and action hooks.
@@ -5841,6 +5926,20 @@
             <summary>
             Deregister the hooks for entity-related operations.
             </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.EntityManager.ApplyRoomAuthority(System.UInt32,System.Collections.Generic.IEnumerable{System.UInt16})">
+            <summary>
+            Takes in what the server's authority over the room says: its current epoch and its dead entities. Called when
+            entering the room and at each change of scene host, before the role changes.
+            </summary>
+            <param name="epoch">The room's current epoch.</param>
+            <param name="deadEntities">The entities of the room the server recorded as dead.</param>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.EntityManager.KeepDeathsOnly(Hkmp.Networking.Packet.Data.ReliableEntityUpdate)">
+            <summary>
+            Reduces an update to the deaths it reports, dropping everything else.
+            </summary>
+            <returns>Whether any death was left to apply.</returns>
         </member>
         <member name="M:Hkmp.Game.Client.Entity.EntityManager.InitializeSceneHost">
             <summary>
@@ -6344,6 +6443,29 @@
             <summary>
             The host object.
             </summary>
+        </member>
+        <member name="T:Hkmp.Game.Client.Entity.KnownDeaths">
+            <summary>
+            The entities of the current room this client knows to be dead: the ones the server recorded, received when entering
+            the room and at every change of scene host, and the deaths announced since.
+            </summary>
+            <remarks>
+            A new scene host used to decide from its own replica whether an entity was dead. The player that killed the entity
+            has no dead replica, and a replica tells nothing about deaths of an earlier visit, so dead entities were taken over
+            alive. The server's list decides instead.
+            </remarks>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.KnownDeaths.Replace(System.Collections.Generic.IEnumerable{System.UInt16})">
+            <summary>Replaces what is known with the server's list, which already holds every death it recorded.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.KnownDeaths.Add(System.UInt16)">
+            <summary>Adds a death announced after the server's last list.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.KnownDeaths.Clear">
+            <summary>Forgets the room, when this client leaves it.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.KnownDeaths.Contains(System.UInt16)">
+            <summary>Whether the entity with the given ID is known to be dead.</summary>
         </member>
         <member name="T:Hkmp.Game.Client.Entity.RegisteredEntities">
             <summary>
@@ -8292,6 +8414,79 @@
         <member name="M:Hkmp.Game.Server.PlayerCommandSender.SendMessage(System.String)">
             <inheritdoc />
         </member>
+        <member name="T:Hkmp.Game.Server.RoomAuthorities">
+            <summary>
+            The server's authority over every room that has players, by scene name.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Server.RoomAuthorities.For(System.String)">
+            <summary>The authority over the given room, created when the room is first used.</summary>
+            <param name="scene">The name of the scene of the room.</param>
+        </member>
+        <member name="M:Hkmp.Game.Server.RoomAuthorities.Forget(System.String)">
+            <summary>
+            Forgets a room once its last player left. The game loads the room again on the next visit, with every entity
+            alive and its epochs starting over, so nothing recorded about the previous visit applies.
+            </summary>
+            <param name="scene">The name of the scene of the room.</param>
+        </member>
+        <member name="M:Hkmp.Game.Server.RoomAuthorities.Clear">
+            <summary>Forgets every room, when the server stops.</summary>
+        </member>
+        <member name="T:Hkmp.Game.Server.RoomAuthority">
+            <summary>
+            The server's authority over one room: which player hosts it in each of its epochs, and which of its entities died.
+            </summary>
+            <remarks>
+            Every copy of the game used to decide on its own whether an entity was dead, from what it happened to have: its
+            replica, data stored from an earlier visit, or nothing at all for the player that killed it. A new scene host then
+            took dead entities over alive. The deaths are kept here instead, and every copy follows this list.
+            <para>
+            An epoch is one stretch of the room under one scene host. It starts at one when the room gets its first host and
+            grows by one at every change of host, so a message tells which host sent it even when it arrives after a change.
+            </para>
+            </remarks>
+        </member>
+        <member name="P:Hkmp.Game.Server.RoomAuthority.Epoch">
+            <summary>The current epoch of the room, or zero while it has had no scene host.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Server.RoomAuthority.BeginHost(System.UInt16)">
+            <summary>
+            Starts a new epoch hosted by the given player, when the room gets its first scene host or changes host.
+            </summary>
+            <param name="host">The ID of the player that now hosts the room.</param>
+            <returns>The new epoch.</returns>
+        </member>
+        <member name="M:Hkmp.Game.Server.RoomAuthority.RecordDeath(System.UInt16,System.UInt32,System.UInt16)">
+            <summary>
+            Records the death of an entity, reported by the player that hosted the room in the given epoch.
+            </summary>
+            <remarks>
+            A death is a fact, not a state: one reported by a previous host is recorded even when it arrives after the
+            room changed hands, because that host ran the entity when it died. Only a player that never hosted the room
+            in that epoch is refused, such as one whose replica took a local hit.
+            </remarks>
+            <param name="sender">The ID of the player that reported the death.</param>
+            <param name="epoch">The epoch in which the sender ran the entity.</param>
+            <param name="entityId">The ID of the entity in the room.</param>
+            <returns>Whether the death was recorded now; false when refused or already recorded.</returns>
+        </member>
+        <member name="M:Hkmp.Game.Server.RoomAuthority.Revive(System.UInt16)">
+            <summary>
+            Forgets the death of an entity that starts another life, such as a pooled body switched on again with the
+            same ID.
+            </summary>
+            <param name="entityId">The ID of the entity in the room.</param>
+        </member>
+        <member name="M:Hkmp.Game.Server.RoomAuthority.HostedIn(System.UInt16,System.UInt32)">
+            <summary>Whether the given player hosted the room in the given epoch.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Server.RoomAuthority.IsDead(System.UInt16)">
+            <summary>Whether the entity with the given ID is recorded as dead.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Server.RoomAuthority.DeadEntities">
+            <summary>The IDs of the entities recorded as dead, as a copy safe to send.</summary>
+        </member>
         <member name="T:Hkmp.Game.Server.Save.ModSaveFile">
             <summary>
             Class for serialization and deserialization of save data from a server to the local save file.
@@ -8732,6 +8927,14 @@
         <member name="E:Hkmp.Game.Server.ServerManager.PlayerChatEvent">
             <inheritdoc />
         </member>
+        <member name="E:Hkmp.Game.Server.ServerManager.EntityDeathEvent">
+            <inheritdoc />
+        </member>
+        <member name="F:Hkmp.Game.Server.ServerManager._rooms">
+            <summary>
+            The server's authority over each room with players: its scene host in each epoch and its dead entities.
+            </summary>
+        </member>
         <member name="M:Hkmp.Game.Server.ServerManager.#ctor(Hkmp.Networking.Server.NetServer,Hkmp.Networking.Packet.PacketManager,Hkmp.Game.Settings.ServerSettings)">
             <summary>
             Constructs the server manager.
@@ -8776,6 +8979,13 @@
             <summary>
             Stops the currently running server.
             </summary>
+        </member>
+        <member name="M:Hkmp.Game.Server.ServerManager.ForgetRoom(System.String)">
+            <summary>
+            Forgets a room once no player is in it: the data of its entities and the authority over it. The game loads
+            the room again on the next visit, with its entities alive and in their starting places.
+            </summary>
+            <param name="sceneName">The scene of the room.</param>
         </member>
         <member name="M:Hkmp.Game.Server.ServerManager.AuthorizeKey(System.String)">
             <summary>
@@ -8925,6 +9135,15 @@
             The stalled player does not get it back when it resumes.
             </summary>
             <param name="id">The ID of the client.</param>
+        </member>
+        <member name="M:Hkmp.Game.Server.ServerManager.RecordDeaths(System.UInt16,System.String,Hkmp.Networking.Packet.Data.ReliableEntityUpdate)">
+            <summary>
+            Records in the room's authority the deaths an entity update reports, and tells addons about each new one.
+            </summary>
+            <param name="id">The ID of the player that sent the update.</param>
+            <param name="sceneName">The scene of the room.</param>
+            <param name="entityUpdate">The update, with the epoch in which the sender wrote it.</param>
+            <returns>The death data the room's authority accepted, new or already recorded.</returns>
         </member>
         <member name="M:Hkmp.Game.Server.ServerManager.TransferSceneHost(System.UInt16,System.Boolean)">
             <summary>
@@ -10326,6 +10545,12 @@
             Specialization of <see cref="T:Hkmp.Networking.UdpUpdateManager`2"/> for client to server packet sending.
             </summary>
         </member>
+        <member name="P:Hkmp.Networking.Client.ClientUpdateManager.RoomEpoch">
+            <summary>
+            The current room's epoch, stamped on every reliable entity update this client sends, so the server knows in
+            which epoch the data was written even when it arrives after a change of scene host.
+            </summary>
+        </member>
         <member name="M:Hkmp.Networking.Client.ClientUpdateManager.FindOrCreatePlayerUpdate">
             <summary>
             Find an existing or create a new PlayerUpdate instance in the current update packet.
@@ -11261,6 +11486,32 @@
         <member name="M:Hkmp.Networking.Packet.Data.ReliableEmptyData.ReadData(Hkmp.Networking.Packet.IPacket)">
             <inheritdoc />
         </member>
+        <member name="T:Hkmp.Networking.Packet.Data.EntityDeathData">
+            <summary>
+            The death of an entity, as the scene host reports it in the entity's <c>Death</c> data: what the replicas need to
+            die the same way, and the entity's type, which the server needs to tell addons which entity died.
+            </summary>
+            <remarks>
+            The client writes and reads it, and the server reads it to record the death, so the format lives in one place.
+            </remarks>
+        </member>
+        <member name="P:Hkmp.Networking.Packet.Data.EntityDeathData.EntityType">
+            <summary>The type of the entity that died.</summary>
+        </member>
+        <member name="P:Hkmp.Networking.Packet.Data.EntityDeathData.EntityName">
+            <summary>
+            The name of the entity's object in the room, such as "Giant Fly", which addons match against their own data.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Networking.Packet.Data.EntityDeathData.AttackDirection">
+            <summary>The direction of the killing hit, when it had one.</summary>
+        </member>
+        <member name="P:Hkmp.Networking.Packet.Data.EntityDeathData.AttackType">
+            <summary>The game's attack type of the killing hit, as a byte.</summary>
+        </member>
+        <member name="P:Hkmp.Networking.Packet.Data.EntityDeathData.IgnoreEvasion">
+            <summary>Whether the killing hit ignored evasion.</summary>
+        </member>
         <member name="T:Hkmp.Networking.Packet.Data.EntityHostFsmData">
             <summary>
             Class containing data for host FSMs including state and FSM variables.
@@ -11327,6 +11578,11 @@
         <member name="T:Hkmp.Networking.Packet.Data.EntityHostFsmData.Type">
             <summary>
             Enum for update types of this class.
+            </summary>
+        </member>
+        <member name="T:Hkmp.Networking.Packet.Data.EntityIdList">
+            <summary>
+            Writes and reads a list of entity IDs, such as the entities of a room the server recorded as dead.
             </summary>
         </member>
         <member name="T:Hkmp.Networking.Packet.Data.EntitySpawn">
@@ -11551,6 +11807,12 @@
             Dictionary of data for a host entity's FSMs.
             </summary>
         </member>
+        <member name="P:Hkmp.Networking.Packet.Data.ReliableEntityUpdate.Epoch">
+            <summary>
+            The room's epoch in which the sender wrote this update: the server only records a death from the player that
+            hosted the room in that epoch.
+            </summary>
+        </member>
         <member name="M:Hkmp.Networking.Packet.Data.ReliableEntityUpdate.#ctor">
             <summary>
             Construct the reliable entity update data.
@@ -11656,6 +11918,16 @@
         <member name="P:Hkmp.Networking.Packet.Data.HostTransfer.RoleDecision">
             <summary>
             The position of this decision among the server's scene host decisions for this player.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Networking.Packet.Data.HostTransfer.Epoch">
+            <summary>
+            The room's epoch the new scene host starts, which it stamps on what it sends about the room's entities.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Networking.Packet.Data.HostTransfer.DeadEntities">
+            <summary>
+            The entities of the room the server recorded as dead, which the new scene host takes over dead.
             </summary>
         </member>
         <member name="M:Hkmp.Networking.Packet.Data.HostTransfer.WriteData(Hkmp.Networking.Packet.IPacket)">
@@ -11849,6 +12121,16 @@
         <member name="P:Hkmp.Networking.Packet.Data.ClientPlayerAlreadyInScene.RoleDecision">
             <summary>
             The position of this decision among the server's scene host decisions for this player.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Networking.Packet.Data.ClientPlayerAlreadyInScene.Epoch">
+            <summary>
+            The room's current epoch: the one the player starts as scene host, or the one of the host it joins.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Networking.Packet.Data.ClientPlayerAlreadyInScene.DeadEntities">
+            <summary>
+            The entities of the room the server recorded as dead, which the entering player treats as dead.
             </summary>
         </member>
         <member name="M:Hkmp.Networking.Packet.Data.ClientPlayerAlreadyInScene.#ctor">
@@ -14232,7 +14514,7 @@
             <param name="skinId">The ID of the skin of the player.</param>
             <param name="animationClipId">The ID of the animation clip of the player.</param>
         </member>
-        <member name="M:Hkmp.Networking.Server.ServerUpdateManager.AddPlayerAlreadyInSceneData(System.Collections.Generic.IEnumerable{Hkmp.Networking.Packet.Data.ClientPlayerEnterScene},System.Collections.Generic.IEnumerable{Hkmp.Networking.Packet.Data.EntitySpawn},System.Collections.Generic.IEnumerable{Hkmp.Networking.Packet.Data.EntityUpdate},System.Collections.Generic.IEnumerable{Hkmp.Networking.Packet.Data.ReliableEntityUpdate},System.Boolean)">
+        <member name="M:Hkmp.Networking.Server.ServerUpdateManager.AddPlayerAlreadyInSceneData(System.Collections.Generic.IEnumerable{Hkmp.Networking.Packet.Data.ClientPlayerEnterScene},System.Collections.Generic.IEnumerable{Hkmp.Networking.Packet.Data.EntitySpawn},System.Collections.Generic.IEnumerable{Hkmp.Networking.Packet.Data.EntityUpdate},System.Collections.Generic.IEnumerable{Hkmp.Networking.Packet.Data.ReliableEntityUpdate},System.Boolean,System.UInt32,System.Collections.Generic.List{System.UInt16})">
             <summary>
             Add player already in scene data to the current packet.
             </summary>
@@ -14241,6 +14523,8 @@
             <param name="entityUpdateList">An enumerable of EntityUpdate instances to add.</param>
             <param name="reliableEntityUpdateList">An enumerable of ReliableEntityUpdate instances to add.</param>
             <param name="sceneHost">Whether the player is the scene host.</param>
+            <param name="epoch">The room's current epoch.</param>
+            <param name="deadEntities">The entities of the room the server recorded as dead.</param>
         </member>
         <member name="M:Hkmp.Networking.Server.ServerUpdateManager.AddPlayerLeaveSceneData(System.UInt16,System.String)">
             <summary>
@@ -14325,34 +14609,39 @@
             <param name="animationId">The animation ID of the entity.</param>
             <param name="animationWrapMode">The wrap mode of the animation of the entity.</param>
         </member>
-        <member name="M:Hkmp.Networking.Server.ServerUpdateManager.UpdateEntityIsActive(System.UInt16,System.Boolean)">
+        <member name="M:Hkmp.Networking.Server.ServerUpdateManager.UpdateEntityIsActive(System.UInt16,System.Boolean,System.UInt32)">
             <summary>
             Update whether an entity is active or not.
             </summary>
             <param name="entityId">The ID of the entity.</param>
             <param name="isActive">Whether the entity is active or not.</param>
+            <param name="epoch">The room's epoch in which the scene host wrote it.</param>
         </member>
-        <member name="M:Hkmp.Networking.Server.ServerUpdateManager.AddEntityData(System.UInt16,System.Collections.Generic.List{Hkmp.Networking.Packet.Data.EntityNetworkData})">
+        <member name="M:Hkmp.Networking.Server.ServerUpdateManager.AddEntityData(System.UInt16,System.Collections.Generic.List{Hkmp.Networking.Packet.Data.EntityNetworkData},System.UInt32)">
             <summary>
             Add data to an entity's update in the current packet.
             </summary>
             <param name="entityId">The ID of the entity.</param>
             <param name="data">The list of entity network data to add.</param>
+            <param name="epoch">The room's epoch in which the scene host wrote it.</param>
         </member>
-        <member name="M:Hkmp.Networking.Server.ServerUpdateManager.AddEntityHostFsmData(System.UInt16,System.Byte,Hkmp.Networking.Packet.Data.EntityHostFsmData)">
+        <member name="M:Hkmp.Networking.Server.ServerUpdateManager.AddEntityHostFsmData(System.UInt16,System.Byte,Hkmp.Networking.Packet.Data.EntityHostFsmData,System.UInt32)">
             <summary>
             Add host entity FSM data to the current packet.
             </summary>
             <param name="entityId">The ID of the entity.</param>
             <param name="fsmIndex">The index of the FSM of the entity.</param>
             <param name="data">The host FSM data to add.</param>
+            <param name="epoch">The room's epoch in which the scene host wrote it.</param>
         </member>
-        <member name="M:Hkmp.Networking.Server.ServerUpdateManager.SetSceneHostTransfer(System.String,System.Boolean)">
+        <member name="M:Hkmp.Networking.Server.ServerUpdateManager.SetSceneHostTransfer(System.String,System.Boolean,System.UInt32,System.Collections.Generic.List{System.UInt16})">
             <summary>
             Set that the receiving player should become scene host of their current scene.
             </summary>
             <param name="sceneName">The name of the scene in which the player becomes scene host.</param>
             <param name="isHost">False when the player loses the role instead.</param>
+            <param name="epoch">The room's epoch the change of host starts.</param>
+            <param name="deadEntities">The entities of the room the server recorded as dead.</param>
         </member>
         <member name="M:Hkmp.Networking.Server.ServerUpdateManager.AddPlayerDeathData(System.UInt16)">
             <summary>
