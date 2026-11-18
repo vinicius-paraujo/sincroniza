@@ -5,6 +5,11 @@
    "id": "moss-chaos-2",
    "gog": "moss-chaos-2-gog.json",
    "steam": "moss-chaos-2-steam.json"
+  },
+  {
+   "id": "moss-state-1",
+   "gog": "moss-state-1-gog.json",
+   "steam": "moss-state-1-steam.json"
   }
  ]
 }

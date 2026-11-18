@@ -5466,6 +5466,20 @@
             <summary>
             Makes the entity a host entity if the client user became the scene host.
             </summary>
+            <remarks>
+            This is the first of two phases. Every entity of the room is prepared before any of them enters its states
+            again in <see cref="M:Hkmp.Game.Client.Entity.Entity.ReenterAfterHandover"/>, so no machine runs while another one, such as the boss a
+            projectile reports to, is not ready yet.
+            </remarks>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.ReenterAfterHandover">
+            <summary>
+            The second phase of taking an entity over: enters each machine in its snapshot state again and settles the
+            body. Called once every entity of the room was prepared by <see cref="M:Hkmp.Game.Client.Entity.Entity.MakeHost"/>.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.Entity._awaitsReentry">
+            <summary>Whether <see cref="M:Hkmp.Game.Client.Entity.Entity.MakeHost"/> prepared this entity and its machines still have to enter again.</summary>
         </member>
         <member name="F:Hkmp.Game.Client.Entity.Entity._handoverBodyState">
             <summary>
@@ -5503,9 +5517,14 @@
             Shows on the original the clip the replica was showing.
             </summary>
         </member>
-        <member name="M:Hkmp.Game.Client.Entity.Entity.RestoreMachines">
+        <member name="M:Hkmp.Game.Client.Entity.Entity.PrepareMachines">
             <summary>
-            Initializes each machine when needed, restores its snapshot and enters its state again.
+            Initializes each machine when needed and restores its snapshot, without entering any state yet.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.ReenterMachines">
+            <summary>
+            Enters every machine of the entity in its snapshot state again, once all of them hold their snapshot.
             </summary>
         </member>
         <member name="M:Hkmp.Game.Client.Entity.Entity.InitializeMachine(PlayMakerFSM,System.Boolean)">
