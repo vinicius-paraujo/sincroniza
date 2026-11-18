@@ -36,9 +36,9 @@ public sealed class FsmTargetBinding
 
     public void RemoveScene(Scene scene)
     {
-        var removed = _selections.Keys.Where(state => state.Fsm.Owner == null || state.Fsm.GameObject.scene == scene).ToArray();
-        foreach (var state in removed) _selections.Remove(state);
-        foreach (var fsm in _refresh.Keys.Where(fsm => fsm.Owner == null || fsm.GameObject.scene == scene).ToArray()) _refresh.Remove(fsm);
+        FsmState[] removed = _selections.Keys.Where(state => state.Fsm.Owner == null || state.Fsm.GameObject.scene == scene).ToArray();
+        foreach (FsmState state in removed) _selections.Remove(state);
+        foreach (Fsm fsm in _refresh.Keys.Where(fsm => fsm.Owner == null || fsm.GameObject.scene == scene).ToArray()) _refresh.Remove(fsm);
         _failed.RemoveWhere(state => state.Fsm.Owner == null || state.Fsm.GameObject.scene == scene);
     }
 
@@ -46,20 +46,20 @@ public sealed class FsmTargetBinding
     {
         // Sleeping bosses may not have resolved their serialized action parameters yet.
         if (!fsm.Fsm.Preprocessed) fsm.Preprocess();
-        var target = fsm.FsmVariables.FindFsmGameObject(VariableName)
+        FsmGameObject target = fsm.FsmVariables.FindFsmGameObject(VariableName)
             ?? new FsmGameObject { Name = VariableName, Value = HeroController.instance?.gameObject };
         var references = new HashSet<string>(description.Variables, StringComparer.Ordinal);
         var selectionStates = new HashSet<string>(description.SelectStates, StringComparer.Ordinal);
-        var bound = 0;
+        int bound = 0;
 
-        foreach (var state in fsm.Fsm.States)
+        foreach (FsmState state in fsm.Fsm.States)
         {
-            foreach (var action in state.Actions) bound += Bind(action, references, target);
+            foreach (FsmStateAction action in state.Actions) bound += Bind(action, references, target);
         }
         if (bound == 0) return false;
 
         _refresh[fsm.Fsm] = () => Select(target, choose());
-        foreach (var state in fsm.Fsm.States)
+        foreach (FsmState state in fsm.Fsm.States)
         {
             if (selectionStates.Contains(state.Name))
             {
@@ -77,7 +77,7 @@ public sealed class FsmTargetBinding
     // A departing target must be replaced even when the current attack has not reached another preparation state.
     public void Refresh()
     {
-        foreach (var entry in _refresh.ToArray())
+        foreach (KeyValuePair<Fsm, Action> entry in _refresh.ToArray())
         {
             if (entry.Key.Owner == null || entry.Key.GameObject == null)
             {
@@ -91,10 +91,10 @@ public sealed class FsmTargetBinding
 
     private static int Bind(FsmStateAction action, HashSet<string> references, FsmGameObject target)
     {
-        var bound = 0;
-        foreach (var field in action.GetType().GetFields(BindingFlags.Instance | BindingFlags.Public))
+        int bound = 0;
+        foreach (FieldInfo field in action.GetType().GetFields(BindingFlags.Instance | BindingFlags.Public))
         {
-            var value = field.GetValue(action);
+            object value = field.GetValue(action);
             if (value is FsmGameObject variable && references.Contains(variable.Name))
             {
                 // Replacing the reference leaves the global Hero and unrelated FSMs untouched.
@@ -131,7 +131,7 @@ public sealed class FsmTargetBinding
         try
         {
             if (state.Fsm.Owner is PlayMakerFSM owner) _prepare(owner);
-            if (_selections.TryGetValue(state, out var select)) select();
+            if (_selections.TryGetValue(state, out Action select)) select();
         }
         catch (Exception e)
         {

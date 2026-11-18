@@ -1,3 +1,4 @@
+using Hkmp.Api.Client;
 using Sincroniza.Client.Spectating;
 using Sincroniza.Debug.Core;
 using UnityEngine;
@@ -24,7 +25,7 @@ public sealed class WatchedPlayerStep : IStep
 
     public StepResult Poll()
     {
-        var client = Object.FindObjectOfType<SpectatorClient>();
+        SpectatorClient client = Object.FindObjectOfType<SpectatorClient>();
         if (client == null || !client.CameraReady || !client.WatchedPlayerId.HasValue) return StepResult.Waiting("spectator not watching yet");
         if (_direction != 0 && !_moved)
         {
@@ -32,10 +33,10 @@ public sealed class WatchedPlayerStep : IStep
             _moved = true;
         }
 
-        var watched = HkmpMenu.Find().ClientManager.GetPlayer(client.WatchedPlayerId.Value);
-        var name = watched?.Username ?? "nobody";
-        var indicator = GameObject.Find("Sincroniza Spectator Indicator")?.GetComponent<CanvasGroup>();
-        var vignette = GameObject.Find("Sincroniza Dream Vignette")?.GetComponent<CanvasGroup>();
+        IClientPlayer watched = HkmpMenu.Find().ClientManager.GetPlayer(client.WatchedPlayerId.Value);
+        string name = watched?.Username ?? "nobody";
+        CanvasGroup indicator = GameObject.Find("Sincroniza Spectator Indicator")?.GetComponent<CanvasGroup>();
+        CanvasGroup vignette = GameObject.Find("Sincroniza Dream Vignette")?.GetComponent<CanvasGroup>();
         if (name != _username) return StepResult.Waiting($"watching {name}");
         if (indicator == null || indicator.alpha < 0.99f || vignette == null || vignette.alpha < 0.99f)
         {

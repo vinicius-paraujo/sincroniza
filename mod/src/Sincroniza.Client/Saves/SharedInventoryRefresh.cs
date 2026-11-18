@@ -18,7 +18,7 @@ public sealed class SharedInventoryRefresh : MonoBehaviour
     {
         var host = new GameObject("Sincroniza Shared Inventory");
         DontDestroyOnLoad(host);
-        var refresh = host.AddComponent<SharedInventoryRefresh>();
+        SharedInventoryRefresh refresh = host.AddComponent<SharedInventoryRefresh>();
         refresh._log = log;
         // A save can also arrive from HKMP's host, so the first frame in game takes the values as they are.
         ModHooks.AfterSavegameLoadHook += _ => refresh._known = false;
@@ -46,7 +46,7 @@ public sealed class SharedInventoryRefresh : MonoBehaviour
     // Three field reads per frame; anything that changed here came from another player.
     private void Update()
     {
-        var data = PlayerData.instance;
+        PlayerData data = PlayerData.instance;
         if (data == null || HeroController.instance == null)
         {
             _known = false;
@@ -62,7 +62,7 @@ public sealed class SharedInventoryRefresh : MonoBehaviour
         if (data.maxHealthBase != _maxHealthBase)
         {
             // Fragile Heart is equipped per player, so the new masks are added to this player's own total.
-            var added = data.maxHealthBase - _maxHealthBase;
+            int added = data.maxHealthBase - _maxHealthBase;
             data.maxHealth += added;
             data.health = Mathf.Clamp(data.health + added, 1, data.maxHealth);
             Changed("maxHealthBase", _maxHealthBase, data.maxHealthBase, "MAX HP UP");

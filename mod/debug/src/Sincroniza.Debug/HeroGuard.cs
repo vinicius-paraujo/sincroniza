@@ -20,22 +20,22 @@ public sealed class HeroGuard
 
     public string Violation()
     {
-        var hero = HeroController.instance;
+        HeroController hero = HeroController.instance;
         if (hero == null || GameManager.instance == null || GameManager.instance.IsInSceneTransition) return Reset();
-        var state = hero.cState;
+        HeroControllerStates state = hero.cState;
         if (state.transitioning || state.dead || state.hazardDeath || state.hazardRespawning) return Reset();
 
         var position = (Vector2)hero.transform.position;
-        var now = Time.unscaledTime;
-        var moved = _lastTime < 0f ? 0f : Vector2.Distance(position, _last);
-        var limit = MaxSpeed * (now - _lastTime) + JumpMargin;
+        float now = Time.unscaledTime;
+        float moved = _lastTime < 0f ? 0f : Vector2.Distance(position, _last);
+        float limit = MaxSpeed * (now - _lastTime) + JumpMargin;
         _last = position;
         _lastTime = now;
 
         if (moved > limit) return $"knight jumped {moved:F2} units";
         if (hero.GetComponent<Rigidbody2D>().isKinematic) return "knight is kinematic";
         if (!_allowInvincible && PlayerData.instance.GetBool("isInvincible")) return "knight is invincible";
-        var terrain = InsideTerrain(hero.GetComponent<Collider2D>().bounds);
+        Collider2D terrain = InsideTerrain(hero.GetComponent<Collider2D>().bounds);
         if (terrain != null)
             return $"knight is inside terrain at {position}: {terrain.name} {terrain.bounds}";
         return null;

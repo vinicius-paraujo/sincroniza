@@ -19,14 +19,14 @@ public static class EmbeddedTextLoader
         var catalog = new TextCatalog();
         var assembly = Assembly.GetExecutingAssembly();
 
-        foreach (var name in assembly.GetManifestResourceNames())
+        foreach (string name in assembly.GetManifestResourceNames())
         {
             if (!name.StartsWith(ResourcePrefix) || !name.EndsWith(ResourceSuffix))
             {
                 continue;
             }
 
-            var languageCode = name.Substring(
+            string languageCode = name.Substring(
                 ResourcePrefix.Length,
                 name.Length - ResourcePrefix.Length - ResourceSuffix.Length
             );
@@ -38,7 +38,7 @@ public static class EmbeddedTextLoader
 
     private static IReadOnlyDictionary<string, string> Read(Assembly assembly, string resourceName)
     {
-        using (var stream = assembly.GetManifestResourceStream(resourceName))
+        using (Stream stream = assembly.GetManifestResourceStream(resourceName))
         using (var reader = new StreamReader(stream))
         {
             return JsonConvert.DeserializeObject<Dictionary<string, string>>(reader.ReadToEnd());

@@ -12,7 +12,7 @@ public sealed class DreamNailSound
     public void Play()
     {
         if (_clip == null) _clip = Resources.FindObjectsOfTypeAll<AudioClip>().FirstOrDefault(clip => clip.name == ClipName);
-        var camera = GameCameras.instance != null ? GameCameras.instance.mainCamera : null;
+        Camera camera = GameCameras.instance != null ? GameCameras.instance.mainCamera : null;
         if (_clip == null || camera == null) return;
         AudioSource.PlayClipAtPoint(_clip, camera.transform.position);
     }

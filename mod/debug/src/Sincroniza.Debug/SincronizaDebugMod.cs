@@ -23,13 +23,13 @@ public sealed class SincronizaDebugMod : Mod
         DeathWatch.Install();
         CopyLog.Install();
         RetreatRecorderKey.Install();
-        if (ScenarioArguments.TryFindSession(Environment.GetCommandLineArgs(), out var folder))
+        if (ScenarioArguments.TryFindSession(Environment.GetCommandLineArgs(), out string folder))
         {
             DeathWatch.Install();
             ScenarioSession.Listen(folder, Log);
             return;
         }
-        if (!ScenarioArguments.TryFind(Environment.GetCommandLineArgs(), out var path))
+        if (!ScenarioArguments.TryFind(Environment.GetCommandLineArgs(), out string path))
         {
             return;
         }

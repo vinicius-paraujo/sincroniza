@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using Hkmp.Api.Client;
 using Sincroniza.Client.Visuals;
 using Sincroniza.Core.Visuals;
 using Sincroniza.Debug.Core;
@@ -22,7 +23,7 @@ public sealed class VisualNetworkStep : IStep
     public void Start() { }
     public StepResult Poll()
     {
-        var client = Object.FindObjectOfType<VisualClient>();
+        VisualClient client = Object.FindObjectOfType<VisualClient>();
         if (client == null) return StepResult.Waiting("waiting for the visual client");
         if (_kind == "choose") { client.Choose(_visual); return StepResult.Succeeded(); }
         if (_kind == "trace")
@@ -32,7 +33,7 @@ public sealed class VisualNetworkStep : IStep
             host.AddComponent<VisualNetworkTrace>().Begin(_folder, client);
             return StepResult.Succeeded();
         }
-        var trace = Object.FindObjectOfType<VisualNetworkTrace>();
+        VisualNetworkTrace trace = Object.FindObjectOfType<VisualNetworkTrace>();
         if (_kind == "stop") { Object.Destroy(trace); return StepResult.Succeeded(); }
         if (_kind == "assert") return trace != null && trace.RemoteSamples > 0 && trace.Failures == 0
             && trace.DashSamples > 0 && trace.SprintSamples > 0 && trace.Entries >= 2
@@ -55,11 +56,11 @@ public sealed class VisualNetworkProbe : MonoBehaviour
     public void Begin() => StartCoroutine(Run());
     private IEnumerator Run()
     {
-        var hero = HeroController.instance;
-        var animator = GetComponent<tk2dSpriteAnimator>();
-        var controller = GetComponent<HeroAnimationController>();
-        var physics = hero.GetComponent<Rigidbody2D>();
-        var kinematic = physics.isKinematic;
+        HeroController hero = HeroController.instance;
+        tk2dSpriteAnimator animator = GetComponent<tk2dSpriteAnimator>();
+        HeroAnimationController controller = GetComponent<HeroAnimationController>();
+        Rigidbody2D physics = hero.GetComponent<Rigidbody2D>();
+        bool kinematic = physics.isKinematic;
         hero.RelinquishControl();
         hero.StopAnimationControl();
         physics.velocity = Vector2.zero;
@@ -68,7 +69,7 @@ public sealed class VisualNetworkProbe : MonoBehaviour
         hero.transform.position += new Vector3(2f, 0f, 0f);
         try
         {
-            foreach (var name in new[] { "Idle", "Run", "Turn", "Dash", "Dash To Idle", "Sprint", "Idle" })
+            foreach (string name in new[] { "Idle", "Run", "Turn", "Dash", "Dash To Idle", "Sprint", "Idle" })
             {
                 NativePlay.Invoke(controller, new object[] { name });
                 GetComponent<SpriteFlash>().FlashShadowRecharge();
@@ -122,31 +123,31 @@ public sealed class VisualNetworkTrace : MonoBehaviour
         {
             yield return new WaitForEndOfFrame();
             if (InputHandler.Instance?.inputActions != null) InputHandler.Instance.inputActions.Enabled = false;
-            foreach (var player in HkmpMenu.Find().ClientManager.Players)
+            foreach (IClientPlayer player in HkmpMenu.Find().ClientManager.Players)
                 if (player.IsInLocalScene) Sample(player, "render");
         }
     }
     private void Sample(Hkmp.Api.Client.IClientPlayer player, string phase)
     {
-        var body = player.PlayerObject;
+        GameObject body = player.PlayerObject;
         if (body == null || !body.activeInHierarchy || _writer == null) return;
         var roster = (VisualRoster)RemoteRoster.GetValue(_client);
-        var known = roster.Players.ContainsKey(player.Id);
-        var choice = roster.Get(player.Id);
-        var sprite = body.GetComponent<tk2dBaseSprite>();
-        var animator = body.GetComponent<tk2dSpriteAnimator>();
-        var renderer = body.GetComponent<Renderer>();
-        var collection = sprite.Collection?.inst;
-        var knight = animator.GetClipByName("Idle").frames[0].spriteCollection.inst;
-        var sprint = animator.GetClipByName("Sprint").frames[0].spriteCollection.inst;
-        var native = sprite.GetCurrentSpriteDef()?.materialInst;
+        bool known = roster.Players.ContainsKey(player.Id);
+        byte choice = roster.Get(player.Id);
+        tk2dBaseSprite sprite = body.GetComponent<tk2dBaseSprite>();
+        tk2dSpriteAnimator animator = body.GetComponent<tk2dSpriteAnimator>();
+        Renderer renderer = body.GetComponent<Renderer>();
+        tk2dSpriteCollectionData collection = sprite.Collection?.inst;
+        tk2dSpriteCollectionData knight = animator.GetClipByName("Idle").frames[0].spriteCollection.inst;
+        tk2dSpriteCollectionData sprint = animator.GetClipByName("Sprint").frames[0].spriteCollection.inst;
+        Material native = sprite.GetCurrentSpriteDef()?.materialInst;
         if (native == null) return;
-        var expected = (collection == knight || collection == sprint ? _client.Sheets.Texture(choice, collection == sprint) : null) ?? native.mainTexture;
+        Texture expected = (collection == knight || collection == sprint ? _client.Sheets.Texture(choice, collection == sprint) : null) ?? native.mainTexture;
         var block = new MaterialPropertyBlock();
         renderer.GetPropertyBlock(block);
-        var actual = block.GetTexture(Shader.PropertyToID("_MainTex")) ?? renderer.sharedMaterial.mainTexture;
-        var isolated = HeroController.instance == null || renderer.sharedMaterial != HeroController.instance.GetComponent<Renderer>().sharedMaterial;
-        var matches = actual == expected;
+        Texture actual = block.GetTexture(Shader.PropertyToID("_MainTex")) ?? renderer.sharedMaterial.mainTexture;
+        bool isolated = HeroController.instance == null || renderer.sharedMaterial != HeroController.instance.GetComponent<Renderer>().sharedMaterial;
+        bool matches = actual == expected;
         _writer.WriteLine($"{Time.frameCount},{phase},{player.Username},{body.GetInstanceID()},{choice},{known},{animator.CurrentClip?.name},{matches},{isolated}");
         if (!known) PendingSamples++;
         else
@@ -156,7 +157,7 @@ public sealed class VisualNetworkTrace : MonoBehaviour
             if (animator.CurrentClip?.name == "Sprint") SprintSamples++;
             if (!matches || !isolated) Failures++;
         }
-        var capture = $"remote-{player.Username}-{choice}-{animator.CurrentClip?.name}";
+        string capture = $"remote-{player.Username}-{choice}-{animator.CurrentClip?.name}";
         if (known && animator.CurrentClip?.name == "Dash" && _captured.Add(capture))
             ScreenCapture.CaptureScreenshot(Path.Combine(_folder, capture + ".png"));
     }

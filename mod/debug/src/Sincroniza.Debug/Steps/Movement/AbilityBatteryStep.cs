@@ -27,7 +27,7 @@ public sealed class AbilityBatteryStep : IStep
         _courses = new Queue<KeyValuePair<string, string>>(courses.Split('|').Select(entry => entry.Trim()).Where(entry => entry.Length > 0)
             .Select(entry =>
             {
-                var split = entry.IndexOf('=');
+                int split = entry.IndexOf('=');
                 return new KeyValuePair<string, string>(entry.Substring(0, split).Trim(), entry.Substring(split + 1).Trim());
             }));
     }
@@ -41,17 +41,17 @@ public sealed class AbilityBatteryStep : IStep
         {
             if (_courses.Count == 0)
             {
-                var report = string.Join(" || ", _results.ToArray());
+                string report = string.Join(" || ", _results.ToArray());
                 return _failed == 0 ? StepResult.Succeeded(report) : StepResult.Failed($"{_failed} of {_results.Count} failed: {report}");
             }
-            var next = _courses.Dequeue();
+            KeyValuePair<string, string> next = _courses.Dequeue();
             _name = next.Key;
             _current = new Sequence(new PlaceKnightStep(_x, _y), new AbilityCourseStep(_folder, next.Key, next.Value));
             _current.Start();
         }
-        var result = _current.Poll();
+        StepResult result = _current.Poll();
         if (result.State == StepState.Running) return StepResult.Waiting($"{_name}: {result.Message}");
-        var passed = result.State == StepState.Succeeded;
+        bool passed = result.State == StepState.Succeeded;
         if (!passed) _failed++;
         _results.Add($"{(passed ? "PASS" : "FAIL")} {_name}: {result.Message}");
         _current = null;
@@ -77,7 +77,7 @@ public sealed class AbilityBatteryStep : IStep
         {
             if (!_onSecond)
             {
-                var placed = _first.Poll();
+                StepResult placed = _first.Poll();
                 if (placed.State != StepState.Succeeded) return placed;
                 _onSecond = true;
                 _second.Start();

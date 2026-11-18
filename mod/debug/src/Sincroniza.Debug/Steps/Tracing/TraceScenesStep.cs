@@ -2,6 +2,7 @@
 using System.Globalization;
 using System.IO;
 using Sincroniza.Debug.Core;
+using UnityEngine;
 
 namespace Sincroniza.Debug.Steps;
 
@@ -40,16 +41,16 @@ public sealed class TraceScenesStep : IStep
     // Where the knight hangs in the hierarchy: one parented to an object of the room it leaves goes with that room.
     private static string Hero()
     {
-        var hero = HeroController.instance;
+        HeroController hero = HeroController.instance;
         if (hero == null) return "hero none";
         var chain = new System.Text.StringBuilder("hero ");
-        for (var t = hero.transform; t != null; t = t.parent) chain.Append(t == hero.transform ? t.name : " < " + t.name);
+        for (Transform t = hero.transform; t != null; t = t.parent) chain.Append(t == hero.transform ? t.name : " < " + t.name);
         return chain + $" in scene {hero.gameObject.scene.name}";
     }
 
     private static void Watch()
     {
-        var hero = HeroController.instance;
+        HeroController hero = HeroController.instance;
         if (hero != null && hero.GetComponent<HeroWatch>() == null) hero.gameObject.AddComponent<HeroWatch>();
     }
 

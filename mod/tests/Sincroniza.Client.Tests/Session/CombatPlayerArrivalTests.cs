@@ -20,7 +20,7 @@ public class CombatPlayerArrivalTests
     public void Server_state_is_retained_when_it_precedes_HKMP_player_creation(CombatStatus status)
     {
         Delegate receive = null;
-        var receiver = Proxy<IClientAddonNetworkReceiver<PacketId>>.Create(call =>
+        IClientAddonNetworkReceiver<PacketId> receiver = Proxy<IClientAddonNetworkReceiver<PacketId>>.Create(call =>
         {
             receive = (Delegate)call.Args[1]; return null;
         });

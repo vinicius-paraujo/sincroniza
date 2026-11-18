@@ -23,7 +23,7 @@ public sealed class LoadingCapture : MonoBehaviour
 
     public static void StartIfRequested(string[] args)
     {
-        var argument = args.FirstOrDefault(arg => arg.StartsWith(Argument, StringComparison.Ordinal));
+        string argument = args.FirstOrDefault(arg => arg.StartsWith(Argument, StringComparison.Ordinal));
         if (argument == null)
         {
             return;
@@ -31,7 +31,7 @@ public sealed class LoadingCapture : MonoBehaviour
 
         var host = new GameObject("Sincroniza Loading Capture");
         DontDestroyOnLoad(host);
-        var capture = host.AddComponent<LoadingCapture>();
+        LoadingCapture capture = host.AddComponent<LoadingCapture>();
         capture._folder = argument.Substring(Argument.Length).Trim('"');
         Directory.CreateDirectory(capture._folder);
     }

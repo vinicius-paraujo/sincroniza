@@ -26,13 +26,13 @@ public sealed class ExpectNoEnemiesStep : IStep
         if (_record)
         {
             Placed.Clear();
-            foreach (var enemy in Object.FindObjectsOfType<HealthManager>(true)) Placed.Add(enemy.GetInstanceID());
+            foreach (HealthManager enemy in Object.FindObjectsOfType<HealthManager>(true)) Placed.Add(enemy.GetInstanceID());
             return StepResult.Succeeded($"{Placed.Count} enemies placed by the room");
         }
-        var alive = Object.FindObjectsOfType<HealthManager>().Where(enemy => !Placed.Contains(enemy.GetInstanceID()) && !enemy.isDead && enemy.hp > 0
+        string[] alive = Object.FindObjectsOfType<HealthManager>().Where(enemy => !Placed.Contains(enemy.GetInstanceID()) && !enemy.isDead && enemy.hp > 0
             && enemy.gameObject.activeInHierarchy && enemy.gameObject.scene.name.StartsWith(Game.Scene)).Select(enemy => $"{enemy.name} {enemy.hp}").ToArray();
         if (alive.Length == 0) return StepResult.Succeeded("no living enemy");
-        var text = string.Join(", ", alive);
+        string text = string.Join(", ", alive);
         return Time.unscaledTime - _started < _seconds ? StepResult.Waiting(text) : StepResult.Failed($"still alive: {text}");
     }
 }

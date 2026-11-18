@@ -12,7 +12,7 @@ public sealed class FreeKnightStep : IStep
     public StepResult Poll()
     {
         if (!Game.InGame) return StepResult.Waiting(Game.Describe());
-        var hero = HeroController.instance;
+        HeroController hero = HeroController.instance;
         hero.GetComponent<Rigidbody2D>().isKinematic = false;
         hero.AffectedByGravity(true);
         hero.RegainControl();

@@ -34,8 +34,8 @@ internal sealed class VisualMenuView
         Screen.controls = Group(Screen.transform, "Controls");
         _title = Text(Screen.title.transform, "Title", 50, VisualMenuLayout.Title);
 
-        var root = Screen.content.transform;
-        var glow = UiFactory.Image(root, "PreviewGlow", DrawnSprites.Glow, new Color(0.93f, 0.9f, 0.93f, 0.16f), Vector2.zero, Vector2.one);
+        Transform root = Screen.content.transform;
+        Image glow = UiFactory.Image(root, "PreviewGlow", DrawnSprites.Glow, new Color(0.93f, 0.9f, 0.93f, 0.16f), Vector2.zero, Vector2.one);
         Place(glow.rectTransform, VisualMenuLayout.Preview);
         _preview = UiFactory.Node(root, "Preview", Vector2.one / 2, Vector2.zero, Vector2.one).gameObject.AddComponent<VisualPreview>();
         Place(_preview.rectTransform, VisualMenuLayout.Preview);
@@ -45,24 +45,24 @@ internal sealed class VisualMenuView
         _description.fontStyle = FontStyle.Italic;
         _description.horizontalOverflow = HorizontalWrapMode.Wrap;
 
-        for (var i = 0; i < sheets.Available.Count; i++)
+        for (int i = 0; i < sheets.Available.Count; i++)
         {
-            var visual = sheets.Available[i];
-            var box = VisualMenuLayout.Row(i, sheets.Available.Count);
-            var row = Button(root, "Visual" + visual, box, () => confirm(visual), back, 35);
-            var label = row.GetComponentInChildren<Text>();
+            byte visual = sheets.Available[i];
+            MenuBox box = VisualMenuLayout.Row(i, sheets.Available.Count);
+            MenuButton row = Button(root, "Visual" + visual, box, () => confirm(visual), back, 35);
+            Text label = row.GetComponentInChildren<Text>();
             label.alignment = TextAnchor.MiddleLeft;
             label.resizeTextForBestFit = true; label.resizeTextMinSize = 26; label.resizeTextMaxSize = 35;
             label.horizontalOverflow = HorizontalWrapMode.Wrap;
             label.rectTransform.sizeDelta = new Vector2(box.Width - 74, 48);
             label.rectTransform.anchoredPosition = new Vector2(13, 0);
-            var highlight = Selection(row.transform, box.Width, box.Height);
+            GameObject highlight = Selection(row.transform, box.Width, box.Height);
             highlight.transform.SetAsFirstSibling();
             row.OnSelected += _ => browse(visual);
             _rows.Add(row); _highlights.Add(highlight);
         }
-        var confirmButton = Button(Screen.controls.transform, "Confirm", VisualMenuLayout.Confirm, () => confirm(Browsed), back, 27);
-        var backButton = Button(Screen.controls.transform, "Back", VisualMenuLayout.Back, back, back, 27);
+        MenuButton confirmButton = Button(Screen.controls.transform, "Confirm", VisualMenuLayout.Confirm, () => confirm(Browsed), back, 27);
+        MenuButton backButton = Button(Screen.controls.transform, "Back", VisualMenuLayout.Back, back, back, 27);
         _confirmLabel = confirmButton.GetComponentInChildren<Text>();
         _backLabel = backButton.GetComponentInChildren<Text>();
         VisualButtonHint.Attach(confirmButton, false);
@@ -81,9 +81,9 @@ internal sealed class VisualMenuView
         _title.text = _texts.Get("visuals.title");
         _confirmLabel.text = _texts.Get("visuals.confirm");
         _backLabel.text = _texts.Get("visuals.back");
-        for (var i = 0; i < _rows.Count; i++)
+        for (int i = 0; i < _rows.Count; i++)
         {
-            var id = _sheets.Available[i];
+            byte id = _sheets.Available[i];
             _rows[i].GetComponentInChildren<Text>().text = Name(id) + (id == applied
                 ? "  <size=21><i><color=#EBB23C>" + _texts.Get("visuals.inUse") + "</color></i></size>" : string.Empty);
         }
@@ -92,7 +92,7 @@ internal sealed class VisualMenuView
     public void Browse(byte visual)
     {
         Browsed = visual;
-        for (var i = 0; i < _rows.Count; i++) _highlights[i].SetActive(_sheets.Available[i] == visual);
+        for (int i = 0; i < _rows.Count; i++) _highlights[i].SetActive(_sheets.Available[i] == visual);
         _name.text = Name(visual);
         _description.text = _texts.Get("visuals." + VisualCatalog.Key(visual) + ".description");
         _preview.Show(_sheets, visual);
@@ -100,14 +100,14 @@ internal sealed class VisualMenuView
 
     public void Highlight(byte visual)
     {
-        for (var i = 0; i < _rows.Count; i++) if (_sheets.Available[i] == visual) Screen.defaultHighlight = _rows[i];
+        for (int i = 0; i < _rows.Count; i++) if (_sheets.Available[i] == visual) Screen.defaultHighlight = _rows[i];
     }
     public void Flash() => _flash.color = new Color(1, 1, 1, 0.6f);
     private string Name(byte id) => _texts.Get("visuals." + VisualCatalog.Key(id) + ".name");
 
     private void SetNavigation(MenuButton confirm, MenuButton back)
     {
-        for (var i = 0; i < _rows.Count; i++) _rows[i].navigation = new Navigation
+        for (int i = 0; i < _rows.Count; i++) _rows[i].navigation = new Navigation
         {
             mode = Navigation.Mode.Explicit,
             selectOnUp = _rows[(i + _rows.Count - 1) % _rows.Count],
@@ -122,7 +122,7 @@ internal sealed class VisualMenuView
     {
         var rect = (RectTransform)screen.transform;
         var canvas = (RectTransform)rect.parent;
-        var scale = VisualMenuLayout.Scale(canvas.rect.width, canvas.rect.height);
+        float scale = VisualMenuLayout.Scale(canvas.rect.width, canvas.rect.height);
         rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one / 2;
         rect.anchoredPosition = Vector2.zero;
         rect.sizeDelta = new Vector2(1920, 1080);
@@ -139,13 +139,13 @@ internal sealed class VisualMenuView
 
     internal static CanvasGroup Group(Transform parent, string name)
     {
-        var node = UiFactory.Node(parent, name, Vector2.one / 2, Vector2.zero, new Vector2(1920, 1080));
+        RectTransform node = UiFactory.Node(parent, name, Vector2.one / 2, Vector2.zero, new Vector2(1920, 1080));
         return node.gameObject.AddComponent<CanvasGroup>();
     }
 
     internal static Text Text(Transform parent, string name, int size, MenuBox box, Font font = null)
     {
-        var text = UiFactory.Text(parent, name, font ?? GameFonts.Title, size, Palette.LilacWhite, Vector2.zero, Vector2.one);
+        Text text = UiFactory.Text(parent, name, font ?? GameFonts.Title, size, Palette.LilacWhite, Vector2.zero, Vector2.one);
         Place(text.rectTransform, box);
         text.verticalOverflow = VerticalWrapMode.Truncate;
         return text;
@@ -158,9 +158,9 @@ internal sealed class VisualMenuView
             SubmitAction = _ => submit(),
             CancelAction = _ => cancel(),
             Style = new MenuButtonStyle { TextSize = fontSize, Height = new RelLength(box.Height) },
-        }, out var button);
+        }, out MenuButton button);
         Place((RectTransform)button.transform, box);
-        var label = button.GetComponentInChildren<Text>();
+        Text label = button.GetComponentInChildren<Text>();
         label.GetComponent<ContentSizeFitter>().enabled = false;
         label.GetComponent<FixVerticalAlign>().enabled = false;
         label.rectTransform.anchorMin = label.rectTransform.anchorMax = label.rectTransform.pivot = Vector2.one / 2;
@@ -169,9 +169,9 @@ internal sealed class VisualMenuView
         label.color = Palette.LilacWhite;
         label.verticalOverflow = VerticalWrapMode.Truncate;
         // Native cursor clips can re-enable their images; custom rows and hints supply their own focus feedback.
-        foreach (var animator in button.GetComponentsInChildren<Animator>(true)) animator.enabled = false;
-        foreach (var image in button.GetComponentsInChildren<Image>(true)) image.enabled = false;
-        var hitArea = button.gameObject.AddComponent<Image>();
+        foreach (Animator animator in button.GetComponentsInChildren<Animator>(true)) animator.enabled = false;
+        foreach (Image image in button.GetComponentsInChildren<Image>(true)) image.enabled = false;
+        Image hitArea = button.gameObject.AddComponent<Image>();
         hitArea.color = Color.clear;
         button.targetGraphic = hitArea;
         button.transition = Selectable.Transition.None;
@@ -180,11 +180,11 @@ internal sealed class VisualMenuView
 
     private static GameObject Selection(Transform parent, float width, float height)
     {
-        var root = UiFactory.Node(parent, "Selection", Vector2.one / 2, Vector2.zero, new Vector2(width, height));
-        var fill = UiFactory.Image(root, "Fill", DrawnSprites.FadeIn, new Color(0.17f, 0.13f, 0.09f, 0.85f), Vector2.zero, new Vector2(width, height));
+        RectTransform root = UiFactory.Node(parent, "Selection", Vector2.one / 2, Vector2.zero, new Vector2(width, height));
+        Image fill = UiFactory.Image(root, "Fill", DrawnSprites.FadeIn, new Color(0.17f, 0.13f, 0.09f, 0.85f), Vector2.zero, new Vector2(width, height));
         fill.transform.localRotation = Quaternion.Euler(0, 0, 180);
         UiFactory.Image(root, "Edge", null, Palette.Amber, new Vector2(-width / 2 + 1.44f, 0), new Vector2(2.88f, height));
-        var diamond = UiFactory.Image(root, "Diamond", null, Palette.Amber, new Vector2(-width / 2 + 24, 0), new Vector2(13.44f, 13.44f));
+        Image diamond = UiFactory.Image(root, "Diamond", null, Palette.Amber, new Vector2(-width / 2 + 24, 0), new Vector2(13.44f, 13.44f));
         diamond.transform.localRotation = Quaternion.Euler(0, 0, 45);
         root.gameObject.SetActive(false);
         return root.gameObject;

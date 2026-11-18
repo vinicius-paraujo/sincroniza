@@ -28,7 +28,7 @@ public sealed class VisualDeliveryTests
         fixture.Service.SendTo(3);
         fixture.Choose(2, 0, 2);
         var received = new VisualRoster();
-        foreach (var state in fixture.Flush()) received.Set(state.Player, state.Visual, state.Sequence);
+        foreach (VisualStatePacket state in fixture.Flush()) received.Set(state.Player, state.Visual, state.Sequence);
         Assert.Equal((byte)1, received.Get(1));
         Assert.Equal((byte)0, received.Get(2));
         Assert.Equal(2, received.Players.Count);
@@ -46,7 +46,7 @@ public sealed class VisualDeliveryTests
         fixture.Choose(1, 0, 9);
         Assert.Empty(fixture.Flush());
         fixture.Service.SendTo(3);
-        var states = fixture.Flush();
+        VisualStatePacket[] states = fixture.Flush();
         Assert.Equal((byte)1, states.Single(p => p.Player == 1).Visual);
         Assert.Equal((byte)2, states.Single(p => p.Player == 2).Visual);
     }
@@ -71,15 +71,15 @@ public sealed class VisualDeliveryTests
         var outgoing = new PacketDataCollection<VisualStatePacket>();
         outgoing.DataInstances.Add(new VisualStatePacket { Player = 1, Visual = 1, Sequence = 7 });
         outgoing.DataInstances.Add(new VisualStatePacket { Player = 2, Visual = 2, Sequence = 8 });
-        var packetType = typeof(IPacket).Assembly.GetType("Hkmp.Networking.Packet.Packet", true);
+        Type packetType = typeof(IPacket).Assembly.GetType("Hkmp.Networking.Packet.Packet", true);
         var writer = (IPacket)Activator.CreateInstance(packetType, true);
         outgoing.WriteData(writer);
-        var bytes = (byte[])packetType.GetMethod("ToArray").Invoke(writer, null);
+        byte[] bytes = (byte[])packetType.GetMethod("ToArray").Invoke(writer, null);
         Assert.Equal(16, bytes.Length); // Count plus two (player, visual, sequence) entries; no image data.
         var reader = (IPacket)Activator.CreateInstance(packetType, new object[] { bytes });
-        var incoming = PacketFactory.Create(PacketId.VisualState);
+        IPacketData incoming = PacketFactory.Create(PacketId.VisualState);
         incoming.ReadData(reader);
-        var states = Assert.IsType<PacketDataCollection<VisualStatePacket>>(incoming).DataInstances.Cast<VisualStatePacket>().ToArray();
+        VisualStatePacket[] states = Assert.IsType<PacketDataCollection<VisualStatePacket>>(incoming).DataInstances.Cast<VisualStatePacket>().ToArray();
         Assert.Equal(new ushort[] { 1, 2 }, states.Select(p => p.Player));
         Assert.Equal(new byte[] { 1, 2 }, states.Select(p => p.Visual));
         Assert.Equal(new uint[] { 7, 8 }, states.Select(p => p.Sequence));
@@ -95,14 +95,14 @@ public sealed class VisualDeliveryTests
         public Session()
         {
             _buffer = Activator.CreateInstance(_bufferType, true);
-            var manager = Proxy<IServerManager>.Create(call =>
+            IServerManager manager = Proxy<IServerManager>.Create(call =>
             {
                 if (call.MethodName == "TryGetPlayer") return (ushort)call.Args[0] < 10;
                 if (call.MethodName == "add_PlayerDisconnectEvent") _leave += (Action<IServerPlayer>)call.Args[0];
                 return null;
             });
-            var receiver = Proxy<IServerAddonNetworkReceiver<PacketId>>.Create(call => { _choice = (Delegate)call.Args[1]; return null; });
-            var sender = Proxy<IServerAddonNetworkSender<PacketId>>.Create(call =>
+            IServerAddonNetworkReceiver<PacketId> receiver = Proxy<IServerAddonNetworkReceiver<PacketId>>.Create(call => { _choice = (Delegate)call.Args[1]; return null; });
+            IServerAddonNetworkSender<PacketId> sender = Proxy<IServerAddonNetworkSender<PacketId>>.Create(call =>
             {
                 var packet = (IPacketData)call.Args[1];
                 // Use HKMP's real pending-update buffer, including SingleData replacement semantics.
@@ -120,14 +120,14 @@ public sealed class VisualDeliveryTests
         public void Leave(ushort player) => _leave(Proxy<IServerPlayer>.Create(call => call.MethodName == "get_Id" ? (object)player : null));
         public VisualStatePacket[] Flush()
         {
-            var current = _bufferType.BaseType.GetField("CurrentUpdatePacket", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(_buffer);
-            var args = new object[] { (byte)1, null };
-            var found = (bool)current.GetType().GetMethod("TryGetSendingAddonPacketData").Invoke(current, args);
+            object current = _bufferType.BaseType.GetField("CurrentUpdatePacket", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(_buffer);
+            object[] args = new object[] { (byte)1, null };
+            bool found = (bool)current.GetType().GetMethod("TryGetSendingAddonPacketData").Invoke(current, args);
             if (!found) return new VisualStatePacket[0];
             var data = (IDictionary)args[1].GetType().GetProperty("PacketData").GetValue(args[1]);
             if (!data.Contains((byte)PacketId.VisualState)) return new VisualStatePacket[0];
-            var packet = data[(byte)PacketId.VisualState];
-            var result = packet is RawPacketDataCollection collection
+            object packet = data[(byte)PacketId.VisualState];
+            VisualStatePacket[] result = packet is RawPacketDataCollection collection
                 ? collection.DataInstances.Cast<VisualStatePacket>().ToArray() : new[] { (VisualStatePacket)packet };
             data.Clear();
             return result;

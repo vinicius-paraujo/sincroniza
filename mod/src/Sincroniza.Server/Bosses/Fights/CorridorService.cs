@@ -33,12 +33,12 @@ public sealed class CorridorService
         _manager.PlayerDisconnectEvent += player =>
         {
             _aware.Remove(player.Id);
-            foreach (var corridor in _corridors.Values.ToArray()) Advance(corridor, player.Id);
+            foreach (CorridorProgress corridor in _corridors.Values.ToArray()) Advance(corridor, player.Id);
         };
         // An empty room starts afresh: its gates stand open again for whoever comes next.
         _manager.PlayerLeaveSceneEvent += player =>
         {
-            foreach (var corridor in _corridors.Values.ToArray())
+            foreach (CorridorProgress corridor in _corridors.Values.ToArray())
                 if (!_manager.Players.Any(other => other.Id != player.Id && other.CurrentScene == corridor.Scene))
                     _corridors.Remove(corridor.FightId);
         };
@@ -47,7 +47,7 @@ public sealed class CorridorService
     private void Reported(ushort id, CorridorPassPacket packet)
     {
         _aware.Add(id);
-        if (!_corridors.TryGetValue(packet.FightId, out var corridor) || corridor.Scene != packet.Scene)
+        if (!_corridors.TryGetValue(packet.FightId, out CorridorProgress corridor) || corridor.Scene != packet.Scene)
             _corridors[packet.FightId] = corridor = new CorridorProgress(packet.FightId, packet.Scene, packet.Gates);
         if (packet.GaveUp)
         {
@@ -71,7 +71,7 @@ public sealed class CorridorService
 
     private void Announce(CorridorProgress corridor)
     {
-        foreach (var id in _aware.ToArray()) Send(corridor, id);
+        foreach (ushort id in _aware.ToArray()) Send(corridor, id);
     }
 
     private void Send(CorridorProgress corridor, ushort id)

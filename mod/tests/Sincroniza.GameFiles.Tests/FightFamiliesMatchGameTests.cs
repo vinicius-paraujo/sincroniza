@@ -56,7 +56,7 @@ public class FightFamiliesMatchGameTests
     [MemberData(nameof(Families))]
     public void Every_family_has_its_base_case_and_only_existing_fights(string baseCase)
     {
-        var family = Registry.Families.Single(candidate => candidate.BaseCase == baseCase);
+        Family family = Registry.Families.Single(candidate => candidate.BaseCase == baseCase);
         Assert.Contains(baseCase, family.Members);
         Assert.All(family.Members, member => Assert.True(File.Exists(Path.Combine(Folder, member + ".json")), $"fight file {member}"));
     }

@@ -24,7 +24,7 @@ public sealed class SpectatorFade
 
     private IEnumerator FadeInFailSafe(On.CameraController.orig_FadeInFailSafe original, CameraController camera)
     {
-        var routine = original(camera);
+        IEnumerator routine = original(camera);
         while (routine.MoveNext())
         {
             yield return routine.Current;

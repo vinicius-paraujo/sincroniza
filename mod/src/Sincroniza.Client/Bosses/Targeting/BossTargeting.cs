@@ -53,13 +53,13 @@ public sealed class BossTargeting
 
     private void InstallIn(Scene scene)
     {
-        var targets = _catalog.InScene(scene.name).SelectMany(fight => fight.Targets).ToArray();
+        BossTarget[] targets = _catalog.InScene(scene.name).SelectMany(fight => fight.Targets).ToArray();
         if (targets.Length == 0) return;
 
-        var machines = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<PlayMakerFSM>(true)).ToArray();
-        foreach (var target in targets)
+        PlayMakerFSM[] machines = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<PlayMakerFSM>(true)).ToArray();
+        foreach (BossTarget target in targets)
         {
-            foreach (var fsm in machines.Where(machine => Matches(machine.gameObject.name, target.Object) && machine.FsmName == target.Fsm))
+            foreach (PlayMakerFSM fsm in machines.Where(machine => Matches(machine.gameObject.name, target.Object) && machine.FsmName == target.Fsm))
             {
                 Install(fsm, target);
             }
@@ -70,7 +70,7 @@ public sealed class BossTargeting
     {
         if (_prepared.Contains(fsm.Fsm)) return;
         // HKMP can instantiate a fresh template after scene loading, replacing the previously bound FSM.
-        var target = _catalog.InScene(fsm.gameObject.scene.name).SelectMany(fight => fight.Targets)
+        BossTarget target = _catalog.InScene(fsm.gameObject.scene.name).SelectMany(fight => fight.Targets)
             .FirstOrDefault(entry => Matches(fsm.gameObject.name, entry.Object) && entry.Fsm == fsm.FsmName);
         if (target != null)
         {
@@ -79,7 +79,7 @@ public sealed class BossTargeting
         else
         {
             // Replicas are bound too, as bosses are: their machines do not run, so the binding stays idle there.
-            var ordinary = OrdinaryEnemyTarget.Describe(fsm);
+            BossTarget ordinary = OrdinaryEnemyTarget.Describe(fsm);
             if (ordinary != null) _binding.Install(fsm, ordinary, () => ChooseTarget(fsm));
         }
         _prepared.Add(fsm.Fsm);
@@ -104,7 +104,7 @@ public sealed class BossTargeting
 
     private GameObject ChooseTarget(PlayMakerFSM fsm)
     {
-        var target = _network.IsConnected ? _players.Nearest(fsm.transform.position) : HeroController.instance?.gameObject;
+        GameObject target = _network.IsConnected ? _players.Nearest(fsm.transform.position) : HeroController.instance?.gameObject;
         _log.Debug($"{fsm.gameObject.name} / {fsm.ActiveStateName}: selected {target?.name ?? "none"}.");
         return target;
     }

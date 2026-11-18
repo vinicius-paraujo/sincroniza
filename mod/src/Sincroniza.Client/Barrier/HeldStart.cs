@@ -67,7 +67,7 @@ public sealed class HeldStart
             return true;
         }
 
-        var area = _marker.GetComponent<Collider2D>();
+        Collider2D area = _marker.GetComponent<Collider2D>();
         return area != null
             ? !area.OverlapPoint(knight)
             : Vector2.Distance(knight, _marker.transform.position) > AwayDistance;

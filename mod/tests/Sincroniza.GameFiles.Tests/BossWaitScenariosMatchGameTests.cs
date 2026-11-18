@@ -4,6 +4,8 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using Mono.Cecil;
+using Mono.Cecil.Cil;
+using Mono.Collections.Generic;
 using Newtonsoft.Json.Linq;
 using Xunit;
 
@@ -21,10 +23,10 @@ public class BossWaitScenariosMatchGameTests
     {
         using (var assembly = AssemblyDefinition.ReadAssembly(Path.Combine(Managed, "Assembly-CSharp.dll")))
         {
-            var method = assembly.MainModule.Types.Single(type => type.Name == typeName).Methods.Single(entry => entry.Name == methodName);
-            var instructions = method.Body.Instructions;
-            var wake = instructions.ToList().FindIndex(instruction => instruction.OpCode.Name == "ldstr" && (string)instruction.Operand == "TAKE DAMAGE");
-            var hit = instructions.ToList().FindIndex(instruction => instruction.Operand is MethodReference called && called.DeclaringType.Name == "HitTaker" && called.Name == "Hit");
+            MethodDefinition method = assembly.MainModule.Types.Single(type => type.Name == typeName).Methods.Single(entry => entry.Name == methodName);
+            Collection<Instruction> instructions = method.Body.Instructions;
+            int wake = instructions.ToList().FindIndex(instruction => instruction.OpCode.Name == "ldstr" && (string)instruction.Operand == "TAKE DAMAGE");
+            int hit = instructions.ToList().FindIndex(instruction => instruction.Operand is MethodReference called && called.DeclaringType.Name == "HitTaker" && called.Name == "Hit");
             Assert.True(wake >= 0 && hit > wake, "The synthetic nail must enter the complete native wake/damage chain.");
         }
     }
@@ -35,7 +37,7 @@ public class BossWaitScenariosMatchGameTests
     {
         using (var assembly = AssemblyDefinition.ReadAssembly(Path.Combine(Managed, "Assembly-CSharp.dll")))
         {
-            var method = assembly.MainModule.Types.Single(type => type.Name == typeName).Methods.Single(entry => entry.Name == methodName);
+            MethodDefinition method = assembly.MainModule.Types.Single(type => type.Name == typeName).Methods.Single(entry => entry.Name == methodName);
             Assert.False(method.IsStatic); Assert.False(method.IsPublic);
             Assert.Equal("UnityEngine.Collider2D", Assert.Single(method.Parameters).ParameterType.FullName);
             Assert.DoesNotContain(method.Body.Instructions, instruction => instruction.Operand is MethodReference called
@@ -50,17 +52,17 @@ public class BossWaitScenariosMatchGameTests
         using (var assembly = AssemblyDefinition.ReadAssembly(Path.Combine(Managed, "Assembly-CSharp.dll")))
         {
             var fields = assembly.MainModule.Types.Single(type => type.Name == "PlayerData").Fields.ToDictionary(field => field.Name, field => field.FieldType.FullName);
-            var steps = JObject.Parse(File.ReadAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Scenarios", name)))["steps"];
-            foreach (var step in steps)
+            JToken steps = JObject.Parse(File.ReadAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Scenarios", name)))["steps"];
+            foreach (JToken step in steps)
             {
-                var args = step["args"];
+                JToken args = step["args"];
                 if (args == null) continue;
-                foreach (var field in Split((string)args["falseFields"]))
-                    Assert.True(fields.TryGetValue(field, out var type) && type == "System.Boolean", name + ": boolean " + field);
-                foreach (var pair in Split((string)args["intFields"]))
+                foreach (string field in Split((string)args["falseFields"]))
+                    Assert.True(fields.TryGetValue(field, out string type) && type == "System.Boolean", name + ": boolean " + field);
+                foreach (string pair in Split((string)args["intFields"]))
                 {
-                    var field = pair.Split('=')[0].Trim();
-                    Assert.True(fields.TryGetValue(field, out var type) && type == "System.Int32", name + ": integer " + field);
+                    string field = pair.Split('=')[0].Trim();
+                    Assert.True(fields.TryGetValue(field, out string type) && type == "System.Int32", name + ": integer " + field);
                 }
             }
         }
@@ -72,8 +74,8 @@ public class BossWaitScenariosMatchGameTests
     {
         using (var assembly = AssemblyDefinition.ReadAssembly(Path.Combine(Managed, "PlayMaker.dll")))
         {
-            var type = assembly.MainModule.Types.Single(entry => entry.FullName == typeName);
-            var method = Assert.Single(type.Methods, entry => entry.Name == methodName && entry.Parameters.Count == parameters);
+            TypeDefinition type = assembly.MainModule.Types.Single(entry => entry.FullName == typeName);
+            MethodDefinition method = Assert.Single(type.Methods, entry => entry.Name == methodName && entry.Parameters.Count == parameters);
             Assert.True(method.IsPublic); Assert.False(method.IsStatic); Assert.Equal("System.Void", method.ReturnType.FullName);
         }
     }

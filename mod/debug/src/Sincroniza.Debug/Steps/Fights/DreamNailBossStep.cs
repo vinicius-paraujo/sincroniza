@@ -1,6 +1,7 @@
 using System;
 using Sincroniza.Client.Spectating;
 using Sincroniza.Debug.Core;
+using Sincroniza.Protocol;
 using UnityEngine;
 
 namespace Sincroniza.Debug.Steps;
@@ -15,9 +16,9 @@ public sealed class DreamNailBossStep : IStep
     public StepResult Poll()
     {
         if (!Game.InGame) return StepResult.Waiting(Game.Describe());
-        var fsm = BarrierProbe.Machine(_object, "Conversation Control");
+        PlayMakerFSM fsm = BarrierProbe.Machine(_object, "Conversation Control");
         if (fsm == null) return StepResult.Waiting("waiting for dream warrior NPC");
-        var before = fsm.ActiveStateName;
+        string before = fsm.ActiveStateName;
         if (before != "Idle" && !before.StartsWith("Sincroniza Wait ", StringComparison.Ordinal))
             return StepResult.Waiting("NPC is not ready for impact: " + before);
         FSMUtility.SendEventToGameObject(fsm.gameObject, "DREAMNAIL", false);
@@ -34,8 +35,8 @@ public sealed class ExpectFightActiveStep : IStep
     public void Start() { }
     public StepResult Poll()
     {
-        var state = UnityEngine.Object.FindObjectOfType<SpectatorClient>()?.Fight;
-        var active = state?.FightId == _fight && state.Active;
+        FightStatePacket state = UnityEngine.Object.FindObjectOfType<SpectatorClient>()?.Fight;
+        bool active = state?.FightId == _fight && state.Active;
         if (active != _active) { _since = -1f; return StepResult.Waiting($"active={active}"); }
         if (_since < 0f) _since = Time.realtimeSinceStartup;
         return Time.realtimeSinceStartup - _since >= 1f ? StepResult.Succeeded($"active={active}") : StepResult.Waiting("sampling");

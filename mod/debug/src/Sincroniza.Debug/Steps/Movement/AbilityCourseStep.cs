@@ -51,7 +51,7 @@ public sealed class AbilityCourseStep : IStep
 
     public StepResult Poll()
     {
-        var hero = HeroController.instance;
+        HeroController hero = HeroController.instance;
         if (hero == null || !Game.InControl) return StepResult.Waiting(Game.Describe());
         _since += Time.deltaTime;
         if (_scene == null) _scene = Game.Scene;
@@ -70,7 +70,7 @@ public sealed class AbilityCourseStep : IStep
             case Phase.Course:
                 _recording.Sample(Played(hero));
                 _played.Sample(hero);
-                var finished = _course.Tick(hero, _buttons);
+                bool finished = _course.Tick(hero, _buttons);
                 if (_course.Failure != null) return Fail($"the course could not be played: {_course.Failure}");
                 if (finished) Next(Phase.Settle);
                 return StepResult.Waiting($"playing the course: {_played}");
@@ -80,14 +80,14 @@ public sealed class AbilityCourseStep : IStep
                 _recording.Sample(Played(hero));
                 _played.Sample(hero);
                 if (!hero.cState.onGround) return _since < SettleLimit ? StepResult.Waiting("landing") : Fail("the course ended in the air");
-                var end = hero.transform.position;
+                Vector3 end = hero.transform.position;
                 _recording.Finish(end.x, end.y, true);
                 _path = _recording.Points;
                 Save();
                 _buttons.Dispose();
                 _buttons = null;
                 hero.transform.position = _start;
-                var body = hero.GetComponent<Rigidbody2D>();
+                Rigidbody2D body = hero.GetComponent<Rigidbody2D>();
                 if (body != null) body.velocity = Vector2.zero;
                 // As placed by hand, the knight must fall to the ground it began on, not keep its old footing.
                 hero.cState.onGround = false;
@@ -119,17 +119,17 @@ public sealed class AbilityCourseStep : IStep
     {
         var settings = new JsonSerializerSettings { ContractResolver = new CamelCasePropertyNamesContractResolver(), Formatting = Formatting.Indented };
         File.WriteAllText(Path.Combine(_folder, $"course-{_name}-replay.json"), JsonConvert.SerializeObject(new { name = _name, path = _replayRecording.Points }, settings));
-        var end = _path[_path.Count - 1];
+        RetreatPoint end = _path[_path.Count - 1];
         var at = (Vector2)hero.transform.position;
-        var distance = Vector2.Distance(at, new Vector2(end.X, end.Y));
-        var data = PlayerData.instance;
-        var detail = $"abilities dash {data.GetBool("canDash")}, wall jump {data.GetBool("hasWalljump")}, double jump {data.GetBool("hasDoubleJump")}; course: {_played}; replay: {_replayed}; course ended at ({end.X:F2}, {end.Y:F2}), replay at ({at.x:F2}, {at.y:F2}), {distance:F2} apart; {_path.Count} points";
+        float distance = Vector2.Distance(at, new Vector2(end.X, end.Y));
+        PlayerData data = PlayerData.instance;
+        string detail = $"abilities dash {data.GetBool("canDash")}, wall jump {data.GetBool("hasWalljump")}, double jump {data.GetBool("hasDoubleJump")}; course: {_played}; replay: {_replayed}; course ended at ({end.X:F2}, {end.Y:F2}), replay at ({at.x:F2}, {at.y:F2}), {distance:F2} apart; {_path.Count} points";
         // A climb may take fewer wall jumps than the course did, since each can carry the knight higher; ending
         // at the same place, with at least one where the course had any and never more, is the same climb.
-        var walls = _played.WallJumps == 0
+        bool walls = _played.WallJumps == 0
             ? _replayed.WallJumps == 0
             : _replayed.WallJumps >= 1 && _replayed.WallJumps <= _played.WallJumps;
-        var same = _replayed.DoubleJumps == _played.DoubleJumps && walls
+        bool same = _replayed.DoubleJumps == _played.DoubleJumps && walls
             && _replayed.Dashes == _played.Dashes && _replayed.Jumps >= _played.Jumps;
         return distance <= EndTolerance && same ? StepResult.Succeeded(detail) : StepResult.Failed(detail);
     }
@@ -137,7 +137,7 @@ public sealed class AbilityCourseStep : IStep
     // The course's buttons are virtual, so the jump held is the course's, not the controller's.
     private RetreatSample Played(HeroController hero)
     {
-        var sample = RetreatRecorderKey.Sample(hero);
+        RetreatSample sample = RetreatRecorderKey.Sample(hero);
         sample.JumpHeld = _buttons != null && _buttons.Jump;
         return sample;
     }
@@ -147,7 +147,7 @@ public sealed class AbilityCourseStep : IStep
         _buttons?.Dispose();
         _buttons = null;
         _replay?.Finish();
-        var at = HeroController.instance != null ? (Vector2)HeroController.instance.transform.position : Vector2.zero;
+        Vector2 at = HeroController.instance != null ? (Vector2)HeroController.instance.transform.position : Vector2.zero;
         if (_path == null && _recording != null)
         {
             _path = _recording.Points;

@@ -36,18 +36,18 @@ public static class Localizer
 
     public static string Get(string key, params object[] args)
     {
-        var template = Lookup(_current, key) ?? Lookup(Language.Fallback, key) ?? key;
+        string template = Lookup(_current, key) ?? Lookup(Language.Fallback, key) ?? key;
         return args.Length == 0 ? template : string.Format(CultureInfo.InvariantCulture, template, args);
     }
 
     private static string Lookup(Language language, string key) =>
-        Table(language).TryGetValue(key, out var text) ? text : null;
+        Table(language).TryGetValue(key, out string text) ? text : null;
 
     private static IReadOnlyDictionary<string, string> Table(Language language)
     {
         lock (Tables)
         {
-            if (!Tables.TryGetValue(language.Id, out var table))
+            if (!Tables.TryGetValue(language.Id, out IReadOnlyDictionary<string, string> table))
             {
                 table = Load(language.Id);
                 Tables[language.Id] = table;
@@ -59,7 +59,7 @@ public static class Localizer
 
     private static IReadOnlyDictionary<string, string> Load(string id)
     {
-        using (var stream = typeof(Localizer).Assembly.GetManifestResourceStream($"strings/{id}.json"))
+        using (Stream stream = typeof(Localizer).Assembly.GetManifestResourceStream($"strings/{id}.json"))
         {
             if (stream == null)
             {

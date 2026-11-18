@@ -12,24 +12,24 @@ public sealed class VisualLayoutStep : IStep
     public void Start() { }
     public StepResult Poll()
     {
-        var screen = UIManager.instance.currentDynamicMenu;
+        MenuScreen screen = UIManager.instance.currentDynamicMenu;
         if (screen == null || screen.name != "SincronizaVisualsScreen") return StepResult.Waiting("waiting for looks screen");
-        var regions = screen.content.GetComponentsInChildren<MenuButton>(true).Select(b => (RectTransform)b.transform)
+        RectTransform[] regions = screen.content.GetComponentsInChildren<MenuButton>(true).Select(b => (RectTransform)b.transform)
             .Concat(screen.controls.GetComponentsInChildren<MenuButton>(true).Select(b => (RectTransform)b.transform))
             .Concat(new[] { screen.content.transform.Find("Preview"), screen.content.transform.Find("Name"), screen.content.transform.Find("Description") }.Cast<RectTransform>()).ToArray();
-        var bounds = regions.Select(r => BoundsIn(screen.transform, r)).ToArray();
-        for (var i = 0; i < bounds.Length; i++)
+        Bounds[] bounds = regions.Select(r => BoundsIn(screen.transform, r)).ToArray();
+        for (int i = 0; i < bounds.Length; i++)
         {
-            var box = bounds[i];
+            Bounds box = bounds[i];
             if (box.min.x < -961 || box.max.x > 961 || box.min.y < -541 || box.max.y > 541)
                 return StepResult.Failed($"{regions[i].name} extends outside the reference frame: {box}");
-            for (var j = i + 1; j < bounds.Length; j++)
+            for (int j = i + 1; j < bounds.Length; j++)
             {
                 if (box.min.x < bounds[j].max.x && box.max.x > bounds[j].min.x && box.min.y < bounds[j].max.y && box.max.y > bounds[j].min.y)
                     return StepResult.Failed($"{regions[i].name} overlaps {regions[j].name}");
             }
         }
-        foreach (var text in screen.content.GetComponentsInChildren<Text>())
+        foreach (Text text in screen.content.GetComponentsInChildren<Text>())
         {
             if (text.cachedTextGenerator.lineCount > (text.name == "Description" ? 2 : 1))
                 return StepResult.Failed($"{text.text} wraps beyond its reserved text area");
@@ -44,7 +44,7 @@ public sealed class VisualLayoutStep : IStep
         var corners = new Vector3[4];
         rect.GetWorldCorners(corners);
         var bounds = new Bounds(root.InverseTransformPoint(corners[0]), Vector3.zero);
-        for (var i = 1; i < corners.Length; i++) bounds.Encapsulate(root.InverseTransformPoint(corners[i]));
+        for (int i = 1; i < corners.Length; i++) bounds.Encapsulate(root.InverseTransformPoint(corners[i]));
         return bounds;
     }
 }

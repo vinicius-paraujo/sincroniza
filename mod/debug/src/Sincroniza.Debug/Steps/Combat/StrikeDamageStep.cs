@@ -27,11 +27,11 @@ public sealed class StrikeDamageStep : IStep, IForcedStep
 
     public StepResult Poll()
     {
-        var enemy = EnemyObservation.Find(_enemy);
+        HealthManager enemy = EnemyObservation.Find(_enemy);
         if (enemy != null && _before < 0) _before = enemy.hp;
         if (enemy != null && _before >= 0 && enemy.hp != _before)
         {
-            var damage = _before - enemy.hp;
+            int damage = _before - enemy.hp;
             HeroController.instance.RelinquishControl();
             return damage == _expected
                 ? StepResult.Succeeded($"{_enemy}: {_before} to {enemy.hp}")

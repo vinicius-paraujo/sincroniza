@@ -28,10 +28,10 @@ public sealed class ApiDownload
 
     public async Task<string> FetchAsync(string workFolder)
     {
-        var zip = Path.Combine(workFolder, "moddingapi.zip");
+        string zip = Path.Combine(workFolder, "moddingapi.zip");
         await _downloader.DownloadAsync(_release.Url, zip).ConfigureAwait(false);
 
-        var hash = Hashing.Sha256(zip);
+        string hash = Hashing.Sha256(zip);
         if (hash != _release.ZipSha256)
         {
             File.Delete(zip);
@@ -39,7 +39,7 @@ public sealed class ApiDownload
         }
 
         _log.Download(_release.Url, new Message("log.api.downloaded", hash));
-        var staging = Path.Combine(workFolder, "api");
+        string staging = Path.Combine(workFolder, "api");
         ApiArchive.ExtractVerified(zip, _release, staging);
         return staging;
     }

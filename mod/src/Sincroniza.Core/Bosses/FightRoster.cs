@@ -24,7 +24,7 @@ public sealed class FightRoster
         if (instance != Instance || !active) _withdrewLocally = false;
         _sequence = sequence; FightId = fightId; Scene = scene; Instance = instance;
         InitialCount = initialCount; Active = active; _localEligible = localEligible;
-        _eligible.Clear(); foreach (var id in eligible) _eligible.Add(id);
+        _eligible.Clear(); foreach (ushort id in eligible) _eligible.Add(id);
         return true;
     }
 

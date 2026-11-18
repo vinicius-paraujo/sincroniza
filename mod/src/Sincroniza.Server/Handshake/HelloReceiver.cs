@@ -28,7 +28,7 @@ public sealed class HelloReceiver
 
     private void OnHello(ushort playerId, HelloPacket packet)
     {
-        if (!SemanticVersion.TryParse(packet.Version, out var version))
+        if (!SemanticVersion.TryParse(packet.Version, out SemanticVersion version))
         {
             _log.Warn($"Player {playerId} sent an unreadable version.");
             return;

@@ -26,7 +26,7 @@ public sealed class ObserveFsmStep : IStep
 
     public StepResult Poll()
     {
-        var machine = Object.FindObjectsOfType<PlayMakerFSM>(true)
+        PlayMakerFSM machine = Object.FindObjectsOfType<PlayMakerFSM>(true)
             .Where(f => (f.gameObject.name == _object || f.gameObject.name == _object + "(Clone)") && f.FsmName == _fsm)
             .OrderByDescending(f => f.gameObject.activeInHierarchy).FirstOrDefault();
         return machine == null

@@ -23,7 +23,7 @@ public class LivenessMonitorTests
     private static List<Finding> Run(LivenessMonitor monitor, double from, double to, System.Func<double, BodySample> body)
     {
         var found = new List<Finding>();
-        for (var t = from; t <= to + 1e-9; t += 0.1)
+        for (double t = from; t <= to + 1e-9; t += 0.1)
         {
             found.AddRange(monitor.Observe(t, body(t)));
             found.AddRange(monitor.Tick(t));
@@ -36,7 +36,7 @@ public class LivenessMonitorTests
     {
         var monitor = new LivenessMonitor();
         monitor.TookRole(0);
-        var found = Run(monitor, 0, 10, t => Boss(t < 2 ? "Charge" : "Hit Left"));
+        List<Finding> found = Run(monitor, 0, 10, t => Boss(t < 2 ? "Charge" : "Hit Left"));
         Assert.Empty(found);
         Assert.Contains(monitor.Dwells, dwell => dwell.State == "Charge" && dwell.Resumed && dwell.Seconds > 1.8);
     }
@@ -46,7 +46,7 @@ public class LivenessMonitorTests
     {
         var monitor = new LivenessMonitor();
         monitor.TookRole(0);
-        var found = Run(monitor, 0, 20, _ => Boss("Attack Choice"));
+        List<Finding> found = Run(monitor, 0, 20, _ => Boss("Attack Choice"));
         Assert.Single(found, f => f.Code == "L1");
     }
 
@@ -58,7 +58,7 @@ public class LivenessMonitorTests
         Run(monitor, 0, 8, _ => Boss("Attack Choice"));
         monitor.LostRole();
         monitor.TookRole(9);
-        var found = Run(monitor, 9, 17, _ => Boss("Attack Choice"));
+        List<Finding> found = Run(monitor, 9, 17, _ => Boss("Attack Choice"));
         Assert.Single(found, f => f.Code == "L1");
     }
 
@@ -90,7 +90,7 @@ public class LivenessMonitorTests
     {
         var monitor = new LivenessMonitor();
         monitor.RunsFromStart();
-        var found = Run(monitor, 0, 4, t => Boss("Charge" + (int)t, health: -12));
+        List<Finding> found = Run(monitor, 0, 4, t => Boss("Charge" + (int)t, health: -12));
         Assert.Single(found, f => f.Code == "L2");
     }
 
@@ -107,7 +107,7 @@ public class LivenessMonitorTests
     {
         var monitor = new LivenessMonitor();
         monitor.RunsFromStart();
-        var found = Run(monitor, 0, 3, t => Boss("In Air" + (int)t, falling: true));
+        List<Finding> found = Run(monitor, 0, 3, t => Boss("In Air" + (int)t, falling: true));
         Assert.Single(found, f => f.Code == "L6");
     }
 
@@ -116,7 +116,7 @@ public class LivenessMonitorTests
     {
         var monitor = new LivenessMonitor();
         monitor.RunsFromStart();
-        var found = monitor.Observe(0, Boss("In Air", outOfRoom: true));
+        IList<Finding> found = monitor.Observe(0, Boss("In Air", outOfRoom: true));
         Assert.Single(found, f => f.Code == "L6");
     }
 
@@ -125,7 +125,7 @@ public class LivenessMonitorTests
     {
         var monitor = new LivenessMonitor();
         var found = new List<Finding>();
-        for (var t = 0.0; t <= 5; t += 0.1)
+        for (double t = 0.0; t <= 5; t += 0.1)
         {
             found.AddRange(monitor.ObserveHazard(t, "shot", false, 3, 4));
             found.AddRange(monitor.ObserveHazard(t, "thorns", true, 1, 1));
@@ -139,7 +139,7 @@ public class LivenessMonitorTests
     {
         var monitor = new LivenessMonitor();
         var found = new List<Finding>();
-        for (var t = 0.0; t <= 5; t += 0.1) found.AddRange(monitor.ObserveHazard(t, "shot", false, (float)t, 4));
+        for (double t = 0.0; t <= 5; t += 0.1) found.AddRange(monitor.ObserveHazard(t, "shot", false, (float)t, 4));
         Assert.Empty(found);
     }
 
@@ -181,7 +181,7 @@ public class LivenessMonitorTests
 
         Assert.Equal(Instants(7), Instants(7));
         Assert.NotEqual(Instants(7), Instants(8));
-        var gaps = Instants(7).Zip(Instants(7).Skip(1), (a, b) => b - a);
+        IEnumerable<double> gaps = Instants(7).Zip(Instants(7).Skip(1), (a, b) => b - a);
         Assert.All(gaps, gap => Assert.InRange(gap, 1.5, 4.5));
     }
 

@@ -35,7 +35,7 @@ public sealed class CorridorProgress
     {
         var players = everyone.ToList();
         if (Closed >= Gates || players.Count == 0) return false;
-        if (!players.All(player => _stretch.TryGetValue(player, out var at) && at == Closed)) return false;
+        if (!players.All(player => _stretch.TryGetValue(player, out int at) && at == Closed)) return false;
         Closed++;
         return true;
     }

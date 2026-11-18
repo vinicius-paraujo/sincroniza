@@ -1,6 +1,7 @@
 ﻿using System;
 using System.IO;
 using System.Reflection;
+using HutongGames.PlayMaker;
 using MonoMod.RuntimeDetour;
 using UnityEngine;
 
@@ -31,7 +32,7 @@ internal static class DeathWatch
             {
                 if (state.Fsm.GameObjectName == "Battle Scene")
                 {
-                    var count = state.Fsm.Variables.GetFsmInt("Battle Enemies");
+                    FsmInt count = state.Fsm.Variables.GetFsmInt("Battle Enemies");
                     Write($"arena {state.Fsm.GameObject.scene.name} {state.Fsm.Name}: {state.Fsm.ActiveStateName} -> {state.Name}, enemies {count?.Value}, frame {Time.frameCount}");
                 }
                 original(state);

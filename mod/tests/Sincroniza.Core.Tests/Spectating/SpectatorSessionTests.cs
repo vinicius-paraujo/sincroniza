@@ -51,7 +51,7 @@ public class SpectatorSessionTests
     {
         var session = new SpectatorSession();
         session.Die("gruz-mother", 1); session.RespawnReady();
-        for (var i = 0; i < 16; i++) { session.DeathStalled(1f); session.EntryStalled(true, 1f); }
+        for (int i = 0; i < 16; i++) { session.DeathStalled(1f); session.EntryStalled(true, 1f); }
         Assert.Equal(SpectatorPhase.Leaving, session.Phase);
     }
 
@@ -73,7 +73,7 @@ public class SpectatorSessionTests
     [InlineData(false, true)]
     public void Missing_target_or_unfinished_reveal_cannot_hold_the_screen_indefinitely(bool target, bool camera)
     {
-        var session = Watching();
+        SpectatorSession session = Watching();
         session.Tick(target, camera, 9f);
         Assert.Equal(SpectatorPhase.Watching, session.Phase);
         session.Tick(target, camera, 1f);
@@ -83,7 +83,7 @@ public class SpectatorSessionTests
     [Fact]
     public void A_transient_target_replacement_does_not_cancel_the_spectator()
     {
-        var session = Watching();
+        SpectatorSession session = Watching();
         session.Tick(false, true, 9f);
         session.Tick(true, true, 0.1f);
         session.Tick(false, true, 2f);
@@ -93,7 +93,7 @@ public class SpectatorSessionTests
     [Fact]
     public void A_second_spectator_has_its_own_recovery_and_repeated_attempts_reset_it()
     {
-        var first = Watching(); var second = Watching();
+        SpectatorSession first = Watching(); SpectatorSession second = Watching();
         first.Tick(true, true, 10f);
         second.Tick(true, false, 10f);
         Assert.Equal(SpectatorPhase.Watching, first.Phase);

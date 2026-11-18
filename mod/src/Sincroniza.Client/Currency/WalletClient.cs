@@ -78,7 +78,7 @@ public sealed class WalletClient
         if (!Resuming) _replica.Reset();
         _droppedAt = -1f;
         _sent = 0;
-        var data = PlayerData.instance;
+        PlayerData data = PlayerData.instance;
         // The save already shows the queued gains; a server that seeds from it must not add them twice.
         _sender.SendSingleData(PacketId.WalletHello, new WalletHelloPacket
         {
@@ -95,13 +95,13 @@ public sealed class WalletClient
 
     private static ulong NewIdentity()
     {
-        var bytes = Guid.NewGuid().ToByteArray();
+        byte[] bytes = Guid.NewGuid().ToByteArray();
         return BitConverter.ToUInt64(bytes, 0) & ~(1UL << 63) | 1;
     }
 
     public void Request(WalletOperation operation, int amount, Action<WalletReply, int> completed = null)
     {
-        var request = _replica.Enqueue(operation, CurrencyKind.Geo, amount);
+        PendingWalletRequest request = _replica.Enqueue(operation, CurrencyKind.Geo, amount);
         if (completed != null) _callbacks[request.Sequence] = completed;
         SendNext();
     }
@@ -110,20 +110,20 @@ public sealed class WalletClient
     {
         var waiting = _callbacks.Values.ToList();
         _callbacks.Clear();
-        foreach (var completed in waiting) Invoke(completed, WalletReply.Unavailable, 0);
+        foreach (Action<WalletReply, int> completed in waiting) Invoke(completed, WalletReply.Unavailable, 0);
     }
 
     private int LocalWrite(string name, int value)
     {
         // While a drop may still resume, gains are queued so the reconnection adds them to the wallet.
         if (!Connected && !Resuming) return value;
-        var data = PlayerData.instance;
+        PlayerData data = PlayerData.instance;
         if (NativeWrite?.Invoke(name, value) == true) return data.GetIntInternal(name);
-        if (!TryCurrency(name, out var currency)) return value;
+        if (!TryCurrency(name, out CurrencyKind currency)) return value;
         value = Math.Max(0, currency == CurrencyKind.Geo ? Math.Min(SharedWallet.GeoLimit, value) : value);
-        var delta = (long)value - data.GetIntInternal(name);
+        long delta = (long)value - data.GetIntInternal(name);
         if (delta == 0) return value;
-        var bounded = (int)Math.Max(int.MinValue, Math.Min(int.MaxValue, delta));
+        int bounded = (int)Math.Max(int.MinValue, Math.Min(int.MaxValue, delta));
         _replica.Enqueue(WalletOperation.Change, currency, bounded);
         SendNext();
         return Math.Max(0, value);
@@ -134,17 +134,17 @@ public sealed class WalletClient
         if (!Connected) return;
         // A server that never saw the queued requests is a new session, not the one that dropped. They
         // belong to a world that no longer exists, and resending them would be rejected forever.
-        var first = _replica.First;
+        PendingWalletRequest first = _replica.First;
         if (!_replica.Ready && first != null && packet.Acknowledged + 1 < first.Sequence)
         {
             _replica.Reset();
             ReleaseAll();
         }
 
-        var completed = _replica.Receive(packet.Revision, packet.Acknowledged,
+        uint completed = _replica.Receive(packet.Revision, packet.Acknowledged,
             new SharedWallet(packet.Geo, packet.Essence, packet.SpentEssence, packet.Bank));
         Apply();
-        if (completed != 0 && _callbacks.TryGetValue(completed, out var waiting))
+        if (completed != 0 && _callbacks.TryGetValue(completed, out Action<WalletReply, int> waiting))
         {
             _callbacks.Remove(completed);
             Invoke(waiting, packet.Accepted ? WalletReply.Accepted : WalletReply.Declined, packet.Result);
@@ -167,10 +167,10 @@ public sealed class WalletClient
 
     private void Apply()
     {
-        var data = PlayerData.instance;
-        var geo = _replica.Balance(CurrencyKind.Geo);
-        var changedGeo = data.geo != geo;
-        var changedEssence = data.dreamOrbs != _replica.Balance(CurrencyKind.Essence);
+        PlayerData data = PlayerData.instance;
+        int geo = _replica.Balance(CurrencyKind.Geo);
+        bool changedGeo = data.geo != geo;
+        bool changedEssence = data.dreamOrbs != _replica.Balance(CurrencyKind.Essence);
         // Internal writes bypass our hook. HKMP may still save each player's copy, but never decides the balance.
         data.geo = geo;
         data.dreamOrbs = _replica.Balance(CurrencyKind.Essence);
@@ -182,7 +182,7 @@ public sealed class WalletClient
 
     private void SendNext()
     {
-        var request = _replica.First;
+        PendingWalletRequest request = _replica.First;
         if (!Ready || request == null || request.Sequence == _sent) return;
         _sent = request.Sequence;
         _sender.SendSingleData(PacketId.WalletRequest, new WalletRequestPacket

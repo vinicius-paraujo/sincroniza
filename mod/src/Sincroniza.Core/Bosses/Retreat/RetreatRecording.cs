@@ -33,7 +33,7 @@ public sealed class RetreatRecording
 
     public void Sample(RetreatSample now)
     {
-        var turned = Points.Count > 0 && now.Input != _last.Input;
+        bool turned = Points.Count > 0 && now.Input != _last.Input;
         var point = new RetreatPoint
         {
             X = now.X,
@@ -71,23 +71,23 @@ public sealed class RetreatRecording
     /// <summary>Keeps the place where the recording stops, which is where a replay ends.</summary>
     public void Finish(float x, float y, bool grounded)
     {
-        var last = Points.Count > 0 ? Points[Points.Count - 1] : null;
+        RetreatPoint last = Points.Count > 0 ? Points[Points.Count - 1] : null;
         if (last == null || last.X != x || last.Y != y) Points.Add(new RetreatPoint { X = x, Y = y, Grounded = grounded });
     }
 
     private bool Due(RetreatSample now)
     {
-        var last = Points[Points.Count - 1];
+        RetreatPoint last = Points[Points.Count - 1];
         // Frame times are not exact multiples of the interval; a frame a hair early still counts.
-        var dx = now.X - last.X;
-        var dy = now.Y - last.Y;
+        float dx = now.X - last.X;
+        float dy = now.Y - last.Y;
         // A knight standing still still shifts by a hair from frame to frame; that is not movement.
         return now.Time - _keptAt >= Interval - 0.001f && dx * dx + dy * dy >= Still * Still;
     }
 
     private bool Far(float x, float y)
     {
-        var last = Points[Points.Count - 1];
+        RetreatPoint last = Points[Points.Count - 1];
         return (last.X - x) * (last.X - x) + (last.Y - y) * (last.Y - y) >= Spacing * Spacing;
     }
 

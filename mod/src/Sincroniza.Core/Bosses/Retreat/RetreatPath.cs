@@ -32,7 +32,7 @@ public static class RetreatPath
     public static List<RetreatPoint> InRoom(IList<RetreatPoint> path, float width, float height)
     {
         var kept = new List<RetreatPoint>();
-        foreach (var point in path)
+        foreach (RetreatPoint point in path)
         {
             if (point.X < 0f || point.X > width || point.Y < 0f || point.Y > height) break;
             kept.Add(point);
@@ -42,13 +42,13 @@ public static class RetreatPath
 
     public static int Closest(IList<RetreatPoint> path, float x, float y)
     {
-        var best = Nearest(path, x, y, point => point.Grounded);
+        int best = Nearest(path, x, y, point => point.Grounded);
         return best >= 0 ? best : Nearest(path, x, y, point => true);
     }
 
     public static int Start(IList<RetreatPoint> path, float x, float y)
     {
-        var best = Nearest(path, x, y, point => point.Grounded && Math.Abs(point.Y - y) <= SameFloor);
+        int best = Nearest(path, x, y, point => point.Grounded && Math.Abs(point.Y - y) <= SameFloor);
         return best >= 0 ? best : Nearest(path, x, y, point => point.Grounded);
     }
 
@@ -58,12 +58,12 @@ public static class RetreatPath
     /// </summary>
     public static bool Passed(IList<RetreatPoint> path, int index, float x, float y)
     {
-        var point = path[index];
-        var dx = x - point.X;
-        var dy = y - point.Y;
+        RetreatPoint point = path[index];
+        float dx = x - point.X;
+        float dy = y - point.Y;
         if (dx * dx + dy * dy <= Reach * Reach) return true;
         if (index >= path.Count - 1) return false;
-        var next = path[index + 1];
+        RetreatPoint next = path[index + 1];
         return dx * (next.X - point.X) + dy * (next.Y - point.Y) > 0f;
     }
 
@@ -76,7 +76,7 @@ public static class RetreatPath
     /// </summary>
     public static float Target(IList<RetreatPoint> path, int index, float x, bool grounded, float tolerance)
     {
-        var held = index > 0 ? path[index - 1].Input : path[index].Input;
+        float? held = index > 0 ? path[index - 1].Input : path[index].Input;
         if (!grounded && held is float direction) return direction == 0f ? x : x + Math.Sign(direction) * Away;
         return Heading(path, index, x, tolerance);
     }
@@ -90,10 +90,10 @@ public static class RetreatPath
     public static int Landed(IList<RetreatPoint> path, int index, float y)
     {
         if (index <= 0 || index >= path.Count || path[index].Grounded) return -1;
-        var from = index - 1;
+        int from = index - 1;
         while (from >= 0 && !path[from].Grounded) from--;
         if (from < 0 || Math.Abs(path[from].Y - y) <= SameFloor) return -1;
-        for (var i = index + 1; i < path.Count; i++)
+        for (int i = index + 1; i < path.Count; i++)
         {
             if (path[i].Grounded && Math.Abs(path[i].Y - y) <= Reach) return i;
         }
@@ -114,16 +114,16 @@ public static class RetreatPath
     /// </summary>
     public static float Heading(IList<RetreatPoint> path, int index, float x, float tolerance)
     {
-        var last = Ahead(path, index);
+        int last = Ahead(path, index);
         // A point the knight already went beyond, such as one a jump was recorded at in the air above, would
         // turn it back to walk under the point again; only points the way the path came to this one are aimed
         // at. The way ahead can turn back, as off a wall, so it is the way in that counts.
-        var way = index > 0
+        int way = index > 0
             ? Math.Sign(path[index].X - path[index - 1].X)
             : Math.Sign(path[Math.Min(index + 1, path.Count - 1)].X - path[index].X);
-        for (var i = index; i <= last; i++)
+        for (int i = index; i <= last; i++)
         {
-            var side = path[i].X - x;
+            float side = path[i].X - x;
             if (Math.Abs(side) <= tolerance) continue;
             if (way != 0 && Math.Sign(side) != way) continue;
             return path[i].X;
@@ -137,9 +137,9 @@ public static class RetreatPath
     /// </summary>
     public static bool TookOff(IList<RetreatPoint> path, int index, float x)
     {
-        var point = path[index];
+        RetreatPoint point = path[index];
         // A jump straight up, such as one against a wall the knight cannot walk past, counts once beside it.
-        var along = index + 1 < path.Count ? path[index + 1].X - point.X : 0f;
+        float along = index + 1 < path.Count ? path[index + 1].X - point.X : 0f;
         if (Math.Abs(along) < 0.05f) return Math.Abs(x - point.X) <= Reach;
         return (x - point.X) * Math.Sign(along) >= 0f;
     }
@@ -160,21 +160,21 @@ public static class RetreatPath
     {
         if (path == null || path.Count == 0) return null;
         index = Math.Max(0, Math.Min(index, path.Count - 1));
-        var first = Math.Max(0, index - 1);
-        var last = Ahead(path, index);
+        int first = Math.Max(0, index - 1);
+        int last = Ahead(path, index);
         (float X, float Y) best = (path[first].X, path[first].Y);
-        var bestDistance = float.MaxValue;
-        for (var i = first; i <= last; i++)
+        float bestDistance = float.MaxValue;
+        for (int i = first; i <= last; i++)
         {
-            var a = path[i];
-            var b = i < last ? path[i + 1] : a;
-            var abx = b.X - a.X;
-            var aby = b.Y - a.Y;
-            var length = abx * abx + aby * aby;
-            var t = length <= 0f ? 0f : Math.Max(0f, Math.Min(1f, ((x - a.X) * abx + (y - a.Y) * aby) / length));
-            var px = a.X + abx * t;
-            var py = a.Y + aby * t;
-            var distance = (px - x) * (px - x) + (py - y) * (py - y);
+            RetreatPoint a = path[i];
+            RetreatPoint b = i < last ? path[i + 1] : a;
+            float abx = b.X - a.X;
+            float aby = b.Y - a.Y;
+            float length = abx * abx + aby * aby;
+            float t = length <= 0f ? 0f : Math.Max(0f, Math.Min(1f, ((x - a.X) * abx + (y - a.Y) * aby) / length));
+            float px = a.X + abx * t;
+            float py = a.Y + aby * t;
+            float distance = (px - x) * (px - x) + (py - y) * (py - y);
             if (distance < bestDistance)
             {
                 bestDistance = distance;
@@ -190,24 +190,24 @@ public static class RetreatPath
     /// </summary>
     public static (float X, float Y) Kept(IList<RetreatPoint> path, int index, float x, float y)
     {
-        var nearest = Nearest(path, index, x, y);
+        (float X, float Y)? nearest = Nearest(path, index, x, y);
         if (nearest == null) return (x, y);
-        var dx = x - nearest.Value.X;
-        var dy = y - nearest.Value.Y;
-        var distance = (float)Math.Sqrt(dx * dx + dy * dy);
+        float dx = x - nearest.Value.X;
+        float dy = y - nearest.Value.Y;
+        float distance = (float)Math.Sqrt(dx * dx + dy * dy);
         if (distance <= Drift) return (x, y);
-        var scale = Drift / distance;
+        float scale = Drift / distance;
         return (nearest.Value.X + dx * scale, nearest.Value.Y + dy * scale);
     }
 
     private static int Ahead(IList<RetreatPoint> path, int index)
     {
-        var last = Math.Min(index + 1, path.Count - 1);
-        var travelled = 0f;
+        int last = Math.Min(index + 1, path.Count - 1);
+        float travelled = 0f;
         while (last < path.Count - 1 && travelled < LookAhead)
         {
-            var dx = path[last + 1].X - path[last].X;
-            var dy = path[last + 1].Y - path[last].Y;
+            float dx = path[last + 1].X - path[last].X;
+            float dy = path[last + 1].Y - path[last].Y;
             travelled += (float)Math.Sqrt(dx * dx + dy * dy);
             last++;
         }
@@ -216,13 +216,13 @@ public static class RetreatPath
 
     private static int Nearest(IList<RetreatPoint> path, float x, float y, Func<RetreatPoint, bool> allowed)
     {
-        var best = -1;
-        var bestDistance = float.MaxValue;
-        for (var i = 0; i < path.Count; i++)
+        int best = -1;
+        float bestDistance = float.MaxValue;
+        for (int i = 0; i < path.Count; i++)
         {
-            var point = path[i];
+            RetreatPoint point = path[i];
             if (!allowed(point)) continue;
-            var distance = (point.X - x) * (point.X - x) + (point.Y - y) * (point.Y - y);
+            float distance = (point.X - x) * (point.X - x) + (point.Y - y) * (point.Y - y);
             if (distance < bestDistance)
             {
                 best = i;

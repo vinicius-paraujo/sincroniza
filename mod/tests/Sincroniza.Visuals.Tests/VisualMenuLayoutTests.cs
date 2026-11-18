@@ -16,9 +16,9 @@ public class VisualMenuLayoutTests
             VisualMenuLayout.Title, VisualMenuLayout.Preview,
             VisualMenuLayout.Name, VisualMenuLayout.Description, VisualMenuLayout.Confirm, VisualMenuLayout.Back,
         };
-        for (var i = 0; i < count; i++)
+        for (int i = 0; i < count; i++)
         {
-            var row = VisualMenuLayout.Row(i, count);
+            MenuBox row = VisualMenuLayout.Row(i, count);
             Assert.True(row.X >= VisualMenuLayout.List.X && row.Right <= VisualMenuLayout.List.Right);
             Assert.True(row.Y >= VisualMenuLayout.List.Y && row.Bottom <= VisualMenuLayout.List.Bottom);
             boxes.Add(row);
@@ -34,9 +34,9 @@ public class VisualMenuLayoutTests
     public void Four_pause_options_fit_below_the_title_without_overlapping()
     {
         var boxes = new List<MenuBox> { VisualMenuLayout.PauseTitle };
-        for (var i = 0; i < 4; i++) boxes.Add(VisualMenuLayout.PauseRow(i));
+        for (int i = 0; i < 4; i++) boxes.Add(VisualMenuLayout.PauseRow(i));
         AssertDisjointAndContained(boxes);
-        for (var i = 1; i < 4; i++)
+        for (int i = 1; i < 4; i++)
             Assert.True(VisualMenuLayout.PauseRow(i).Y - VisualMenuLayout.PauseRow(i - 1).Bottom >= 28);
     }
 
@@ -49,7 +49,7 @@ public class VisualMenuLayoutTests
     [InlineData(2560, 1080)]
     public void Scaling_keeps_the_same_composition_inside_the_canvas(float width, float height)
     {
-        var scale = VisualMenuLayout.Scale(width, height);
+        float scale = VisualMenuLayout.Scale(width, height);
         Assert.True(scale > 0);
         Assert.True(VisualMenuLayout.Screen.Width * scale <= width + 0.01f);
         Assert.True(VisualMenuLayout.Screen.Height * scale <= height + 0.01f);
@@ -57,13 +57,13 @@ public class VisualMenuLayoutTests
 
     private static void AssertDisjointAndContained(IReadOnlyList<MenuBox> boxes)
     {
-        for (var i = 0; i < boxes.Count; i++)
+        for (int i = 0; i < boxes.Count; i++)
         {
-            var box = boxes[i];
+            MenuBox box = boxes[i];
             Assert.True(box.X >= 0 && box.Y >= 0 && box.Right <= 1920 && box.Bottom <= 1080);
-            for (var j = i + 1; j < boxes.Count; j++)
+            for (int j = i + 1; j < boxes.Count; j++)
             {
-                var other = boxes[j];
+                MenuBox other = boxes[j];
                 Assert.True(box.Right <= other.X || other.Right <= box.X || box.Bottom <= other.Y || other.Bottom <= box.Y,
                     $"Regions {i} and {j} overlap.");
             }

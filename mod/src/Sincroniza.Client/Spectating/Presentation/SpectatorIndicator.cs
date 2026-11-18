@@ -24,8 +24,8 @@ public sealed class SpectatorIndicator : MonoBehaviour
 
     public static SpectatorIndicator Create(string label)
     {
-        var canvas = UiFactory.Canvas("Sincroniza Spectator Indicator", sortingOrder: 52);
-        var indicator = canvas.gameObject.AddComponent<SpectatorIndicator>();
+        Canvas canvas = UiFactory.Canvas("Sincroniza Spectator Indicator", sortingOrder: 52);
+        SpectatorIndicator indicator = canvas.gameObject.AddComponent<SpectatorIndicator>();
         indicator.Build(canvas.transform, label);
         return indicator;
     }
@@ -54,11 +54,11 @@ public sealed class SpectatorIndicator : MonoBehaviour
         _group.blocksRaycasts = false;
 
         _band = UiFactory.Node(root, "Band", new Vector2(0.5f, 0f), new Vector2(0, Bottom + 50f), new Vector2(900, 100));
-        var background = UiFactory.Image(_band, "Background", DrawnSprites.Band, Palette.DarkBrown * new Color(1, 1, 1, 0.62f),
+        Image background = UiFactory.Image(_band, "Background", DrawnSprites.Band, Palette.DarkBrown * new Color(1, 1, 1, 0.62f),
             Vector2.zero, _band.sizeDelta);
         background.type = Image.Type.Simple;
 
-        var caption = UiFactory.Text(_band, "Label", GameFonts.Body, 24, Palette.Amber, new Vector2(0, 26), new Vector2(600, 30));
+        Text caption = UiFactory.Text(_band, "Label", GameFonts.Body, 24, Palette.Amber, new Vector2(0, 26), new Vector2(600, 30));
         caption.fontStyle = FontStyle.Italic;
         caption.text = label;
         _name = new SpacedText(_band, "Name", GameFonts.Title, 40, Palette.LilacWhite, new Vector2(0, -12), 5f);
@@ -69,7 +69,7 @@ public sealed class SpectatorIndicator : MonoBehaviour
 
     private static RectTransform Arrow(Transform parent, string name, int direction)
     {
-        var arrow = UiFactory.Image(parent, name, DrawnSprites.Arrow, Palette.Amber, new Vector2(0, -12), new Vector2(ArrowSize, ArrowSize));
+        Image arrow = UiFactory.Image(parent, name, DrawnSprites.Arrow, Palette.Amber, new Vector2(0, -12), new Vector2(ArrowSize, ArrowSize));
         arrow.rectTransform.localScale = new Vector3(direction, 1, 1);
         return arrow.rectTransform;
     }
@@ -77,8 +77,8 @@ public sealed class SpectatorIndicator : MonoBehaviour
     private void SetName(string name)
     {
         _name.Set(name.ToUpperInvariant());
-        var block = Mathf.Max(MinBlockWidth, _name.Rect.sizeDelta.x);
-        var offset = block / 2f + ArrowGap + ArrowSize / 2f;
+        float block = Mathf.Max(MinBlockWidth, _name.Rect.sizeDelta.x);
+        float offset = block / 2f + ArrowGap + ArrowSize / 2f;
         _left.anchoredPosition = new Vector2(-offset, _left.anchoredPosition.y);
         _right.anchoredPosition = new Vector2(offset, _right.anchoredPosition.y);
         _band.sizeDelta = new Vector2(2 * offset + ArrowSize + 230f, _band.sizeDelta.y);
@@ -91,7 +91,7 @@ public sealed class SpectatorIndicator : MonoBehaviour
         if (_pulsing == null) return;
 
         _pulse -= Time.unscaledDeltaTime;
-        var scale = 1f + 0.25f * Mathf.Clamp01(_pulse / PulseSeconds);
+        float scale = 1f + 0.25f * Mathf.Clamp01(_pulse / PulseSeconds);
         _pulsing.localScale = new Vector3(Mathf.Sign(_pulsing.localScale.x) * scale, scale, 1);
         if (_pulse <= 0f) _pulsing = null;
     }

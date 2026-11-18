@@ -37,7 +37,7 @@ public class DamageShareTests
     public void No_damage_is_lost_over_a_fight()
     {
         var share = new DamageShare();
-        var total = Enumerable.Range(0, 30).Sum(_ => share.Apply(13, 3));
+        int total = Enumerable.Range(0, 30).Sum(_ => share.Apply(13, 3));
         Assert.Equal(130, total);
     }
 

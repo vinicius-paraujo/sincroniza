@@ -18,11 +18,11 @@ public sealed class HttpDownloader : IDownloader
         ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
 
         using (var client = new HttpClient())
-        using (var response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false))
+        using (HttpResponseMessage response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false))
         {
             response.EnsureSuccessStatusCode();
-            using (var source = await response.Content.ReadAsStreamAsync().ConfigureAwait(false))
-            using (var target = File.Create(destinationPath))
+            using (Stream source = await response.Content.ReadAsStreamAsync().ConfigureAwait(false))
+            using (FileStream target = File.Create(destinationPath))
             {
                 await source.CopyToAsync(target).ConfigureAwait(false);
             }

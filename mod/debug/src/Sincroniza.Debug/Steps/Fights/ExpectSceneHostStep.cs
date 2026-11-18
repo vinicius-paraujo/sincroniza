@@ -18,7 +18,7 @@ public sealed class ExpectSceneHostStep : IStep
     public StepResult Poll()
     {
         var menu = HkmpMenu.Find();
-        var host = menu.Connected && menu.ClientManager.IsSceneHost;
+        bool host = menu.Connected && menu.ClientManager.IsSceneHost;
         if (!menu.Connected || host != _host) _since = Time.unscaledTime;
         return menu.Connected && host == _host && Time.unscaledTime - _since >= 1f
             ? StepResult.Succeeded($"scene host {host}")

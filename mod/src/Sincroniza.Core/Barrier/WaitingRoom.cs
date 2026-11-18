@@ -36,28 +36,28 @@ public sealed class WaitingRoom
     /// <summary>Raised with the fight id whenever its waiting list changes.</summary>
     public event Action<string> Changed;
 
-    public int Waiting(string fightId) => _waiting.TryGetValue(fightId, out var players) ? players.Count : 0;
+    public int Waiting(string fightId) => _waiting.TryGetValue(fightId, out HashSet<ushort> players) ? players.Count : 0;
 
     public bool IsWaiting(string fightId, ushort playerId) =>
-        _waiting.TryGetValue(fightId, out var players) && players.Contains(playerId);
+        _waiting.TryGetValue(fightId, out HashSet<ushort> players) && players.Contains(playerId);
 
     public bool IsCounting(string fightId) => _counting.Contains(fightId);
 
     /// <summary>Where everyone waits: the settled position of the first player, until the list empties.</summary>
-    public WaitPoint? PointOf(string fightId) => _points.TryGetValue(fightId, out var point) ? point : (WaitPoint?)null;
+    public WaitPoint? PointOf(string fightId) => _points.TryGetValue(fightId, out WaitPoint point) ? point : (WaitPoint?)null;
 
     /// <param name="anywhere">The client already checked that the knight is inside the arena's gates.</param>
     public bool Arrive(string fightId, ushort playerId, WaitPoint? at = null, bool anywhere = false)
     {
         if (at.HasValue && !at.Value.IsValid) return false;
-        if (!anywhere && _points.TryGetValue(fightId, out var point) && (!at.HasValue || !point.Contains(at.Value))) return false;
+        if (!anywhere && _points.TryGetValue(fightId, out WaitPoint point) && (!at.HasValue || !point.Contains(at.Value))) return false;
         // The first arrival fixes the point before Changed, so the announcement already carries it.
         if (at.HasValue && Waiting(fightId) == 0) _points[fightId] = at.Value;
 
         // A player waits at one fight at a time; arriving elsewhere means it left the previous one.
         LeaveAll(playerId, except: fightId);
 
-        if (!_waiting.TryGetValue(fightId, out var players))
+        if (!_waiting.TryGetValue(fightId, out HashSet<ushort> players))
         {
             players = new HashSet<ushort>();
             _waiting[fightId] = players;
@@ -74,7 +74,7 @@ public sealed class WaitingRoom
 
     public void Leave(string fightId, ushort playerId)
     {
-        if (_waiting.TryGetValue(fightId, out var players) && players.Remove(playerId))
+        if (_waiting.TryGetValue(fightId, out HashSet<ushort> players) && players.Remove(playerId))
         {
             if (players.Count == 0) _points.Remove(fightId);
             Cancel(fightId);
@@ -90,7 +90,7 @@ public sealed class WaitingRoom
     {
         if (_playerCount == playerCount) return;
         _playerCount = playerCount;
-        foreach (var fightId in _waiting.Keys.ToList())
+        foreach (string fightId in _waiting.Keys.ToList())
         {
             // Whoever joined or left must see the countdown again from the start.
             Cancel(fightId);
@@ -114,7 +114,7 @@ public sealed class WaitingRoom
 
     private void LeaveAll(ushort playerId, string except)
     {
-        foreach (var fightId in _waiting.Keys.ToList())
+        foreach (string fightId in _waiting.Keys.ToList())
         {
             if (fightId != except)
             {

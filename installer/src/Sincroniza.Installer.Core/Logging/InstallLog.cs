@@ -46,7 +46,7 @@ public sealed class InstallLog
         lock (_lock)
         {
             _file = Path.Combine(gameFolder, FileName);
-            var header = $"===== Sincroniza · {DateTime.Now:yyyy-MM-dd HH:mm:ss} =====";
+            string header = $"===== Sincroniza · {DateTime.Now:yyyy-MM-dd HH:mm:ss} =====";
             File.AppendAllLines(_file, new[] { header }, Encoding.UTF8);
             File.AppendAllLines(_file, _entries.Select(entry => entry.Render()), Encoding.UTF8);
         }

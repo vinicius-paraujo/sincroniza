@@ -30,11 +30,11 @@ public sealed class HkmpMenu
     /// <exception cref="ScenarioException">HKMP is missing or its internals changed.</exception>
     public static HkmpMenu Find()
     {
-        var mod = ModHooks.GetMod("HKMP") ?? throw new ScenarioException("HKMP is not loaded.");
-        var gameManager = Field(mod, "_gameManager");
-        var clientManager = Field(gameManager, "ClientManager");
-        var uiManager = Field(clientManager, "_uiManager");
-        var serverSettings = Field(Field(gameManager, "ServerManager"), "InternalServerSettings");
+        IMod mod = ModHooks.GetMod("HKMP") ?? throw new ScenarioException("HKMP is not loaded.");
+        object gameManager = Field(mod, "_gameManager");
+        object clientManager = Field(gameManager, "ClientManager");
+        object uiManager = Field(clientManager, "_uiManager");
+        object serverSettings = Field(Field(gameManager, "ServerManager"), "InternalServerSettings");
         return new HkmpMenu(Field(uiManager, "_connectInterface"), Field(gameManager, "NetClient"), serverSettings)
         {
             ClientManager = (IClientManager)clientManager,
@@ -61,10 +61,10 @@ public sealed class HkmpMenu
     {
         get
         {
-            var mod = ModHooks.GetMod("HKMP");
-            var game = Field(mod, "_gameManager");
-            var manager = Field(game, "ClientManager");
-            var entities = Field(manager, "_entityManager");
+            IMod mod = ModHooks.GetMod("HKMP");
+            object game = Field(mod, "_gameManager");
+            object manager = Field(game, "ClientManager");
+            object entities = Field(manager, "_entityManager");
             return $"full sync {Field(manager, "_fullSynchronisation")}, scene host {Property(entities, "IsSceneHost")}, determined {Property(entities, "IsSceneHostDetermined")}";
         }
     }
@@ -75,7 +75,7 @@ public sealed class HkmpMenu
     /// </summary>
     public void DisablePvp()
     {
-        var property = _serverSettings.GetType().GetProperty("IsPvpEnabled", Instance)
+        PropertyInfo property = _serverSettings.GetType().GetProperty("IsPvpEnabled", Instance)
                        ?? throw new ScenarioException("HKMP's server settings have no IsPvpEnabled.");
         property.SetValue(_serverSettings, false, null);
     }
@@ -97,26 +97,26 @@ public sealed class HkmpMenu
 
     public void StopHostedServer()
     {
-        var manager = Field(Field(ModHooks.GetMod("HKMP"), "_gameManager"), "ServerManager");
+        object manager = Field(Field(ModHooks.GetMod("HKMP"), "_gameManager"), "ServerManager");
         manager.GetType().GetMethod("Stop", Instance).Invoke(manager, null);
     }
 
     private void Type(string inputField, string text)
     {
-        var input = Field(_connectInterface, inputField);
+        object input = Field(_connectInterface, inputField);
         input.GetType().GetMethod("SetInput", Instance).Invoke(input, new object[] { text });
     }
 
     private void Call(string method)
     {
-        var info = _connectInterface.GetType().GetMethod(method, Instance)
+        MethodInfo info = _connectInterface.GetType().GetMethod(method, Instance)
                    ?? throw new ScenarioException($"HKMP's menu has no {method}.");
         info.Invoke(_connectInterface, null);
     }
 
     private static object Field(object owner, string name)
     {
-        var field = owner.GetType().GetField(name, Instance)
+        FieldInfo field = owner.GetType().GetField(name, Instance)
                     ?? throw new ScenarioException($"HKMP has no field {owner.GetType().Name}.{name}.");
         return field.GetValue(owner) ?? throw new ScenarioException($"HKMP's {owner.GetType().Name}.{name} is not set.");
     }

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Hkmp.Api.Server;
 using Hkmp.Api.Server.Networking;
 using Sincroniza.Core.Session;
@@ -38,7 +39,7 @@ public sealed class CombatStateService
 
     public void SendTo(ushort id)
     {
-        foreach (var player in _announced.Players)
+        foreach (KeyValuePair<ushort, CombatState> player in _announced.Players)
         {
             _sender.SendSingleData(PacketId.CombatState, Packet(player.Key, player.Value), id);
         }

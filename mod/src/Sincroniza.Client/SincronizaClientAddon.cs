@@ -1,4 +1,5 @@
 ﻿using Hkmp.Api.Client;
+using Hkmp.Api.Client.Networking;
 using Sincroniza.Client.Barrier;
 using Sincroniza.Client.Benches;
 using Sincroniza.Client.Bosses;
@@ -14,6 +15,7 @@ using Sincroniza.Client.Session;
 using Sincroniza.Client.Spectating;
 using Sincroniza.Client.Visuals;
 using Sincroniza.Core.Localization;
+using Sincroniza.Core.Logging;
 using Sincroniza.Core.Versioning;
 using Sincroniza.Protocol;
 
@@ -43,13 +45,13 @@ public sealed class SincronizaClientAddon : ClientAddon
 
     public override void Initialize(IClientApi clientApi)
     {
-        var log = ModLog.Create(Logger, "Client");
+        ILog log = ModLog.Create(Logger, "Client");
         Diagnostics.LogContext.Attach(clientApi.ClientManager, clientApi.NetClient, ModLog.Session);
         Texts = new Localizer(EmbeddedTextLoader.Load(), GameLanguage.Current);
         Bosses = EmbeddedBossLoader.Load(log);
 
-        var sender = clientApi.NetClient.GetNetworkSender<PacketId>(this);
-        var receiver = clientApi.NetClient.GetNetworkReceiver<PacketId>(this, PacketFactory.Create);
+        IClientAddonNetworkSender<PacketId> sender = clientApi.NetClient.GetNetworkSender<PacketId>(this);
+        IClientAddonNetworkReceiver<PacketId> receiver = clientApi.NetClient.GetNetworkReceiver<PacketId>(this, PacketFactory.Create);
 
         Diagnostics.FlightRecorder.Attach(clientApi, sender, receiver, log);
         new HelloSender(sender, log).Register(clientApi.ClientManager);

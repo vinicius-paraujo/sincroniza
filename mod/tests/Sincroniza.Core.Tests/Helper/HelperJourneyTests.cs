@@ -24,11 +24,11 @@ public class HelperJourneyTests
         Assert.Equal(HelperPhase.Appear, flight.At(0f).Phase);
         Assert.False(flight.At(0f).Holding);
         Assert.Equal(HelperFlight.ArrivalHeight, flight.At(0f).HelperY, 3);
-        var middle = flight.At(flight.Duration * 0.6f);
+        HelperPose middle = flight.At(flight.Duration * 0.6f);
         Assert.Equal(HelperPhase.Carry, middle.Phase);
         Assert.True(middle.Holding);
         Assert.Equal(middle.KnightY + HelperFlight.HoldHeight, middle.HelperY, 3);
-        var end = flight.At(flight.Duration);
+        HelperPose end = flight.At(flight.Duration);
         Assert.Equal(HelperPhase.Hover, end.Phase);
         Assert.Equal(10f, end.KnightX, 3);
         Assert.Equal(4f, end.KnightY, 3);
@@ -62,7 +62,7 @@ public class HelperJourneyTests
         journey.TakeAnnounced();
         journey.KnightStuck(8f, -3f);
         Assert.Equal(HelperStage.Rescuing, journey.Stage);
-        var message = journey.TakeAnnounced().Value;
+        HelperMessage message = journey.TakeAnnounced().Value;
         Assert.Equal(8f, message.FromX);
         Assert.Equal(30f, message.ToX);
         Assert.Equal(8f, message.StartX, 3);

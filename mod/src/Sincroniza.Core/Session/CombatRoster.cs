@@ -16,12 +16,12 @@ public sealed class CombatRoster
 
     public IReadOnlyDictionary<ushort, CombatState> Players => _players;
 
-    public CombatStatus StatusOf(ushort id) => _players.TryGetValue(id, out var state) ? state.Status : CombatStatus.Unknown;
+    public CombatStatus StatusOf(ushort id) => _players.TryGetValue(id, out CombatState state) ? state.Status : CombatStatus.Unknown;
 
     public bool Update(ushort id, CombatStatus status, uint sequence)
     {
         if (status < CombatStatus.Alive || status > CombatStatus.Spectating) return false;
-        if (_players.TryGetValue(id, out var current) && (int)(sequence - current.Sequence) <= 0) return false;
+        if (_players.TryGetValue(id, out CombatState current) && (int)(sequence - current.Sequence) <= 0) return false;
 
         _players[id] = new CombatState(status, sequence);
         return true;

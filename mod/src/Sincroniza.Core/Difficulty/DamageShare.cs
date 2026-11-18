@@ -23,8 +23,8 @@ public sealed class DamageShare
             return damage;
         }
 
-        var owed = _carry + damage / factor;
-        var now = (int)Math.Floor(owed + Tolerance);
+        double owed = _carry + damage / factor;
+        int now = (int)Math.Floor(owed + Tolerance);
         _carry = Math.Max(0, owed - now);
         return now;
     }

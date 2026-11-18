@@ -26,7 +26,7 @@ public sealed class NailFightStep : IStep, IDisposable
 
     public void Start()
     {
-        var hero = HeroController.instance;
+        HeroController hero = HeroController.instance;
         hero.RegainControl();
         hero.StartAnimationControl();
         _pad = new VirtualPad(Direction);
@@ -34,7 +34,7 @@ public sealed class NailFightStep : IStep, IDisposable
 
     private float Offset(HeroController knight)
     {
-        var boss = BarrierProbe.LiveBoss(_boss);
+        HealthManager boss = BarrierProbe.LiveBoss(_boss);
         return boss == null ? 0f : boss.transform.position.x - knight.transform.position.x;
     }
 
@@ -42,15 +42,15 @@ public sealed class NailFightStep : IStep, IDisposable
 
     public StepResult Poll()
     {
-        var boss = BarrierProbe.LiveBoss(_boss);
-        var hero = HeroController.instance;
+        HealthManager boss = BarrierProbe.LiveBoss(_boss);
+        HeroController hero = HeroController.instance;
         // A fight also ends when every player dies, and that proves nothing about defeating the boss.
         if (hero.cState.dead) return StepResult.Failed($"the knight died after {_attacks} swings");
         if (boss == null) return StepResult.Failed($"{_boss} left the room alive after {_attacks} swings");
         if (boss.isDead) return _attacks > 0 ? StepResult.Succeeded($"defeated after {_attacks} swings")
             : StepResult.Failed($"{_boss} died without a swing");
         _pad.Update(hero);
-        var height = boss.transform.position.y - hero.transform.position.y;
+        float height = boss.transform.position.y - hero.transform.position.y;
         if (height > AttackHeight && height <= JumpHeight && Mathf.Abs(Offset(hero)) <= Reach) _pad.Jump(hero);
         if (Mathf.Abs(Offset(hero)) <= Reach && Mathf.Abs(height) <= SwingHeight && Time.unscaledTime - _lastAttack > Interval && !hero.cState.attacking)
         {

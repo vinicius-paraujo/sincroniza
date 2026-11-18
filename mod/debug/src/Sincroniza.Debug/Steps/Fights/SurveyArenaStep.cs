@@ -30,9 +30,9 @@ public sealed class SurveyArenaStep : IStep
 
     public StepResult Poll()
     {
-        var hero = HeroController.instance;
+        HeroController hero = HeroController.instance;
         if (hero == null) return StepResult.Waiting("waiting for the knight");
-        var scene = Game.Scene;
+        string scene = Game.Scene;
         var objects = Resources.FindObjectsOfTypeAll<GameObject>().Where(o => o.scene.name == scene || o.scene.name == scene + "_boss").ToList();
 
         var gates = objects.Select(o => o.GetComponents<PlayMakerFSM>().FirstOrDefault(m => m.FsmName == GateFsm))
@@ -44,7 +44,7 @@ public sealed class SurveyArenaStep : IStep
 
         var triggers = objects.Where(o => _triggers.Contains(o.name)).SelectMany(o => o.GetComponents<BoxCollider2D>().Select(box =>
         {
-            var area = Box(o, box);
+            Rect area = Box(o, box);
             return new { name = o.name, active = o.activeInHierarchy, left = area.xMin, right = area.xMax, bottom = area.yMin, top = area.yMax };
         })).ToList();
 
@@ -52,7 +52,7 @@ public sealed class SurveyArenaStep : IStep
             .Select(o => new { name = o.name, x = o.transform.position.x, y = o.transform.position.y }).OrderBy(door => door.name).ToList();
 
         Directory.CreateDirectory(_folder);
-        var file = Path.Combine(_folder, $"survey-{scene}.json");
+        string file = Path.Combine(_folder, $"survey-{scene}.json");
         var knight = (Vector2)hero.transform.position;
         File.WriteAllText(file, JsonConvert.SerializeObject(new { scene, knight = new { knight.x, knight.y }, gates, triggers, doors }, Formatting.Indented));
         return StepResult.Succeeded($"{gates.Count} gates, {triggers.Count} trigger areas, {doors.Count} doors in {file}");
@@ -61,17 +61,17 @@ public sealed class SurveyArenaStep : IStep
     // The collider's own bounds are empty while a gate is open, so the area is rebuilt from its size.
     private static Rect? Area(GameObject gate)
     {
-        var box = gate.GetComponent<BoxCollider2D>();
+        BoxCollider2D box = gate.GetComponent<BoxCollider2D>();
         return box == null ? (Rect?)null : Box(gate, box);
     }
 
     private static Rect Box(GameObject owner, BoxCollider2D box)
     {
         // Through the transform's corners, so a gate turned on its side reads as lying across.
-        var half = box.size / 2f;
+        Vector2 half = box.size / 2f;
         var min = new Vector2(float.MaxValue, float.MaxValue);
         var max = new Vector2(float.MinValue, float.MinValue);
-        foreach (var corner in new[] { new Vector2(-1f, -1f), new Vector2(-1f, 1f), new Vector2(1f, -1f), new Vector2(1f, 1f) })
+        foreach (Vector2 corner in new[] { new Vector2(-1f, -1f), new Vector2(-1f, 1f), new Vector2(1f, -1f), new Vector2(1f, 1f) })
         {
             var point = (Vector2)owner.transform.TransformPoint(box.offset + Vector2.Scale(half, corner));
             min = Vector2.Min(min, point);

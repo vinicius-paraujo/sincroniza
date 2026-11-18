@@ -38,14 +38,14 @@ public sealed class TraceActiveStep : IStep
     {
         try
         {
-            var arena = UnityEngine.Object.FindObjectsOfType<PlayMakerFSM>()
+            string arena = UnityEngine.Object.FindObjectsOfType<PlayMakerFSM>()
                 .FirstOrDefault(fsm => fsm.FsmName == "Battle Control")?.ActiveStateName ?? "-";
             // Every enemy of the room, also those HKMP does not track, such as one carried by a summon.
-            foreach (var body in UnityEngine.Object.FindObjectsOfType<HealthManager>(true).Select(health => health.gameObject)
+            foreach (GameObject body in UnityEngine.Object.FindObjectsOfType<HealthManager>(true).Select(health => health.gameObject)
                          .Where(body => body.scene.name == Game.Scene))
             {
-                var now = body.activeSelf;
-                if (Last.TryGetValue(body, out var before) && before == now) continue;
+                bool now = body.activeSelf;
+                if (Last.TryGetValue(body, out bool before) && before == now) continue;
                 Last[body] = now;
                 File.AppendAllText(_file, $"{DateTime.Now:HH:mm:ss.fff}\t{body.name}\t{(now ? "on" : "off")}\tshown {body.activeInHierarchy}\tparent {(body.transform.parent == null ? "-" : body.transform.parent.name)}\tarena {arena}\thost {StartReport.SceneHost}{Environment.NewLine}");
             }

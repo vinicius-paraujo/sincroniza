@@ -150,10 +150,10 @@ public sealed class LivenessMonitor
     {
         var found = new List<Finding>();
         if (!_running || body == null) return found;
-        foreach (var pair in body.States) ObserveMachine(time, body, pair.Key, pair.Value, found);
+        foreach (KeyValuePair<string, string> pair in body.States) ObserveMachine(time, body, pair.Key, pair.Value, found);
         if (body.HasHealth && !body.Dead && body.Shown && body.Health <= 0)
         {
-            if (!_zeroHealthSince.TryGetValue(body.Entity, out var since)) _zeroHealthSince[body.Entity] = since = time;
+            if (!_zeroHealthSince.TryGetValue(body.Entity, out double since)) _zeroHealthSince[body.Entity] = since = time;
             if (time - since > _limits.ZeroHealthSeconds)
             {
                 Report(found, "L2", body.Entity, time, $"alive with {body.Health} health for {time - since:0.0} s");
@@ -164,11 +164,11 @@ public sealed class LivenessMonitor
             _zeroHealthSince.Remove(body.Entity);
         }
 
-        var alive = !body.HasHealth || !body.Dead;
+        bool alive = !body.HasHealth || !body.Dead;
         if (alive && body.Shown && body.OutOfRoom) Report(found, "L6", body.Entity + " out", time, "outside the room");
         if (alive && body.Shown && body.Falling)
         {
-            if (!_fallingSince.TryGetValue(body.Entity, out var since)) _fallingSince[body.Entity] = since = time;
+            if (!_fallingSince.TryGetValue(body.Entity, out double since)) _fallingSince[body.Entity] = since = time;
             if (time - since > _limits.FallingSeconds)
             {
                 Report(found, "L6", body.Entity + " falling", time, $"dynamic with no solid collider for {time - since:0.0} s");
@@ -191,7 +191,7 @@ public sealed class LivenessMonitor
     {
         var found = new List<Finding>();
         if (partOfRoom) return found;
-        if (!_hazards.TryGetValue(key, out var hazard) || Math.Abs(hazard.X - x) > 0.05f || Math.Abs(hazard.Y - y) > 0.05f)
+        if (!_hazards.TryGetValue(key, out Hazard hazard) || Math.Abs(hazard.X - x) > 0.05f || Math.Abs(hazard.Y - y) > 0.05f)
         {
             _hazards[key] = new Hazard { X = x, Y = y, StillSince = time };
             return found;
@@ -224,8 +224,8 @@ public sealed class LivenessMonitor
 
     private void ObserveMachine(double time, BodySample body, string machine, string state, List<Finding> found)
     {
-        var key = body.Entity + "/" + machine;
-        if (!_machines.TryGetValue(key, out var entry))
+        string key = body.Entity + "/" + machine;
+        if (!_machines.TryGetValue(key, out Machine entry))
         {
             // The first state seen after a change of scene host is the one the machine resumed in.
             _machines[key] = new Machine { State = state, Since = time, Resumed = _tookAt.HasValue };
@@ -239,9 +239,9 @@ public sealed class LivenessMonitor
             return;
         }
 
-        var held = time - entry.Since;
-        var waits = _limits.WaitStates.Contains(state);
-        var alive = !body.HasHealth || !body.Dead;
+        double held = time - entry.Since;
+        bool waits = _limits.WaitStates.Contains(state);
+        bool alive = !body.HasHealth || !body.Dead;
         if (entry.Resumed && !waits && alive && held > _limits.ResumeSeconds)
         {
             Report(found, "L1", key + "/" + state, time, $"resumed in {state} and still there after {held:0.0} s");

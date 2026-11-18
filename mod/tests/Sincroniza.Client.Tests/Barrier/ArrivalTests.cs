@@ -24,7 +24,7 @@ public class ArrivalTests
         var session = new Session(); session.Arrive(1);
         session.Update(2, new BarrierUpdatePacket { FightId = "test", Waiting = true, X = 40f });
         Assert.Empty(session.Sent.OfType<BarrierReleasePacket>());
-        var status = session.Sent.OfType<BarrierStatusPacket>().Last();
+        BarrierStatusPacket status = session.Sent.OfType<BarrierStatusPacket>().Last();
         Assert.True(status.HasPoint); Assert.Equal((ushort)1, status.Waiting);
         session.Update(2, new BarrierUpdatePacket { FightId = "test", Waiting = true, X = 2f });
         Assert.Single(session.Sent.OfType<BarrierReleasePacket>());
@@ -35,7 +35,7 @@ public class ArrivalTests
         var session = new Session(); session.Fights.Start("test");
         session.LeaveScene(1);
         Assert.True(session.Sent.OfType<FightStatePacket>().Last().Active);
-        var roster = session.Sent.OfType<FightRosterPacket>().Last();
+        FightRosterPacket roster = session.Sent.OfType<FightRosterPacket>().Last();
         Assert.DoesNotContain((ushort)1, roster.Eligible); Assert.Contains((ushort)2, roster.Eligible);
         Assert.Equal((ushort)2, roster.InitialCount);
         session.EnterScene(1, "room"); session.Fights.Report(1, Sincroniza.Core.Session.CombatStatus.Alive);
@@ -68,7 +68,7 @@ public class ArrivalTests
     {
         var session = new Session(); session.Fights.Start("test");
         session.EnterScene(1, "outside");
-        var sequence = session.Sent.OfType<FightStatePacket>().Last().Sequence;
+        uint sequence = session.Sent.OfType<FightStatePacket>().Last().Sequence;
         session.LeaveScene(1);
         Assert.Equal(sequence, session.Sent.OfType<FightStatePacket>().Last().Sequence);
         Assert.DoesNotContain((ushort)1, session.Sent.OfType<FightRosterPacket>().Last().Eligible);
@@ -80,7 +80,7 @@ public class ArrivalTests
         var session = new Session(); session.Arrive(1);
         Assert.Empty(session.Sent.OfType<BarrierReleasePacket>());
         session.Sent.Clear(); session.Update(2, new BarrierUpdatePacket { FightId = "test", Query = true });
-        var status = Assert.Single(session.Sent.OfType<BarrierStatusPacket>());
+        BarrierStatusPacket status = Assert.Single(session.Sent.OfType<BarrierStatusPacket>());
         Assert.Equal((ushort)1, status.Waiting);
         session.Arrive(2);
         Assert.Equal("test", Assert.Single(session.Sent.OfType<BarrierReleasePacket>()).FightId);
@@ -118,9 +118,9 @@ public class ArrivalTests
     public void Query_and_waiting_flags_round_trip_through_the_actual_packet_encoding()
     {
         var source = new BarrierUpdatePacket { FightId = "gruz-mother", Query = true, Waiting = false };
-        var type = typeof(IPacket).Assembly.GetType("Hkmp.Networking.Packet.Packet", true);
+        Type type = typeof(IPacket).Assembly.GetType("Hkmp.Networking.Packet.Packet", true);
         var writer = (IPacket)Activator.CreateInstance(type, true); source.WriteData(writer);
-        var bytes = (byte[])type.GetMethod("ToArray").Invoke(writer, null);
+        byte[] bytes = (byte[])type.GetMethod("ToArray").Invoke(writer, null);
         var decoded = (BarrierUpdatePacket)PacketFactory.Create(PacketId.BarrierUpdate);
         decoded.ReadData((IPacket)Activator.CreateInstance(type, new object[] { bytes }));
         Assert.Equal(source.FightId, decoded.FightId); Assert.True(decoded.Query); Assert.False(decoded.Waiting);
@@ -133,7 +133,7 @@ public class ArrivalTests
         Assert.Equal(2, session.Count.Count);
         session.Sent.Clear(); session.Arrive(3);
         Assert.Empty(session.Sent.OfType<BarrierReleasePacket>());
-        var status = session.Sent.OfType<BarrierStatusPacket>().Last();
+        BarrierStatusPacket status = session.Sent.OfType<BarrierStatusPacket>().Last();
         Assert.Equal((ushort)1, status.Waiting); Assert.Equal((ushort)2, status.Required);
         session.Arrive(4); Assert.Single(session.Sent.OfType<BarrierReleasePacket>());
     }
@@ -154,7 +154,7 @@ public class ArrivalTests
         var session = new Session(deferCountdowns: true); session.Connect(3);
         session.Arrive(1); session.Arrive(2); session.Arrive(3);
         session.Disconnect(3);
-        var countdowns = session.Sent.OfType<BarrierCountdownPacket>().Select(p => p.Seconds).ToArray();
+        float[] countdowns = session.Sent.OfType<BarrierCountdownPacket>().Select(p => p.Seconds).ToArray();
         Assert.Equal(new[] { 3f, 0f, 3f }, countdowns);
         // The cancelled countdown's timer must not release the restarted one early.
         session.Countdowns[0].Invoke();
@@ -167,9 +167,9 @@ public class ArrivalTests
     public void Countdown_seconds_round_trip_through_the_actual_packet_encoding()
     {
         var source = new BarrierCountdownPacket { FightId = "hornet-1", Seconds = 3f };
-        var type = typeof(IPacket).Assembly.GetType("Hkmp.Networking.Packet.Packet", true);
+        Type type = typeof(IPacket).Assembly.GetType("Hkmp.Networking.Packet.Packet", true);
         var writer = (IPacket)Activator.CreateInstance(type, true); source.WriteData(writer);
-        var bytes = (byte[])type.GetMethod("ToArray").Invoke(writer, null);
+        byte[] bytes = (byte[])type.GetMethod("ToArray").Invoke(writer, null);
         var decoded = (BarrierCountdownPacket)PacketFactory.Create(PacketId.BarrierCountdown);
         decoded.ReadData((IPacket)Activator.CreateInstance(type, new object[] { bytes }));
         Assert.Equal("hornet-1", decoded.FightId); Assert.Equal(3f, decoded.Seconds);
@@ -183,7 +183,7 @@ public class ArrivalTests
         session.WalletHello(3); session.WalletHello(4);
         session.SentTo.Clear();
         session.WalletRequest(4, new WalletRequestPacket { Sequence = 1, Operation = WalletOperation.Death, Currency = CurrencyKind.Geo });
-        var answer = Assert.Single(session.SentTo, sent => sent.To == 4 && sent.Packet is WalletStatePacket);
+        (ushort To, IPacketData Packet) answer = Assert.Single(session.SentTo, sent => sent.To == 4 && sent.Packet is WalletStatePacket);
         Assert.Equal(1u, ((WalletStatePacket)answer.Packet).Acknowledged);
         Assert.DoesNotContain(session.SentTo, sent => sent.To == 1 || sent.To == 2);
     }
@@ -211,23 +211,23 @@ public class ArrivalTests
         public readonly List<Action> Countdowns = new List<Action>();
         public Session(bool deferCountdowns = false)
         {
-            foreach (var id in Scenes.Keys)
+            foreach (ushort id in Scenes.Keys)
             {
-                var playerId = id;
+                ushort playerId = id;
                 _players[id] = Proxy<IServerPlayer>.Create(call => call.MethodName == "get_Id" ? (object)playerId
                     : call.MethodName == "get_CurrentScene" ? Scenes[playerId] : null);
             }
-            var manager = Proxy<IServerManager>.Create(call =>
+            IServerManager manager = Proxy<IServerManager>.Create(call =>
             {
                 if (call.MethodName == "get_Players") return _players.Values.ToArray();
-                if (call.MethodName == "GetPlayer") return _players.TryGetValue((ushort)call.Args[0], out var p) ? p : null;
+                if (call.MethodName == "GetPlayer") return _players.TryGetValue((ushort)call.Args[0], out IServerPlayer p) ? p : null;
                 if (call.MethodName == "add_PlayerConnectEvent") _connect += (Action<IServerPlayer>)call.Args[0];
                 if (call.MethodName == "add_PlayerEnterSceneEvent") _enterScene += (Action<IServerPlayer>)call.Args[0];
                 if (call.MethodName == "add_PlayerLeaveSceneEvent") _leaveScene += (Action<IServerPlayer>)call.Args[0];
                 if (call.MethodName == "add_PlayerDisconnectEvent") _disconnect += (Action<IServerPlayer>)call.Args[0];
                 return null;
             });
-            var sender = Proxy<IServerAddonNetworkSender<PacketId>>.Create(call =>
+            IServerAddonNetworkSender<PacketId> sender = Proxy<IServerAddonNetworkSender<PacketId>>.Create(call =>
             {
                 // Like HKMP, sending to someone who is not connected throws.
                 if (call.Args.Length > 2 && call.Args[2] is ushort to && !_players.ContainsKey(to))
@@ -239,16 +239,16 @@ public class ArrivalTests
                 }
                 return null;
             });
-            var receiver = Proxy<IServerAddonNetworkReceiver<PacketId>>.Create(call =>
+            IServerAddonNetworkReceiver<PacketId> receiver = Proxy<IServerAddonNetworkReceiver<PacketId>>.Create(call =>
             {
-                var type = call.MethodBase.GetGenericArguments()[0];
+                Type type = call.MethodBase.GetGenericArguments()[0];
                 if (type == typeof(BarrierUpdatePacket)) _update = (Delegate)call.Args[1];
                 if (type == typeof(FightEndPacket)) _end = (Delegate)call.Args[1];
                 if (type == typeof(WalletHelloPacket)) _walletHello = (Delegate)call.Args[1];
                 if (type == typeof(WalletRequestPacket)) _walletRequest = (Delegate)call.Args[1];
                 return null;
             });
-            var count = Count = new PlayerCountService(sender, new Log()); count.Register(manager);
+            PlayerCountService count = Count = new PlayerCountService(sender, new Log()); count.Register(manager);
             var barrier = new BarrierService(sender, count, new Log(), manager,
                 (seconds, action) => { if (deferCountdowns) Countdowns.Add(action); else action(); }); barrier.Register(receiver);
             Fights = new FightService(manager, sender, new Log()); Fights.Register(receiver, count);
@@ -258,7 +258,7 @@ public class ArrivalTests
         public void Connect(ushort id)
         {
             Scenes[id] = "room";
-            var player = Proxy<IServerPlayer>.Create(call => call.MethodName == "get_Id" ? (object)id
+            IServerPlayer player = Proxy<IServerPlayer>.Create(call => call.MethodName == "get_Id" ? (object)id
                 : call.MethodName == "get_CurrentScene" ? Scenes[id] : null);
             _players[id] = player; _connect(player);
         }
@@ -268,10 +268,10 @@ public class ArrivalTests
         public void Update(ushort player, BarrierUpdatePacket packet) => _update.DynamicInvoke(player, packet);
         public void EnterScene(ushort player, string scene) { Scenes[player] = scene; _enterScene?.Invoke(_players[player]); }
         public void LeaveScene(ushort player) { Scenes[player] = ""; _leaveScene(_players[player]); }
-        public void End() { var state = Sent.OfType<FightStatePacket>().Last(); _end.DynamicInvoke((ushort)1, new FightEndPacket { FightId = state.FightId, Instance = state.Instance }); }
+        public void End() { FightStatePacket state = Sent.OfType<FightStatePacket>().Last(); _end.DynamicInvoke((ushort)1, new FightEndPacket { FightId = state.FightId, Instance = state.Instance }); }
         public void Disconnect(ushort player)
         {
-            var entry = _players[player]; _players.Remove(player); _disconnect(entry);
+            IServerPlayer entry = _players[player]; _players.Remove(player); _disconnect(entry);
         }
     }
     private sealed class Proxy<T> : RealProxy

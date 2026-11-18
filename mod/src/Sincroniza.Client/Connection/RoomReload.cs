@@ -11,11 +11,11 @@ public static class RoomReload
     /// <returns>The entrance used, or null when the room has none.</returns>
     public static string Reload()
     {
-        var hero = HeroController.instance;
-        var game = GameManager.instance;
+        HeroController hero = HeroController.instance;
+        GameManager game = GameManager.instance;
         if (hero == null || game == null) return null;
 
-        var data = PlayerData.instance;
+        PlayerData data = PlayerData.instance;
         if (data.atBench && data.respawnScene == game.sceneName)
         {
             // An entrance would leave the seated knight away from the bench and skip its seat assignment.
@@ -23,7 +23,7 @@ public static class RoomReload
             return $"{game.sceneName} at {data.respawnMarkerName}";
         }
 
-        var gate = Nearest(hero.transform.position);
+        TransitionPoint gate = Nearest(hero.transform.position);
         if (gate == null) return null;
 
         game.BeginSceneTransition(new GameManager.SceneLoadInfo
@@ -41,11 +41,11 @@ public static class RoomReload
     private static TransitionPoint Nearest(Vector3 position)
     {
         TransitionPoint best = null;
-        var bestScore = float.MaxValue;
-        foreach (var gate in Object.FindObjectsOfType<TransitionPoint>())
+        float bestScore = float.MaxValue;
+        foreach (TransitionPoint gate in Object.FindObjectsOfType<TransitionPoint>())
         {
             if (string.IsNullOrEmpty(gate.targetScene)) continue;
-            var score = (gate.transform.position - position).sqrMagnitude * (gate.isADoor ? 4f : 1f);
+            float score = (gate.transform.position - position).sqrMagnitude * (gate.isADoor ? 4f : 1f);
             if (score < bestScore)
             {
                 bestScore = score;

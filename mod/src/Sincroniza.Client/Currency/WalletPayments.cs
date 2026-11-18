@@ -49,8 +49,8 @@ public sealed class WalletPayments
         {
             _installed.RemoveWhere(fsm => fsm == null || fsm.gameObject.scene == scene);
             _failed.RemoveWhere(fsm => fsm == null || fsm.gameObject.scene == scene);
-            foreach (var state in _paid.Keys.Where(state => state.Fsm.Owner == null || state.Fsm.GameObject.scene == scene).ToArray()) _paid.Remove(state);
-            foreach (var state in _shadeShares.Keys.Where(state => state.Fsm.Owner == null || state.Fsm.GameObject.scene == scene).ToArray()) _shadeShares.Remove(state);
+            foreach (FsmState state in _paid.Keys.Where(state => state.Fsm.Owner == null || state.Fsm.GameObject.scene == scene).ToArray()) _paid.Remove(state);
+            foreach (FsmState state in _shadeShares.Keys.Where(state => state.Fsm.Owner == null || state.Fsm.GameObject.scene == scene).ToArray()) _shadeShares.Remove(state);
             _completeOnWrite.RemoveWhere(state => state.Fsm.Owner == null || state.Fsm.GameObject.scene == scene);
         };
     }
@@ -76,7 +76,7 @@ public sealed class WalletPayments
     // on without that write, the reservation would block every later purchase, so it returns to the wallet.
     private void CancelUncharged(FsmState entered)
     {
-        var uncharged = _completeOnWrite.FirstOrDefault(target => target.Fsm == entered.Fsm && target != entered);
+        FsmState uncharged = _completeOnWrite.FirstOrDefault(target => target.Fsm == entered.Fsm && target != entered);
         if (uncharged == null) return;
         _completeOnWrite.Remove(uncharged);
         _paid.Remove(uncharged);
@@ -119,11 +119,11 @@ public sealed class WalletPayments
 
     private void Install(PlayMakerFSM fsm, string target, string amount, WalletOperation operation, string declined, string bankState = null)
     {
-        var destination = fsm.Fsm.GetState(target);
+        FsmState destination = fsm.Fsm.GetState(target);
         if (destination == null) return;
-        foreach (var state in fsm.Fsm.States.ToArray())
+        foreach (FsmState state in fsm.Fsm.States.ToArray())
         {
-            foreach (var transition in state.Transitions.Where(t => t.ToState == target).ToArray())
+            foreach (FsmTransition transition in state.Transitions.Where(t => t.ToState == target).ToArray())
             {
                 FsmHold hold = null;
                 hold = FsmHold.Install(fsm, state.Name, transition.EventName,
@@ -137,14 +137,14 @@ public sealed class WalletPayments
     {
         // A payment made while a drop may still resume waits for the reconnection like any other.
         if (!_wallet.Connected && !_wallet.Resuming) { hold.Release(); return; }
-        var amount = amountName == null ? 0 : fsm.FsmVariables.FindFsmInt(amountName)?.Value
+        int amount = amountName == null ? 0 : fsm.FsmVariables.FindFsmInt(amountName)?.Value
             ?? throw new InvalidOperationException($"Missing payment amount {amountName}.");
         if (operation != WalletOperation.Death && amount <= 0) { hold.Release(); return; }
         if (operation == WalletOperation.Death) _deathPending = true;
         _wallet.Request(operation, amount, (reply, share) =>
         {
             _deathPending = false;
-            var accepted = reply == WalletReply.Accepted;
+            bool accepted = reply == WalletReply.Accepted;
             if (fsm == null || !hold.IsHeld)
             {
                 if (accepted && operation != WalletOperation.Death && _wallet.Connected) _wallet.Request(WalletOperation.CancelPayment, 0);
@@ -172,15 +172,15 @@ public sealed class WalletPayments
 
     private void AllowPaidWrite(FsmState state, string field)
     {
-        if (!_paid.TryGetValue(state, out var fields)) { fields = new HashSet<string>(); _paid[state] = fields; }
+        if (!_paid.TryGetValue(state, out HashSet<string> fields)) { fields = new HashSet<string>(); _paid[state] = fields; }
         fields.Add(field);
     }
 
     private bool NativeWrite(string name, int value)
     {
-        var state = FsmExecutionStack.ExecutingState;
-        if (state == null || !_paid.TryGetValue(state, out var fields) || !fields.Remove(name)) return false;
-        if (name == nameof(PlayerData.geoPool) && _shadeShares.TryGetValue(state, out var share))
+        FsmState state = FsmExecutionStack.ExecutingState;
+        if (state == null || !_paid.TryGetValue(state, out HashSet<string> fields) || !fields.Remove(name)) return false;
+        if (name == nameof(PlayerData.geoPool) && _shadeShares.TryGetValue(state, out int share))
         {
             PlayerData.instance.geoPool = share;
             _shadeShares.Remove(state);

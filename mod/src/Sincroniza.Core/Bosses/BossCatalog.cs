@@ -15,7 +15,7 @@ public sealed class BossCatalog
     {
         _fights = fights.ToList();
 
-        var duplicate = _fights.GroupBy(f => f.Id).FirstOrDefault(g => g.Count() > 1);
+        IGrouping<string, BossFight> duplicate = _fights.GroupBy(f => f.Id).FirstOrDefault(g => g.Count() > 1);
         if (duplicate != null)
         {
             throw new ArgumentException($"Two fights share the id '{duplicate.Key}'.");

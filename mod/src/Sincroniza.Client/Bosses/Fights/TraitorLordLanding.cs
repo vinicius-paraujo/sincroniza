@@ -50,23 +50,23 @@ public sealed class TraitorLordLanding
 
     private IEnumerator Watch(FsmState state)
     {
-        var boss = state.Fsm.GameObject;
-        var body = boss.GetComponent<Rigidbody2D>();
-        var landing = state.Actions.OfType<FloatCompare>().FirstOrDefault();
-        var rest = 0f;
+        GameObject boss = state.Fsm.GameObject;
+        Rigidbody2D body = boss.GetComponent<Rigidbody2D>();
+        FloatCompare landing = state.Actions.OfType<FloatCompare>().FirstOrDefault();
+        float rest = 0f;
         while (boss != null && state.Fsm.ActiveState == state && landing != null)
         {
             rest = body != null && body.velocity.sqrMagnitude < RestSpeed ? rest + Time.deltaTime : 0f;
             if (rest >= RestSeconds)
             {
                 _log.Info($"Traitor Lord stalled at y {boss.transform.position.y}; lowering it to its landing height.");
-                var position = boss.transform.position;
+                Vector3 position = boss.transform.position;
                 position.y = landing.float2.Value - BelowLanding;
                 // The floor pushes a dynamic body back before the state compares its height, so hold it there.
-                var dynamicBody = body.isKinematic == false;
+                bool dynamicBody = body.isKinematic == false;
                 body.isKinematic = true;
                 boss.transform.position = position;
-                for (var frame = 0; frame < HoldFrames && boss != null && state.Fsm.ActiveState == state; frame++) yield return null;
+                for (int frame = 0; frame < HoldFrames && boss != null && state.Fsm.ActiveState == state; frame++) yield return null;
                 if (body != null && dynamicBody) body.isKinematic = false;
                 yield break;
             }

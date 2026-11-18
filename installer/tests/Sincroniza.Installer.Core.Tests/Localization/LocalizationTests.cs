@@ -18,7 +18,7 @@ public class LocalizationTests : IDisposable
 
     private static Dictionary<string, string> Table(string id)
     {
-        using (var stream = typeof(Localizer).Assembly.GetManifestResourceStream($"strings/{id}.json"))
+        using (Stream stream = typeof(Localizer).Assembly.GetManifestResourceStream($"strings/{id}.json"))
         using (var reader = new StreamReader(stream))
         {
             return new JavaScriptSerializer().Deserialize<Dictionary<string, string>>(reader.ReadToEnd());
@@ -28,9 +28,9 @@ public class LocalizationTests : IDisposable
     [Fact]
     public void Every_language_has_exactly_the_same_keys()
     {
-        var english = Table("en").Keys.OrderBy(k => k);
+        IOrderedEnumerable<string> english = Table("en").Keys.OrderBy(k => k);
 
-        foreach (var language in Language.Supported)
+        foreach (Language language in Language.Supported)
         {
             Assert.Equal(english, Table(language.Id).Keys.OrderBy(k => k));
         }
@@ -39,10 +39,10 @@ public class LocalizationTests : IDisposable
     [Fact]
     public void Placeholders_match_between_languages()
     {
-        var english = Table("en");
-        foreach (var language in Language.Supported)
+        Dictionary<string, string> english = Table("en");
+        foreach (Language language in Language.Supported)
         {
-            foreach (var entry in Table(language.Id))
+            foreach (KeyValuePair<string, string> entry in Table(language.Id))
             {
                 Assert.Equal(Placeholders(english[entry.Key]), Placeholders(entry.Value));
             }
@@ -55,9 +55,9 @@ public class LocalizationTests : IDisposable
         var message = new Message("ui.button.installing", 40);
 
         Localizer.Current = Language.English;
-        var english = message.ToString();
+        string english = message.ToString();
         Localizer.Current = Language.PortugueseBrazil;
-        var portuguese = message.ToString();
+        string portuguese = message.ToString();
 
         Assert.Equal("Installing… 40%", english);
         Assert.Equal("Instalando… 40%", portuguese);
@@ -91,7 +91,7 @@ public class LocalizationTests : IDisposable
     [Fact]
     public void Changing_the_language_notifies_listeners()
     {
-        var raised = 0;
+        int raised = 0;
         Action handler = () => raised++;
         Localizer.Changed += handler;
         try

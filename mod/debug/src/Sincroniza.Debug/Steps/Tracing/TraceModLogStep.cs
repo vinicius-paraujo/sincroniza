@@ -22,12 +22,12 @@ public sealed class TraceModLogStep : IStep
     public void Start()
     {
         Directory.CreateDirectory(_folder);
-        var path = Path.Combine(_folder, "modlog.txt");
+        string path = Path.Combine(_folder, "modlog.txt");
         if (_file == path) return;
         _file = path;
-        var logger = typeof(Modding.Logger);
-        var writerField = logger.GetField("Writer", BindingFlags.Static | BindingFlags.NonPublic);
-        var lockField = logger.GetField("Locker", BindingFlags.Static | BindingFlags.NonPublic);
+        Type logger = typeof(Modding.Logger);
+        FieldInfo writerField = logger.GetField("Writer", BindingFlags.Static | BindingFlags.NonPublic);
+        FieldInfo lockField = logger.GetField("Locker", BindingFlags.Static | BindingFlags.NonPublic);
         if (writerField == null || lockField == null) return;
         // Each line gets the time, so this copy's log can be laid beside the room and entity traces.
         logger.GetField("_includeTimestamps", BindingFlags.Static | BindingFlags.NonPublic)?.SetValue(null, true);
@@ -35,7 +35,7 @@ public sealed class TraceModLogStep : IStep
         {
             var current = writerField.GetValue(null) as StreamWriter;
             // Wrapping a writer installed by an earlier run of this step would copy into the old file too.
-            var shared = current?.BaseStream is Tee tee ? tee.Shared : current?.BaseStream;
+            Stream shared = current?.BaseStream is Tee tee ? tee.Shared : current?.BaseStream;
             var own = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.ReadWrite);
             writerField.SetValue(null, new StreamWriter(new Tee(shared, own), Encoding.UTF8) { AutoFlush = true });
         }

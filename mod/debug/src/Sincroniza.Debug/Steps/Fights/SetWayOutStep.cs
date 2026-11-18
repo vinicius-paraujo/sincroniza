@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using Newtonsoft.Json;
+using Sincroniza.Client.Barrier;
 using Sincroniza.Core.Bosses;
 using Sincroniza.Core.Bosses.Retreat;
 using Sincroniza.Debug.Core;
@@ -29,13 +30,13 @@ public sealed class SetWayOutStep : IStep
 
     public StepResult Poll()
     {
-        var client = BarrierProbe.Client;
+        BarrierClient client = BarrierProbe.Client;
         if (client == null) return StepResult.Waiting("waiting for the barrier client");
-        var starts = Modding.ReflectionHelper.GetField<Sincroniza.Client.Barrier.BarrierClient, Sincroniza.Client.Barrier.FightStarts>(client, "_starts");
-        var gate = starts?.Fight(_fight)?.WaitGate;
+        FightStarts starts = Modding.ReflectionHelper.GetField<Sincroniza.Client.Barrier.BarrierClient, Sincroniza.Client.Barrier.FightStarts>(client, "_starts");
+        WaitGateSettings gate = starts?.Fight(_fight)?.WaitGate;
         if (gate == null) return StepResult.Failed($"{_fight} has no waiting gate");
         if (!File.Exists(_file)) return StepResult.Failed($"{_file} not found");
-        var path = JsonConvert.DeserializeObject<List<RetreatPoint>>(File.ReadAllText(_file));
+        List<RetreatPoint> path = JsonConvert.DeserializeObject<List<RetreatPoint>>(File.ReadAllText(_file));
         if (path == null || path.Count == 0) return StepResult.Failed($"{_file} holds no points");
         gate.SetPath(_side, path);
         return StepResult.Succeeded($"{path.Count} points, ending at ({path[path.Count - 1].X:0.0}, {path[path.Count - 1].Y:0.0})");

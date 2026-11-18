@@ -113,7 +113,7 @@ public sealed class RetreatItem
     /// <summary>Raises or lowers the area by steps. Lowered to nothing it becomes unlimited, and raised from unlimited it starts at one step.</summary>
     public void Adjust(int steps)
     {
-        var height = Height < 0f ? (steps > 0 ? 0f : -1f) : Height;
+        float height = Height < 0f ? (steps > 0 ? 0f : -1f) : Height;
         height += steps * HeightStep;
         Height = height <= 0f ? -1f : height;
     }

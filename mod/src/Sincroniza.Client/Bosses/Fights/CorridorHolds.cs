@@ -65,7 +65,7 @@ public sealed class CorridorHolds : MonoBehaviour
     {
         var host = new GameObject("Sincroniza Corridor");
         DontDestroyOnLoad(host);
-        var holds = host.AddComponent<CorridorHolds>();
+        CorridorHolds holds = host.AddComponent<CorridorHolds>();
         holds._catalog = catalog; holds._barrier = barrier; holds._sender = sender; holds._network = network; holds._log = log;
         receiver.RegisterPacketHandler<CorridorStatePacket>(PacketId.CorridorState, holds.Changed);
         UnitySceneManager.activeSceneChanged += (_, __) => holds._entries++;
@@ -74,10 +74,10 @@ public sealed class CorridorHolds : MonoBehaviour
 
     private void Update()
     {
-        var scene = UnitySceneManager.GetActiveScene().name;
-        var fight = _catalog.InScene(scene).FirstOrDefault(candidate => candidate.Corridor.Count > 0);
+        string scene = UnitySceneManager.GetActiveScene().name;
+        BossFight fight = _catalog.InScene(scene).FirstOrDefault(candidate => candidate.Corridor.Count > 0);
         if (fight == null || !_network.IsConnected) { Clear(); return; }
-        var key = $"{fight.Id}#{scene}#{_entries}";
+        string key = $"{fight.Id}#{scene}#{_entries}";
         if (_built != key) Build(key, fight);
         if (_gates.Count != fight.Corridor.Count) return;
         Report();
@@ -88,11 +88,11 @@ public sealed class CorridorHolds : MonoBehaviour
         Clear();
         _built = key;
         _fight = fight;
-        foreach (var name in fight.Corridor)
+        foreach (string name in fight.Corridor)
         {
-            var trigger = FindObjectsOfType<PlayMakerFSM>().FirstOrDefault(fsm => fsm.FsmName == TriggerFsm && fsm.gameObject.name == name);
-            var gate = trigger?.FsmVariables.GetFsmGameObject(GateVariable)?.Value;
-            var machine = gate == null ? null : gate.GetComponents<PlayMakerFSM>().FirstOrDefault(fsm => fsm.FsmName == GateFsm);
+            PlayMakerFSM trigger = FindObjectsOfType<PlayMakerFSM>().FirstOrDefault(fsm => fsm.FsmName == TriggerFsm && fsm.gameObject.name == name);
+            GameObject gate = trigger?.FsmVariables.GetFsmGameObject(GateVariable)?.Value;
+            PlayMakerFSM machine = gate == null ? null : gate.GetComponents<PlayMakerFSM>().FirstOrDefault(fsm => fsm.FsmName == GateFsm);
             // The trigger never shuts its gate itself; the hold keeps it from doing so for good.
             if (machine == null || FsmHold.Install(trigger, TriggerState, TriggerEvent, () => { }) == null)
             {
@@ -109,11 +109,11 @@ public sealed class CorridorHolds : MonoBehaviour
     // A wall short of every gate whose stretch the group may not enter yet.
     private void Walls()
     {
-        for (var i = Mathf.Max(1, _closed + 1); i < _gates.Count; i++)
+        for (int i = Mathf.Max(1, _closed + 1); i < _gates.Count; i++)
         {
             if (_gates[i].Wall != null) continue;
-            var near = _direction > 0f ? _gates[i].Area.xMin : _gates[i].Area.xMax;
-            var x = near - _direction * (WallGap + WallWidth / 2f);
+            float near = _direction > 0f ? _gates[i].Area.xMin : _gates[i].Area.xMax;
+            float x = near - _direction * (WallGap + WallWidth / 2f);
             _gates[i].Wall = WaitGate.Block(new Vector2(x, _gates[i].Area.center.y), new Vector2(WallWidth, WallHeight), false);
         }
     }
@@ -121,8 +121,8 @@ public sealed class CorridorHolds : MonoBehaviour
     // A gate's collider is empty while it stands open, so its area is rebuilt from the collider's corners.
     private static Rect Area(GameObject gate)
     {
-        var box = gate.GetComponent<BoxCollider2D>();
-        var half = box.size / 2f;
+        BoxCollider2D box = gate.GetComponent<BoxCollider2D>();
+        Vector2 half = box.size / 2f;
         var a = (Vector2)gate.transform.TransformPoint(box.offset - half);
         var b = (Vector2)gate.transform.TransformPoint(box.offset + half);
         return Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y));
@@ -132,16 +132,16 @@ public sealed class CorridorHolds : MonoBehaviour
 
     private int StretchOf(float x)
     {
-        var stretch = CorridorProgress.Outside;
-        for (var i = 0; i < _gates.Count; i++) if ((x - Far(_gates[i])) * _direction >= Through) stretch = i;
+        int stretch = CorridorProgress.Outside;
+        for (int i = 0; i < _gates.Count; i++) if ((x - Far(_gates[i])) * _direction >= Through) stretch = i;
         return stretch;
     }
 
     private void Report()
     {
-        var hero = HeroController.instance;
+        HeroController hero = HeroController.instance;
         if (hero == null) return;
-        var stretch = StretchOf(hero.transform.position.x);
+        int stretch = StretchOf(hero.transform.position.x);
         if (stretch == _stretch) return;
         _stretch = stretch;
         Send(stretch, false);
@@ -175,8 +175,8 @@ public sealed class CorridorHolds : MonoBehaviour
 
     private void Shut(int index)
     {
-        var gate = _gates[index];
-        var hero = HeroController.instance;
+        Gate gate = _gates[index];
+        HeroController hero = HeroController.instance;
         // A knight left outside, or standing in the doorway, would be shut out or caught; it is put inside first.
         if (hero != null && (hero.transform.position.x - Far(gate)) * _direction < Through)
         {
@@ -195,7 +195,7 @@ public sealed class CorridorHolds : MonoBehaviour
     private void StartOver(uint round)
     {
         _round = round;
-        for (var i = 0; i < _closed && i < _gates.Count; i++) _gates[i].Machine.SendEvent("BG OPEN");
+        for (int i = 0; i < _closed && i < _gates.Count; i++) _gates[i].Machine.SendEvent("BG OPEN");
         _closed = 0;
         Walls();
         // Every knight is carried back by its own Helper, as the one who gave up is.
@@ -207,14 +207,14 @@ public sealed class CorridorHolds : MonoBehaviour
     private static void Place(HeroController hero, Vector2 at)
     {
         hero.transform.position = new Vector3(at.x, at.y, hero.transform.position.z);
-        var body = hero.GetComponent<Rigidbody2D>();
+        Rigidbody2D body = hero.GetComponent<Rigidbody2D>();
         if (body != null) body.velocity = Vector2.zero;
     }
 
     private void Clear()
     {
         if (_built == null) return;
-        foreach (var gate in _gates) if (gate.Wall != null) Destroy(gate.Wall.gameObject);
+        foreach (Gate gate in _gates) if (gate.Wall != null) Destroy(gate.Wall.gameObject);
         _gates.Clear();
         _built = null; _fight = null; _closed = 0; _stretch = int.MinValue; _heard = false;
     }

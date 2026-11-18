@@ -30,7 +30,7 @@ public static class HeroWalk
     public static float Direction(HeroController hero)
     {
         if (!(_target is float target)) return 0f;
-        var distance = target - hero.transform.position.x;
+        float distance = target - hero.transform.position.x;
         return Mathf.Abs(distance) <= Tolerance ? 0f : Mathf.Sign(distance);
     }
 

@@ -29,11 +29,11 @@ public sealed class DifficultyProfile
     public DifficultyProfile(string name, params (Adjustment adjustment, IScalingCurve curve)[] curves)
     {
         Name = name;
-        foreach (var (adjustment, curve) in curves) _curves[adjustment] = curve;
+        foreach ((Adjustment adjustment, IScalingCurve curve) in curves) _curves[adjustment] = curve;
     }
 
     public string Name { get; }
 
     /// <returns>The curve of the adjustment, or null when this profile does not apply it.</returns>
-    public IScalingCurve Curve(Adjustment adjustment) => _curves.TryGetValue(adjustment, out var curve) ? curve : null;
+    public IScalingCurve Curve(Adjustment adjustment) => _curves.TryGetValue(adjustment, out IScalingCurve curve) ? curve : null;
 }

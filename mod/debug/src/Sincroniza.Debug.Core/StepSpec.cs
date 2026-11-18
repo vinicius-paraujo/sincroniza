@@ -14,7 +14,7 @@ public sealed class StepSpec
 
     public string Arg(string name)
     {
-        if (Args == null || !Args.TryGetValue(name, out var value) || string.IsNullOrEmpty(value))
+        if (Args == null || !Args.TryGetValue(name, out string value) || string.IsNullOrEmpty(value))
         {
             throw new ScenarioException($"Step '{Action}' needs the argument '{name}'.");
         }

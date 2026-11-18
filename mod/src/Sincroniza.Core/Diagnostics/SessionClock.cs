@@ -8,7 +8,7 @@ public sealed class SessionClock
     public double Uncertainty { get; private set; }
     public bool Observe(double sent, double received, double server)
     {
-        var rtt = received - sent;
+        double rtt = received - sent;
         if (!FlightBuffer.Finite(sent) || !FlightBuffer.Finite(received) || !FlightBuffer.Finite(server)
             || rtt < 0 || rtt > 10 || server < 0) return false;
         if (!Ready || rtt / 2 <= Uncertainty || received - _last > 30)

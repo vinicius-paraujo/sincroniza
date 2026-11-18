@@ -67,11 +67,11 @@ public sealed class BarrierService
 
     private void OnUpdate(ushort playerId, BarrierUpdatePacket packet)
     {
-        var player = _manager.GetPlayer(playerId);
+        IServerPlayer player = _manager.GetPlayer(playerId);
         if (player == null || string.IsNullOrEmpty(player.CurrentScene) || string.IsNullOrEmpty(packet.FightId)) return;
         if (packet.Query)
         {
-            if (_scenes.TryGetValue(packet.FightId, out var waitingScene) && waitingScene == player.CurrentScene)
+            if (_scenes.TryGetValue(packet.FightId, out string waitingScene) && waitingScene == player.CurrentScene)
                 _sender.SendSingleData(PacketId.BarrierStatus, Status(packet.FightId), playerId);
             return;
         }
@@ -90,14 +90,14 @@ public sealed class BarrierService
 
     private void AnnounceStatus(string fightId)
     {
-        var waiting = _room.Waiting(fightId);
+        int waiting = _room.Waiting(fightId);
         _log.Info($"Fight {fightId}: {waiting} of {_playerCount.Count} waiting.");
         _sender.BroadcastSingleData(PacketId.BarrierStatus, Status(fightId));
     }
 
     private BarrierStatusPacket Status(string fightId)
     {
-        var point = _room.PointOf(fightId);
+        WaitPoint? point = _room.PointOf(fightId);
         return new BarrierStatusPacket
         {
             FightId = fightId,
@@ -114,7 +114,7 @@ public sealed class BarrierService
         _log.Info($"Fight {fightId}: everyone is here, counting down.");
         _sender.BroadcastSingleData(PacketId.BarrierCountdown,
             new BarrierCountdownPacket { FightId = fightId, Seconds = WaitingRoom.CountdownSeconds });
-        var number = _countdowns[fightId] = (_countdowns.TryGetValue(fightId, out var previous) ? previous : 0) + 1;
+        int number = _countdowns[fightId] = (_countdowns.TryGetValue(fightId, out int previous) ? previous : 0) + 1;
         _schedule(WaitingRoom.CountdownSeconds, () =>
         {
             lock (_lock)
@@ -134,7 +134,7 @@ public sealed class BarrierService
     {
         FightStarted?.Invoke(fightId);
         // Every player is named, so a game that never starts can be told apart from one the release never reached.
-        var players = string.Join(", ", System.Linq.Enumerable.Select(_manager.Players, player => $"{player.Id} in {player.CurrentScene}"));
+        string players = string.Join(", ", System.Linq.Enumerable.Select(_manager.Players, player => $"{player.Id} in {player.CurrentScene}"));
         _log.Info($"Fight {fightId}: the countdown ended, releasing to {players}.");
         _sender.BroadcastSingleData(PacketId.BarrierRelease, new BarrierReleasePacket { FightId = fightId });
     }

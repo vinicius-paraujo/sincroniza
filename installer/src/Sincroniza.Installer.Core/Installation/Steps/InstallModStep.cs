@@ -18,12 +18,12 @@ public sealed class InstallModStep : IInstallStep
     public Task RunAsync(InstallContext context)
     {
         Directory.CreateDirectory(context.Game.Sincroniza);
-        foreach (var name in ModPackage.Files)
+        foreach (string name in ModPackage.Files)
         {
-            var destination = Path.Combine(context.Game.Sincroniza, name);
+            string destination = Path.Combine(context.Game.Sincroniza, name);
             context.Transaction.Track(destination);
-            using (var source = _package.Open(name))
-            using (var target = File.Create(destination))
+            using (Stream source = _package.Open(name))
+            using (FileStream target = File.Create(destination))
                 source.CopyTo(target);
 
             if (Hashing.Sha256(destination) != _package.Sha256(name))

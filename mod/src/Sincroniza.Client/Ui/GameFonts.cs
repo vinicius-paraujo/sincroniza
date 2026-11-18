@@ -19,7 +19,7 @@ public static class GameFonts
 
     private static Font Find(params string[] names)
     {
-        var fonts = Resources.FindObjectsOfTypeAll<Font>();
+        Font[] fonts = Resources.FindObjectsOfTypeAll<Font>();
         return names.Select(name => fonts.FirstOrDefault(font => font.name == name)).FirstOrDefault(font => font)
                ?? Resources.GetBuiltinResource<Font>("Arial.ttf");
     }

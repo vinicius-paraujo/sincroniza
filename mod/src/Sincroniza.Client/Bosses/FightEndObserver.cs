@@ -53,7 +53,7 @@ public sealed class FightEndObserver
     {
         try
         {
-            var end = _fight.State?.Active == true ? _fight.Description?.End : null;
+            FightEnd end = _fight.State?.Active == true ? _fight.Description?.End : null;
             if (end != null && end.Kind == FightEndKind.FsmState && state.Fsm.Owner != null
                 && _fight.ActiveIn(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name)
                 && Matches(state.Fsm.GameObjectName, end.Object) && state.Fsm.Name == end.Fsm && state.Name == end.State)
@@ -73,16 +73,16 @@ public sealed class FightEndObserver
     private void EnemyDied(On.HealthManager.orig_Die original, HealthManager enemy, float? direction,
         AttackTypes attackType, bool ignoreEvasion)
     {
-        var name = enemy.gameObject.name;
-        var scene = enemy.gameObject.scene.name;
+        string name = enemy.gameObject.name;
+        string scene = enemy.gameObject.scene.name;
         original(enemy, direction, attackType, ignoreEvasion);
         try
         {
             // HKMP can reject a client-side Die call. Only an actual native death may end the fight.
             if (!enemy.isDead) return;
-            var fight = _fight.Description;
+            BossFight fight = _fight.Description;
             if (fight?.End == null || _fight.State?.Active != true || !fight.Scenes.Contains(scene)) return;
-            var boss = fight.Bosses.FirstOrDefault(expected => Matches(name, expected));
+            string boss = fight.Bosses.FirstOrDefault(expected => Matches(name, expected));
             if (boss == null) return;
             _defeated.Add(boss);
             if (_defeated.Count != fight.Bosses.Count) return;
@@ -105,7 +105,7 @@ public sealed class FightEndObserver
         yield return new WaitForSeconds(NativeEndSeconds);
         if (_fight.State?.Active != true || _fight.State.Instance != instance) yield break;
         if (!_isSceneHost()) yield break;
-        var machine = EndMachine(end);
+        PlayMakerFSM machine = EndMachine(end);
         if (machine != null && !Unstarted(machine)) yield break;
         if (machine == null)
         {
@@ -124,10 +124,10 @@ public sealed class FightEndObserver
     {
         try
         {
-            var fight = _fight.Description;
+            BossFight fight = _fight.Description;
             if (fight?.End?.Kind != FightEndKind.FsmState || state.FightId != fight.Id || _isSceneHost()) return;
             if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != state.Scene) return;
-            var machine = EndMachine(fight.End);
+            PlayMakerFSM machine = EndMachine(fight.End);
             if (machine == null || machine.ActiveStateName == fight.End.State) return;
             _log.Info($"Fight {state.FightId}: victory announced with {fight.End.Fsm} in {machine.ActiveStateName}; moving it to {fight.End.State}.");
             machine.SetState(fight.End.State);
@@ -143,7 +143,7 @@ public sealed class FightEndObserver
 
     private bool Unstarted(PlayMakerFSM machine)
     {
-        var state = machine.ActiveStateName;
+        string state = machine.ActiveStateName;
         return FsmHold.IsWaitState(state) || (_fight.Description?.Starts.Any(start => start.Fsm == machine.FsmName && start.FromState == state) ?? false);
     }
 

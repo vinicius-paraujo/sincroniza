@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -43,10 +44,10 @@ namespace Sincroniza.Debug.Steps
         public StepResult Poll()
         {
             if (!Game.InGame) return StepResult.Waiting(Game.Describe());
-            var boss = _held ? BarrierProbe.Boss(_boss) : BarrierProbe.LiveBoss(_boss);
+            HealthManager boss = _held ? BarrierProbe.Boss(_boss) : BarrierProbe.LiveBoss(_boss);
             if (boss == null || !boss.gameObject.activeInHierarchy) return StepResult.Waiting("waiting for active boss");
-            var hero = HeroController.instance;
-            var control = BarrierProbe.Machine(_boss, _fsm);
+            HeroController hero = HeroController.instance;
+            PlayMakerFSM control = BarrierProbe.Machine(_boss, _fsm);
             if (_struck)
             {
                 // The last confirmation can be released before the next scenario frame; later steps assert the outcome.
@@ -59,7 +60,7 @@ namespace Sincroniza.Debug.Steps
             {
                 // Placed beside the boss at its height, like a player jumping at a flying boss; waiting to land would
                 // let a hovering boss pass above the slash.
-                var box = boss.GetComponent<Collider2D>().bounds;
+                Bounds box = boss.GetComponent<Collider2D>().bounds;
                 hero.transform.position = new Vector3(box.min.x - Reach, box.center.y, hero.transform.position.z);
                 hero.FaceRight();
                 _placed = true;
@@ -95,7 +96,7 @@ namespace Sincroniza.Debug.Steps
         public StepResult Poll()
         {
             if (!Game.InGame) return StepResult.Waiting(Game.Describe());
-            var hero = HeroController.instance;
+            HeroController hero = HeroController.instance;
             if (_kind == "free")
             {
                 if (BarrierProbe.Client.WaitingAt != null || !hero.acceptingInput)
@@ -106,22 +107,22 @@ namespace Sincroniza.Debug.Steps
                 if (_since == 0f) _since = Time.unscaledTime;
                 return Time.unscaledTime - _since >= 2f ? StepResult.Succeeded("hero control restored for two seconds") : StepResult.Waiting("sampling control");
             }
-            var machine = BarrierProbe.Machine(_boss, _fsm);
+            PlayMakerFSM machine = BarrierProbe.Machine(_boss, _fsm);
             if (machine == null || !machine.gameObject.activeInHierarchy)
             {
-                var seen = UnityEngine.Object.FindObjectsOfType<PlayMakerFSM>(true).Where(f => f.FsmName == _fsm && f.gameObject.name.StartsWith(_boss))
+                IEnumerable<string> seen = UnityEngine.Object.FindObjectsOfType<PlayMakerFSM>(true).Where(f => f.FsmName == _fsm && f.gameObject.name.StartsWith(_boss))
                     .Select(f => $"{f.gameObject.name}@{f.gameObject.scene.name} self {f.gameObject.activeSelf} tree {f.gameObject.activeInHierarchy} parent {f.transform.parent?.name} state {f.ActiveStateName}");
                 return StepResult.Waiting("waiting for active boss FSM; seen " + string.Join("; ", seen));
             }
-            var waiting = BarrierProbe.Client.WaitingAt;
-            var state = machine.ActiveStateName;
+            string waiting = BarrierProbe.Client.WaitingAt;
+            string state = machine.ActiveStateName;
             // A body held upstream, at the arena controller, never leaves its own rest state.
-            var held = state?.StartsWith("Sincroniza Wait ", StringComparison.Ordinal) == true || (_restState != null && state == _restState);
-            var sceneHost = HkmpMenu.Find().ClientManager.IsSceneHost;
-            var position = machine.transform.position;
-            var velocity = machine.GetComponent<Rigidbody2D>()?.velocity ?? Vector2.zero;
-            var invincible = PlayerData.instance.GetBool("isInvincible");
-            var matches = _kind == "waiting" ? waiting == _fight && !hero.acceptingInput && invincible && (!sceneHost || held)
+            bool held = state?.StartsWith("Sincroniza Wait ", StringComparison.Ordinal) == true || (_restState != null && state == _restState);
+            bool sceneHost = HkmpMenu.Find().ClientManager.IsSceneHost;
+            Vector3 position = machine.transform.position;
+            Vector2 velocity = machine.GetComponent<Rigidbody2D>()?.velocity ?? Vector2.zero;
+            bool invincible = PlayerData.instance.GetBool("isInvincible");
+            bool matches = _kind == "waiting" ? waiting == _fight && !hero.acceptingInput && invincible && (!sceneHost || held)
                 // A cancelled start is rearmed to its native source state; stillness is what proves it did not wake.
                 : _kind == "cancelled" ? waiting == null && hero.acceptingInput
                 : waiting == null && !held && hero.acceptingInput;
@@ -131,9 +132,9 @@ namespace Sincroniza.Debug.Steps
                 return StepResult.Waiting($"wait {waiting}, state {state}, input {hero.acceptingInput}, invincible {invincible}, host {sceneHost}");
             }
             if (!_sampling) { _sampling = true; _since = Time.unscaledTime; _position = position; }
-            var distance = Vector2.Distance(position, _position);
+            float distance = Vector2.Distance(position, _position);
             _distance = Mathf.Max(_distance, distance);
-            var line = string.Format(CultureInfo.InvariantCulture, "{0:F3},{1},{2},{3},{4},{5},{6},{7:F4},{8:F4},{9:F4},{10:F4},{11:F4}",
+            string line = string.Format(CultureInfo.InvariantCulture, "{0:F3},{1},{2},{3},{4},{5},{6},{7:F4},{8:F4},{9:F4},{10:F4},{11:F4}",
                 Time.unscaledTime, _fight, _kind, sceneHost, state, waiting, hero.acceptingInput, position.x, position.y, velocity.x, velocity.y, distance);
             File.AppendAllText(Path.Combine(_folder, "barrier.csv"), line + Environment.NewLine);
             _samples++;
@@ -156,13 +157,13 @@ namespace Sincroniza.Debug.Steps
         public StepResult Poll()
         {
             if (!Game.InGame) return StepResult.Waiting(Game.Describe());
-            var client = BarrierProbe.Client;
-            var point = client.SharedPoint;
+            BarrierClient client = BarrierProbe.Client;
+            Vector2? point = client.SharedPoint;
             if (client.WaitingAt == null || !point.HasValue) return StepResult.Waiting($"waiting {client.WaitingAt}, point {point}");
             var hero = (UnityEngine.Vector2)HeroController.instance.transform.position;
-            var distance = UnityEngine.Vector2.Distance(hero, point.Value);
+            float distance = UnityEngine.Vector2.Distance(hero, point.Value);
             // The point is the first knight's landing spot, so the floor must be right beneath it.
-            var floor = UnityEngine.Physics2D.Raycast(point.Value, UnityEngine.Vector2.down, 2.5f, 1 << 8);
+            RaycastHit2D floor = UnityEngine.Physics2D.Raycast(point.Value, UnityEngine.Vector2.down, 2.5f, 1 << 8);
             if (!new Sincroniza.Core.Barrier.WaitPoint(point.Value.x, point.Value.y).Contains(
                 new Sincroniza.Core.Barrier.WaitPoint(hero.x, hero.y)))
                 return StepResult.Waiting($"knight {hero} is {distance:F2} from point {point.Value}");

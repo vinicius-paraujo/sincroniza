@@ -36,13 +36,13 @@ public sealed class Wordmark : FrameworkElement
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        var bounds = Outlines().Bounds;
+        Rect bounds = Outlines().Bounds;
         return new Size(bounds.Right + Outline.Thickness, bounds.Bottom + Outline.Thickness);
     }
 
     protected override void OnRender(DrawingContext context)
     {
-        var letters = Outlines();
+        Geometry letters = Outlines();
         context.DrawGeometry(null, Outline, letters);
         context.DrawGeometry(Brushes.White, null, letters);
     }

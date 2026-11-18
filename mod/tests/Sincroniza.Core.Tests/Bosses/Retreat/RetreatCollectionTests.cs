@@ -21,7 +21,7 @@ public class RetreatCollectionTests
     [Fact]
     public void Finishing_a_recording_keeps_it_on_the_same_way_out_until_moving_on()
     {
-        var collection = Two();
+        RetreatCollection collection = Two();
         collection.Next();
         Assert.Equal("a", collection.Current.FightId);
         Walk(collection, 1f);
@@ -44,7 +44,7 @@ public class RetreatCollectionTests
             new BossFight { Id = "a", Scenes = new List<string> { "Room_A" }, AreaArrival = true },
             new BossFight { Id = "c", Scenes = new List<string> { "Room_C" } },
         });
-        var families = new[] {
+        FightFamily[] families = new[] {
             new FightFamily { BaseCase = "c", Members = new List<string> { "a", "c" } },
             new FightFamily { BaseCase = "b", Members = new List<string> { "b" } },
         };
@@ -62,7 +62,7 @@ public class RetreatCollectionTests
     [Fact]
     public void The_base_can_be_lowered_below_the_gates_without_limit()
     {
-        var item = Two().Current;
+        RetreatItem item = Two().Current;
         item.Lift(-3);
         Assert.Equal(-1.5f, item.Raise);
         item.Lift(-100);
@@ -72,22 +72,22 @@ public class RetreatCollectionTests
     [Fact]
     public void A_saved_record_gives_back_exactly_what_the_editor_held()
     {
-        var collection = Two();
+        RetreatCollection collection = Two();
         collection.SetFork();
         Walk(collection, 1f);
         collection.Finish(1f, 0f, true);
-        var item = collection.Current;
+        RetreatItem item = collection.Current;
         item.Adjust(4);
         item.Lift(-2);
         item.SpreadLeft(-1);
         item.SpreadRight(3);
         item.Arrival = new ArenaSpot { X = 5f, Y = 6f };
         item.Anchor = new ArenaSpot { X = 7f, Y = 8f };
-        var saved = collection.Snapshot(item);
+        ArenaRecord saved = collection.Snapshot(item);
 
-        var reopened = Two();
+        RetreatCollection reopened = Two();
         reopened.Load(saved);
-        var back = reopened.Current;
+        RetreatItem back = reopened.Current;
         Assert.True(back.Fork);
         Assert.Equal(2f, back.Height);
         Assert.Equal(-1f, back.Raise);
@@ -118,7 +118,7 @@ public class RetreatCollectionTests
     [Fact]
     public void Starting_over_drops_the_attempt_and_stays_on_the_same_way_out()
     {
-        var collection = Two();
+        RetreatCollection collection = Two();
         Walk(collection, 1f);
         collection.Restart();
         Assert.Null(collection.Recording);
@@ -129,7 +129,7 @@ public class RetreatCollectionTests
     [Fact]
     public void Starting_over_after_keeping_a_way_out_takes_it_again()
     {
-        var collection = Two();
+        RetreatCollection collection = Two();
         Walk(collection, 1f);
         collection.Finish(1f, 0f, true);
         collection.Restart();
@@ -141,7 +141,7 @@ public class RetreatCollectionTests
     [Fact]
     public void Going_back_takes_the_previous_way_out_again_and_the_new_attempt_replaces_it()
     {
-        var collection = Two();
+        RetreatCollection collection = Two();
         Walk(collection, 1f);
         collection.Finish(1f, 0f, true);
         collection.Next();
@@ -159,7 +159,7 @@ public class RetreatCollectionTests
     [Fact]
     public void Seeking_goes_to_the_way_out_another_copy_is_at_and_drops_the_attempt_under_way()
     {
-        var collection = Two();
+        RetreatCollection collection = Two();
         Walk(collection, 1f);
         collection.Seek(1);
         Assert.Equal("b", collection.Current.FightId);
@@ -173,7 +173,7 @@ public class RetreatCollectionTests
     [Fact]
     public void The_last_way_out_finished_ends_the_collection()
     {
-        var collection = Two();
+        RetreatCollection collection = Two();
         Walk(collection, 1f);
         collection.Finish(1f, 0f, true);
         collection.Next();
@@ -198,7 +198,7 @@ public class RetreatCollectionTests
         Assert.Equal(2, collection.Count);
         Assert.Equal("Room_A", collection.Current.Scene);
         Assert.Equal("Battle Scene", collection.Current.Starts[0].Object);
-        var frozen = collection.Find("frozen");
+        RetreatItem frozen = collection.Find("frozen");
         Assert.False(frozen.HasArea);
         Assert.Empty(frozen.Sides);
         collection.Seek(1);
@@ -277,7 +277,7 @@ public class RetreatCollectionTests
     [Fact]
     public void Switching_an_arena_between_one_and_two_ways_out_drops_the_other_kind()
     {
-        var collection = Two();
+        RetreatCollection collection = Two();
         Walk(collection, 1f);
         collection.Finish(1f, 0f, true);
         collection.SetTwoSided(true);
@@ -290,7 +290,7 @@ public class RetreatCollectionTests
     [Fact]
     public void A_forked_arena_keeps_a_way_out_for_each_half_and_turning_it_into_two_sides_drops_them()
     {
-        var collection = Two();
+        RetreatCollection collection = Two();
         collection.SetFork();
         Assert.True(collection.Current.Fork);
         Assert.Equal(new[] { RetreatSide.Left, RetreatSide.Right }, collection.Current.Sides);

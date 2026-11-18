@@ -15,9 +15,9 @@ public sealed class PauseCursorStep : IStep
     {
         // Native reveal/hide clips briefly overlap while focus moves.
         if (Time.unscaledTime - _started < 0.6f) return StepResult.Waiting("waiting for native cursor transitions");
-        var pause = UIManager.instance?.pauseMenuScreen;
-        var selected = EventSystem.current?.currentSelectedGameObject;
-        var buttons = pause?.controls?.GetComponentsInChildren<MenuSelectable>(true);
+        MenuScreen pause = UIManager.instance?.pauseMenuScreen;
+        GameObject selected = EventSystem.current?.currentSelectedGameObject;
+        MenuSelectable[] buttons = pause?.controls?.GetComponentsInChildren<MenuSelectable>(true);
         if (buttons == null || selected == null) return StepResult.Failed("pause selection is missing");
         var visible = buttons.Select(button => new
         {
@@ -25,14 +25,14 @@ public sealed class PauseCursorStep : IStep
             Left = Visible(button.leftCursor),
             Right = Visible(button.rightCursor),
         }).ToArray();
-        var correct = visible.Length == 4 && visible.All(row => row.Left == (row.name == selected.name)
+        bool correct = visible.Length == 4 && visible.All(row => row.Left == (row.name == selected.name)
             && row.Right == (row.name == selected.name));
-        var detail = $"selected {selected.name}; " + string.Join("; ", visible.Select(row => $"{row.name}: {row.Left}/{row.Right}"));
+        string detail = $"selected {selected.name}; " + string.Join("; ", visible.Select(row => $"{row.name}: {row.Left}/{row.Right}"));
         return correct ? StepResult.Succeeded(detail) : StepResult.Failed(detail);
     }
     private static bool Visible(Animator cursor)
     {
-        var image = cursor?.GetComponent<Image>();
+        Image image = cursor?.GetComponent<Image>();
         // The native hidden clip uses an opaque but empty sprite.
         return cursor != null && cursor.gameObject.activeInHierarchy && image != null && image.enabled
             && image.color.a > 0.05f && image.sprite != null && image.sprite.name != "blank_frame";

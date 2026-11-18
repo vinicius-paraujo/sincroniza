@@ -16,7 +16,7 @@ public sealed class VisualSheets
     public VisualSheets(ILog log)
     {
         var available = new List<byte> { VisualCatalog.Default };
-        foreach (var id in VisualCatalog.All)
+        foreach (byte id in VisualCatalog.All)
         {
             if (id == VisualCatalog.Default) continue;
             Texture2D knight = null, sprint = null;
@@ -40,11 +40,11 @@ public sealed class VisualSheets
             if (sprint != null) UnityEngine.Object.Destroy(sprint);
         }
         Available = available.AsReadOnly();
-        foreach (var id in available)
+        foreach (byte id in available)
         {
             try
             {
-                var preview = Load(id, "Preview", 0, 0);
+                Texture2D preview = Load(id, "Preview", 0, 0);
                 if (preview != null) _previews.Add(id, preview);
             }
             catch (Exception error)
@@ -55,19 +55,19 @@ public sealed class VisualSheets
     }
 
     public byte Resolve(byte id) => id == VisualCatalog.Default || _sheets.ContainsKey(id) ? id : VisualCatalog.Default;
-    public Texture Texture(byte id, bool sprint) => _sheets.TryGetValue(id, out var sheets) ? sheets[sprint ? 1 : 0] : null;
-    public Texture Preview(byte id) => _previews.TryGetValue(id, out var preview) ? preview : null;
+    public Texture Texture(byte id, bool sprint) => _sheets.TryGetValue(id, out Texture2D[] sheets) ? sheets[sprint ? 1 : 0] : null;
+    public Texture Preview(byte id) => _previews.TryGetValue(id, out Texture2D preview) ? preview : null;
 
     private static Texture2D Load(byte id, string name, int width, int height)
     {
-        var resource = $"Sincroniza.Visuals.{VisualCatalog.Key(id)}.{name}.png";
-        using (var stream = typeof(VisualSheets).Assembly.GetManifestResourceStream(resource))
+        string resource = $"Sincroniza.Visuals.{VisualCatalog.Key(id)}.{name}.png";
+        using (Stream stream = typeof(VisualSheets).Assembly.GetManifestResourceStream(resource))
         {
             if (stream == null) return null;
             using (var bytes = new MemoryStream())
             {
                 stream.CopyTo(bytes);
-                var png = bytes.ToArray();
+                byte[] png = bytes.ToArray();
                 if (width > 0 && !AtlasHeader.Matches(png, width, height)) throw new InvalidDataException($"Invalid {name} atlas header.");
                 var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
                 try

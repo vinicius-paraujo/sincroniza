@@ -29,7 +29,7 @@ public sealed class NativePaymentStep : IStep
     // The menus can be briefly unavailable right after another step used them, so the lookup waits instead of failing.
     private bool Find()
     {
-        var bank = _kind == "deposit" || _kind == "withdraw";
+        bool bank = _kind == "deposit" || _kind == "withdraw";
         _machine = Object.FindObjectsOfType<PlayMakerFSM>(true).FirstOrDefault(fsm => bank
             ? fsm.FsmName == "Menu Control" && fsm.gameObject.name == (_kind == "deposit" ? "Deposit Menu" : "Withdraw Menu")
             : fsm.FsmName == "Dialogue Page Control" && fsm.gameObject.name == "Text YN");
@@ -47,7 +47,7 @@ public sealed class NativePaymentStep : IStep
         _machine.SetState("Idle");
         _machine.FsmVariables.FindFsmInt(bank ? (_kind == "deposit" ? "Deposit Amount" : "Withdraw Amount") : "Toll Cost").Value = _amount;
         _requester = new GameObject("Debug Payment Requester");
-        var requester = _machine.FsmVariables.FindFsmGameObject("Requester");
+        FsmGameObject requester = _machine.FsmVariables.FindFsmGameObject("Requester");
         if (requester != null) requester.Value = _requester;
         _target = _kind == "withdraw" ? "Add Geo" : "Take Geo";
         ModHooks.SetPlayerIntHook += ObserveDebit;
@@ -63,13 +63,13 @@ public sealed class NativePaymentStep : IStep
         if (_machine == null && !Find()) return StepResult.Waiting($"native payment FSM for {_kind} not found yet");
         _entered |= _machine.ActiveStateName == _target;
         if (!_machine.gameObject.activeInHierarchy) _machine.Fsm.Update();
-        var bank = _kind == "deposit" || _kind == "withdraw";
-        var done = _machine.ActiveStateName == (bank ? "Menu 1 Up" : "Idle");
+        bool bank = _kind == "deposit" || _kind == "withdraw";
+        bool done = _machine.ActiveStateName == (bank ? "Menu 1 Up" : "Idle");
         if (!done || Time.unscaledTime - _started < 0.5f) return StepResult.Waiting($"state {_machine.ActiveStateName}");
         _machine.enabled = _enabled;
         ModHooks.SetPlayerIntHook -= ObserveDebit;
         Object.Destroy(_requester);
-        var accepted = _entered;
+        bool accepted = _entered;
         if (_expected != "either" && accepted != (_expected == "accepted"))
             return StepResult.Failed($"native {_kind} accepted {accepted}; Geo {PlayerData.instance.geo}, bank {PlayerData.instance.bankerBalance}");
         return StepResult.Succeeded($"accepted {accepted}; Geo {PlayerData.instance.geo}, bank {PlayerData.instance.bankerBalance}");

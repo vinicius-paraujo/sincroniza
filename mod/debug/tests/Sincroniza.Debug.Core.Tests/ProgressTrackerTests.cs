@@ -13,7 +13,7 @@ public class ProgressTrackerTests
     private static List<Finding> Run(ProgressTracker tracker, double from, double to, System.Func<double, BossPulse> pulse)
     {
         var found = new List<Finding>();
-        for (var t = from; t <= to + 1e-9; t += 0.1) found.AddRange(tracker.Observe(t, pulse(t)));
+        for (double t = from; t <= to + 1e-9; t += 0.1) found.AddRange(tracker.Observe(t, pulse(t)));
         return found;
     }
 
@@ -24,10 +24,10 @@ public class ProgressTrackerTests
     {
         var tracker = new ProgressTracker();
         tracker.FightActive(true, 0);
-        var found = Run(tracker, 0, 70, t => Pulse(t < 5 ? "Submerge " + (int)(t + 1) : "Hidden", reachable: t < 5));
+        List<Finding> found = Run(tracker, 0, 70, t => Pulse(t < 5 ? "Submerge " + (int)(t + 1) : "Hidden", reachable: t < 5));
         Assert.Single(found, f => f.Code == "NOPROGRESS");
         Assert.Single(found, f => f.Code == "UNREACHABLE");
-        var record = tracker.Bosses.Values.Single();
+        BossRecord record = tracker.Bosses.Values.Single();
         Assert.InRange(record.LongestWithoutProgress, 64, 66);
         Assert.Equal("Hidden", record.LongestWithoutProgressState);
     }
@@ -38,7 +38,7 @@ public class ProgressTrackerTests
     {
         var tracker = new ProgressTracker();
         tracker.FightActive(true, 0);
-        var states = new[] { "Submerge 1", "Hidden", "Emerge", "In Air" };
+        string[] states = new[] { "Submerge 1", "Hidden", "Emerge", "In Air" };
         Assert.Empty(Run(tracker, 0, 20, t => Pulse(states[(int)(t / 5) % states.Length], reachable: false)));
     }
 
@@ -47,7 +47,7 @@ public class ProgressTrackerTests
     {
         var tracker = new ProgressTracker();
         tracker.FightActive(true, 0);
-        var states = new[] { "Charge", "Hit Left", "Submerge 1", "Hidden", "Emerge" };
+        string[] states = new[] { "Charge", "Hit Left", "Submerge 1", "Hidden", "Emerge" };
         Assert.Empty(Run(tracker, 0, 60, t => Pulse(states[(int)(t / 3) % states.Length], reachable: (int)(t / 3) % states.Length != 3)));
     }
 
@@ -89,7 +89,7 @@ public class ProgressTrackerTests
     {
         var tracker = new ProgressTracker();
         tracker.FightActive(true, 0);
-        var found = Run(tracker, 0, 50, t => Pulse(t < 20 ? "Hidden" : t < 21 ? "Emerge" : "Charge"));
+        List<Finding> found = Run(tracker, 0, 50, t => Pulse(t < 20 ? "Hidden" : t < 21 ? "Emerge" : "Charge"));
         Assert.Equal(2, found.Count(f => f.Code == "NOPROGRESS"));
     }
 

@@ -25,12 +25,12 @@ public sealed class InstallHkmpStep : IInstallStep
     public Task RunAsync(InstallContext context)
     {
         Directory.CreateDirectory(context.Game.Hkmp);
-        foreach (var name in HkmpPackage.Files)
+        foreach (string name in HkmpPackage.Files)
         {
-            var destination = Path.Combine(context.Game.Hkmp, name);
+            string destination = Path.Combine(context.Game.Hkmp, name);
             context.Transaction.Track(destination);
-            using (var source = _package.Open(name))
-            using (var target = File.Create(destination))
+            using (Stream source = _package.Open(name))
+            using (FileStream target = File.Create(destination))
             {
                 source.CopyTo(target);
             }

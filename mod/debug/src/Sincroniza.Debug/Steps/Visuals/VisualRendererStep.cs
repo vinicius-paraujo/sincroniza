@@ -23,8 +23,8 @@ public sealed class VisualRendererStep : IStep
     {
         if (_probe == null)
         {
-            var hero = HeroController.instance;
-            var client = Object.FindObjectOfType<VisualClient>();
+            HeroController hero = HeroController.instance;
+            VisualClient client = Object.FindObjectOfType<VisualClient>();
             if (hero == null || client == null) return StepResult.Waiting("waiting for the player and visuals client");
             _probe = hero.gameObject.AddComponent<VisualRendererProbe>();
             _probe.Begin(client, _folder);
@@ -67,11 +67,11 @@ public sealed class VisualRendererProbe : MonoBehaviour
 
     private IEnumerator Run()
     {
-        var hero = HeroController.instance;
-        var definition = _sprite.GetCurrentSpriteDef();
-        var material = definition.materialInst;
+        HeroController hero = HeroController.instance;
+        tk2dSpriteDefinition definition = _sprite.GetCurrentSpriteDef();
+        Material material = definition.materialInst;
         var replacement = new Material(material);
-        var flashEnabled = _flash.enabled;
+        bool flashEnabled = _flash.enabled;
         hero.RelinquishControl();
         hero.StopAnimationControl();
         _animator.Stop();
@@ -81,7 +81,7 @@ public sealed class VisualRendererProbe : MonoBehaviour
             _client.Choose(0);
             yield return null;
             yield return new WaitForEndOfFrame();
-            foreach (var visual in new byte[] { 1, 2 })
+            foreach (byte visual in new byte[] { 1, 2 })
             {
                 _client.Choose(visual);
                 Pose("Idle");
@@ -143,7 +143,7 @@ public sealed class VisualRendererProbe : MonoBehaviour
 
     private void Pose(string clip)
     {
-        var frame = _animator.GetClipByName(clip).frames[0];
+        tk2dSpriteAnimationFrame frame = _animator.GetClipByName(clip).frames[0];
         _sprite.SetSprite(frame.spriteCollection, frame.spriteId);
     }
 
@@ -154,19 +154,19 @@ public sealed class VisualRendererProbe : MonoBehaviour
         change?.Invoke();
         // Native effect requests update their private block before Update submits it to the renderer.
         yield return null;
-        var until = Time.unscaledTime + 0.6f;
+        float until = Time.unscaledTime + 0.6f;
         do
         {
             // Sample rendered frames, after both native Update writers and VisualBody.LateUpdate.
             yield return new WaitForEndOfFrame();
             _renderer.GetPropertyBlock(_actual);
-            var expected = _client.Sheets.Texture(visual, sprint) ?? _sprite.GetCurrentSpriteDef().material.mainTexture;
-            var effective = _actual.GetTexture(MainTexture) ?? _renderer.sharedMaterial.mainTexture;
-            var textureMatches = _client.Selected == visual && (visual == 0 || _client.Sheets.Texture(visual, sprint) != null)
+            Texture expected = _client.Sheets.Texture(visual, sprint) ?? _sprite.GetCurrentSpriteDef().material.mainTexture;
+            Texture effective = _actual.GetTexture(MainTexture) ?? _renderer.sharedMaterial.mainTexture;
+            bool textureMatches = _client.Selected == visual && (visual == 0 || _client.Sheets.Texture(visual, sprint) != null)
                 && effective == expected;
-            var effect = nativeEffect ? (MaterialPropertyBlock)NativeBlock.GetValue(_flash) : foreign;
-            var colorMatches = effect == null || Vector4.Distance(_actual.GetColor(FlashColor), effect.GetColor(FlashColor)) < 0.0001f;
-            var effectMatches = effect == null || (Mathf.Abs(_actual.GetFloat(FlashAmount) - effect.GetFloat(FlashAmount)) < 0.0001f
+            MaterialPropertyBlock effect = nativeEffect ? (MaterialPropertyBlock)NativeBlock.GetValue(_flash) : foreign;
+            bool colorMatches = effect == null || Vector4.Distance(_actual.GetColor(FlashColor), effect.GetColor(FlashColor)) < 0.0001f;
+            bool effectMatches = effect == null || (Mathf.Abs(_actual.GetFloat(FlashAmount) - effect.GetFloat(FlashAmount)) < 0.0001f
                 && colorMatches);
             _rows.Add(string.Join(",", Time.frameCount, name, visual, sprint, textureMatches, effectMatches,
                 _actual.GetFloat(FlashAmount).ToString("R", CultureInfo.InvariantCulture),
@@ -185,7 +185,7 @@ public sealed class VisualRendererProbe : MonoBehaviour
 
     private IEnumerator Capture(string name)
     {
-        var path = Path.Combine(_folder, name + ".png");
+        string path = Path.Combine(_folder, name + ".png");
         if (File.Exists(path)) File.Delete(path);
         ScreenCapture.CaptureScreenshot(path);
         while (!File.Exists(path)) yield return null;

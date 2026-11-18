@@ -21,7 +21,7 @@ public sealed class ListAudioClipsStep : IStep
 
     public StepResult Poll()
     {
-        var names = Resources.FindObjectsOfTypeAll<AudioClip>()
+        IOrderedEnumerable<string> names = Resources.FindObjectsOfTypeAll<AudioClip>()
             .Select(clip => clip.name)
             .Where(name => name.IndexOf(_contains, StringComparison.OrdinalIgnoreCase) >= 0)
             .Distinct().OrderBy(name => name);

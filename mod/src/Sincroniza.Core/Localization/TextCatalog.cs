@@ -28,7 +28,7 @@ public sealed class TextCatalog
     {
         text = null;
         return languageCode != null
-               && _languages.TryGetValue(languageCode, out var texts)
+               && _languages.TryGetValue(languageCode, out IReadOnlyDictionary<string, string> texts)
                && texts.TryGetValue(key, out text);
     }
 }

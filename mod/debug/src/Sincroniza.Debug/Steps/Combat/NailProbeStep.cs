@@ -33,17 +33,17 @@ public sealed class NailProbeStep : IStep, IForcedStep
     public StepResult Poll()
     {
         if (!Game.InGame) return StepResult.Waiting(Game.Describe());
-        var hero = HeroController.instance;
+        HeroController hero = HeroController.instance;
         if (_targets == null)
         {
             // The targets come from HKMP's own entity list, the same one the handover works on, so every enemy it
             // hands over is either struck or written down with the reason it could not be.
             _targets = new Queue<HealthManager>();
-            foreach (var body in HandoverSnapshotStep.RunningBodies())
+            foreach (KeyValuePair<string, GameObject> body in HandoverSnapshotStep.RunningBodies())
             {
-                var health = body.Value == null ? null : body.Value.GetComponent<HealthManager>();
+                HealthManager health = body.Value == null ? null : body.Value.GetComponent<HealthManager>();
                 if (health == null) { Record(null, $"SKIPPED {body.Key}: {(body.Value == null ? "no body" : body.Value.name + " has no health")}"); continue; }
-                var reason = !body.Value.activeInHierarchy ? "inactive" : health.isDead ? "dead" : health.hp <= 0 ? "no health"
+                string reason = !body.Value.activeInHierarchy ? "inactive" : health.isDead ? "dead" : health.hp <= 0 ? "no health"
                     : !health.enabled ? "health disabled" : Carried(body.Value) ? "carried by a summon" : null;
                 if (reason == null) { _targets.Enqueue(health); _queued.Add(body.Key + " " + health.name); }
                 else Record(health, $"SKIPPED {body.Key}: {reason}");
@@ -59,7 +59,7 @@ public sealed class NailProbeStep : IStep, IForcedStep
             _before = _current.hp; _since = Time.unscaledTime; _swung = false;
             hero.RelinquishControl();
             hero.AffectedByGravity(false);
-            var body = hero.GetComponent<Rigidbody2D>();
+            Rigidbody2D body = hero.GetComponent<Rigidbody2D>();
             body.isKinematic = true; body.velocity = Vector2.zero;
             // Striking from the side of where the knight started keeps it inside the room; standing beyond an
             // enemy near a wall can put the knight in a doorway and carry it to the next room.
@@ -69,7 +69,7 @@ public sealed class NailProbeStep : IStep, IForcedStep
                 if (_fromLeft) hero.FaceRight(); else hero.FaceLeft();
             }
         }
-        var enemy = _current;
+        HealthManager enemy = _current;
         if (enemy == null || !enemy.gameObject.activeInHierarchy) { Record(enemy, "GONE"); _current = null; return Waiting(); }
         if (!_swung) hero.transform.position = enemy.transform.position + new Vector3(_fromLeft ? -1.5f : 1.5f, 0, 0);
         if (!_swung && Time.unscaledTime - _since > Settle)
@@ -92,7 +92,7 @@ public sealed class NailProbeStep : IStep, IForcedStep
     /// </summary>
     internal static bool Carried(GameObject body)
     {
-        for (var parent = body.transform.parent; parent != null; parent = parent.parent)
+        for (Transform parent = body.transform.parent; parent != null; parent = parent.parent)
         {
             if (parent.GetComponents<PlayMakerFSM>().Any(fsm => fsm.FsmName == "summon")) return true;
         }
@@ -107,9 +107,9 @@ public sealed class NailProbeStep : IStep, IForcedStep
 
     private void Record(HealthManager enemy, string outcome)
     {
-        var name = enemy == null ? "destroyed" : enemy.name;
-        var at = enemy == null ? Vector3.zero : enemy.transform.position;
-        var invincible = enemy != null && enemy.IsInvincible ? "invincible" : "";
+        string name = enemy == null ? "destroyed" : enemy.name;
+        Vector3 at = enemy == null ? Vector3.zero : enemy.transform.position;
+        string invincible = enemy != null && enemy.IsInvincible ? "invincible" : "";
         _rows.Add(string.Join("\t", DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture), _case, _phase,
             StartReport.SceneHost ? "host" : "guest", name, string.Format(CultureInfo.InvariantCulture, "{0:0.0},{1:0.0}", at.x, at.y),
             invincible, outcome));
@@ -125,7 +125,7 @@ public sealed class NailProbeStep : IStep, IForcedStep
         PlayerData.instance.SetBool("isInvincible", _wasInvincible);
         Directory.CreateDirectory(_folder);
         File.AppendAllLines(Path.Combine(_folder, "nail.tsv"), _rows);
-        var missed = _rows.Count(row => row.Contains("NO DAMAGE"));
+        int missed = _rows.Count(row => row.Contains("NO DAMAGE"));
         return StepResult.Succeeded($"{_rows.Count} rows, {missed} without damage; queued: {string.Join(", ", _queued)}");
     }
 }

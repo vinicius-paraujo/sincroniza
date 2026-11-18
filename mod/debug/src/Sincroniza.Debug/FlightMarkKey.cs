@@ -26,7 +26,7 @@ public sealed class FlightMarkKey : MonoBehaviour
 
     private void Update()
     {
-        var recorder = FlightRecorder.Current;
+        FlightRecorder recorder = FlightRecorder.Current;
         if (recorder == null)
         {
             _border.SetActive(false);
@@ -68,16 +68,16 @@ public sealed class FlightMarkKey : MonoBehaviour
     {
         var canvasObject = new GameObject("Border");
         canvasObject.transform.SetParent(parent, false);
-        var canvas = canvasObject.AddComponent<Canvas>();
+        Canvas canvas = canvasObject.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         canvas.sortingOrder = 1000;
 
-        var rim = new GameObject("Rim", typeof(RectTransform)).GetComponent<RectTransform>();
+        RectTransform rim = new GameObject("Rim", typeof(RectTransform)).GetComponent<RectTransform>();
         rim.SetParent(canvasObject.transform, false);
         rim.anchorMin = Vector2.zero;
         rim.anchorMax = Vector2.one;
         rim.sizeDelta = Vector2.zero;
-        var image = rim.gameObject.AddComponent<Image>();
+        Image image = rim.gameObject.AddComponent<Image>();
         image.sprite = DrawnSprites.DreamRim;
         image.color = Orange;
         image.raycastTarget = false;

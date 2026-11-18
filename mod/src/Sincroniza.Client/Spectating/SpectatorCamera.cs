@@ -12,7 +12,7 @@ public sealed class SpectatorCamera
 
     public void Loaded(Scene scene)
     {
-        foreach (var area in scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<CameraLockArea>(true))) Track(area);
+        foreach (CameraLockArea area in scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<CameraLockArea>(true))) Track(area);
     }
 
     public void Track(CameraLockArea area) => _areas.Add(area);
@@ -25,15 +25,15 @@ public sealed class SpectatorCamera
 
     public void Follow(Vector3 position)
     {
-        var hero = HeroController.instance;
+        HeroController hero = HeroController.instance;
         if (hero == null) return;
         hero.transform.position = position;
-        var camera = GameManager.instance.cameraCtrl;
-        foreach (var area in _areas)
+        CameraController camera = GameManager.instance.cameraCtrl;
+        foreach (CameraLockArea area in _areas)
         {
             if (area == null) continue;
-            var collider = area.GetComponent<Collider2D>();
-            var inside = area.gameObject.activeInHierarchy && collider != null && collider.enabled && collider.OverlapPoint(position);
+            Collider2D collider = area.GetComponent<Collider2D>();
+            bool inside = area.gameObject.activeInHierarchy && collider != null && collider.enabled && collider.OverlapPoint(position);
             if (inside)
             {
                 _applied.Add(area);
@@ -46,8 +46,8 @@ public sealed class SpectatorCamera
 
     public void Reset()
     {
-        var camera = GameManager.instance?.cameraCtrl;
-        if (camera != null) foreach (var area in _applied) if (area != null) camera.ReleaseLock(area);
+        CameraController camera = GameManager.instance?.cameraCtrl;
+        if (camera != null) foreach (CameraLockArea area in _applied) if (area != null) camera.ReleaseLock(area);
         _applied.Clear();
     }
 }

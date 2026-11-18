@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Reflection;
+using Hkmp.Api.Client;
 using HutongGames.PlayMaker;
 using Sincroniza.Client.Bosses.Targeting;
 using Sincroniza.Client.Session;
@@ -31,9 +32,9 @@ public sealed class AssertBossTargetStep : IStep
 
     public StepResult Poll()
     {
-        var manager = HkmpMenu.Find().ClientManager;
-        var combat = Object.FindObjectOfType<CombatPlayers>();
-        var remote = manager.Players.FirstOrDefault();
+        IClientManager manager = HkmpMenu.Find().ClientManager;
+        CombatPlayers combat = Object.FindObjectOfType<CombatPlayers>();
+        IClientPlayer remote = manager.Players.FirstOrDefault();
         if (!string.IsNullOrEmpty(_remoteStatus))
         {
             if (remote == null || combat.StatusOf(remote.Id).ToString() != _remoteStatus)
@@ -42,38 +43,38 @@ public sealed class AssertBossTargetStep : IStep
             }
         }
 
-        var fsm = Object.FindObjectsOfType<PlayMakerFSM>(true)
+        PlayMakerFSM fsm = Object.FindObjectsOfType<PlayMakerFSM>(true)
             .FirstOrDefault(f => f.gameObject.name == _object && f.FsmName == _fsm);
-        var state = fsm?.Fsm.GetState(_state);
+        FsmState state = fsm?.Fsm.GetState(_state);
         if (state == null) return StepResult.Waiting("waiting for the boss preparation and its additive scene");
-        var target = fsm.FsmVariables.FindFsmGameObject(FsmTargetBinding.VariableName);
+        FsmGameObject target = fsm.FsmVariables.FindFsmGameObject(FsmTargetBinding.VariableName);
         if (target == null) return StepResult.Failed("target binding not installed");
 
-        var globalHero = FsmVariables.GlobalVariables.FindFsmGameObject("Hero");
-        var before = globalHero?.Value;
-        var referencesBefore = References(fsm).ToArray();
-        var boundBefore = referencesBefore.Count(value => ReferenceEquals(value, target));
-        var enabled = state.Actions.Select(action => action.Enabled).ToArray();
+        FsmGameObject globalHero = FsmVariables.GlobalVariables.FindFsmGameObject("Hero");
+        GameObject before = globalHero?.Value;
+        FsmGameObject[] referencesBefore = References(fsm).ToArray();
+        int boundBefore = referencesBefore.Count(value => ReferenceEquals(value, target));
+        bool[] enabled = state.Actions.Select(action => action.Enabled).ToArray();
         try
         {
             // Suppress attack side effects while exercising the real state-entry hook on its original actions.
-            foreach (var action in state.Actions) action.Enabled = false;
+            foreach (FsmStateAction action in state.Actions) action.Enabled = false;
             state.OnEnter();
         }
         finally
         {
-            for (var i = 0; i < enabled.Length; i++) state.Actions[i].Enabled = enabled[i];
+            for (int i = 0; i < enabled.Length; i++) state.Actions[i].Enabled = enabled[i];
         }
         target = fsm.FsmVariables.FindFsmGameObject(FsmTargetBinding.VariableName);
 
-        var expected = _expected == "local" ? HeroController.instance.gameObject
+        GameObject expected = _expected == "local" ? HeroController.instance.gameObject
             : _expected == "remote" ? remote?.PlayerObject : null;
         if (target.Value != expected) return StepResult.Waiting($"target {target.Value?.name ?? "none"}, expected {expected?.name ?? "none"}; " +
             $"boss {fsm.transform.position}, local {HeroController.instance.transform.position}, " +
             $"remote {remote?.PlayerObject?.transform.position}, present {remote?.IsInLocalScene}, status {(remote == null ? CombatStatus.Unknown : combat.StatusOf(remote.Id))}");
         if (globalHero?.Value != before) return StepResult.Failed("global Hero changed");
 
-        var bindings = fsm.Fsm.States.SelectMany(s => s.Actions).SelectMany(a => a.GetType().GetFields(BindingFlags.Public | BindingFlags.Instance)
+        int bindings = fsm.Fsm.States.SelectMany(s => s.Actions).SelectMany(a => a.GetType().GetFields(BindingFlags.Public | BindingFlags.Instance)
             .Select(field => field.GetValue(a))).Count(value => ReferenceEquals(value, target)
                 || value is FsmOwnerDefault owner && ReferenceEquals(owner.GameObject, target));
         if (bindings == 0) return StepResult.Failed($"no action reads the private target; before entry {boundBefore}; " +
@@ -85,11 +86,11 @@ public sealed class AssertBossTargetStep : IStep
 
     private static System.Collections.Generic.IEnumerable<FsmGameObject> References(PlayMakerFSM fsm)
     {
-        foreach (var action in fsm.Fsm.States.SelectMany(state => state.Actions))
+        foreach (FsmStateAction action in fsm.Fsm.States.SelectMany(state => state.Actions))
         {
-            foreach (var field in action.GetType().GetFields(BindingFlags.Public | BindingFlags.Instance))
+            foreach (FieldInfo field in action.GetType().GetFields(BindingFlags.Public | BindingFlags.Instance))
             {
-                var value = field.GetValue(action);
+                object value = field.GetValue(action);
                 if (value is FsmGameObject variable) yield return variable;
                 if (value is FsmOwnerDefault owner && owner.GameObject != null) yield return owner.GameObject;
             }

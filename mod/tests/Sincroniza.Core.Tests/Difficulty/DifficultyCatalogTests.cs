@@ -49,7 +49,7 @@ public class DifficultyCatalogTests
     [Fact]
     public void The_damage_curve_grows_with_the_players_and_never_helps_the_enemy()
     {
-        var curve = DifficultyProfile.Elite.Curve(Adjustment.DamageTaken);
+        IScalingCurve curve = DifficultyProfile.Elite.Curve(Adjustment.DamageTaken);
         Assert.Equal(1, curve.Factor(0));
         Assert.Equal(1, curve.Factor(1));
         Assert.Equal(2.39, curve.Factor(4), 2);
@@ -59,8 +59,8 @@ public class DifficultyCatalogTests
     [Fact]
     public void Each_player_lands_fewer_hits_than_alone_as_the_group_grows()
     {
-        var curve = DifficultyProfile.Boss.Curve(Adjustment.DamageTaken);
-        for (var players = 2; players <= 8; players++)
+        IScalingCurve curve = DifficultyProfile.Boss.Curve(Adjustment.DamageTaken);
+        for (int players = 2; players <= 8; players++)
         {
             Assert.True(curve.Factor(players) > curve.Factor(players - 1));
             Assert.True(curve.Factor(players) / players < curve.Factor(players - 1) / (players - 1));

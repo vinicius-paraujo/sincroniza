@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Hkmp.Api.Server;
 using Hkmp.Api.Server.Networking;
 using Sincroniza.Core.Visuals;
@@ -30,7 +31,7 @@ public sealed class VisualService
 
     public void SendTo(ushort player)
     {
-        foreach (var choice in _roster.Players)
+        foreach (KeyValuePair<ushort, VisualState> choice in _roster.Players)
             // Several players share this packet ID in one tick; single-data sends overwrite each other.
             _sender.SendCollectionData(PacketId.VisualState, Packet(choice.Key, choice.Value), player);
     }

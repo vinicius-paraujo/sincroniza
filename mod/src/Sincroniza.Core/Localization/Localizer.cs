@@ -22,7 +22,7 @@ public sealed class Localizer
 
     public string Get(string key, params object[] args)
     {
-        if (!_catalog.TryGet(_activeLanguage(), key, out var text)
+        if (!_catalog.TryGet(_activeLanguage(), key, out string text)
             && !_catalog.TryGet(LanguageCode.Fallback, key, out text))
         {
             // Showing the key keeps the game usable and makes the missing text obvious in testing.

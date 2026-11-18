@@ -24,7 +24,7 @@ public sealed class GameLaunch
     public static GameLaunch For(string gameFolder)
     {
         var paths = new GamePaths(gameFolder);
-        var root = Path.GetFullPath(paths.Root);
+        string root = Path.GetFullPath(paths.Root);
         return IsSteamLibrary(root)
             ? new GameLaunch("steam://rungameid/" + SteamAppId, root)
             : new GameLaunch(paths.Executable, root);

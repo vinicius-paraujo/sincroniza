@@ -10,7 +10,7 @@ public class SemanticVersionTests
     [InlineData("2.10.33", 2, 10, 33)]
     public void Parses_three_part_versions(string text, int major, int minor, int patch)
     {
-        Assert.True(SemanticVersion.TryParse(text, out var version));
+        Assert.True(SemanticVersion.TryParse(text, out SemanticVersion version));
         Assert.Equal(new SemanticVersion(major, minor, patch), version);
     }
 
@@ -43,7 +43,7 @@ public class SemanticVersionTests
     public void Round_trips_through_text()
     {
         var version = new SemanticVersion(3, 2, 1);
-        Assert.True(SemanticVersion.TryParse(version.ToString(), out var parsed));
+        Assert.True(SemanticVersion.TryParse(version.ToString(), out SemanticVersion parsed));
         Assert.Equal(version, parsed);
     }
 

@@ -19,7 +19,7 @@ public class TextFileTests
     private static Dictionary<string, string> Load(string languageCode)
     {
         // The base directory, not the assembly location, because xUnit runs a shadow copy.
-        var path = Path.Combine(System.AppDomain.CurrentDomain.BaseDirectory, "Strings", languageCode + ".json");
+        string path = Path.Combine(System.AppDomain.CurrentDomain.BaseDirectory, "Strings", languageCode + ".json");
         return JsonConvert.DeserializeObject<Dictionary<string, string>>(File.ReadAllText(path));
     }
 
@@ -33,8 +33,8 @@ public class TextFileTests
     [MemberData(nameof(Languages))]
     public void Every_language_has_exactly_the_english_keys(string languageCode)
     {
-        var english = Load(LanguageCode.English).Keys.OrderBy(k => k);
-        var other = Load(languageCode).Keys.OrderBy(k => k);
+        IOrderedEnumerable<string> english = Load(LanguageCode.English).Keys.OrderBy(k => k);
+        IOrderedEnumerable<string> other = Load(languageCode).Keys.OrderBy(k => k);
         Assert.Equal(english, other);
     }
 
@@ -42,11 +42,11 @@ public class TextFileTests
     [MemberData(nameof(Languages))]
     public void Every_text_keeps_the_english_placeholders(string languageCode)
     {
-        var english = Load(LanguageCode.English);
-        foreach (var pair in Load(languageCode))
+        Dictionary<string, string> english = Load(LanguageCode.English);
+        foreach (KeyValuePair<string, string> pair in Load(languageCode))
         {
-            var expected = Placeholder.Matches(english[pair.Key]).Cast<Match>().Select(m => m.Value).OrderBy(v => v);
-            var actual = Placeholder.Matches(pair.Value).Cast<Match>().Select(m => m.Value).OrderBy(v => v);
+            IOrderedEnumerable<string> expected = Placeholder.Matches(english[pair.Key]).Cast<Match>().Select(m => m.Value).OrderBy(v => v);
+            IOrderedEnumerable<string> actual = Placeholder.Matches(pair.Value).Cast<Match>().Select(m => m.Value).OrderBy(v => v);
             Assert.Equal(expected, actual);
         }
     }
@@ -55,8 +55,8 @@ public class TextFileTests
     [MemberData(nameof(Languages))]
     public void Every_visual_has_a_name_and_description(string languageCode)
     {
-        var texts = Load(languageCode);
-        foreach (var id in VisualCatalog.All)
+        Dictionary<string, string> texts = Load(languageCode);
+        foreach (byte id in VisualCatalog.All)
         {
             Assert.True(texts.ContainsKey("visuals." + VisualCatalog.Key(id) + ".name"));
             Assert.True(texts.ContainsKey("visuals." + VisualCatalog.Key(id) + ".description"));

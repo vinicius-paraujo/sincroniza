@@ -16,16 +16,16 @@ public sealed class FatalSpikeStep : IStep, IForcedStep
     public void Start()
     {
         var target = GameObject.Find(_target);
-        var damage = target?.GetComponent<DamageHero>();
-        var collider = target?.GetComponent<Collider2D>();
+        DamageHero damage = target?.GetComponent<DamageHero>();
+        Collider2D collider = target?.GetComponent<Collider2D>();
         if (damage == null || damage.hazardType != 2 || damage.damageDealt <= 0
             || collider == null || !collider.enabled)
         {
             _failure = $"{_target} is not an active spike collider in {Game.Scene}";
             return;
         }
-        var hero = HeroController.instance;
-        var data = PlayerData.instance;
+        HeroController hero = HeroController.instance;
+        PlayerData data = PlayerData.instance;
         data.health = 1;
         data.healthBlue = 0;
         data.SetBool("isInvincible", false);
@@ -33,7 +33,7 @@ public sealed class FatalSpikeStep : IStep, IForcedStep
         hero.StartAnimationControl();
         hero.cState.invulnerable = false;
         // Physics must deliver the hit so the scenario also covers the native hazard collision path.
-        var destination = collider.bounds.center;
+        Vector3 destination = collider.bounds.center;
         destination.z = hero.transform.position.z;
         hero.transform.position = destination;
     }
@@ -49,7 +49,7 @@ public sealed class FatalHitStep : IStep, IForcedStep
 
     public void Start()
     {
-        var hero = HeroController.instance;
+        HeroController hero = HeroController.instance;
         hero.RegainControl();
         hero.StartAnimationControl();
         hero.cState.invulnerable = false;
@@ -73,10 +73,10 @@ public sealed class ExpectGeoDisplayStep : IStep
 
     public StepResult Poll()
     {
-        var text = HeroController.instance?.geoCounter?.geoTextMesh?.text;
-        var matches = text == _expected.ToString(CultureInfo.InvariantCulture);
+        string text = HeroController.instance?.geoCounter?.geoTextMesh?.text;
+        bool matches = text == _expected.ToString(CultureInfo.InvariantCulture);
         if (!matches) _since = Time.unscaledTime;
-        var detail = $"displayed Geo {text ?? "unavailable"}, saved Geo {PlayerData.instance.geo}, shade {PlayerData.instance.geoPool}";
+        string detail = $"displayed Geo {text ?? "unavailable"}, saved Geo {PlayerData.instance.geo}, shade {PlayerData.instance.geoPool}";
         return matches && Time.unscaledTime - _since >= 1f
             ? StepResult.Succeeded(detail) : StepResult.Waiting(detail);
     }

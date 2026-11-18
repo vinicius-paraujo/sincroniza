@@ -95,7 +95,7 @@ public sealed class RecorderLink
         try
         {
             if (!System.IO.File.Exists(Answer) || System.IO.File.GetLastWriteTime(Answer) < _since) return false;
-            var away = JsonConvert.DeserializeObject<Away>(System.IO.File.ReadAllText(Answer));
+            Away away = JsonConvert.DeserializeObject<Away>(System.IO.File.ReadAllText(Answer));
             return away != null && away.Visit == visit && away.Scene != room;
         }
         catch (IOException)
@@ -113,7 +113,7 @@ public sealed class RecorderLink
         try
         {
             if (!System.IO.File.Exists(File) || System.IO.File.GetLastWriteTime(File) < _since) return null;
-            var state = JsonConvert.DeserializeObject<State>(System.IO.File.ReadAllText(File));
+            State state = JsonConvert.DeserializeObject<State>(System.IO.File.ReadAllText(File));
             if (state == null || (!state.Done && state.Visit == _seen)) return null;
             _seen = state.Visit;
             return state;

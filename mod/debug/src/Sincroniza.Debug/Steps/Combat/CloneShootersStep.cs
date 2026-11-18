@@ -45,13 +45,13 @@ public sealed class CloneShootersStep : IStep
         Clones.Clear();
         Woken.Clear();
         // The first copy in the room's own order, the same on every player.
-        var template = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<Transform>(true))
+        GameObject template = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<Transform>(true))
             .Select(transform => transform.gameObject).FirstOrDefault(body => body.name == _template);
         if (template == null) return;
-        for (var i = 0; i < _count; i++)
+        for (int i = 0; i < _count; i++)
         {
             var at = Vector2.Lerp(_from, _to, _count == 1 ? 0.5f : i / (float)(_count - 1));
-            var clone = UnityEngine.Object.Instantiate(template, new Vector3(at.x, at.y, template.transform.position.z),
+            GameObject clone = UnityEngine.Object.Instantiate(template, new Vector3(at.x, at.y, template.transform.position.z),
                 template.transform.rotation);
             clone.name = $"{_template} (stress {i})";
             UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(clone, scene);
@@ -65,11 +65,11 @@ public sealed class CloneShootersStep : IStep
         try
         {
             if (Clones.Count == 0 || !StartReport.RunsRoom || Game.Scene != _scene) return;
-            var arena = UnityEngine.Object.FindObjectsOfType<PlayMakerFSM>().FirstOrDefault(fsm => fsm.FsmName == "Battle Control");
+            PlayMakerFSM arena = UnityEngine.Object.FindObjectsOfType<PlayMakerFSM>().FirstOrDefault(fsm => fsm.FsmName == "Battle Control");
             if (arena == null || !arena.ActiveStateName.StartsWith("Wave")) return;
-            foreach (var clone in Clones.Where(clone => clone != null && clone.activeInHierarchy))
+            foreach (GameObject clone in Clones.Where(clone => clone != null && clone.activeInHierarchy))
             {
-                foreach (var fsm in clone.GetComponents<PlayMakerFSM>())
+                foreach (PlayMakerFSM fsm in clone.GetComponents<PlayMakerFSM>())
                 {
                     if (Woken.Contains(fsm)) continue;
                     Woken.Add(fsm);

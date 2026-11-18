@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Sincroniza.Installer.Core.Domain;
@@ -33,7 +34,7 @@ public sealed class ApiInspector
             return (Directory.Exists(game.Mods) ? ApiStatus.RestoredBySteam : ApiStatus.Missing, null);
         }
 
-        var version = AssemblyConstants.Read(game.GameAssembly, HooksType, VersionField) as int?;
+        int? version = AssemblyConstants.Read(game.GameAssembly, HooksType, VersionField) as int?;
         _log.Read(game.GameAssembly, new Message("log.api.version", (object)version?.ToString() ?? new Message("common.unknown")));
         if (version != _release.Version)
         {
@@ -45,9 +46,9 @@ public sealed class ApiInspector
 
     private bool FilesMatchRelease(GamePaths game)
     {
-        var mismatch = _release.Files.FirstOrDefault(file =>
+        KeyValuePair<string, string> mismatch = _release.Files.FirstOrDefault(file =>
         {
-            var path = Path.Combine(game.Managed, file.Key);
+            string path = Path.Combine(game.Managed, file.Key);
             return !File.Exists(path) || Hashing.Sha256(path) != file.Value;
         });
 

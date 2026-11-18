@@ -38,10 +38,10 @@ namespace Sincroniza.GameFiles.Tests
         /// <summary>The actions of a state of an FSM in any of the given scenes, or null when the index lacks them.</summary>
         public List<string> Actions(IEnumerable<string> scenes, string obj, string fsm, string state)
         {
-            foreach (var scene in scenes)
+            foreach (string scene in scenes)
             {
-                if (StateActions != null && StateActions.TryGetValue(scene, out var objects) && objects.TryGetValue(obj, out var fsms)
-                    && fsms.TryGetValue(fsm, out var states) && states.TryGetValue(state, out var actions))
+                if (StateActions != null && StateActions.TryGetValue(scene, out Dictionary<string, Dictionary<string, Dictionary<string, List<string>>>> objects) && objects.TryGetValue(obj, out Dictionary<string, Dictionary<string, List<string>>> fsms)
+                    && fsms.TryGetValue(fsm, out Dictionary<string, List<string>> states) && states.TryGetValue(state, out List<string> actions))
                 {
                     return actions;
                 }
@@ -63,11 +63,11 @@ namespace Sincroniza.GameFiles.Tests
         /// <summary>Finds an FSM on an object in any of the given scenes.</summary>
         public Dictionary<string, List<string>> Fsm(IEnumerable<string> scenes, string obj, string fsm)
         {
-            foreach (var scene in scenes)
+            foreach (string scene in scenes)
             {
-                if (Scenes.TryGetValue(scene, out var objects)
-                    && objects.TryGetValue(obj, out var fsms)
-                    && fsms.TryGetValue(fsm, out var states))
+                if (Scenes.TryGetValue(scene, out Dictionary<string, Dictionary<string, Dictionary<string, List<string>>>> objects)
+                    && objects.TryGetValue(obj, out Dictionary<string, Dictionary<string, List<string>>> fsms)
+                    && fsms.TryGetValue(fsm, out Dictionary<string, List<string>> states))
                 {
                     return states;
                 }
@@ -77,15 +77,15 @@ namespace Sincroniza.GameFiles.Tests
         }
 
         public bool HasObject(IEnumerable<string> scenes, string obj) =>
-            scenes.Any(scene => Scenes.TryGetValue(scene, out var objects) && objects.ContainsKey(obj));
+            scenes.Any(scene => Scenes.TryGetValue(scene, out Dictionary<string, Dictionary<string, Dictionary<string, List<string>>>> objects) && objects.ContainsKey(obj));
 
         public bool HasTargetReference(IEnumerable<string> scenes, string obj, string fsm, string variable) =>
-            TargetReferences != null && scenes.Any(scene => TargetReferences.TryGetValue(scene, out var objects)
-                && objects.TryGetValue(obj, out var machines) && machines.TryGetValue(fsm, out var references)
+            TargetReferences != null && scenes.Any(scene => TargetReferences.TryGetValue(scene, out Dictionary<string, Dictionary<string, List<string>>> objects)
+                && objects.TryGetValue(obj, out Dictionary<string, List<string>> machines) && machines.TryGetValue(fsm, out List<string> references)
                 && references.Contains(variable));
 
         public bool HasHealth(IEnumerable<string> scenes, string obj) => HealthObjects != null
-            && scenes.Any(scene => HealthObjects.TryGetValue(scene, out var objects) && objects.Contains(obj));
+            && scenes.Any(scene => HealthObjects.TryGetValue(scene, out List<string> objects) && objects.Contains(obj));
     }
 }
 

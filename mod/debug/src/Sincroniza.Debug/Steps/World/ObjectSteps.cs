@@ -29,7 +29,7 @@ public sealed class RecordObjectStep : IStep
 
     public StepResult Poll()
     {
-        var go = VisibleObject.Find(_name);
+        GameObject go = VisibleObject.Find(_name);
         if (go == null) return StepResult.Waiting($"{_name} not visible");
         VisibleObject.Recorded[_name] = go.transform.position;
         return StepResult.Succeeded($"{go.name} at {go.transform.position}");
@@ -58,7 +58,7 @@ public sealed class ExpectEntityCopyStep : IStep
     {
         var active = Object.FindObjectsOfType<Transform>().Select(transform => transform.gameObject)
             .Where(go => go.activeInHierarchy && (go.name == _name || go.name == _name + "(Clone)")).ToList();
-        var clones = active.Count(go => go.name != _name);
+        int clones = active.Count(go => go.name != _name);
         return active.Count == 1 && clones == (_clone ? 1 : 0)
             ? StepResult.Succeeded($"{active[0].name} is the only active copy{Physics(active[0])}")
             : StepResult.Waiting($"{active.Count} active, {clones} network copies");
@@ -67,8 +67,8 @@ public sealed class ExpectEntityCopyStep : IStep
     // A stopped enemy can be a disabled behaviour, a frozen body or a position that keeps being overwritten.
     private static string Physics(GameObject go)
     {
-        var body = go.GetComponent<Rigidbody2D>();
-        var climber = go.GetComponent<Climber>();
+        Rigidbody2D body = go.GetComponent<Rigidbody2D>();
+        Climber climber = go.GetComponent<Climber>();
         return $"; velocity {body?.velocity}, kinematic {body?.isKinematic}, simulated {body?.simulated}, " +
             $"constraints {body?.constraints}, climber enabled {climber?.enabled}";
     }
@@ -92,9 +92,9 @@ public sealed class ExpectObjectMovedStep : IStep
 
     public StepResult Poll()
     {
-        var go = VisibleObject.Find(_name);
-        if (go == null || !VisibleObject.Recorded.TryGetValue(_name, out var start)) return StepResult.Waiting($"{_name} not visible or not recorded");
-        var moved = Vector3.Distance(start, go.transform.position);
+        GameObject go = VisibleObject.Find(_name);
+        if (go == null || !VisibleObject.Recorded.TryGetValue(_name, out Vector3 start)) return StepResult.Waiting($"{_name} not visible or not recorded");
+        float moved = Vector3.Distance(start, go.transform.position);
         if (moved < _distance)
         {
             _since = -1;
@@ -127,9 +127,9 @@ public sealed class ShareObjectStep : IStep
 
     public StepResult Poll()
     {
-        var go = VisibleObject.Find(_name);
+        GameObject go = VisibleObject.Find(_name);
         if (go == null) return StepResult.Waiting($"{_name} not visible");
-        var position = go.transform.position;
+        Vector3 position = go.transform.position;
         if (Vector3.Distance(position, _last) > 0.01f)
         {
             _last = position;
@@ -163,11 +163,11 @@ public sealed class ExpectObjectAtSharedStep : IStep
 
     public StepResult Poll()
     {
-        var go = VisibleObject.Find(_name);
+        GameObject go = VisibleObject.Find(_name);
         if (go == null || !File.Exists(_path)) return StepResult.Waiting($"{_name} not visible or not shared yet");
-        var parts = File.ReadAllText(_path).Split(' ');
+        string[] parts = File.ReadAllText(_path).Split(' ');
         var shared = new Vector2(float.Parse(parts[0], CultureInfo.InvariantCulture), float.Parse(parts[1], CultureInfo.InvariantCulture));
-        var gap = Vector2.Distance(shared, go.transform.position);
+        float gap = Vector2.Distance(shared, go.transform.position);
         if (gap > Tolerance)
         {
             _since = -1;

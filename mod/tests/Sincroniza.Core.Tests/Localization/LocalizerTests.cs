@@ -52,7 +52,7 @@ public class LocalizerTests
     [Fact]
     public void Follows_a_language_change_without_rebuilding()
     {
-        var language = LanguageCode.English;
+        string language = LanguageCode.English;
         var texts = new Localizer(Catalog(), () => language);
         Assert.Equal("Hello, Tomé", texts.Get("greeting", "Tomé"));
 

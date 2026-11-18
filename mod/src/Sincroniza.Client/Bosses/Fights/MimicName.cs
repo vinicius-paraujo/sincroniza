@@ -18,17 +18,17 @@ public sealed class MimicName : MonoBehaviour
 
     public static void Show(GameObject mimic, string name)
     {
-        var hero = HeroController.instance;
-        var source = hero == null ? null : Child(hero.transform, Source);
+        HeroController hero = HeroController.instance;
+        Transform source = hero == null ? null : Child(hero.transform, Source);
         if (source == null) return;
-        var existing = Child(mimic.transform, Label);
+        Transform existing = Child(mimic.transform, Label);
         if (existing != null) Destroy(existing.gameObject);
-        var label = Instantiate(source.gameObject, mimic.transform);
+        GameObject label = Instantiate(source.gameObject, mimic.transform);
         label.name = Label;
         label.transform.localPosition = source.localPosition;
-        var text = label.GetComponent<TextMeshPro>();
+        TextMeshPro text = label.GetComponent<TextMeshPro>();
         if (text != null) text.text = name.ToUpper();
-        var component = label.AddComponent<MimicName>();
+        MimicName component = label.AddComponent<MimicName>();
         component._body = mimic.GetComponent<Renderer>();
         component._source = source.gameObject;
     }
@@ -36,13 +36,13 @@ public sealed class MimicName : MonoBehaviour
     private void LateUpdate()
     {
         // A mimic that ran off or vanished leaves no name hanging in the air.
-        var shown = _body != null && _body.enabled && _body.gameObject.activeInHierarchy && _source != null && _source.activeSelf;
-        foreach (var renderer in GetComponentsInChildren<Renderer>(true)) renderer.enabled = shown;
+        bool shown = _body != null && _body.enabled && _body.gameObject.activeInHierarchy && _source != null && _source.activeSelf;
+        foreach (Renderer renderer in GetComponentsInChildren<Renderer>(true)) renderer.enabled = shown;
     }
 
     private static Transform Child(Transform parent, string name)
     {
-        foreach (var child in parent.GetComponentsInChildren<Transform>(true)) if (child.name == name) return child;
+        foreach (Transform child in parent.GetComponentsInChildren<Transform>(true)) if (child.name == name) return child;
         return null;
     }
 }

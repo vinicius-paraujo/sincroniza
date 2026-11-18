@@ -18,12 +18,12 @@ public sealed class VisualMenuStep : IStep
     public void Start() { }
     public StepResult Poll()
     {
-        var ui = UIManager.instance;
-        var client = Object.FindObjectOfType<VisualClient>();
+        UIManager ui = UIManager.instance;
+        VisualClient client = Object.FindObjectOfType<VisualClient>();
         if (_action == "inspect")
         {
-            var screen = ui?.pauseMenuScreen;
-            var buttons = screen?.controls?.GetComponentsInChildren<MenuSelectable>(true) ?? new MenuSelectable[0];
+            MenuScreen screen = ui?.pauseMenuScreen;
+            MenuSelectable[] buttons = screen?.controls?.GetComponentsInChildren<MenuSelectable>(true) ?? new MenuSelectable[0];
             return StepResult.Succeeded($"client {client != null}, menu {ui?.menuState}, paused {GameManager.instance.isPaused}, pause {screen?.name}, root active {screen?.gameObject.activeInHierarchy}, content {screen?.content?.name}, controls {screen?.controls?.name}; buttons: "
                 + string.Join("; ", buttons.Select(b => $"{b.name} parent {b.transform.parent?.name}/{b.transform.parent?.parent?.name} active {b.gameObject.activeInHierarchy}")));
         }
@@ -31,9 +31,9 @@ public sealed class VisualMenuStep : IStep
         if (_action == "pause") { ui.TogglePauseGame(); return StepResult.Succeeded(); }
         if (_action == "cursor")
         {
-            var selected = EventSystem.current?.currentSelectedGameObject?.GetComponent<MenuSelectable>();
+            MenuSelectable selected = EventSystem.current?.currentSelectedGameObject?.GetComponent<MenuSelectable>();
             if (selected == null) return StepResult.Waiting("waiting for native selection");
-            var cursors = new[] { selected.leftCursor, selected.rightCursor };
+            Animator[] cursors = new[] { selected.leftCursor, selected.rightCursor };
             return cursors.All(cursor => cursor != null && cursor.enabled && cursor.gameObject.activeInHierarchy
                 && cursor.GetComponent<Image>().enabled && cursor.GetComponent<Image>().sprite != null && cursor.GetComponent<Image>().color.a > 0.9f)
                 ? StepResult.Succeeded("both native selection cursors are visible")
@@ -45,7 +45,7 @@ public sealed class VisualMenuStep : IStep
             if (_phase == 0) { if (!GameManager.instance.isPaused) ui.TogglePauseGame(); _phase++; return StepResult.Waiting("opening pause"); }
             if (_phase == 1)
             {
-                var entry = ui.pauseMenuScreen.controls.GetComponentsInChildren<MenuButton>(true).FirstOrDefault(b => b.name == "SincronizaVisuals");
+                MenuButton entry = ui.pauseMenuScreen.controls.GetComponentsInChildren<MenuButton>(true).FirstOrDefault(b => b.name == "SincronizaVisuals");
                 if (entry == null || !entry.gameObject.activeInHierarchy) return StepResult.Waiting("waiting for the native pause entry");
                 entry.OnSubmit(data); _phase++; return StepResult.Waiting("opening skins");
             }
@@ -70,7 +70,7 @@ public sealed class VisualMenuStep : IStep
             }
             return !GameManager.instance.isPaused ? StepResult.Succeeded() : StepResult.Waiting("resuming");
         }
-        var choice = ui.UICanvas.GetComponentsInChildren<MenuButton>(true).FirstOrDefault(b => b.name == "Visual" + _visual);
+        MenuButton choice = ui.UICanvas.GetComponentsInChildren<MenuButton>(true).FirstOrDefault(b => b.name == "Visual" + _visual);
         if (choice == null || !choice.gameObject.activeInHierarchy) return StepResult.Waiting("waiting for the visual row");
         if (_action == "apply")
         {
@@ -97,19 +97,19 @@ public sealed class ExpectVisualStep : IStep
     public void Start() { }
     public StepResult Poll()
     {
-        var client = Object.FindObjectOfType<VisualClient>();
-        var body = _username == null ? HeroController.instance?.gameObject
+        VisualClient client = Object.FindObjectOfType<VisualClient>();
+        GameObject body = _username == null ? HeroController.instance?.gameObject
             : HkmpMenu.Find().ClientManager.Players.FirstOrDefault(p => p.Username == _username && p.IsInLocalScene)?.PlayerObject;
         if (client == null || body == null) return StepResult.Waiting("waiting for the player body");
-        var renderer = body.GetComponent<Renderer>();
-        var sprite = body.GetComponent<tk2dBaseSprite>();
+        Renderer renderer = body.GetComponent<Renderer>();
+        tk2dBaseSprite sprite = body.GetComponent<tk2dBaseSprite>();
         if (renderer == null || sprite == null) return StepResult.Waiting("waiting for the player renderer");
         if (!body.activeInHierarchy || !renderer.enabled) return StepResult.Waiting("waiting for a visible player renderer");
         var block = new MaterialPropertyBlock();
         renderer.GetPropertyBlock(block);
-        var sprint = sprite.Collection.inst == body.GetComponent<tk2dSpriteAnimator>().GetClipByName("Sprint").frames[0].spriteCollection.inst;
-        var expected = client.Sheets.Texture(_visual, sprint) ?? sprite.GetCurrentSpriteDef().materialInst.mainTexture;
-        var actual = block.GetTexture(Shader.PropertyToID("_MainTex")) ?? renderer.sharedMaterial.mainTexture;
+        bool sprint = sprite.Collection.inst == body.GetComponent<tk2dSpriteAnimator>().GetClipByName("Sprint").frames[0].spriteCollection.inst;
+        Texture expected = client.Sheets.Texture(_visual, sprint) ?? sprite.GetCurrentSpriteDef().materialInst.mainTexture;
+        Texture actual = block.GetTexture(Shader.PropertyToID("_MainTex")) ?? renderer.sharedMaterial.mainTexture;
         if (actual != expected) { _since = -1f; return StepResult.Waiting($"texture {actual?.name}, expected visual {_visual}"); }
         if (_since < 0f) _since = Time.unscaledTime;
         return Time.unscaledTime - _since >= 1f ? StepResult.Succeeded("renderer texture stable for one second") : StepResult.Waiting("checking texture stability");

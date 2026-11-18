@@ -20,8 +20,8 @@ public class BenchOccupancyTests
     public void Two_players_claiming_at_once_get_different_seats()
     {
         var occupancy = new BenchOccupancy();
-        var first = occupancy.Claim(Bench, 1, 3, 1);
-        var second = occupancy.Claim(Bench, 2, 3, 1);
+        int first = occupancy.Claim(Bench, 1, 3, 1);
+        int second = occupancy.Claim(Bench, 2, 3, 1);
         Assert.NotEqual(first, second);
     }
 

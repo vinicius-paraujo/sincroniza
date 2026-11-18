@@ -26,7 +26,7 @@ public class BossFightsMatchGameTests
     [MemberData(nameof(Fights))]
     public void Every_scene_exists(string id)
     {
-        var fight = Load(id);
+        BossFight fight = Load(id);
         Assert.All(fight.Scenes, scene => Assert.True(GameIndex.Current.Scenes.ContainsKey(scene), $"scene {scene}"));
     }
 
@@ -34,10 +34,10 @@ public class BossFightsMatchGameTests
     [MemberData(nameof(Fights))]
     public void Every_start_leaves_its_state_through_its_event(string id)
     {
-        var fight = Load(id);
-        foreach (var start in fight.Starts)
+        BossFight fight = Load(id);
+        foreach (FightStart start in fight.Starts)
         {
-            var states = GameIndex.Current.Fsm(fight.Scenes, start.Object, start.Fsm);
+            Dictionary<string, List<string>> states = GameIndex.Current.Fsm(fight.Scenes, start.Object, start.Fsm);
             Assert.True(states != null, $"FSM {start.Object} / {start.Fsm}");
             Assert.True(states.ContainsKey(start.FromState), $"state {start.FromState} in {start.Fsm}");
             Assert.Contains(start.Event, states[start.FromState]);
@@ -49,8 +49,8 @@ public class BossFightsMatchGameTests
     [MemberData(nameof(Fights))]
     public void Every_start_sensor_is_an_area_of_the_room(string id)
     {
-        var fight = Load(id);
-        foreach (var start in fight.Starts.Where(start => start.Sensor != null))
+        BossFight fight = Load(id);
+        foreach (FightStart start in fight.Starts.Where(start => start.Sensor != null))
             Assert.True(GameIndex.Current.HasObject(fight.Scenes, start.Sensor), $"sensor {start.Sensor} of {start.Object}");
     }
 
@@ -58,12 +58,12 @@ public class BossFightsMatchGameTests
     [MemberData(nameof(Fights))]
     public void Every_wait_gate_is_a_battle_gate_of_the_room(string id)
     {
-        var fight = Load(id);
+        BossFight fight = Load(id);
         if (fight.WaitGate == null) return;
-        foreach (var gate in fight.WaitGate.Gates)
+        foreach (string gate in fight.WaitGate.Gates)
         {
-            var cut = gate.IndexOf('/');
-            var scenes = cut < 0 ? fight.Scenes : new System.Collections.Generic.List<string> { gate.Substring(0, cut) };
+            int cut = gate.IndexOf('/');
+            List<string> scenes = cut < 0 ? fight.Scenes : new System.Collections.Generic.List<string> { gate.Substring(0, cut) };
             Assert.True(cut < 0 || fight.Scenes.Contains(scenes[0]), $"battle gate {gate} names a scene of another fight");
             Assert.True(GameIndex.Current.Fsm(scenes, cut < 0 ? gate : gate.Substring(cut + 1), "BG Control") != null, $"battle gate {gate}");
         }
@@ -73,13 +73,13 @@ public class BossFightsMatchGameTests
     [MemberData(nameof(Fights))]
     public void The_end_state_exists(string id)
     {
-        var fight = Load(id);
+        BossFight fight = Load(id);
         if (fight.End.Kind != FightEndKind.FsmState)
         {
             return;
         }
 
-        var states = GameIndex.Current.Fsm(fight.Scenes, fight.End.Object, fight.End.Fsm);
+        Dictionary<string, List<string>> states = GameIndex.Current.Fsm(fight.Scenes, fight.End.Object, fight.End.Fsm);
         Assert.True(states != null, $"FSM {fight.End.Object} / {fight.End.Fsm}");
         Assert.True(states.ContainsKey(fight.End.State), $"state {fight.End.State}");
     }
@@ -88,7 +88,7 @@ public class BossFightsMatchGameTests
     [MemberData(nameof(Fights))]
     public void Every_boss_object_exists(string id)
     {
-        var fight = Load(id);
+        BossFight fight = Load(id);
         Assert.All(fight.Bosses, boss => Assert.True(GameIndex.Current.HasObject(fight.Scenes, boss), $"boss {boss}"));
     }
 
@@ -96,7 +96,7 @@ public class BossFightsMatchGameTests
     [MemberData(nameof(Fights))]
     public void Every_damage_object_has_a_health_manager(string id)
     {
-        var fight = Load(id);
+        BossFight fight = Load(id);
         Assert.All(fight.Bosses, boss => Assert.True(GameIndex.Current.HasHealth(fight.Scenes, boss), $"health manager {boss}"));
     }
 
@@ -104,10 +104,10 @@ public class BossFightsMatchGameTests
     [MemberData(nameof(Fights))]
     public void Every_target_preparation_state_exists(string id)
     {
-        var fight = Load(id);
-        foreach (var target in fight.Targets)
+        BossFight fight = Load(id);
+        foreach (BossTarget target in fight.Targets)
         {
-            var states = GameIndex.Current.Fsm(fight.Scenes, target.Object, target.Fsm);
+            Dictionary<string, List<string>> states = GameIndex.Current.Fsm(fight.Scenes, target.Object, target.Fsm);
             Assert.True(states != null, $"target FSM {target.Object} / {target.Fsm}");
             Assert.All(target.SelectStates, state => Assert.True(states.ContainsKey(state), $"target state {target.Object} / {state}"));
         }
@@ -117,8 +117,8 @@ public class BossFightsMatchGameTests
     [MemberData(nameof(Fights))]
     public void Every_target_reference_is_used_by_the_fsm(string id)
     {
-        var fight = Load(id);
-        foreach (var target in fight.Targets)
+        BossFight fight = Load(id);
+        foreach (BossTarget target in fight.Targets)
         {
             Assert.All(target.Variables, variable => Assert.True(
                 GameIndex.Current.HasTargetReference(fight.Scenes, target.Object, target.Fsm, variable),

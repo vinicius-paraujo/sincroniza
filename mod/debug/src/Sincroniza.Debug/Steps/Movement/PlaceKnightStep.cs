@@ -21,13 +21,13 @@ public sealed class PlaceKnightStep : IStep
 
     public StepResult Poll()
     {
-        var hero = HeroController.instance;
+        HeroController hero = HeroController.instance;
         if (hero == null || !Game.InControl) return StepResult.Waiting(Game.Describe());
         if (!_placed)
         {
             _placed = true;
             hero.transform.position = new Vector3(_x, _y, hero.transform.position.z);
-            var body = hero.GetComponent<Rigidbody2D>();
+            Rigidbody2D body = hero.GetComponent<Rigidbody2D>();
             if (body != null) body.velocity = Vector2.zero;
             // Moved by hand, the knight would keep believing it stands where it was, and a knight on the ground
             // is not pulled down: it would float at the new height instead of falling to the floor beneath.

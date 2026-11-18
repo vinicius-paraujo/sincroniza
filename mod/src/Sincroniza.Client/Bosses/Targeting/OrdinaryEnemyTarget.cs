@@ -46,9 +46,9 @@ public static class OrdinaryEnemyTarget
 
     private static IEnumerable<string> ReferencedNames(FsmStateAction action)
     {
-        foreach (var field in action.GetType().GetFields(BindingFlags.Instance | BindingFlags.Public))
+        foreach (FieldInfo field in action.GetType().GetFields(BindingFlags.Instance | BindingFlags.Public))
         {
-            var value = field.GetValue(action);
+            object value = field.GetValue(action);
             if (value is FsmGameObject variable && !string.IsNullOrEmpty(variable.Name)) yield return variable.Name;
             else if (value is FsmOwnerDefault owner && owner.OwnerOption == OwnerDefaultOption.SpecifyGameObject
                 && owner.GameObject != null && !string.IsNullOrEmpty(owner.GameObject.Name)) yield return owner.GameObject.Name;

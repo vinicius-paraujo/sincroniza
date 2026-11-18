@@ -25,7 +25,7 @@ public sealed class WaitGateSettings
     /// <summary>The way out recorded for one side, or the single one; never null.</summary>
     public List<RetreatPoint> PathOf(RetreatSide side)
     {
-        var path = side == RetreatSide.Left ? LeftPath : side == RetreatSide.Right ? RightPath : Path;
+        List<RetreatPoint> path = side == RetreatSide.Left ? LeftPath : side == RetreatSide.Right ? RightPath : Path;
         return path ?? new List<RetreatPoint>();
     }
 
@@ -52,10 +52,10 @@ public sealed class WaitGateSettings
     /// </summary>
     public List<RetreatPoint> PathFor(RetreatSide entered)
     {
-        var other = entered == RetreatSide.Left ? RetreatSide.Right : RetreatSide.Left;
-        foreach (var side in new[] { entered, RetreatSide.Single, other })
+        RetreatSide other = entered == RetreatSide.Left ? RetreatSide.Right : RetreatSide.Left;
+        foreach (RetreatSide side in new[] { entered, RetreatSide.Single, other })
         {
-            var path = PathOf(side);
+            List<RetreatPoint> path = PathOf(side);
             if (path.Count > 0) return path;
         }
         return null;

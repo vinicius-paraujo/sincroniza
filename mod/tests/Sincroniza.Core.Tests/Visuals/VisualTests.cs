@@ -28,7 +28,7 @@ public class VisualTests
     [InlineData(16, 6)]
     public void Unsupported_pixel_formats_are_rejected(byte depth, byte color)
     {
-        var header = Header(4096, 4096);
+        byte[] header = Header(4096, 4096);
         header[24] = depth; header[25] = color;
         Assert.False(AtlasHeader.Matches(header, 4096, 4096));
     }
@@ -38,7 +38,7 @@ public class VisualTests
     {
         Assert.False(AtlasHeader.Matches(null, 4096, 4096));
         Assert.False(AtlasHeader.Matches(new byte[32], 4096, 4096));
-        var header = Header(4096, 4096);
+        byte[] header = Header(4096, 4096);
         header[0] = 0;
         Assert.False(AtlasHeader.Matches(header, 4096, 4096));
     }
@@ -100,9 +100,9 @@ public class VisualTests
 
     private static byte[] Header(int width, int height)
     {
-        var bytes = new byte[33];
+        byte[] bytes = new byte[33];
         Array.Copy(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82 }, bytes, 16);
-        for (var i = 0; i < 4; i++)
+        for (int i = 0; i < 4; i++)
         {
             bytes[16 + i] = (byte)(width >> ((3 - i) * 8));
             bytes[20 + i] = (byte)(height >> ((3 - i) * 8));

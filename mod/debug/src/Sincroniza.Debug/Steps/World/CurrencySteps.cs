@@ -30,7 +30,7 @@ public sealed class ExpectPlayerIntStep : IStep
     public void Start() { _since = Time.unscaledTime; }
     public StepResult Poll()
     {
-        var value = PlayerData.instance.GetInt(_field);
+        int value = PlayerData.instance.GetInt(_field);
         if (value != _value) _since = Time.unscaledTime;
         return value == _value && Time.unscaledTime - _since >= 1f
             ? StepResult.Succeeded($"{_field} = {value}") : StepResult.Waiting($"{_field} = {value}");

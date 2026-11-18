@@ -5,6 +5,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using Hkmp.Api.Client;
 using HutongGames.PlayMaker;
 using Sincroniza.Debug.Core;
 using UnityEngine;
@@ -32,15 +33,15 @@ public sealed class HandoverSnapshotStep : IStep
     public StepResult Poll()
     {
         if (!Game.InGame) return StepResult.Waiting(Game.Describe());
-        var manager = HkmpMenu.Find()?.ClientManager;
+        IClientManager manager = HkmpMenu.Find()?.ClientManager;
         if (manager == null) return StepResult.Failed("No HKMP client manager.");
-        var entities = Entities(manager);
-        var host = manager.IsSceneHost;
+        IDictionary entities = Entities(manager);
+        bool host = manager.IsSceneHost;
         var lines = new List<string>();
         if (entities.Count == 0)
         {
             // Without a session HKMP tracks nothing, so the room's own enemies and controller are written.
-            foreach (var body in RoomBodies())
+            foreach (GameObject body in RoomBodies())
             {
                 lines.Add(string.Join("\t", DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture), _case, _phase,
                     "offline", "-", "-", "original", Name(body), Active(body), "-", "-", Position(body), Health(body),
@@ -56,25 +57,25 @@ public sealed class HandoverSnapshotStep : IStep
         }
         Directory.CreateDirectory(_folder);
         File.AppendAllLines(Path.Combine(_folder, "handover.tsv"), lines);
-        var orphans = lines.Count(line => line.Contains("\tORPHAN"));
+        int orphans = lines.Count(line => line.Contains("\tORPHAN"));
         return StepResult.Succeeded($"{lines.Count} entities, host {host}, orphans {orphans}");
     }
 
     /// <summary>Each HKMP entity of the room with the body that runs on this copy: the original unless HKMP drives a replica.</summary>
     internal static IEnumerable<KeyValuePair<string, GameObject>> RunningBodies()
     {
-        var manager = HkmpMenu.Find()?.ClientManager;
-        var entities = manager == null ? null : Entities(manager);
+        IClientManager manager = HkmpMenu.Find()?.ClientManager;
+        IDictionary entities = manager == null ? null : Entities(manager);
         if (entities == null || entities.Count == 0)
         {
-            foreach (var body in RoomBodies()) yield return new KeyValuePair<string, GameObject>("room " + body.name, body);
+            foreach (GameObject body in RoomBodies()) yield return new KeyValuePair<string, GameObject>("room " + body.name, body);
             yield break;
         }
         foreach (DictionaryEntry entry in entities)
         {
-            var type = entry.Value.GetType();
-            var pair = type.GetProperty("Object").GetValue(entry.Value, null);
-            var controlled = (bool)Field(type, "_isControlled").GetValue(entry.Value);
+            Type type = entry.Value.GetType();
+            object pair = type.GetProperty("Object").GetValue(entry.Value, null);
+            bool controlled = (bool)Field(type, "_isControlled").GetValue(entry.Value);
             var body = (GameObject)pair.GetType().GetProperty(controlled ? "Client" : "Host").GetValue(pair, null);
             yield return new KeyValuePair<string, GameObject>($"{entry.Key} {(controlled ? "replica" : "original")}", body);
         }
@@ -90,29 +91,29 @@ public sealed class HandoverSnapshotStep : IStep
 
     private static IDictionary Entities(object manager)
     {
-        var entityManager = Field(manager.GetType(), "_entityManager").GetValue(manager);
+        object entityManager = Field(manager.GetType(), "_entityManager").GetValue(manager);
         return (IDictionary)Field(entityManager.GetType(), "_entities").GetValue(entityManager);
     }
 
     private string Row(ushort id, object entity, bool sceneHost)
     {
-        var type = entity.GetType();
-        var pair = type.GetProperty("Object").GetValue(entity, null);
+        Type type = entity.GetType();
+        object pair = type.GetProperty("Object").GetValue(entity, null);
         var original = (GameObject)pair.GetType().GetProperty("Host").GetValue(pair, null);
         var replica = (GameObject)pair.GetType().GetProperty("Client").GetValue(pair, null);
-        var controlled = (bool)Field(type, "_isControlled").GetValue(entity);
-        var running = controlled ? replica : original;
+        bool controlled = (bool)Field(type, "_isControlled").GetValue(entity);
+        GameObject running = controlled ? replica : original;
         if (replica != null && replica.GetComponent<ReplicaWatch>() == null)
         {
-            var watch = replica.AddComponent<ReplicaWatch>();
+            ReplicaWatch watch = replica.AddComponent<ReplicaWatch>();
             watch.Folder = _folder;
             watch.Id = id;
         }
-        var replicaActive = replica != null && replica.activeInHierarchy;
-        var originalActive = original != null && original.activeInHierarchy;
+        bool replicaActive = replica != null && replica.activeInHierarchy;
+        bool originalActive = original != null && original.activeInHierarchy;
         // A replica shown while this copy runs the original has nothing driving it.
-        var orphan = !controlled && replicaActive ? "ORPHAN" : "";
-        var duplicate = originalActive && replicaActive ? "BOTH" : "";
+        string orphan = !controlled && replicaActive ? "ORPHAN" : "";
+        string duplicate = originalActive && replicaActive ? "BOTH" : "";
         return string.Join("\t", new[] {
             DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture), _case, _phase, sceneHost ? "host" : "guest",
             id.ToString(CultureInfo.InvariantCulture), type.GetProperty("Type").GetValue(entity, null).ToString(),
@@ -155,13 +156,13 @@ public sealed class HandoverSnapshotStep : IStep
     private static string Position(GameObject body)
     {
         if (body == null) return "-";
-        var at = body.transform.position;
+        Vector3 at = body.transform.position;
         return string.Format(CultureInfo.InvariantCulture, "{0:0.0},{1:0.0}", at.x, at.y);
     }
 
     private static string Health(GameObject body)
     {
-        var health = body == null ? null : body.GetComponent<HealthManager>();
+        HealthManager health = body == null ? null : body.GetComponent<HealthManager>();
         if (health == null) return "-";
         return $"hp {health.hp}{(health.IsInvincible ? " invincible" : "")}{(health.GetIsDead() ? " dead" : "")}";
     }
@@ -169,18 +170,18 @@ public sealed class HandoverSnapshotStep : IStep
     private static string Machines(GameObject body)
     {
         if (body == null) return "-";
-        var hero = HeroController.instance == null ? null : HeroController.instance.gameObject;
+        GameObject hero = HeroController.instance == null ? null : HeroController.instance.gameObject;
         return string.Join("; ", body.GetComponents<PlayMakerFSM>().Select(fsm =>
         {
-            var objects = fsm.FsmVariables.GameObjectVariables;
-            var empty = objects.Count(variable => variable.Value == null);
-            var aims = objects.Where(variable => variable.Name == "Hero" || variable.Name == "Knight" || variable.Name == "Target")
+            FsmGameObject[] objects = fsm.FsmVariables.GameObjectVariables;
+            int empty = objects.Count(variable => variable.Value == null);
+            IEnumerable<string> aims = objects.Where(variable => variable.Name == "Hero" || variable.Name == "Knight" || variable.Name == "Target")
                 .Select(variable => variable.Name + "=" + (variable.Value == null ? "none" : variable.Value == hero ? "local" : variable.Value.name));
             // The aim Sincroniza installs, to measure which enemies chase the nearest player.
-            var chosen = fsm.FsmVariables.FindFsmGameObject("Sincroniza Target");
-            var aim = chosen == null ? "" : " aim=" + (chosen.Value == null ? "none" : chosen.Value == hero ? "local" : chosen.Value.name);
+            FsmGameObject chosen = fsm.FsmVariables.FindFsmGameObject("Sincroniza Target");
+            string aim = chosen == null ? "" : " aim=" + (chosen.Value == null ? "none" : chosen.Value == hero ? "local" : chosen.Value.name);
             // An arena controller's counters tell how far its waves got on each copy.
-            var counters = fsm.FsmName != "Battle Control" ? "" : " " + string.Join(",",
+            string counters = fsm.FsmName != "Battle Control" ? "" : " " + string.Join(",",
                 fsm.FsmVariables.IntVariables.Select(variable => variable.Name + "=" + variable.Value)
                     .Concat(fsm.FsmVariables.BoolVariables.Select(variable => variable.Name + "=" + (variable.Value ? 1 : 0))));
             return $"{fsm.FsmName}:{fsm.ActiveStateName}{(fsm.enabled ? "" : " off")} empty {empty}/{objects.Length} {string.Join(",", aims)}{aim}{counters}";
@@ -190,18 +191,18 @@ public sealed class HandoverSnapshotStep : IStep
     private static string Hitboxes(GameObject body)
     {
         if (body == null) return "-";
-        var damage = body.GetComponentsInChildren<DamageHero>(true);
-        var live = damage.Count(item => item.enabled && item.gameObject.activeInHierarchy && item.damageDealt > 0);
-        var colliders = body.GetComponentsInChildren<Collider2D>(true);
-        var solid = colliders.Count(item => item.enabled && item.gameObject.activeInHierarchy);
+        DamageHero[] damage = body.GetComponentsInChildren<DamageHero>(true);
+        int live = damage.Count(item => item.enabled && item.gameObject.activeInHierarchy && item.damageDealt > 0);
+        Collider2D[] colliders = body.GetComponentsInChildren<Collider2D>(true);
+        int solid = colliders.Count(item => item.enabled && item.gameObject.activeInHierarchy);
         return $"damage {live}/{damage.Length} colliders {solid}/{colliders.Length}";
     }
 
     private static string Probe(GameObject original)
     {
-        var health = original == null || !original.activeInHierarchy ? null : original.GetComponent<HealthManager>();
+        HealthManager health = original == null || !original.activeInHierarchy ? null : original.GetComponent<HealthManager>();
         if (health == null || health.GetIsDead()) return "-";
-        var before = health.hp;
+        int before = health.hp;
         health.Hit(new HitInstance
         {
             Source = HeroController.instance.gameObject,
@@ -218,7 +219,7 @@ public sealed class HandoverSnapshotStep : IStep
     {
         for (; type != null; type = type.BaseType)
         {
-            var field = type.GetField(name, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+            FieldInfo field = type.GetField(name, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
             if (field != null) return field;
         }
         throw new MissingFieldException(name);

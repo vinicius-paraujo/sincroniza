@@ -7,6 +7,7 @@ using Modding;
 using Sincroniza.Client.Bosses;
 using Sincroniza.Client.Session;
 using Sincroniza.Client.Spectating.Presentation;
+using Sincroniza.Core.Bosses;
 using Sincroniza.Core.Localization;
 using Sincroniza.Core.Logging;
 using Sincroniza.Core.Session;
@@ -56,7 +57,7 @@ public sealed class SpectatorClient : MonoBehaviour
     {
         var host = new GameObject("Sincroniza Spectator");
         DontDestroyOnLoad(host);
-        var client = host.AddComponent<SpectatorClient>();
+        SpectatorClient client = host.AddComponent<SpectatorClient>();
         client._manager = manager;
         client._combat = combat;
         client._fight = fight;
@@ -112,9 +113,9 @@ public sealed class SpectatorClient : MonoBehaviour
 
     private void BeginVoluntary(TransitionPoint gate, bool entering = false)
     {
-        var hero = HeroController.instance;
-        var scene = UnitySceneManager.GetActiveScene().name;
-        var roster = _fight.Roster;
+        HeroController hero = HeroController.instance;
+        string scene = UnitySceneManager.GetActiveScene().name;
+        FightRoster roster = _fight.Roster;
         if (Phase != SpectatorPhase.None || hero == null || hero.cState.dead || PlayerData.instance.health <= 0
             || !roster.InScene(scene) || roster.LocalCanFight(scene)) return;
         if (gate == null || string.IsNullOrEmpty(gate.targetScene))
@@ -136,8 +137,8 @@ public sealed class SpectatorClient : MonoBehaviour
 
     private void Dying()
     {
-        var game = GameManager.instance;
-        var scene = UnitySceneManager.GetActiveScene().name;
+        GameManager game = GameManager.instance;
+        string scene = UnitySceneManager.GetActiveScene().name;
         _log.Info($"Native death in {scene}: spectator {Phase}, fight {_fight.State?.FightId}, active {_fight.State?.Active}, fight scene {_fight.State?.Scene}.");
         if (game == null || !_fight.ActiveIn(scene) || PlayerData.instance.permadeathMode != 0) return;
         if (!_session.Die(_fight.State.FightId, _fight.State.Instance)) return;
@@ -211,7 +212,7 @@ public sealed class SpectatorClient : MonoBehaviour
         }
         if (Phase == SpectatorPhase.Leaving && !_entering && !_leaving) StartCoroutine(Leave());
         if (Phase != SpectatorPhase.Watching) return;
-        var before = _watched.Current;
+        ushort? before = _watched.Current;
         _watched.Update(LivingPlayers());
         _session.Tick(_watched.Current.HasValue, _revealed, Time.unscaledDeltaTime);
         if (Phase == SpectatorPhase.Leaving)
@@ -220,7 +221,7 @@ public sealed class SpectatorClient : MonoBehaviour
             return;
         }
         if (_revealed && _watched.Current.HasValue && _watched.Current != before) Switched(before, 1);
-        var input = InputHandler.Instance;
+        InputHandler input = InputHandler.Instance;
         if (input != null && input.inputActions.left.WasPressed) Move(-1);
         if (input != null && input.inputActions.right.WasPressed) Move(1);
         if (!_revealed && !_positioning && _watched.Current.HasValue) _revealRoutine = StartCoroutine(Reveal());
@@ -229,23 +230,23 @@ public sealed class SpectatorClient : MonoBehaviour
     public void Move(int direction)
     {
         if (Phase != SpectatorPhase.Watching || !_revealed) return;
-        var before = _watched.Current;
+        ushort? before = _watched.Current;
         _watched.Move(direction);
         if (_watched.Current != before) Switched(before, direction);
     }
 
     private void Switched(ushort? before, int direction)
     {
-        var next = _manager.GetPlayer(_watched.Current.Value);
-        var previous = before.HasValue ? _manager.GetPlayer(before.Value) : null;
-        var far = previous?.PlayerObject == null || next?.PlayerObject == null
+        IClientPlayer next = _manager.GetPlayer(_watched.Current.Value);
+        IClientPlayer previous = before.HasValue ? _manager.GetPlayer(before.Value) : null;
+        bool far = previous?.PlayerObject == null || next?.PlayerObject == null
             || Vector2.Distance(previous.PlayerObject.transform.position, next.PlayerObject.transform.position) > SlideDistance;
         _presentation.Switch(next?.Username ?? string.Empty, direction, far);
     }
 
     private IEnumerable<ushort> LivingPlayers(bool requireBody = true)
     {
-        foreach (var player in _manager.Players)
+        foreach (IClientPlayer player in _manager.Players)
         {
             if (_combat.StatusOf(player.Id) == CombatStatus.Alive && player.IsInLocalScene
                 // Body creation can lag behind presence during a scene-host handover.
@@ -256,7 +257,7 @@ public sealed class SpectatorClient : MonoBehaviour
     private void Follow()
     {
         if (!_watched.Current.HasValue) return;
-        var player = _manager.GetPlayer(_watched.Current.Value);
+        IClientPlayer player = _manager.GetPlayer(_watched.Current.Value);
         if (player?.PlayerObject != null) _camera.Follow(player.PlayerObject.transform.position);
     }
 
@@ -264,7 +265,7 @@ public sealed class SpectatorClient : MonoBehaviour
     private void LateUpdate()
     {
         _visibility.Apply();
-        var hideShades = SpectatorShades.ShouldHide(
+        bool hideShades = SpectatorShades.ShouldHide(
             _fight.ActiveIn(UnitySceneManager.GetActiveScene().name),
             Phase, _manager.Players.Any(player => player.IsInLocalScene
                 && (_combat.StatusOf(player.Id) == CombatStatus.Dead
@@ -281,8 +282,8 @@ public sealed class SpectatorClient : MonoBehaviour
     private IEnumerator Reveal()
     {
         _positioning = true;
-        var target = _watched.Current;
-        var camera = GameManager.instance.cameraCtrl;
+        ushort? target = _watched.Current;
+        CameraController camera = GameManager.instance.cameraCtrl;
         _camera.Reset();
         camera.SetMode(CameraController.CameraMode.FOLLOWING);
         camera.camTarget.mode = CameraTarget.TargetMode.FOLLOW_HERO;
@@ -305,11 +306,11 @@ public sealed class SpectatorClient : MonoBehaviour
         CancelReveal();
         // The dream border dissolves first, then the screen darkens as in the game's death.
         _presentation.Exit();
-        for (var waited = 0f; !_presentation.Gone && waited < ExitFadeLimit; waited += Time.unscaledDeltaTime) yield return null;
+        for (float waited = 0f; !_presentation.Gone && waited < ExitFadeLimit; waited += Time.unscaledDeltaTime) yield return null;
         _camera.Reset();
         if (_voluntary)
         {
-            var scene = _returnScene; var gate = _returnGate;
+            string scene = _returnScene; string gate = _returnGate;
             _body.RestoreLiving();
             Reset();
             GameManager.instance.BeginSceneTransition(new GameManager.SceneLoadInfo

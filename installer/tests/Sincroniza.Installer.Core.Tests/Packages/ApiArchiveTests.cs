@@ -22,10 +22,10 @@ public class ApiArchiveTests : IDisposable
 
     private string Zip(params (string Name, string Content)[] entries)
     {
-        var path = Path.Combine(_folder, Guid.NewGuid().ToString("N") + ".zip");
-        using (var archive = ZipFile.Open(path, ZipArchiveMode.Create))
+        string path = Path.Combine(_folder, Guid.NewGuid().ToString("N") + ".zip");
+        using (ZipArchive archive = ZipFile.Open(path, ZipArchiveMode.Create))
         {
-            foreach (var (name, content) in entries)
+            foreach ((string name, string content) in entries)
             {
                 using (var writer = new StreamWriter(archive.CreateEntry(name).Open()))
                 {
@@ -39,9 +39,9 @@ public class ApiArchiveTests : IDisposable
 
     private static ApiRelease ReleaseOf(string name, string content)
     {
-        var file = Path.GetTempFileName();
+        string file = Path.GetTempFileName();
         File.WriteAllText(file, content);
-        var hash = Hashing.Sha256(file);
+        string hash = Hashing.Sha256(file);
         File.Delete(file);
         return new ApiRelease("v", 1, "u", "z", 0, new Dictionary<string, string> { [name] = hash });
     }
@@ -49,7 +49,7 @@ public class ApiArchiveTests : IDisposable
     [Fact]
     public void Extracts_declared_files()
     {
-        var staging = Path.Combine(_folder, "out");
+        string staging = Path.Combine(_folder, "out");
 
         ApiArchive.ExtractVerified(Zip(("a.dll", "A")), ReleaseOf("a.dll", "A"), staging);
 
@@ -59,7 +59,7 @@ public class ApiArchiveTests : IDisposable
     [Fact]
     public void Rejects_undeclared_entries_including_path_traversal()
     {
-        var zip = Zip(("a.dll", "A"), ("../evil.dll", "X"));
+        string zip = Zip(("a.dll", "A"), ("../evil.dll", "X"));
 
         Assert.Throws<InvalidOperationException>(() =>
             ApiArchive.ExtractVerified(zip, ReleaseOf("a.dll", "A"), Path.Combine(_folder, "out")));

@@ -26,7 +26,7 @@ public sealed class LoadingScreenTakeover : MonoBehaviour
 
     public static void Begin(string name, Func<Sprite> mascot, ILog log)
     {
-        var barType = PreloadBar.ReadableType();
+        Type barType = PreloadBar.ReadableType();
         if (barType == null)
         {
             log.Warn("The Modding API has no preload bar this version can read; keeping the API's own.");
@@ -35,7 +35,7 @@ public sealed class LoadingScreenTakeover : MonoBehaviour
 
         var host = new GameObject("Sincroniza Loading Takeover");
         DontDestroyOnLoad(host);
-        var takeover = host.AddComponent<LoadingScreenTakeover>();
+        LoadingScreenTakeover takeover = host.AddComponent<LoadingScreenTakeover>();
         takeover._name = name;
         takeover._mascot = mascot;
         takeover._log = log;

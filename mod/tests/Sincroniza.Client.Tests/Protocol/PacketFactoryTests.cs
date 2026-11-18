@@ -48,14 +48,14 @@ public class PacketFactoryTests
     public void Every_packet_keeps_its_delivery(Type type)
     {
         var packet = (IPacketData)Activator.CreateInstance(type);
-        var expected = LatestOnly.TryGetValue(type, out var latest) ? latest : (true, false);
+        (bool, bool) expected = LatestOnly.TryGetValue(type, out (bool Reliable, bool DropOlder) latest) ? latest : (true, false);
         Assert.Equal(expected, (packet.IsReliable, packet.DropReliableDataIfNewerExists));
     }
 
     [Fact]
     public void Unknown_identifier_is_rejected()
     {
-        var unknown = (PacketId)Enum.GetValues(typeof(PacketId)).Cast<int>().Max() + 1;
+        PacketId unknown = (PacketId)Enum.GetValues(typeof(PacketId)).Cast<int>().Max() + 1;
         Assert.Throws<ArgumentOutOfRangeException>(() => PacketFactory.Create(unknown));
     }
 }

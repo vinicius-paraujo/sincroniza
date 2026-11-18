@@ -18,13 +18,13 @@ public sealed class FightRosterPacket : ReliablePacket
         packet.Write(FightId); packet.Write(Scene); packet.Write(Instance); packet.Write(Sequence);
         packet.Write(InitialCount); packet.Write(Active); packet.Write(LocalEligible);
         packet.Write((ushort)Eligible.Count);
-        foreach (var id in Eligible) packet.Write(id);
+        foreach (ushort id in Eligible) packet.Write(id);
     }
     public override void ReadData(IPacket packet)
     {
         FightId = packet.ReadString(PacketLimits.FightId); Scene = packet.ReadString(PacketLimits.Scene); Instance = packet.ReadUInt(); Sequence = packet.ReadUInt();
         InitialCount = packet.ReadUShort(); Active = packet.ReadBool(); LocalEligible = packet.ReadBool();
-        Eligible.Clear(); var count = packet.ReadUShort();
-        for (var i = 0; i < count; i++) Eligible.Add(packet.ReadUShort());
+        Eligible.Clear(); ushort count = packet.ReadUShort();
+        for (int i = 0; i < count; i++) Eligible.Add(packet.ReadUShort());
     }
 }

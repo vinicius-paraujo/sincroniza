@@ -26,7 +26,7 @@ public sealed class DriveIndicatorStep : IStep
 
     public void Start()
     {
-        var indicator = Object.FindObjectsOfType<MonoBehaviour>().FirstOrDefault(b => b.GetType().FullName == IndicatorType);
+        MonoBehaviour indicator = Object.FindObjectsOfType<MonoBehaviour>().FirstOrDefault(b => b.GetType().FullName == IndicatorType);
         if (indicator == null)
         {
             _failure = "the Sincroniza waiting indicator is not loaded";

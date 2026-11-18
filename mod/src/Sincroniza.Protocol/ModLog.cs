@@ -17,7 +17,7 @@ public static class ModLog
     {
         get
         {
-            var folder = Path.Combine(Path.GetDirectoryName(typeof(ModLog).Assembly.Location), FolderName);
+            string folder = Path.Combine(Path.GetDirectoryName(typeof(ModLog).Assembly.Location), FolderName);
             var file = FileLog.Session(folder);
             lock (typeof(ModLog))
             {

@@ -34,7 +34,7 @@ public sealed class DelayedSeatReplies : MonoBehaviour
     {
         _seconds = seconds;
         // The registered callback, rather than Answer, also preserves its check for an expired request.
-        var handler = typeof(SeatRequester).GetMethods(BindingFlags.Instance | BindingFlags.NonPublic)
+        MethodInfo handler = typeof(SeatRequester).GetMethods(BindingFlags.Instance | BindingFlags.NonPublic)
             .Single(method => method.GetParameters().Length == 1 && method.GetParameters()[0].ParameterType == typeof(SeatAssignedPacket));
         _hook = new Hook(handler, (Action<Action<SeatRequester, SeatAssignedPacket>, SeatRequester, SeatAssignedPacket>)Receive);
     }
@@ -46,7 +46,7 @@ public sealed class DelayedSeatReplies : MonoBehaviour
     private void Update()
     {
         if (_replies.Count == 0 || Time.unscaledTime < _until) return;
-        try { foreach (var reply in _replies) reply(); }
+        try { foreach (Action reply in _replies) reply(); }
         finally
         {
             _replies.Clear();

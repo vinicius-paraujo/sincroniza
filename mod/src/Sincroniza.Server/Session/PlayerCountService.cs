@@ -36,7 +36,7 @@ public sealed class PlayerCountService
     public void Register(IServerManager serverManager)
     {
         // Players already present when the addon starts still count.
-        foreach (var player in serverManager.Players)
+        foreach (IServerPlayer player in serverManager.Players)
         {
             _players.Add(player.Id);
         }
@@ -46,19 +46,19 @@ public sealed class PlayerCountService
             // HKMP clears its roster on server shutdown without individual disconnect callbacks.
             // Reconcile before adding the new session so stale arrivals cannot inflate N.
             var current = new System.Collections.Generic.HashSet<ushort>(serverManager.Players.Select(p => p.Id));
-            var changed = false;
-            foreach (var stale in _players.Ids.Where(id => !current.Contains(id)).ToArray())
+            bool changed = false;
+            foreach (ushort stale in _players.Ids.Where(id => !current.Contains(id)).ToArray())
             {
                 changed |= _players.Remove(stale);
                 PlayerLeft?.Invoke(stale);
             }
-            foreach (var id in current) changed |= _players.Add(id);
+            foreach (ushort id in current) changed |= _players.Add(id);
             changed |= _players.Add(player.Id);
             Update(changed);
         };
         serverManager.PlayerDisconnectEvent += player =>
         {
-            var changed = _players.Remove(player.Id);
+            bool changed = _players.Remove(player.Id);
             // Features drop the player first, so a lower N never counts someone who already left.
             PlayerLeft?.Invoke(player.Id);
             Update(changed);

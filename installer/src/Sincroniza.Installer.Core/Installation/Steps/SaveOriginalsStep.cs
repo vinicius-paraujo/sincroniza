@@ -17,10 +17,10 @@ public sealed class SaveOriginalsStep : IInstallStep
 
     public Task RunAsync(InstallContext context)
     {
-        foreach (var name in ReplacedGameFiles)
+        foreach (string name in ReplacedGameFiles)
         {
-            var original = Path.Combine(context.Game.Managed, name);
-            var saved = original + ".v";
+            string original = Path.Combine(context.Game.Managed, name);
+            string saved = original + ".v";
             if (File.Exists(original) && !File.Exists(saved))
             {
                 FileOps.CopyTracked(original, saved, context, new Message("log.originals.saved"));

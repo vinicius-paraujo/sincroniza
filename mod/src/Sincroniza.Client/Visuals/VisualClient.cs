@@ -33,7 +33,7 @@ public sealed class VisualClient : MonoBehaviour
 
         var host = new GameObject("Sincroniza Visuals");
         DontDestroyOnLoad(host);
-        var client = host.AddComponent<VisualClient>();
+        VisualClient client = host.AddComponent<VisualClient>();
         client._manager = api.ClientManager;
         client._network = api.NetClient;
         client._sender = sender;
@@ -61,7 +61,7 @@ public sealed class VisualClient : MonoBehaviour
     private void Receive(VisualStatePacket packet)
     {
         if (_remote.Set(packet.Player, packet.Visual, packet.Sequence)
-            && _manager.TryGetPlayer(packet.Player, out var player)) Bind(player);
+            && _manager.TryGetPlayer(packet.Player, out IClientPlayer player)) Bind(player);
     }
 
     private void Bind(IClientPlayer player)
@@ -85,6 +85,6 @@ public sealed class VisualClient : MonoBehaviour
     {
         ApplyLocal();
         // Also discover bodies when the client starts after HKMP has already raised its scene events.
-        foreach (var player in _manager.Players) Bind(player);
+        foreach (IClientPlayer player in _manager.Players) Bind(player);
     }
 }

@@ -18,9 +18,9 @@ internal static class CopyLog
     public static void Install()
     {
         if (_hook != null) return;
-        var write = typeof(Modding.Logger).GetMethod("WriteToFile", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public);
+        MethodInfo write = typeof(Modding.Logger).GetMethod("WriteToFile", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public);
         if (write == null) return;
-        var path = Path.Combine(Path.GetDirectoryName(Application.dataPath), "ModLog-copy.txt");
+        string path = Path.Combine(Path.GetDirectoryName(Application.dataPath), "ModLog-copy.txt");
         _writer = new StreamWriter(new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.ReadWrite)) { AutoFlush = true };
         _hook = new Hook(write, typeof(CopyLog).GetMethod(nameof(Write), BindingFlags.Static | BindingFlags.NonPublic));
     }

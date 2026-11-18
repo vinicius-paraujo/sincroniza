@@ -19,12 +19,12 @@ public sealed class PrepareBossWorldStep : IStep
     public PrepareBossWorldStep(string[] scenes, string[] flags, Dictionary<string, int> numbers, bool server)
     {
         _scenes = scenes; _flags = flags; _numbers = numbers; _server = server;
-        foreach (var flag in flags) ValidateField(flag, typeof(bool));
-        foreach (var name in numbers.Keys) ValidateField(name, typeof(int));
+        foreach (string flag in flags) ValidateField(flag, typeof(bool));
+        foreach (string name in numbers.Keys) ValidateField(name, typeof(int));
     }
     private static void ValidateField(string name, Type expected)
     {
-        var field = typeof(PlayerData).GetField(name);
+        FieldInfo field = typeof(PlayerData).GetField(name);
         if (field?.FieldType != expected) throw new ScenarioException($"PlayerData.{name} must be {expected.Name}; found {field?.FieldType.Name ?? "missing"}.");
     }
     public string Description => $"prepare {_scenes.Length} encounter scenes in the {(_server ? "local and shared server" : "local")} test save";
@@ -35,11 +35,11 @@ public sealed class PrepareBossWorldStep : IStep
         if (!_done)
         {
             GameManager.instance.gameConfig.disableSaveGame = true;
-            var data = SceneData.instance;
+            SceneData data = SceneData.instance;
             _removed = data.persistentBoolItems.RemoveAll(item => _scenes.Contains(item.sceneName))
                 + data.persistentIntItems.RemoveAll(item => _scenes.Contains(item.sceneName));
-            foreach (var flag in _flags) PlayerData.instance.SetBool(flag, false);
-            foreach (var pair in _numbers) PlayerData.instance.SetInt(pair.Key, pair.Value);
+            foreach (string flag in _flags) PlayerData.instance.SetBool(flag, false);
+            foreach (KeyValuePair<string, int> pair in _numbers) PlayerData.instance.SetInt(pair.Key, pair.Value);
             if (_server) _removed += SharedSave.Forget(_scenes, _flags, _numbers);
             _done = true;
         }

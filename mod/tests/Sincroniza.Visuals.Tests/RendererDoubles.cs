@@ -49,7 +49,7 @@ namespace UnityEngine
         public Action<Material> Assigned;
         public Dictionary<string, object> Block = new Dictionary<string, object>();
         public Material sharedMaterial { get => _material; set { _material = value; Assigned?.Invoke(value); } }
-        public Texture Effective => Block.TryGetValue("_MainTex", out var texture) ? (Texture)texture : _material.mainTexture;
+        public Texture Effective => Block.TryGetValue("_MainTex", out object texture) ? (Texture)texture : _material.mainTexture;
     }
 }
 public class tk2dSpriteCollectionData
@@ -71,7 +71,7 @@ public class tk2dSprite : UnityEngine.Component
 public class tk2dSpriteAnimator : UnityEngine.Component
 {
     public readonly Dictionary<string, Clip> Clips = new Dictionary<string, Clip>();
-    public Clip GetClipByName(string name) => Clips.TryGetValue(name, out var clip) ? clip : null;
+    public Clip GetClipByName(string name) => Clips.TryGetValue(name, out Clip clip) ? clip : null;
     public class Clip { public Frame[] frames; }
     public class Frame { public tk2dSpriteCollectionData spriteCollection; }
 }
@@ -95,6 +95,6 @@ namespace Sincroniza.Client.Visuals
         private readonly Dictionary<byte, UnityEngine.Texture[]> _textures = new Dictionary<byte, UnityEngine.Texture[]>();
         public void Add(byte id) => _textures.Add(id, new[] { new UnityEngine.Texture(), new UnityEngine.Texture() });
         public byte Resolve(byte id) => _textures.ContainsKey(id) ? id : (byte)0;
-        public UnityEngine.Texture Texture(byte id, bool sprint) => _textures.TryGetValue(id, out var textures) ? textures[sprint ? 1 : 0] : null;
+        public UnityEngine.Texture Texture(byte id, bool sprint) => _textures.TryGetValue(id, out UnityEngine.Texture[] textures) ? textures[sprint ? 1 : 0] : null;
     }
 }

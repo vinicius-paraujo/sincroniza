@@ -22,7 +22,7 @@ public class MimicDrawTests
     public void A_mimic_keeps_its_player_for_every_game_that_asks()
     {
         var draw = new MimicDraw(new Random(1));
-        var first = draw.For("Deepnest_31/Fake1", Players);
+        ushort? first = draw.For("Deepnest_31/Fake1", Players);
         Assert.Contains(first.Value, Players);
         Assert.All(Enumerable.Range(0, 20), _ => Assert.Equal(first, draw.For("Deepnest_31/Fake1", Players)));
     }
@@ -41,9 +41,9 @@ public class MimicDrawTests
     public void A_player_who_left_is_replaced_by_one_still_here()
     {
         var draw = new MimicDraw(new Random(1));
-        var first = draw.For("Deepnest_32/Knight Idle", Players).Value;
+        ushort first = draw.For("Deepnest_32/Knight Idle", Players).Value;
         draw.Forget(first);
-        var remaining = Players.Where(player => player != first).ToArray();
+        ushort[] remaining = Players.Where(player => player != first).ToArray();
         Assert.Contains(draw.For("Deepnest_32/Knight Idle", remaining).Value, remaining);
     }
 
@@ -51,7 +51,7 @@ public class MimicDrawTests
     public void A_drawn_player_missing_from_the_list_is_drawn_again_even_without_forgetting()
     {
         var draw = new MimicDraw(new Random(1));
-        var first = draw.For("Deepnest_30/Fake4", Players).Value;
+        ushort first = draw.For("Deepnest_30/Fake4", Players).Value;
         var others = new List<ushort>(Players.Where(player => player != first));
         Assert.Contains(draw.For("Deepnest_30/Fake4", others).Value, others);
     }

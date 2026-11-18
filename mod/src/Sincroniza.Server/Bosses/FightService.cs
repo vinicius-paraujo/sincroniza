@@ -31,7 +31,7 @@ public sealed class FightService
         receiver.RegisterPacketHandler<FightEndPacket>(PacketId.FightEnd, (id, packet) =>
         {
             if (_state == null || packet.FightId != _state.FightId || packet.Instance != _state.Instance) return;
-            var player = _manager.GetPlayer(id);
+            IServerPlayer player = _manager.GetPlayer(id);
             if (player == null || !_participants.CanFight(id) || player.CurrentScene != _state.Scene) return;
             if (_participants.Complete()) Announce();
         });
@@ -47,8 +47,8 @@ public sealed class FightService
         {
             _inArena.Remove(id);
             if (_participants == null) return;
-            var eligible = _participants.CanFight(id);
-            var ended = _participants.Disconnect(id);
+            bool eligible = _participants.CanFight(id);
+            bool ended = _participants.Disconnect(id);
             if (eligible || ended) Announce();
         };
     }
@@ -67,20 +67,20 @@ public sealed class FightService
             _log.Warn($"Fight {_state.FightId} instance {_state.Instance} never reported its end; closing it.");
             Announce();
         }
-        var players = _manager.Players.ToArray();
+        IServerPlayer[] players = _manager.Players.ToArray();
         if (players.Length == 0) return;
         _participants = new FightParticipants(players.Select(player => player.Id));
         _state = new FightStatePacket { FightId = fightId, Instance = ++_instance, Scene = players[0].CurrentScene };
         _inArena.Clear();
-        foreach (var player in players.Where(player => player.CurrentScene == _state.Scene)) _inArena.Add(player.Id);
+        foreach (IServerPlayer player in players.Where(player => player.CurrentScene == _state.Scene)) _inArena.Add(player.Id);
         Announce();
     }
 
     public void Report(ushort id, CombatStatus status)
     {
         if (_participants == null) return;
-        var eligible = _participants.CanFight(id);
-        var ended = _participants.Report(id, status);
+        bool eligible = _participants.CanFight(id);
+        bool ended = _participants.Report(id, status);
         if (ended || eligible != _participants.CanFight(id)) Announce();
     }
 
@@ -118,7 +118,7 @@ public sealed class FightService
             Sequence = ++_sequence,
         };
         _log.Info($"Fight {_state.FightId} instance {_state.Instance}: active {_state.Active}, victory {_state.Victory}.");
-        foreach (var player in _manager.Players) SendRoster(player.Id);
+        foreach (IServerPlayer player in _manager.Players) SendRoster(player.Id);
         _sender.BroadcastSingleData(PacketId.FightState, _state);
     }
 }

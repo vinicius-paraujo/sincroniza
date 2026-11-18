@@ -66,7 +66,7 @@ public sealed class ProgressTracker
         if (active == _fightActive) return;
         _fightActive = active;
         // Time before the fight, such as a boss asleep while players gather, is not judged.
-        foreach (var record in Bosses.Values)
+        foreach (BossRecord record in Bosses.Values)
         {
             record.LastProgress = time;
             record.UnreachableSince = null;
@@ -76,7 +76,7 @@ public sealed class ProgressTracker
     public IList<Finding> Observe(double time, BossPulse pulse)
     {
         var found = new List<Finding>();
-        if (!Bosses.TryGetValue(pulse.Entity, out var record))
+        if (!Bosses.TryGetValue(pulse.Entity, out BossRecord record))
         {
             Bosses[pulse.Entity] = new BossRecord
             {
@@ -94,8 +94,8 @@ public sealed class ProgressTracker
         }
 
         // Movement counts from where the boss last made progress, so a slow drift adds up.
-        var moved = Math.Abs(pulse.X - record.X) > _moveEpsilon || Math.Abs(pulse.Y - record.Y) > _moveEpsilon;
-        var progressed = pulse.State != record.State || pulse.Health != record.Health || moved;
+        bool moved = Math.Abs(pulse.X - record.X) > _moveEpsilon || Math.Abs(pulse.Y - record.Y) > _moveEpsilon;
+        bool progressed = pulse.State != record.State || pulse.Health != record.Health || moved;
         if (pulse.State != record.State)
         {
             record.State = pulse.State;
@@ -110,7 +110,7 @@ public sealed class ProgressTracker
             record.Y = pulse.Y;
         }
 
-        var without = time - record.LastProgress;
+        double without = time - record.LastProgress;
         if (without > record.LongestWithoutProgress)
         {
             record.LongestWithoutProgress = without;
@@ -125,7 +125,7 @@ public sealed class ProgressTracker
         if (_fightActive && !pulse.Dead && !pulse.Reachable)
         {
             if (record.UnreachableSince == null) record.UnreachableSince = time;
-            var unreachable = time - record.UnreachableSince.Value;
+            double unreachable = time - record.UnreachableSince.Value;
             record.LongestUnreachable = Math.Max(record.LongestUnreachable, unreachable);
             if (unreachable > _unreachableSeconds)
             {
@@ -144,7 +144,7 @@ public sealed class ProgressTracker
     /// <summary>One line per boss with the worst it went through, for the case's verdict.</summary>
     public IEnumerable<string> Summary() => Bosses.Select(pair =>
     {
-        var r = pair.Value;
+        BossRecord r = pair.Value;
         return FormattableString.Invariant($"{pair.Key}: health {r.FirstHealth}->{r.Health}{(r.Dead ? " dead" : "")}, longest without progress ") +
                FormattableString.Invariant($"{r.LongestWithoutProgress:0.0} s ({r.LongestWithoutProgressState}), longest unreachable {r.LongestUnreachable:0.0} s");
     });
@@ -152,7 +152,7 @@ public sealed class ProgressTracker
     // One report per stuck spell: progress, or reach, starts a new one.
     private void Report(List<Finding> found, string code, string entity, double since, double time, string detail)
     {
-        var key = code + "|" + entity + "|" + since.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture);
+        string key = code + "|" + entity + "|" + since.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture);
         if (_reported.Add(key)) found.Add(new Finding(code, entity, time, detail));
     }
 }

@@ -21,7 +21,7 @@ public class FileLogTests : IDisposable
     [Fact]
     public void Each_session_gets_a_file_named_after_its_start()
     {
-        var log = Log();
+        FileLog log = Log();
         Assert.Equal("2026-10-20_185403.log", Path.GetFileName(log.CurrentPath));
         Assert.Equal(string.Empty, File.ReadAllText(log.CurrentPath));
     }
@@ -29,7 +29,7 @@ public class FileLogTests : IDisposable
     [Fact]
     public void Writes_time_level_context_and_message_on_one_line()
     {
-        var log = Log();
+        FileLog log = Log();
         log.Context = () => "Fungus1_22 host";
         log.Warn("Player 1 sent an unreadable version.");
         Assert.Equal("18:54:03.120 WARN  Fungus1_22 host Player 1 sent an unreadable version." + Environment.NewLine,
@@ -39,7 +39,7 @@ public class FileLogTests : IDisposable
     [Fact]
     public void A_line_without_context_shows_a_dash_and_a_failing_context_does_not_break_logging()
     {
-        var log = Log();
+        FileLog log = Log();
         log.Info("menu");
         log.Context = () => throw new InvalidOperationException();
         log.Info("loading");
@@ -49,8 +49,8 @@ public class FileLogTests : IDisposable
     [Fact]
     public void Only_the_last_ten_sessions_are_kept()
     {
-        for (var i = 0; i < 12; i++) Log(Start.AddMinutes(i));
-        var names = Directory.GetFiles(_folder).Select(Path.GetFileName).OrderBy(n => n).ToArray();
+        for (int i = 0; i < 12; i++) Log(Start.AddMinutes(i));
+        string[] names = Directory.GetFiles(_folder).Select(Path.GetFileName).OrderBy(n => n).ToArray();
         Assert.Equal(FileLog.KeptSessions, names.Length);
         Assert.Equal("2026-10-20_185603.log", names[0]);
     }
@@ -58,7 +58,7 @@ public class FileLogTests : IDisposable
     [Fact]
     public void The_player_name_is_added_to_the_file_without_losing_lines()
     {
-        var log = Log();
+        FileLog log = Log();
         log.Info("before");
         log.Label("Lia /../x");
         log.Info("after");
@@ -69,10 +69,10 @@ public class FileLogTests : IDisposable
     [Fact]
     public void Past_the_size_limit_only_warnings_and_errors_are_written()
     {
-        var log = Log(maxBytes: 200);
-        for (var i = 0; i < 20; i++) log.Info("routine message number " + i);
+        FileLog log = Log(maxBytes: 200);
+        for (int i = 0; i < 20; i++) log.Info("routine message number " + i);
         log.Error("the reason to open the file");
-        var lines = File.ReadAllLines(log.CurrentPath);
+        string[] lines = File.ReadAllLines(log.CurrentPath);
         Assert.Single(lines, line => line.Contains("Size limit reached"));
         Assert.EndsWith("the reason to open the file", lines.Last());
         Assert.True(lines.Length < 10);

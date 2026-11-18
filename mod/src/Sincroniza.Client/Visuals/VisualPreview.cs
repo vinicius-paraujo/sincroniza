@@ -19,17 +19,17 @@ public sealed class VisualPreview : MaskableGraphic
         if (_texture == null)
         {
             // Older art packages have no portrait; these frontal poses also keep Silly Knight's lollipop visible.
-            var silly = visual == VisualCatalog.Bobao;
-            var clip = HeroController.instance?.GetComponent<tk2dSpriteAnimator>()?.GetClipByName(silly ? "Exit Door To Idle" : "Turn");
-            var frame = silly ? 1 : 0;
+            bool silly = visual == VisualCatalog.Bobao;
+            tk2dSpriteAnimationClip clip = HeroController.instance?.GetComponent<tk2dSpriteAnimator>()?.GetClipByName(silly ? "Exit Door To Idle" : "Turn");
+            int frame = silly ? 1 : 0;
             if (clip != null && clip.frames.Length > frame)
             {
-                var first = clip.frames[frame];
+                tk2dSpriteAnimationFrame first = clip.frames[frame];
                 _frame = first.spriteCollection.inst.spriteDefinitions[first.spriteId];
                 _texture = sheets.Texture(visual, false) ?? _frame.material.mainTexture;
-                var min = _frame.positions[0];
-                var max = min;
-                foreach (var position in _frame.positions) { min = Vector3.Min(min, position); max = Vector3.Max(max, position); }
+                Vector3 min = _frame.positions[0];
+                Vector3 max = min;
+                foreach (Vector3 position in _frame.positions) { min = Vector3.Min(min, position); max = Vector3.Max(max, position); }
                 _origin = new Vector2((min.x + max.x) / 2, (min.y + max.y) / 2);
                 _scale = Mathf.Min(rectTransform.rect.width / (max.x - min.x), rectTransform.rect.height / (max.y - min.y));
             }
@@ -43,18 +43,18 @@ public sealed class VisualPreview : MaskableGraphic
         if (_texture == null) return;
         if (_frame != null)
         {
-            for (var i = 0; i < _frame.positions.Length; i++)
+            for (int i = 0; i < _frame.positions.Length; i++)
             {
-                var position = _frame.positions[i];
+                Vector3 position = _frame.positions[i];
                 mesh.AddVert(new Vector3((position.x - _origin.x) * _scale, (position.y - _origin.y) * _scale), color, _frame.uvs[i]);
             }
-            for (var i = 0; i < _frame.indices.Length; i += 3) mesh.AddTriangle(_frame.indices[i], _frame.indices[i + 1], _frame.indices[i + 2]);
+            for (int i = 0; i < _frame.indices.Length; i += 3) mesh.AddTriangle(_frame.indices[i], _frame.indices[i + 1], _frame.indices[i + 2]);
             return;
         }
         // The portrait keeps its source aspect ratio; the preview box never stretches the artwork.
-        var scale = Mathf.Min(rectTransform.rect.width / _texture.width, rectTransform.rect.height / _texture.height);
-        var x = _texture.width * scale / 2;
-        var y = _texture.height * scale / 2;
+        float scale = Mathf.Min(rectTransform.rect.width / _texture.width, rectTransform.rect.height / _texture.height);
+        float x = _texture.width * scale / 2;
+        float y = _texture.height * scale / 2;
         mesh.AddVert(new Vector3(-x, -y), color, new Vector2(0, 0));
         mesh.AddVert(new Vector3(-x, y), color, new Vector2(0, 1));
         mesh.AddVert(new Vector3(x, y), color, new Vector2(1, 1));

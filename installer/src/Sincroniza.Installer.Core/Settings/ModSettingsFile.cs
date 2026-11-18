@@ -35,7 +35,7 @@ public sealed class ModSettingsFile
 
         try
         {
-            var enabled = !JsonBooleanEditor.Parse(File.ReadAllText(Path)).TryGetValue(SkinsEnabledKey, out var value)
+            bool enabled = !JsonBooleanEditor.Parse(File.ReadAllText(Path)).TryGetValue(SkinsEnabledKey, out object value)
                 || !(value is false);
             _log.Read(Path, Describe(enabled));
             return enabled;
@@ -50,12 +50,12 @@ public sealed class ModSettingsFile
 
     public void WriteSkinsEnabled(bool enabled, Transaction transaction)
     {
-        var folder = System.IO.Path.GetDirectoryName(Path);
+        string folder = System.IO.Path.GetDirectoryName(Path);
         WriteAccess.RejectReparsePoint(folder);
         Directory.CreateDirectory(folder);
 
-        var original = File.Exists(Path) ? File.ReadAllText(Path) : "{}";
-        var updated = JsonBooleanEditor.Set(original, SkinsEnabledKey, enabled);
+        string original = File.Exists(Path) ? File.ReadAllText(Path) : "{}";
+        string updated = JsonBooleanEditor.Set(original, SkinsEnabledKey, enabled);
         JsonBooleanEditor.EnsureOnlyKeysChanged(original, updated, new[] { SkinsEnabledKey });
 
         transaction.Track(Path);

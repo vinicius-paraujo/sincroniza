@@ -26,7 +26,7 @@ public sealed class HkmpInspector
             return (HkmpStatus.Missing, null);
         }
 
-        var version = AssemblyConstants.Read(game.HkmpAssembly, "Hkmp.Version", "String") as string;
+        string version = AssemblyConstants.Read(game.HkmpAssembly, "Hkmp.Version", "String") as string;
         _log.Read(game.HkmpAssembly, new Message("log.hkmp.version", (object)version ?? new Message("common.unknown")));
 
         if (version == HkmpPackage.Version && _package.IsInstalledIn(game.Hkmp))
@@ -35,7 +35,7 @@ public sealed class HkmpInspector
         }
 
         // Any 2.x release shares the addon API with 3.0.0, so it can be upgraded without asking.
-        var isOld = version != null && version.StartsWith("2.") || _package.IsPreviousBuild(game.Hkmp);
+        bool isOld = version != null && version.StartsWith("2.") || _package.IsPreviousBuild(game.Hkmp);
         return (isOld ? HkmpStatus.Old : HkmpStatus.Unknown, version);
     }
 }

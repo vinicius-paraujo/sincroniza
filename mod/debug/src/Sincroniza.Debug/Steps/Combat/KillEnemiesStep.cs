@@ -36,7 +36,7 @@ public sealed class KillEnemiesStep : IStep, IForcedStep
 
     public StepResult Poll()
     {
-        foreach (var enemy in Object.FindObjectsOfType<HealthManager>()
+        foreach (HealthManager enemy in Object.FindObjectsOfType<HealthManager>()
                      .Where(enemy => enemy.gameObject.activeInHierarchy && !enemy.isDead && enemy.hp > 0 && !enemy.IsInvincible && enemy.name.StartsWith(_prefix))
                      // Only enemies that have joined the fight: one still carried in by a summon, or buried with
                      // its body untouchable, is one the arena waits to see arrive, and killing it first stalls the waves.
@@ -55,7 +55,7 @@ public sealed class KillEnemiesStep : IStep, IForcedStep
             });
         }
 
-        var state = Report();
+        string state = Report();
         if (state != _last)
         {
             _last = state;
@@ -70,8 +70,8 @@ public sealed class KillEnemiesStep : IStep, IForcedStep
     private string Report()
     {
         var controller = GameObject.Find(_controller);
-        var fsm = controller == null ? null : controller.GetComponents<PlayMakerFSM>().FirstOrDefault();
-        var watched = Resources.FindObjectsOfTypeAll<GameObject>().FirstOrDefault(obj => obj.name == _watched && obj.scene.IsValid());
+        PlayMakerFSM fsm = controller == null ? null : controller.GetComponents<PlayMakerFSM>().FirstOrDefault();
+        GameObject watched = Resources.FindObjectsOfTypeAll<GameObject>().FirstOrDefault(obj => obj.name == _watched && obj.scene.IsValid());
         return $"{_controller} {(controller == null ? "missing" : (controller.activeInHierarchy ? "on" : "off"))} in {(fsm == null ? "-" : fsm.ActiveStateName)}, "
                + $"{_watched} {(watched == null ? "missing" : (watched.activeInHierarchy ? "shown" : "hidden"))}"
                + $" in {(watched == null ? "-" : watched.GetComponents<PlayMakerFSM>().FirstOrDefault()?.ActiveStateName ?? "-")}"

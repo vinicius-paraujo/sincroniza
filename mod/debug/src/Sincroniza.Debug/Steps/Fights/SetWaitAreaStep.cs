@@ -1,4 +1,6 @@
 using System.Globalization;
+using Sincroniza.Client.Barrier;
+using Sincroniza.Core.Bosses;
 using Sincroniza.Debug.Core;
 
 namespace Sincroniza.Debug.Steps;
@@ -26,10 +28,10 @@ public sealed class SetWaitAreaStep : IStep
 
     public StepResult Poll()
     {
-        var client = BarrierProbe.Client;
+        BarrierClient client = BarrierProbe.Client;
         if (client == null) return StepResult.Waiting("waiting for the barrier client");
-        var starts = Modding.ReflectionHelper.GetField<Sincroniza.Client.Barrier.BarrierClient, Sincroniza.Client.Barrier.FightStarts>(client, "_starts");
-        var gate = starts?.Fight(_fight)?.WaitGate;
+        FightStarts starts = Modding.ReflectionHelper.GetField<Sincroniza.Client.Barrier.BarrierClient, Sincroniza.Client.Barrier.FightStarts>(client, "_starts");
+        WaitGateSettings gate = starts?.Fight(_fight)?.WaitGate;
         if (gate == null) return StepResult.Failed($"{_fight} has no waiting gate");
         gate.Height = _height;
         gate.Raise = _raise;

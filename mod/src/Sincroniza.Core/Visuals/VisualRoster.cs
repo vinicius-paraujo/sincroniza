@@ -6,12 +6,12 @@ public sealed class VisualRoster
 {
     private readonly Dictionary<ushort, VisualState> _players = new Dictionary<ushort, VisualState>();
     public IReadOnlyDictionary<ushort, VisualState> Players => _players;
-    public byte Get(ushort player) => _players.TryGetValue(player, out var state) ? state.Visual : VisualCatalog.Default;
+    public byte Get(ushort player) => _players.TryGetValue(player, out VisualState state) ? state.Visual : VisualCatalog.Default;
     public bool Set(ushort player, byte visual, uint sequence)
     {
         if (!VisualCatalog.Contains(visual)) return false;
         // Reliable delivery can still be out of order, including a snapshot racing with a new choice.
-        if (_players.TryGetValue(player, out var current) && (int)(sequence - current.Sequence) <= 0) return false;
+        if (_players.TryGetValue(player, out VisualState current) && (int)(sequence - current.Sequence) <= 0) return false;
         _players[player] = new VisualState(visual, sequence);
         return true;
     }

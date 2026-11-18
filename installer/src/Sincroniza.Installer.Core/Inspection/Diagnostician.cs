@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Sincroniza.Installer.Core.Domain;
 using Sincroniza.Installer.Core.Steam;
 
@@ -30,9 +31,9 @@ public sealed class Diagnostician
 
     private Diagnosis Evaluate(InstallationFacts facts, bool reinstall)
     {
-        var (state, situation, blockSteps) = _resolver.Resolve(facts);
-        var canInstall = blockSteps.Count == 0 && state != InstallState.E0NotFound;
-        var actions = canInstall ? _planner.Plan(facts, reinstall) : new PlannedAction[0];
+        (InstallState state, Localization.Message situation, IReadOnlyList<Localization.Message> blockSteps) = _resolver.Resolve(facts);
+        bool canInstall = blockSteps.Count == 0 && state != InstallState.E0NotFound;
+        IReadOnlyList<PlannedAction> actions = canInstall ? _planner.Plan(facts, reinstall) : new PlannedAction[0];
         return new Diagnosis(facts, state, situation, blockSteps, actions);
     }
 }

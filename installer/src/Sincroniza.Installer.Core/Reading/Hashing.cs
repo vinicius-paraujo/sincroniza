@@ -16,7 +16,7 @@ public static class Hashing
 
     public static string Sha256(string path)
     {
-        using (var stream = File.OpenRead(path))
+        using (FileStream stream = File.OpenRead(path))
         {
             return Sha256(stream);
         }

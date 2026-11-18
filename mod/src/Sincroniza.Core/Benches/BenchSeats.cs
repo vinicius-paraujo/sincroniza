@@ -15,7 +15,7 @@ public static class BenchSeats
 
     public static int Count(float benchWidth)
     {
-        var perSide = (int)Math.Floor((benchWidth / 2f - EdgeMargin) / Spacing);
+        int perSide = (int)Math.Floor((benchWidth / 2f - EdgeMargin) / Spacing);
         return Math.Max(1, Math.Min(MaxCount, 1 + 2 * Math.Max(0, perSide)));
     }
 
@@ -27,9 +27,9 @@ public static class BenchSeats
     {
         if (!taken.Contains(0)) return 0;
 
-        var side = arrivalSide < 0 ? -1 : 1;
-        var perSide = (count - 1) / 2;
-        for (var distance = 1; distance <= perSide; distance++)
+        int side = arrivalSide < 0 ? -1 : 1;
+        int perSide = (count - 1) / 2;
+        for (int distance = 1; distance <= perSide; distance++)
         {
             if (!taken.Contains(side * distance)) return side * distance;
             if (!taken.Contains(-side * distance)) return -side * distance;

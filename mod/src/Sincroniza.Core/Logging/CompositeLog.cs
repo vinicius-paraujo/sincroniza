@@ -14,21 +14,21 @@ public sealed class CompositeLog : ILog
 
     public void Debug(string message)
     {
-        foreach (var log in _logs) log.Debug(message);
+        foreach (ILog log in _logs) log.Debug(message);
     }
 
     public void Info(string message)
     {
-        foreach (var log in _logs) log.Info(message);
+        foreach (ILog log in _logs) log.Info(message);
     }
 
     public void Warn(string message)
     {
-        foreach (var log in _logs) log.Warn(message);
+        foreach (ILog log in _logs) log.Warn(message);
     }
 
     public void Error(string message)
     {
-        foreach (var log in _logs) log.Error(message);
+        foreach (ILog log in _logs) log.Error(message);
     }
 }

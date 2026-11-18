@@ -50,15 +50,15 @@ public sealed class SaveBackupService
 
     private void BackUp(int slot)
     {
-        var saves = Application.persistentDataPath;
-        var slotFolder = Path.Combine(Path.Combine(saves, BackupFolder), $"slot{slot}");
-        var target = Path.Combine(slotFolder, SaveBackupPlan.FolderName(DateTime.Now));
+        string saves = Application.persistentDataPath;
+        string slotFolder = Path.Combine(Path.Combine(saves, BackupFolder), $"slot{slot}");
+        string target = Path.Combine(slotFolder, SaveBackupPlan.FolderName(DateTime.Now));
         Directory.CreateDirectory(target);
 
-        var copied = 0;
-        foreach (var name in SaveBackupPlan.FilesOf(slot))
+        int copied = 0;
+        foreach (string name in SaveBackupPlan.FilesOf(slot))
         {
-            var source = Path.Combine(saves, name);
+            string source = Path.Combine(saves, name);
             if (File.Exists(source))
             {
                 File.Copy(source, Path.Combine(target, name), true);
@@ -66,7 +66,7 @@ public sealed class SaveBackupService
             }
         }
 
-        foreach (var expired in SaveBackupPlan.Expired(Directory.GetDirectories(slotFolder).Select(Path.GetFileName)))
+        foreach (string expired in SaveBackupPlan.Expired(Directory.GetDirectories(slotFolder).Select(Path.GetFileName)))
         {
             Directory.Delete(Path.Combine(slotFolder, expired), true);
         }

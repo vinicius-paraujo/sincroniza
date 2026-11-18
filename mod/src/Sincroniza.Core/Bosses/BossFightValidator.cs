@@ -44,9 +44,9 @@ public static class BossFightValidator
         }
         else
         {
-            for (var i = 0; i < fight.Starts.Count; i++)
+            for (int i = 0; i < fight.Starts.Count; i++)
             {
-                var start = fight.Starts[i];
+                FightStart start = fight.Starts[i];
                 if (Missing(start.Object, start.Fsm, start.FromState, start.Event))
                 {
                     problems.Add($"start {i + 1} needs object, fsm, fromState and event");
@@ -103,9 +103,9 @@ public static class BossFightValidator
         else
         {
             if (fight.Bosses?.Count == 0 && fight.Targets.Count > 0) problems.Add("an encounter without bosses cannot change targets");
-            for (var i = 0; i < fight.Targets.Count; i++)
+            for (int i = 0; i < fight.Targets.Count; i++)
             {
-                var target = fight.Targets[i];
+                BossTarget target = fight.Targets[i];
                 if (target == null || Missing(target.Object, target.Fsm)
                     || target.Variables == null || target.Variables.Count == 0 || target.Variables.Any(string.IsNullOrWhiteSpace)
                     || target.SelectStates == null || target.SelectStates.Count == 0 || target.SelectStates.Any(string.IsNullOrWhiteSpace))

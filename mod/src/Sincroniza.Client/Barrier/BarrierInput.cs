@@ -19,8 +19,8 @@ public sealed class BarrierInput : MonoBehaviour
 
     private void Update()
     {
-        var input = InputHandler.Instance;
-        var leavePressed = input != null && input.inputActions.dash.WasPressed;
+        InputHandler input = InputHandler.Instance;
+        bool leavePressed = input != null && input.inputActions.dash.WasPressed;
         _client.Tick(leavePressed);
     }
 }

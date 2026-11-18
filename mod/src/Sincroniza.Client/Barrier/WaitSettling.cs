@@ -60,7 +60,7 @@ internal sealed class WaitSettling
     {
         if (Fight == null) return;
         if (_waitingAt() != Fight) { Fight = null; HeroWalk.Stop(); EndInward(); return; }
-        var elapsed = _elapsed;
+        float elapsed = _elapsed;
         _elapsed += Time.unscaledDeltaTime;
         // The area around the waiting knight can reach past a battle gate. Whoever arrives walks to the waiting
         // knight first, so the gates never close between them.
@@ -92,7 +92,7 @@ internal sealed class WaitSettling
         _freeze.Hold();
         if (!SettleRule.IsSettled(hero.cState.onGround, GroundProbe.Beneath(hero.transform.position), hero.cState.dashing, hero.cState.attacking,
                 hero.cState.recoiling, elapsed)) return;
-        var fightId = Fight;
+        string fightId = Fight;
         Fight = null;
         _log.Info($"Fight {fightId}: settled after {elapsed:F2} s, grounded {hero.cState.onGround}.");
         var point = (Vector2)hero.transform.position;

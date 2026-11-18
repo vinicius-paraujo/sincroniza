@@ -40,9 +40,9 @@ public sealed class FightStarts
 
     public void ActivateHitStart(string fightId)
     {
-        var fight = Fight(fightId);
+        BossFight fight = Fight(fightId);
         if (fight?.RequiresHit != true) return;
-        foreach (var start in Of(fightId).ToArray())
+        foreach (HeldStart start in Of(fightId).ToArray())
         {
             // Only the native body wakes. Arena controllers follow its own events after release.
             if (fight.Bosses.Any(name => start.MatchesObject(name)) && start.NativeRunning && start.AtSource)
@@ -59,12 +59,12 @@ public sealed class FightStarts
     /// </summary>
     public void Begin(string fightId)
     {
-        var fight = Fight(fightId);
+        BossFight fight = Fight(fightId);
         if (fight == null || !(fight.AreaArrival || fight.WaitGate != null)) return;
-        var starts = Of(fightId).ToArray();
+        HeldStart[] starts = Of(fightId).ToArray();
         if (starts.Any(start => start.Hold.IsHeld)) return;
-        var ready = starts.Where(start => start.CountsArrival && start.NativeRunning && start.AtSource).ToArray();
-        var chosen = ready.FirstOrDefault(start => start.Sensor != null)
+        HeldStart[] ready = starts.Where(start => start.CountsArrival && start.NativeRunning && start.AtSource).ToArray();
+        HeldStart chosen = ready.FirstOrDefault(start => start.Sensor != null)
             ?? ready.FirstOrDefault(start => !fight.Bosses.Any(name => start.MatchesObject(name)));
         if (chosen == null) return;
         _beginning = true;
@@ -121,7 +121,7 @@ public sealed class FightStarts
     private void OnEvent(Action<Fsm, FsmEvent, FsmEventData> original, Fsm fsm, FsmEvent evt, FsmEventData data)
     {
         if (_locks.Count > 0 && evt != null && _locks.Any(entry => entry.Holds(fsm, evt.Name))) return;
-        var held = _held.FirstOrDefault(start => start.Machine == fsm && start.Hold.IsHeld);
+        HeldStart held = _held.FirstOrDefault(start => start.Machine == fsm && start.Hold.IsHeld);
         if (held != null && !FsmHold.IsControlEvent(evt))
         {
             if (!held.Hold.EndsEarly(evt)) return;
@@ -142,9 +142,9 @@ public sealed class FightStarts
     private void Prepare(PlayMakerFSM fsm)
     {
         if (!_prepared.Add(fsm.Fsm)) return;
-        foreach (var fight in _catalog.InScene(fsm.gameObject.scene.name))
+        foreach (BossFight fight in _catalog.InScene(fsm.gameObject.scene.name))
         {
-            foreach (var start in fight.Starts.Where(start => Matches(fsm, start.Object, start.Fsm)))
+            foreach (FightStart start in fight.Starts.Where(start => Matches(fsm, start.Object, start.Fsm)))
             {
                 Install(fsm, fight.Id, start, _reached);
             }
@@ -156,12 +156,12 @@ public sealed class FightStarts
     public void InstallIn(Scene scene, Action<string, bool> reached)
     {
         if (_catalog.InScene(scene.name).Any() && !_scenes.Contains(scene)) _scenes.Add(scene);
-        foreach (var fight in _catalog.InScene(scene.name))
+        foreach (BossFight fight in _catalog.InScene(scene.name))
         {
             LockIn(scene, fight);
-            foreach (var start in fight.Starts)
+            foreach (FightStart start in fight.Starts)
             {
-                foreach (var fsm in FindFsms(scene, start.Object, start.Fsm))
+                foreach (PlayMakerFSM fsm in FindFsms(scene, start.Object, start.Fsm))
                 {
                     Install(fsm, fight.Id, start, reached);
                     _prepared.Add(fsm.Fsm);
@@ -214,13 +214,13 @@ public sealed class FightStarts
     private bool Ended(BossFight fight)
     {
         if (fight.End?.Kind != FightEndKind.FsmState) return false;
-        var machine = FindAll(fight.End.Object, fight.End.Fsm).FirstOrDefault();
+        PlayMakerFSM machine = FindAll(fight.End.Object, fight.End.Fsm).FirstOrDefault();
         return machine != null && machine.ActiveStateName == fight.End.State;
     }
 
     private void LockIn(Scene scene, BossFight fight)
     {
-        foreach (var entry in fight.Locks)
+        foreach (FightLock entry in fight.Locks)
         {
             var machines = scene.GetRootGameObjects()
                 .SelectMany(root => root.GetComponentsInChildren<PlayMakerFSM>(true))
@@ -228,7 +228,7 @@ public sealed class FightStarts
                 .Select(fsm => fsm.Fsm).ToList();
             if (machines.Count == 0) continue;
             Func<bool> open = entry.Until == LockUntil.Start ? (Func<bool>)(() => Begun(fight.Id)) : () => Ended(fight);
-            foreach (var machine in machines) _locks.Add(new RoomLock(scene, machine, entry.Event, open));
+            foreach (Fsm machine in machines) _locks.Add(new RoomLock(scene, machine, entry.Event, open));
             _log.Info($"Fight {fight.Id}: {entry.Object} ignores {entry.Event} until the fight's {entry.Until.ToString().ToLowerInvariant()}.");
         }
     }

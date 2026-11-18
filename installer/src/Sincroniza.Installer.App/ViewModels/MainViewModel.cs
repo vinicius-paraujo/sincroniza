@@ -31,13 +31,13 @@ public sealed class MainViewModel : ObservableObject
         ShowLogCommand = new RelayCommand(() => LogRequested?.Invoke());
         Localizer.Changed += OnLanguageChanged;
 
-        var folder = folderArgument ?? services.Steam.FindGame();
+        string folder = folderArgument ?? services.Steam.FindGame();
         _detected = folderArgument == null && folder != null;
 
         // Hashing the Modding API takes a moment; doing it while the welcome screen is read hides that wait.
         _initialDiagnosis = Task.Run(() => services.Diagnostician.Diagnose(folder));
 
-        var saved = preference.Load();
+        Language saved = preference.Load();
         if (saved == null)
         {
             Localizer.Current = Language.FromCulture(CultureInfo.CurrentUICulture);

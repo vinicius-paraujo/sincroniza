@@ -18,10 +18,10 @@ public sealed class ModPackageTests : IDisposable
     public void Build_pins_the_payload_it_copies()
     {
         var package = new ModPackage();
-        foreach (var name in ModPackage.Files)
+        foreach (string name in ModPackage.Files)
         {
-            using (var source = package.Open(name))
-            using (var target = File.Create(Path.Combine(_folder, name)))
+            using (Stream source = package.Open(name))
+            using (FileStream target = File.Create(Path.Combine(_folder, name)))
                 source.CopyTo(target);
 
             Assert.Equal(package.Sha256(name), Hashing.Sha256(Path.Combine(_folder, name)));

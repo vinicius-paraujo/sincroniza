@@ -30,12 +30,12 @@ public sealed class TraceBodyStep : IStep
     public StepResult Poll()
     {
         if (_since < 0) _since = Time.unscaledTime;
-        foreach (var body in HandoverSnapshotStep.RunningBodies().Where(pair => pair.Value != null && pair.Value.name.StartsWith(_name)))
+        foreach (KeyValuePair<string, GameObject> body in HandoverSnapshotStep.RunningBodies().Where(pair => pair.Value != null && pair.Value.name.StartsWith(_name)))
         {
-            var target = body.Value;
-            var rigid = target.GetComponent<Rigidbody2D>();
-            var collider = target.GetComponent<Collider2D>();
-            var states = string.Join(";", target.GetComponents<PlayMakerFSM>().Select(fsm => fsm.FsmName + ":" + fsm.ActiveStateName));
+            GameObject target = body.Value;
+            Rigidbody2D rigid = target.GetComponent<Rigidbody2D>();
+            Collider2D collider = target.GetComponent<Collider2D>();
+            string states = string.Join(";", target.GetComponents<PlayMakerFSM>().Select(fsm => fsm.FsmName + ":" + fsm.ActiveStateName));
             _rows.Add(string.Format(CultureInfo.InvariantCulture,
                 "{0:0.000}\t{1}\t{2}\t{3:0.00},{4:0.00}\t{5}\t{6}\t{7}\t{8}",
                 Time.unscaledTime - _since, _phase, body.Key, target.transform.position.x, target.transform.position.y,

@@ -53,7 +53,7 @@ public sealed class SpectatorBody
 
     private bool Resolve()
     {
-        var hero = HeroController.instance;
+        HeroController hero = HeroController.instance;
         if (hero == null) return false;
         if (hero != _hero)
         {

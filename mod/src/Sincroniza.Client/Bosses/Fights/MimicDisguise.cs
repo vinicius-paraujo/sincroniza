@@ -59,7 +59,7 @@ public sealed class MimicDisguise
 
     private void Ask(Scene scene)
     {
-        if (!_network.IsConnected || !_byScene.TryGetValue(scene.name, out var spots)) return;
+        if (!_network.IsConnected || !_byScene.TryGetValue(scene.name, out List<MimicSpot> spots)) return;
         _sender.SendSingleData(PacketId.MimicRequest, new MimicRequestPacket { Scene = scene.name, Objects = spots.Select(spot => spot.Object).ToList() });
     }
 
@@ -67,7 +67,7 @@ public sealed class MimicDisguise
     {
         try
         {
-            var body = Find(packet.Scene, packet.Object);
+            GameObject body = Find(packet.Scene, packet.Object);
             if (body == null) return;
             if (_sheets != null) VisualBody.Apply(body, _sheets, packet.Visual);
             MimicName.Show(body, packet.Name);
@@ -86,9 +86,9 @@ public sealed class MimicDisguise
         try
         {
             if (state.Fsm.Name != Machine || !Appearances.Contains(state.Name)) return;
-            var body = state.Fsm.GameObject;
-            if (body == null || !_byScene.TryGetValue(body.scene.name, out var spots) || spots.All(spot => spot.Object != body.name)) return;
-            var key = body.scene.name + "/" + body.name;
+            GameObject body = state.Fsm.GameObject;
+            if (body == null || !_byScene.TryGetValue(body.scene.name, out List<MimicSpot> spots) || spots.All(spot => spot.Object != body.name)) return;
+            string key = body.scene.name + "/" + body.name;
             if (_following.Remove(key) || !_network.IsConnected) return;
             _sender.SendCollectionData(PacketId.MimicAppear, new MimicAppearPacket { Scene = body.scene.name, Object = body.name, State = state.Name });
         }
@@ -102,8 +102,8 @@ public sealed class MimicDisguise
     {
         try
         {
-            var body = Find(packet.Scene, packet.Object);
-            var machine = body?.GetComponents<PlayMakerFSM>().FirstOrDefault(fsm => fsm.FsmName == Machine);
+            GameObject body = Find(packet.Scene, packet.Object);
+            PlayMakerFSM machine = body?.GetComponents<PlayMakerFSM>().FirstOrDefault(fsm => fsm.FsmName == Machine);
             // A mimic this game already set off, or one gone with the room, is left as it is.
             if (machine == null || Appearances.Contains(machine.ActiveStateName) || !Appearances.Contains(packet.State)) return;
             _following.Add(packet.Scene + "/" + packet.Object);
@@ -118,7 +118,7 @@ public sealed class MimicDisguise
 
     private static GameObject Find(string sceneName, string name)
     {
-        var scene = UnitySceneManager.GetSceneByName(sceneName);
+        Scene scene = UnitySceneManager.GetSceneByName(sceneName);
         if (!scene.IsValid() || !scene.isLoaded) return null;
         return scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<Transform>(true))
             .FirstOrDefault(child => child.name == name)?.gameObject;

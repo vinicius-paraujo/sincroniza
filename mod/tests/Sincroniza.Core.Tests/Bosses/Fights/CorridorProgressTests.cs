@@ -10,7 +10,7 @@ public class CorridorProgressTests
     [Fact]
     public void A_gate_shuts_only_once_everyone_stands_behind_it()
     {
-        var corridor = Corridor();
+        CorridorProgress corridor = Corridor();
         corridor.Report(1, 0);
         corridor.Report(2, CorridorProgress.Outside);
         Assert.False(corridor.Update(new ushort[] { 1, 2 }));
@@ -22,7 +22,7 @@ public class CorridorProgressTests
     [Fact]
     public void Gates_shut_one_stretch_at_a_time()
     {
-        var corridor = Corridor();
+        CorridorProgress corridor = Corridor();
         corridor.Report(1, 0);
         Assert.True(corridor.Update(new ushort[] { 1 }));
         Assert.False(corridor.Update(new ushort[] { 1 }));
@@ -34,7 +34,7 @@ public class CorridorProgressTests
     [Fact]
     public void A_player_never_heard_from_holds_the_gate_open()
     {
-        var corridor = Corridor();
+        CorridorProgress corridor = Corridor();
         corridor.Report(1, 0);
         Assert.False(corridor.Update(new ushort[] { 1, 2 }));
     }
@@ -42,7 +42,7 @@ public class CorridorProgressTests
     [Fact]
     public void A_player_who_left_holds_nobody_back()
     {
-        var corridor = Corridor();
+        CorridorProgress corridor = Corridor();
         corridor.Report(1, 0);
         Assert.True(corridor.Update(new ushort[] { 1 }));
     }
@@ -60,7 +60,7 @@ public class CorridorProgressTests
     [Fact]
     public void Starting_over_opens_every_gate_and_forgets_where_everyone_was()
     {
-        var corridor = Corridor();
+        CorridorProgress corridor = Corridor();
         corridor.Report(1, 0);
         corridor.Update(new ushort[] { 1 });
         corridor.StartOver();

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using Newtonsoft.Json;
@@ -24,7 +25,7 @@ public sealed class ScenarioSession : MonoBehaviour
     {
         var host = new GameObject("Sincroniza Debug Scenario");
         DontDestroyOnLoad(host);
-        var session = host.AddComponent<ScenarioSession>();
+        ScenarioSession session = host.AddComponent<ScenarioSession>();
         session._log = log;
         ConfigureRendering();
         return session;
@@ -39,7 +40,7 @@ public sealed class ScenarioSession : MonoBehaviour
     public static void Start(string scenarioPath, Action<string> log) => Create(log).Load(scenarioPath);
     public static void Listen(string folder, Action<string> log)
     {
-        var session = Create(log);
+        ScenarioSession session = Create(log);
         session._folder = Path.GetFullPath(folder);
         session._inbox = new SessionInbox(session._folder, Process.GetCurrentProcess().StartTime.ToUniversalTime());
         session.Status("READY");
@@ -56,13 +57,13 @@ public sealed class ScenarioSession : MonoBehaviour
         _reportPath = _folder == null ? Path.ChangeExtension(scenarioPath, ".report.txt") : Path.Combine(_output, "report.txt");
         try
         {
-            var spec = JsonConvert.DeserializeObject<ScenarioSpec>(File.ReadAllText(scenarioPath));
+            ScenarioSpec spec = JsonConvert.DeserializeObject<ScenarioSpec>(File.ReadAllText(scenarioPath));
             _stopOnManualInput = spec.StopOnManualInput;
             // Background helpers of the previous case end with it; a reason to stop that case must not stop this one.
             Steps.HandoverWatch.Stop();
             Steps.HandoverChaos.Stop();
             Steps.KeepInvincibleStep.StopAll();
-            var steps = GameSteps.Catalog(Clock, _output).Build(spec);
+            IReadOnlyList<ScheduledStep> steps = GameSteps.Catalog(Clock, _output).Build(spec);
             _stepCount = steps.Count;
             _runner = new ScenarioRunner(steps, Clock, new HeroGuard(spec.AllowInvincible).Violation, () => Steps.HandoverWatch.AbortReason);
             _log($"Running scenario {_name} with {_stepCount} steps.");
@@ -82,7 +83,7 @@ public sealed class ScenarioSession : MonoBehaviour
         _nextRequest = Time.realtimeSinceStartup + 0.2f;
         try
         {
-            if (!_inbox.TryTake(out var request)) return;
+            if (!_inbox.TryTake(out SessionRequest request)) return;
             if (request.Cancel)
             {
                 if (_runner != null) _runner.Cancel("Cancelled by the card runner after a peer failure or timeout.");
@@ -119,8 +120,8 @@ public sealed class ScenarioSession : MonoBehaviour
             Height = Screen.height,
             FrameRate = Application.targetFrameRate,
         };
-        var path = Path.Combine(_folder, "status.json");
-        var temp = path + ".tmp";
+        string path = Path.Combine(_folder, "status.json");
+        string temp = path + ".tmp";
         File.WriteAllText(temp, JsonConvert.SerializeObject(status, Formatting.Indented));
         if (File.Exists(path)) File.Delete(path);
         File.Move(temp, path);
@@ -133,7 +134,7 @@ public sealed class ScenarioSession : MonoBehaviour
     }
     private static void RestoreInput()
     {
-        foreach (var trace in UnityEngine.Object.FindObjectsOfType<BenchSeatTrace>())
+        foreach (BenchSeatTrace trace in UnityEngine.Object.FindObjectsOfType<BenchSeatTrace>())
         {
             trace.ReleaseInput();
             UnityEngine.Object.Destroy(trace.gameObject);
@@ -145,7 +146,7 @@ public sealed class ScenarioSession : MonoBehaviour
         ConfigureRendering();
         PollRequest();
         if (_runner == null) return;
-        var actions = InputHandler.Instance?.inputActions;
+        HeroActions actions = InputHandler.Instance?.inputActions;
         if (_stopOnManualInput && actions != null && (actions.up.WasPressed || actions.down.WasPressed))
             _runner.Cancel("Manual input detected; the scenario yielded control without changing the player's action.");
         _runner.Tick();
@@ -157,7 +158,7 @@ public sealed class ScenarioSession : MonoBehaviour
         }
         if (!_runner.IsFinished) return;
         File.WriteAllLines(_reportPath, ReportFormatter.Format(_name, _runner, _stepCount));
-        var result = _runner.Cancelled ? "CANCELLED" : _runner.Failed ? "FAILED" : _runner.Inconclusive ? "INCONCLUSIVE" : "PASSED";
+        string result = _runner.Cancelled ? "CANCELLED" : _runner.Failed ? "FAILED" : _runner.Inconclusive ? "INCONCLUSIVE" : "PASSED";
         _runner = null;
         RestoreInput();
         Status(result);

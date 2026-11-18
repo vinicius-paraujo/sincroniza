@@ -1,11 +1,14 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using Hkmp.Api.Client;
 using Modding;
 using Sincroniza.Client.Barrier;
 using Sincroniza.Client.Spectating;
 using Sincroniza.Debug.Core;
+using Sincroniza.Protocol;
 using UnityEngine;
 
 namespace Sincroniza.Debug.Steps
@@ -41,13 +44,13 @@ namespace Sincroniza.Debug.Steps
                 return Time.unscaledTime - _asked < ControlLimit ? StepResult.Waiting(Game.Describe())
                     : StepResult.Succeeded("NOT TOUCHED: no control; " + Game.Describe());
             }
-            var hero = HeroController.instance;
+            HeroController hero = HeroController.instance;
             if (_touched < 0f)
             {
                 // A fight that begins strikes back; the battery is about who can begin it, not about surviving it.
                 PlayerData.instance.SetBool("isInvincible", true);
                 // A room whose start cannot be found is a result too; the battery goes on to the next room.
-                var failure = Touch(hero);
+                string failure = Touch(hero);
                 if (failure != null) return StepResult.Succeeded("NOT TOUCHED: " + failure);
                 _touched = Time.unscaledTime;
             }
@@ -62,10 +65,10 @@ namespace Sincroniza.Debug.Steps
             {
                 case "area":
                     {
-                        var area = StartReport.Find(_target);
+                        GameObject area = StartReport.Find(_target);
                         if (area == null) return $"no object '{_target}' in {Game.Scene}; {StartReport.Near(_target)}";
-                        var collider = area.GetComponent<Collider2D>();
-                        var live = collider != null && collider.enabled && area.activeInHierarchy;
+                        Collider2D collider = area.GetComponent<Collider2D>();
+                        bool live = collider != null && collider.enabled && area.activeInHierarchy;
                         // An inactive collider has no bounds; its offset from the object still places its middle.
                         Vector3 centre = collider == null ? area.transform.position
                             : live ? collider.bounds.center : area.transform.TransformPoint(collider.offset);
@@ -73,17 +76,17 @@ namespace Sincroniza.Debug.Steps
                         // An area can reach below the arena's floor; a player meets it standing between the gates.
                         if (_gates.Length > 0 && WaitGate.Span(_gates) is Rect span) centre.y = span.y + 1f;
                         hero.transform.position = centre;
-                        var body = hero.GetComponent<Rigidbody2D>();
+                        Rigidbody2D body = hero.GetComponent<Rigidbody2D>();
                         if (body != null) body.velocity = Vector2.zero;
                         _detail = $"stood in {Path(area)} (active {area.activeInHierarchy}, collider {(collider == null ? "none" : collider.enabled.ToString())})";
                         return null;
                     }
                 case "hit":
                     {
-                        var boss = BarrierProbe.LiveBoss(_target);
+                        HealthManager boss = BarrierProbe.LiveBoss(_target);
                         if (boss == null) return $"no boss '{_target}' in {Game.Scene}";
-                        var box = boss.GetComponent<Collider2D>();
-                        var at = box != null && box.enabled && boss.gameObject.activeInHierarchy ? box.bounds : new Bounds(boss.transform.position, Vector3.one);
+                        Collider2D box = boss.GetComponent<Collider2D>();
+                        Bounds at = box != null && box.enabled && boss.gameObject.activeInHierarchy ? box.bounds : new Bounds(boss.transform.position, Vector3.one);
                         hero.transform.position = new Vector3(at.min.x - 0.8f, at.center.y, hero.transform.position.z);
                         hero.FaceRight();
                         // The controller's own slash, so a copy that only shows the boss sends the hit as a player's would.
@@ -93,7 +96,7 @@ namespace Sincroniza.Debug.Steps
                     }
                 case "event":
                     {
-                        var machine = BarrierProbe.Machine(_target, _fsm);
+                        PlayMakerFSM machine = BarrierProbe.Machine(_target, _fsm);
                         if (machine == null) return $"no {_target} / {_fsm} in {Game.Scene}";
                         if (_state != null) machine.SetState(_state);
                         if (_event != null) machine.SendEvent(_event);
@@ -103,9 +106,9 @@ namespace Sincroniza.Debug.Steps
                 case "dream":
                     {
                         // A dream warrior is woken by the dream nail's impact, leaving its own branching to the game.
-                        var machine = BarrierProbe.Machine(_target, "Conversation Control");
+                        PlayMakerFSM machine = BarrierProbe.Machine(_target, "Conversation Control");
                         if (machine == null) return $"no dream warrior {_target} in {Game.Scene}";
-                        var before = machine.ActiveStateName;
+                        string before = machine.ActiveStateName;
                         FSMUtility.SendEventToGameObject(machine.gameObject, "DREAMNAIL", false);
                         _detail = $"dream-nailed {Path(machine.gameObject)} from {before} to {machine.ActiveStateName}";
                         return null;
@@ -140,7 +143,7 @@ namespace Sincroniza.Debug.Steps
         public StepResult Poll()
         {
             if (_began < 0f) _began = Time.unscaledTime;
-            var met = Met();
+            bool met = Met();
             if (met)
             {
                 if (_since < 0f) _since = Time.unscaledTime;
@@ -156,15 +159,15 @@ namespace Sincroniza.Debug.Steps
         private bool Met()
         {
             if (_expect == "waiting") return BarrierProbe.Client?.WaitingAt == _fight;
-            var state = UnityEngine.Object.FindObjectOfType<SpectatorClient>()?.Fight;
+            FightStatePacket state = UnityEngine.Object.FindObjectOfType<SpectatorClient>()?.Fight;
             return state?.FightId == _fight && state.Active;
         }
 
         private StepResult Write(bool passed)
         {
-            var detail = StartReport.Describe(_fight);
+            string detail = StartReport.Describe(_fight);
             Directory.CreateDirectory(_folder);
-            var line = string.Join("\t", DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture), _case, _fight, _expect,
+            string line = string.Join("\t", DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture), _case, _fight, _expect,
                 passed ? "PASS" : "FAIL", StartReport.SceneHost.ToString(), detail.Replace('\t', ' '));
             File.AppendAllText(System.IO.Path.Combine(_folder, "start-battery.tsv"), line + Environment.NewLine);
             return StepResult.Succeeded($"{(passed ? "PASS" : "FAIL")}: {detail}");
@@ -183,15 +186,15 @@ namespace Sincroniza.Debug.Steps
         /// </summary>
         internal static GameObject Find(string target)
         {
-            var parts = target.Split('/');
-            var owners = Resources.FindObjectsOfTypeAll<GameObject>()
+            string[] parts = target.Split('/');
+            IOrderedEnumerable<GameObject> owners = Resources.FindObjectsOfTypeAll<GameObject>()
                 .Where(candidate => (candidate.name == parts[0] || candidate.name == parts[0] + "(Clone)") && InRoom(candidate))
                 .OrderByDescending(candidate => candidate.activeInHierarchy)
                 .ThenByDescending(candidate => candidate.name.EndsWith("(Clone)", StringComparison.Ordinal));
-            foreach (var owner in owners)
+            foreach (GameObject owner in owners)
             {
                 if (parts.Length == 1) return owner;
-                var child = owner.GetComponentsInChildren<Transform>(true).FirstOrDefault(item => item.name == parts[1]);
+                Transform child = owner.GetComponentsInChildren<Transform>(true).FirstOrDefault(item => item.name == parts[1]);
                 if (child != null) return child.gameObject;
             }
             return null;
@@ -199,10 +202,10 @@ namespace Sincroniza.Debug.Steps
 
         internal static string Near(string target)
         {
-            var name = target.Split('/')[0];
-            var owner = Resources.FindObjectsOfTypeAll<GameObject>().FirstOrDefault(candidate => candidate.name.StartsWith(name, StringComparison.Ordinal) && InRoom(candidate));
+            string name = target.Split('/')[0];
+            GameObject owner = Resources.FindObjectsOfTypeAll<GameObject>().FirstOrDefault(candidate => candidate.name.StartsWith(name, StringComparison.Ordinal) && InRoom(candidate));
             if (owner == null) return "nothing by that name";
-            var areas = owner.GetComponentsInChildren<Collider2D>(true).Where(item => item.isTrigger).Select(item => item.name).Distinct();
+            IEnumerable<string> areas = owner.GetComponentsInChildren<Collider2D>(true).Where(item => item.isTrigger).Select(item => item.name).Distinct();
             return $"trigger areas under {owner.name}: {string.Join(", ", areas)}";
         }
 
@@ -211,12 +214,12 @@ namespace Sincroniza.Debug.Steps
 
         internal static string Describe(string fightId)
         {
-            var client = BarrierProbe.Client;
+            BarrierClient client = BarrierProbe.Client;
             if (client == null) return "no barrier client";
-            var starts = ReflectionHelper.GetField<BarrierClient, FightStarts>(client, "_starts");
-            var held = starts.Of(fightId).Select(start =>
+            FightStarts starts = ReflectionHelper.GetField<BarrierClient, FightStarts>(client, "_starts");
+            IEnumerable<string> held = starts.Of(fightId).Select(start =>
                 $"{start.FromState} {start.Event}: state {start.Machine.ActiveStateName}, running {start.NativeRunning}, held {start.Hold.IsHeld}");
-            var fight = UnityEngine.Object.FindObjectOfType<SpectatorClient>()?.Fight;
+            FightStatePacket fight = UnityEngine.Object.FindObjectOfType<SpectatorClient>()?.Fight;
             return $"waiting {client.WaitingAt ?? "-"}, fight {fight?.FightId ?? "-"} active {fight?.Active == true}, input {HeroController.instance?.acceptingInput}; starts: {string.Join("; ", held)}";
         }
     }
@@ -235,12 +238,12 @@ namespace Sincroniza.Debug.Steps
         public StepResult Poll()
         {
             if (!Game.InGame) return StepResult.Waiting(Game.Describe());
-            var peer = HkmpMenu.Find()?.ClientManager?.Players.FirstOrDefault(player => player.IsInLocalScene && player.PlayerObject != null);
+            IClientPlayer peer = HkmpMenu.Find()?.ClientManager?.Players.FirstOrDefault(player => player.IsInLocalScene && player.PlayerObject != null);
             if (peer == null) return StepResult.Waiting("waiting for the other player's body");
-            var hero = HeroController.instance;
-            var at = peer.PlayerObject.transform.position;
+            HeroController hero = HeroController.instance;
+            Vector3 at = peer.PlayerObject.transform.position;
             hero.transform.position = new Vector3(at.x, at.y, hero.transform.position.z);
-            var body = hero.GetComponent<Rigidbody2D>();
+            Rigidbody2D body = hero.GetComponent<Rigidbody2D>();
             if (body != null) body.velocity = Vector2.zero;
             return StepResult.Succeeded($"at {(Vector2)hero.transform.position}");
         }

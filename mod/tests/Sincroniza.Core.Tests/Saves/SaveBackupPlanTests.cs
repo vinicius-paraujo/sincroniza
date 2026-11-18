@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Sincroniza.Core.Saves;
 using Xunit;
@@ -31,8 +32,8 @@ public class SaveBackupPlanTests
     [Fact]
     public void Folder_names_sort_in_time_order()
     {
-        var earlier = SaveBackupPlan.FolderName(new DateTime(2026, 10, 20, 9, 5, 0));
-        var later = SaveBackupPlan.FolderName(new DateTime(2026, 10, 20, 19, 0, 0));
+        string earlier = SaveBackupPlan.FolderName(new DateTime(2026, 10, 20, 9, 5, 0));
+        string later = SaveBackupPlan.FolderName(new DateTime(2026, 10, 20, 19, 0, 0));
         Assert.Equal("2026-10-20_09-05-00", earlier);
         Assert.True(string.CompareOrdinal(earlier, later) < 0);
     }
@@ -44,7 +45,7 @@ public class SaveBackupPlanTests
             .Select(day => SaveBackupPlan.FolderName(new DateTime(2026, 10, day, 12, 0, 0)))
             .ToList();
 
-        var expired = SaveBackupPlan.Expired(folders);
+        IReadOnlyList<string> expired = SaveBackupPlan.Expired(folders);
 
         Assert.Equal(new[] { "2026-10-02_12-00-00", "2026-10-01_12-00-00" }, expired);
     }
@@ -63,7 +64,7 @@ public class SaveBackupPlanTests
             .Concat(new[] { "notes", "my copy" })
             .ToList();
 
-        var expired = SaveBackupPlan.Expired(folders);
+        IReadOnlyList<string> expired = SaveBackupPlan.Expired(folders);
 
         Assert.Equal(new[] { "2026-10-01_12-00-00" }, expired);
     }

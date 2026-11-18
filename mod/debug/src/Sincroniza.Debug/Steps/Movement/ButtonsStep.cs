@@ -24,7 +24,7 @@ public sealed class ButtonsStep : IStep
 
     public StepResult Poll()
     {
-        var hero = HeroController.instance;
+        HeroController hero = HeroController.instance;
         if (hero == null || !Game.InControl) return StepResult.Waiting(Game.Describe());
         _since += Time.deltaTime;
         if (_course == null)
@@ -34,7 +34,7 @@ public sealed class ButtonsStep : IStep
         }
         var position = (Vector2)hero.transform.position;
         if (position.y > _top) { _top = position.y; _topAt = position; }
-        var finished = _course.Tick(hero, _buttons);
+        bool finished = _course.Tick(hero, _buttons);
         if (_course.Failure != null) return Finish(StepResult.Failed($"the course could not be played: {_course.Failure}"));
         if (!finished && _since < Limit) return StepResult.Waiting("pressing");
         Modding.Logger.Log($"[Sincroniza Debug] Buttons \"{_script}\" ended at {position}, grounded {hero.cState.onGround}.");

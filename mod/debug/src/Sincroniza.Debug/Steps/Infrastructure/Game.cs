@@ -13,7 +13,7 @@ internal static class Game
     {
         get
         {
-            var ui = UIManager.instance;
+            UIManager ui = UIManager.instance;
             return GameManager.instance != null && ui != null
                    && GameManager.instance.gameState == GlobalEnums.GameState.MAIN_MENU
                    && ui.uiState == GlobalEnums.UIState.MAIN_MENU_HOME
@@ -24,9 +24,9 @@ internal static class Game
     /// <summary>A one-line summary of where the game is, for reports.</summary>
     public static string Describe()
     {
-        var gm = GameManager.instance;
-        var ui = UIManager.instance;
-        var hero = HeroController.instance;
+        GameManager gm = GameManager.instance;
+        UIManager ui = UIManager.instance;
+        HeroController hero = HeroController.instance;
         return $"game {(gm != null ? gm.gameState.ToString() : "none")}, " +
                $"ui {(ui != null ? ui.uiState + "/" + ui.menuState : "none")}, " +
                $"scene {Scene ?? "none"}, hero {(hero == null ? "none" : (hero.acceptingInput ? "in control" : "busy") + $" on layer {hero.gameObject.layer}")}";
@@ -39,9 +39,9 @@ internal static class Game
     {
         get
         {
-            var gm = GameManager.instance;
-            var ui = UIManager.instance;
-            var hero = HeroController.instance;
+            GameManager gm = GameManager.instance;
+            UIManager ui = UIManager.instance;
+            HeroController hero = HeroController.instance;
             return gm != null && ui != null && hero != null
                    && gm.gameState == GlobalEnums.GameState.PLAYING
                    && ui.uiState == GlobalEnums.UIState.PLAYING
@@ -55,8 +55,8 @@ internal static class Game
     {
         get
         {
-            var gm = GameManager.instance;
-            var hero = HeroController.instance;
+            GameManager gm = GameManager.instance;
+            HeroController hero = HeroController.instance;
             return gm != null && hero != null
                    && gm.gameState == GlobalEnums.GameState.PLAYING
                    && !gm.IsInSceneTransition

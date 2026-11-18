@@ -22,7 +22,7 @@ public sealed class CombatStatusStep : IStep
 
     public StepResult Poll()
     {
-        var combat = Object.FindObjectOfType<CombatPlayers>();
+        CombatPlayers combat = Object.FindObjectOfType<CombatPlayers>();
         if (combat == null) return StepResult.Failed("Sincroniza combat states not loaded");
         combat.Spectating = _status == CombatStatus.Spectating;
         // Death without the respawn flow keeps this scenario in the arena; that flow has its own tests.

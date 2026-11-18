@@ -76,7 +76,7 @@ public sealed class HelperFlight
     /// <summary>The carry's length grows with the distance, from the shortest to the longest time.</summary>
     public static float DurationFor(float distance)
     {
-        var share = Math.Max(0f, Math.Min(1f, distance / FarDistance));
+        float share = Math.Max(0f, Math.Min(1f, distance / FarDistance));
         return ShortestSeconds + (LongestSeconds - ShortestSeconds) * share;
     }
 
@@ -88,14 +88,14 @@ public sealed class HelperFlight
 
     public HelperPose At(float time)
     {
-        var appear = Duration * AppearShare;
-        var hold = Duration * HoldShare;
-        var release = Duration * ReleaseShare;
-        var carry = Duration - appear - hold - release;
+        float appear = Duration * AppearShare;
+        float hold = Duration * HoldShare;
+        float release = Duration * ReleaseShare;
+        float carry = Duration - appear - hold - release;
         if (time < appear)
         {
             // Towards the knight, slowing as it nears it.
-            var t = Ease(time / appear);
+            float t = Ease(time / appear);
             return new HelperPose
             {
                 Phase = HelperPhase.Appear,
@@ -111,11 +111,11 @@ public sealed class HelperFlight
         }
         if (time < appear + hold + carry)
         {
-            var t = Ease((time - appear - hold) / carry);
-            var x = FromX + (ToX - FromX) * t;
+            float t = Ease((time - appear - hold) / carry);
+            float x = FromX + (ToX - FromX) * t;
             // An arc over the straight line, so the flight reads as flying and not sliding.
-            var lift = (float)Math.Sin(t * Math.PI) * Math.Min(3f, Distance(FromX, FromY, ToX, ToY) * 0.2f);
-            var y = FromY + (ToY - FromY) * t + lift;
+            float lift = (float)Math.Sin(t * Math.PI) * Math.Min(3f, Distance(FromX, FromY, ToX, ToY) * 0.2f);
+            float y = FromY + (ToY - FromY) * t + lift;
             return new HelperPose { Phase = HelperPhase.Carry, Holding = true, HelperX = x, HelperY = y + HoldHeight, KnightX = x, KnightY = y };
         }
         if (time < Duration)
@@ -132,7 +132,7 @@ public sealed class HelperFlight
     public static HelperPose? Departing(float x, float y, float time)
     {
         if (time >= DepartSeconds) return null;
-        var t = Ease(time / DepartSeconds);
+        float t = Ease(time / DepartSeconds);
         return new HelperPose { Phase = HelperPhase.Hover, HelperX = x + 2f * t, HelperY = y + ArrivalHeight * t };
     }
 

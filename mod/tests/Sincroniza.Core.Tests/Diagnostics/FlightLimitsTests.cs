@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Sincroniza.Core.Diagnostics;
@@ -20,7 +21,7 @@ public class FlightLimitsTests
     public void Large_rooms_are_bounded_and_snapshots_are_independent()
     {
         var buffer = new FlightBuffer(10, 60, 6);
-        buffer.Add("aaa", 0); var snapshot = buffer.Snapshot();
+        buffer.Add("aaa", 0); IReadOnlyList<string> snapshot = buffer.Snapshot();
         buffer.Add("bbbb", 1); buffer.Add("oversized", 2);
         Assert.Equal(new[] { "aaa" }, snapshot);
         Assert.Equal(new[] { "bbbb" }, buffer.Snapshot());
@@ -63,14 +64,14 @@ public class FlightLimitsTests
     [Fact]
     public void Retention_deletes_only_recorder_files_and_rejects_path_injection()
     {
-        var root = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        string root = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
         try
         {
-            var sentinel = Path.Combine(root, "keep.txt"); File.WriteAllText(sentinel, "keep");
+            string sentinel = Path.Combine(root, "keep.txt"); File.WriteAllText(sentinel, "keep");
             var store = new FlightStore(root, 2, 10000);
-            var session = Guid.NewGuid().ToString("N"); var copy = Guid.NewGuid().ToString("N");
-            for (var i = 0; i < 4; i++) store.Write(session, Guid.NewGuid().ToString("N"), copy, "{}", new[] { "{}" });
+            string session = Guid.NewGuid().ToString("N"); string copy = Guid.NewGuid().ToString("N");
+            for (int i = 0; i < 4; i++) store.Write(session, Guid.NewGuid().ToString("N"), copy, "{}", new[] { "{}" });
             Assert.Equal(2, Directory.GetFiles(root, "*.flight.jsonl", SearchOption.AllDirectories).Length);
             Assert.True(File.Exists(sentinel));
             Assert.Empty(Directory.GetFiles(root, "*.tmp", SearchOption.AllDirectories));

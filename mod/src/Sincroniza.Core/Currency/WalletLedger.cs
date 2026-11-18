@@ -11,15 +11,15 @@ public sealed class WalletLedger
 
     public SharedWallet Balances { get; }
 
-    public WalletReceipt Receipt(ulong player) => _receipts.TryGetValue(player, out var receipt) ? receipt : default;
+    public WalletReceipt Receipt(ulong player) => _receipts.TryGetValue(player, out WalletReceipt receipt) ? receipt : default;
 
     public WalletReceipt Apply(ulong player, uint sequence, WalletOperation operation, CurrencyKind currency, int amount, int players)
     {
-        var previous = Receipt(player);
+        WalletReceipt previous = Receipt(player);
         // A client keeps one request in flight, so a gap is a malformed request, not a missing operation to skip.
         if (sequence != previous.Sequence + 1) return previous;
-        var accepted = false;
-        var result = 0;
+        bool accepted = false;
+        int result = 0;
         switch (operation)
         {
             case WalletOperation.Change:
@@ -64,7 +64,7 @@ public sealed class WalletLedger
     {
         // The menu can close while its reply is travelling. Keep the debit refundable until native effects run.
         if (_payments.ContainsKey(player)) return false;
-        var limit = destination == CurrencyKind.Geo ? SharedWallet.GeoLimit : int.MaxValue;
+        int limit = destination == CurrencyKind.Geo ? SharedWallet.GeoLimit : int.MaxValue;
         if (destination.HasValue && (long)Balances[destination.Value] + amount > limit) return false;
         if (!Balances.Take(source, amount)) return false;
         _payments[player] = new Payment(source, destination, amount);
@@ -73,9 +73,9 @@ public sealed class WalletLedger
 
     private bool FinishPayment(ulong player, bool complete)
     {
-        if (!_payments.TryGetValue(player, out var payment)) return false;
+        if (!_payments.TryGetValue(player, out Payment payment)) return false;
         _payments.Remove(player);
-        var credit = complete ? payment.Destination : payment.Source;
+        CurrencyKind? credit = complete ? payment.Destination : payment.Source;
         if (credit.HasValue) Balances.Change(credit.Value, payment.Amount);
         return true;
     }

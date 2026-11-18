@@ -12,7 +12,7 @@ public sealed class HandOverStep : IStep
 
     public void Start()
     {
-        foreach (var trace in UnityEngine.Object.FindObjectsOfType<BenchSeatTrace>()) trace.ReleaseInput();
+        foreach (BenchSeatTrace trace in UnityEngine.Object.FindObjectsOfType<BenchSeatTrace>()) trace.ReleaseInput();
         if (InputHandler.Instance?.inputActions != null) InputHandler.Instance.inputActions.Enabled = true;
         ScenarioSession.KeepOpen = true;
     }

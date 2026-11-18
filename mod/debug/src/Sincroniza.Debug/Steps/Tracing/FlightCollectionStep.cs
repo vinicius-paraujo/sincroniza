@@ -25,11 +25,11 @@ public sealed class FlightCollectionStep : IStep
 
     public StepResult Poll()
     {
-        var recorder = FlightRecorder.Current;
+        FlightRecorder recorder = FlightRecorder.Current;
         if (recorder == null) return StepResult.Failed("no flight recorder");
         if (Time.unscaledTime - _changed < 1f) return StepResult.Waiting("letting a second pass");
         var border = GameObject.Find("Sincroniza Debug Flight Mark/Border");
-        var shown = border != null && border.activeInHierarchy;
+        bool shown = border != null && border.activeInHierarchy;
         if (shown != _collecting) return StepResult.Failed($"border shown {shown}, collecting {_collecting}");
         if (_collecting ? recorder.SampleCount == 0 : recorder.SampleCount != 0)
             return StepResult.Failed($"{recorder.SampleCount} samples while collecting is {_collecting}");

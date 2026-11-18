@@ -27,7 +27,7 @@ internal sealed class VirtualPad : IDisposable
     /// <summary>Called every frame while the pad is in use.</summary>
     public void Update(HeroController knight)
     {
-        var direction = _direction(knight);
+        float direction = _direction(knight);
         // The run animation and the way the knight faces follow the input, as with a real stick.
         Sincroniza.Client.Hero.HeroLock.Steer(knight, direction);
         _hop.Update(knight, direction != 0f);

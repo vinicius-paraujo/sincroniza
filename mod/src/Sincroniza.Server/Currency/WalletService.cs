@@ -32,7 +32,7 @@ public sealed class WalletService
 
     public void Register(IServerAddonNetworkReceiver<PacketId> receiver)
     {
-        foreach (var player in _manager.Players) Connected(player.Id);
+        foreach (IServerPlayer player in _manager.Players) Connected(player.Id);
         _manager.PlayerConnectEvent += player => Connected(player.Id);
         _manager.PlayerDisconnectEvent += player => Disconnected(player.Id);
         receiver.RegisterPacketHandler<WalletHelloPacket>(PacketId.WalletHello, Hello);
@@ -44,7 +44,7 @@ public sealed class WalletService
         // A server restarted in the same process does not report the previous session's departures.
         // Without this, the old players would keep the previous wallet alive and receive its updates.
         var current = new HashSet<ushort>(_manager.Players.Select(player => player.Id));
-        foreach (var stale in _connected.Where(known => !current.Contains(known)).ToArray()) Disconnected(stale);
+        foreach (ushort stale in _connected.Where(known => !current.Contains(known)).ToArray()) Disconnected(stale);
         if (_connected.Count == 0) _owner = id;
         _connected.Add(id);
     }
@@ -54,7 +54,7 @@ public sealed class WalletService
         _connected.Remove(id);
         // A dropped client keeps its pending requests and held payment, and resends them when it resumes.
         // Refunding or forgetting here would let a delayed death or purchase take effect twice or for free.
-        if (_hellos.TryGetValue(id, out var left)) _departed[Key(id, left)] = DateTime.UtcNow;
+        if (_hellos.TryGetValue(id, out WalletHelloPacket left)) _departed[Key(id, left)] = DateTime.UtcNow;
         _hellos.Remove(id);
         if (_connected.Count == 0)
         {
@@ -69,7 +69,7 @@ public sealed class WalletService
         {
             _owner = _connected.Min();
             _log.Warn($"Wallet owner left before sending its save; player {_owner} seeds the wallet instead.");
-            if (_hellos.TryGetValue(_owner, out var hello)) Seed(hello);
+            if (_hellos.TryGetValue(_owner, out WalletHelloPacket hello)) Seed(hello);
         }
     }
 
@@ -88,19 +88,19 @@ public sealed class WalletService
     private void Seed(WalletHelloPacket packet)
     {
         _ledger = new WalletLedger(new SharedWallet(packet.Geo, packet.Essence, packet.SpentEssence, packet.Bank));
-        foreach (var pair in _hellos) _ledger.Adopt(Key(pair.Key, pair.Value), pair.Value.Completed);
+        foreach (KeyValuePair<ushort, WalletHelloPacket> pair in _hellos) _ledger.Adopt(Key(pair.Key, pair.Value), pair.Value.Completed);
         _revision++;
-        foreach (var player in _hellos.Keys.ToArray()) SendTo(player);
+        foreach (ushort player in _hellos.Keys.ToArray()) SendTo(player);
         _log.Info($"Shared wallet initialized: {packet.Geo} Geo, {packet.Essence} essence.");
     }
 
     private void Apply(ushort id, WalletRequestPacket packet)
     {
-        if (_ledger == null || !_hellos.TryGetValue(id, out var hello)) return;
+        if (_ledger == null || !_hellos.TryGetValue(id, out WalletHelloPacket hello)) return;
         Expire();
-        var key = Key(id, hello);
-        var previous = _ledger.Receipt(key).Sequence;
-        var receipt = _ledger.Apply(key, packet.Sequence, packet.Operation, packet.Currency, packet.Amount, _connected.Count);
+        ulong key = Key(id, hello);
+        uint previous = _ledger.Receipt(key).Sequence;
+        WalletReceipt receipt = _ledger.Apply(key, packet.Sequence, packet.Operation, packet.Currency, packet.Amount, _connected.Count);
         if (receipt.Sequence == previous)
         {
             SendTo(id);
@@ -109,15 +109,15 @@ public sealed class WalletService
 
         _revision++;
         _log.Debug($"Wallet player {id}, request {packet.Sequence}: {packet.Operation} {packet.Currency} {packet.Amount}, accepted {receipt.Accepted}.");
-        foreach (var player in _hellos.Keys.ToArray()) SendTo(player);
+        foreach (ushort player in _hellos.Keys.ToArray()) SendTo(player);
     }
 
     // Players that did not come back in time lose their place: the reservation returns to the wallet.
     private void Expire()
     {
         if (_ledger == null) return;
-        var refunded = false;
-        foreach (var gone in _departed.Where(entry => DateTime.UtcNow - entry.Value > Grace).Select(entry => entry.Key).ToArray())
+        bool refunded = false;
+        foreach (ulong gone in _departed.Where(entry => DateTime.UtcNow - entry.Value > Grace).Select(entry => entry.Key).ToArray())
         {
             _departed.Remove(gone);
             refunded |= _ledger.CancelPayment(gone);
@@ -126,7 +126,7 @@ public sealed class WalletService
 
         if (!refunded) return;
         _revision++;
-        foreach (var player in _hellos.Keys.ToArray()) SendTo(player);
+        foreach (ushort player in _hellos.Keys.ToArray()) SendTo(player);
     }
 
     // Clients without an identity are still told apart by their connection.
@@ -134,9 +134,9 @@ public sealed class WalletService
 
     private void SendTo(ushort id)
     {
-        if (_ledger == null || !_hellos.TryGetValue(id, out var hello)) return;
-        var receipt = _ledger.Receipt(Key(id, hello));
-        var balances = _ledger.Balances;
+        if (_ledger == null || !_hellos.TryGetValue(id, out WalletHelloPacket hello)) return;
+        WalletReceipt receipt = _ledger.Receipt(Key(id, hello));
+        SharedWallet balances = _ledger.Balances;
         try
         {
             _sender.SendSingleData(PacketId.WalletState, new WalletStatePacket
@@ -163,7 +163,7 @@ public sealed class WalletService
         if (_ledger == null) return false;
         _ledger.Balances.Change(CurrencyKind.Geo, amount);
         _revision++;
-        foreach (var player in _hellos.Keys.ToArray()) SendTo(player);
+        foreach (ushort player in _hellos.Keys.ToArray()) SendTo(player);
         return true;
     }
 

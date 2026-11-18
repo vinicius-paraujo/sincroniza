@@ -65,7 +65,7 @@ public sealed class SoulMasterDescent
             if (state.Name != SpellTaken || state.Fsm.Name != Spell || state.Fsm.GameObject?.name != Spell) return;
             // A spell taken because another player took theirs is not announced again.
             if (_following) { _following = false; return; }
-            var scene = UnitySceneManager.GetActiveScene().name;
+            string scene = UnitySceneManager.GetActiveScene().name;
             _log.Info($"False spell taken in {scene}; announcing it to the room.");
             _sender.SendSingleData(PacketId.FalseSpell, new FalseSpellPacket { Scene = scene });
         }
@@ -79,9 +79,9 @@ public sealed class SoulMasterDescent
     {
         try
         {
-            var inRoom = UnitySceneManager.GetActiveScene().name == packet.Scene;
-            var spell = Machine(Spell, Spell);
-            var taken = spell == null || SpellTakenStates.Contains(spell.ActiveStateName);
+            bool inRoom = UnitySceneManager.GetActiveScene().name == packet.Scene;
+            PlayMakerFSM spell = Machine(Spell, Spell);
+            bool taken = spell == null || SpellTakenStates.Contains(spell.ActiveStateName);
             if (FalseSpellRule.TakesSpell(inRoom, _combat.Spectating, taken))
             {
                 _log.Info($"Player {packet.Player} took the false spell; taking this knight's too (shown here: {spell.gameObject.activeInHierarchy}).");

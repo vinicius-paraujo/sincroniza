@@ -38,17 +38,17 @@ public sealed class PacketLossStep : IStep
 
     public void Start()
     {
-        var game = Field(ModHooks.GetMod("HKMP") ?? throw new ScenarioException("HKMP is not loaded."), "_gameManager");
-        var dtlsClient = Field(game.GetType().GetField("NetClient", Instance)?.GetValue(game)
+        object game = Field(ModHooks.GetMod("HKMP") ?? throw new ScenarioException("HKMP is not loaded."), "_gameManager");
+        object dtlsClient = Field(game.GetType().GetField("NetClient", Instance)?.GetValue(game)
                                ?? throw new ScenarioException("HKMP has no NetClient."), "_dtlsClient");
-        var counter = new GameObject("Debug Packet Loss").AddComponent<PacketLossCounter>();
+        PacketLossCounter counter = new GameObject("Debug Packet Loss").AddComponent<PacketLossCounter>();
         UnityEngine.Object.DontDestroyOnLoad(counter.gameObject);
 
         if (!_server || _loopback) new LossyEvent(_rate, counter, null).Wrap(dtlsClient, "DataReceivedEvent");
         if (!_server) return;
 
-        var loopback = ((IPEndPoint)((Socket)Field(dtlsClient, "_socket")).LocalEndPoint).Port;
-        var dtlsServer = Field(Field(Field(game, "ServerManager"), "_netServer"), "_dtlsServer");
+        int loopback = ((IPEndPoint)((Socket)Field(dtlsClient, "_socket")).LocalEndPoint).Port;
+        object dtlsServer = Field(Field(Field(game, "ServerManager"), "_netServer"), "_dtlsServer");
         new LossyEvent(_rate, counter, loopback).Wrap(dtlsServer, "DataReceivedEvent");
     }
 
@@ -57,9 +57,9 @@ public sealed class PacketLossStep : IStep
     // Private fields of a base class are only visible from that class, so the search walks up the hierarchy.
     private static object Field(object owner, string name)
     {
-        for (var type = owner.GetType(); type != null; type = type.BaseType)
+        for (Type type = owner.GetType(); type != null; type = type.BaseType)
         {
-            var field = type.GetField(name, Instance);
+            FieldInfo field = type.GetField(name, Instance);
             if (field != null) return field.GetValue(owner) ?? throw new ScenarioException($"HKMP's {type.Name}.{name} is not set.");
         }
 
@@ -87,9 +87,9 @@ public sealed class PacketLossStep : IStep
 
         public void Wrap(object owner, string name)
         {
-            var field = owner.GetType().GetField(name, Instance) ?? throw new ScenarioException($"HKMP has no event {name}.");
+            FieldInfo field = owner.GetType().GetField(name, Instance) ?? throw new ScenarioException($"HKMP has no event {name}.");
             _original = (Delegate)field.GetValue(owner) ?? throw new ScenarioException($"HKMP's {name} has no handler.");
-            var method = _loopback == null ? nameof(OnClientData) : nameof(OnServerData);
+            string method = _loopback == null ? nameof(OnClientData) : nameof(OnServerData);
             field.SetValue(owner, Delegate.CreateDelegate(field.FieldType, this, GetType().GetMethod(method, Instance)));
         }
 

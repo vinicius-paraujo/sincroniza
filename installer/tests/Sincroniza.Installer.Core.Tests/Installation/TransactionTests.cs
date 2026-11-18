@@ -19,7 +19,7 @@ public sealed class TransactionTests : IDisposable
     [Fact]
     public void Rollback_restores_and_removes_the_backups()
     {
-        var file = Path.Combine(_folder, "game.dll");
+        string file = Path.Combine(_folder, "game.dll");
         File.WriteAllText(file, "original");
         var transaction = new Transaction(Backups, new InstallLog());
 
@@ -34,7 +34,7 @@ public sealed class TransactionTests : IDisposable
     [Fact]
     public void A_failed_restore_keeps_the_original_copy()
     {
-        var file = Path.Combine(_folder, "game.dll");
+        string file = Path.Combine(_folder, "game.dll");
         File.WriteAllText(file, "original");
         var transaction = new Transaction(Backups, new InstallLog());
 

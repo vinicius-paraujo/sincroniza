@@ -31,7 +31,7 @@ public static class HeroWall
     /// <summary>Called each frame with the direction held: -1, 0 or 1.</summary>
     public static void Hold(HeroController hero, float direction)
     {
-        var state = hero.cState;
+        HeroControllerStates state = hero.cState;
         if (direction != 0f && !state.wallSliding && !state.attacking && PlayerData.instance.GetBool("hasWalljump")
             && (bool)CanSlide.Invoke(hero, null))
         {
@@ -61,7 +61,7 @@ public static class HeroWall
         hero.cState.wallSliding = true;
         hero.cState.willHardLand = false;
         // The dust is only the look of the slide; reached by name, as the game itself sets it.
-        var dust = Dust.GetValue(hero);
+        object dust = Dust.GetValue(hero);
         dust?.GetType().GetProperty("enableEmission")?.SetValue(dust, true, null);
         SlidingLeft.SetValue(hero, left);
         SlidingRight.SetValue(hero, !left);

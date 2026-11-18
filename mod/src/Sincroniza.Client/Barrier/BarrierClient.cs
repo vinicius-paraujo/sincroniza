@@ -58,7 +58,7 @@ public sealed class BarrierClient
         _activeFight = activeFight;
         _damage = new WaitDamageGuard(starts, _hitStarts, IsPreparing, () => _retreat.Active);
         _settling = new WaitSettling(() => _session.WaitingAt,
-            fightId => _points.TryGetValue(fightId, out var point) ? point : (Vector2?)null,
+            fightId => _points.TryGetValue(fightId, out Vector2 point) ? point : (Vector2?)null,
             Gate, Arrived, _freeze, _gate, log, Settled, RetryArrival);
     }
 
@@ -67,7 +67,7 @@ public sealed class BarrierClient
     public string WaitingAt => _session.WaitingAt;
 
     /// <summary>The shared point of the fight this knight waits at, once the server knows it.</summary>
-    public Vector2? SharedPoint => WaitingAt != null && _points.TryGetValue(WaitingAt, out var point) ? point : (Vector2?)null;
+    public Vector2? SharedPoint => WaitingAt != null && _points.TryGetValue(WaitingAt, out Vector2 point) ? point : (Vector2?)null;
 
     private bool Connected => _netClient.IsConnected;
 
@@ -101,7 +101,7 @@ public sealed class BarrierClient
         _damage.Register();
         receiver.RegisterPacketHandler<BarrierCountdownPacket>(PacketId.BarrierCountdown, packet =>
         {
-            var running = packet.Seconds > 0f;
+            bool running = packet.Seconds > 0f;
             if (!_session.CountdownReceived(packet.FightId, running)) return;
             _log.Info($"Fight {packet.FightId}: " + (running ? $"starting in {packet.Seconds:F0} s." : "countdown cancelled."));
             // A cancellation is followed by the server's new count, which shows the wait again.
@@ -114,11 +114,11 @@ public sealed class BarrierClient
         receiver.RegisterPacketHandler<BarrierReleasePacket>(PacketId.BarrierRelease, packet =>
         {
             // Logged before any check, so a release that arrives and is not applied can be told from a lost one.
-            var here = Here(packet.FightId);
+            bool here = Here(packet.FightId);
             _log.Info($"Fight {packet.FightId}: release received in {UnitySceneManager.GetActiveScene().name}, here {here}, waiting at {_session.WaitingAt ?? "none"}.");
             if (here)
             {
-                var decision = _session.ReleaseReceived(packet.FightId);
+                BarrierDecision decision = _session.ReleaseReceived(packet.FightId);
                 if (decision != BarrierDecision.Release) _log.Info($"Fight {packet.FightId}: release not applied ({decision}).");
                 Apply(decision, packet.FightId);
             }
@@ -137,7 +137,7 @@ public sealed class BarrierClient
             _retreat.CancelCrossing();
             Apply(_session.Disconnected(), null);
             // A cancelled wait still owns a held boss even though the knight is no longer frozen.
-            foreach (var start in _starts.Held.ToArray()) start.Hold.Release();
+            foreach (HeldStart start in _starts.Held.ToArray()) start.Hold.Release();
         };
 
         // The game has its own SceneManager class, so Unity's is named explicitly.
@@ -164,7 +164,7 @@ public sealed class BarrierClient
         // A dead knight cannot fight; keeping its arrival would release the others into a fight without it.
         Modding.ModHooks.BeforePlayerDeadHook += () =>
         {
-            var fightId = _session.WaitingAt;
+            string fightId = _session.WaitingAt;
             if (fightId != null) Apply(_session.LeaveRequested(), fightId);
         };
 
@@ -184,32 +184,32 @@ public sealed class BarrierClient
 
         if (leavePressed)
         {
-            var fightId = _session.WaitingAt;
+            string fightId = _session.WaitingAt;
             Apply(_session.LeaveRequested(), fightId);
             if (fightId != null && Gate(fightId) != null) Retreat(fightId);
             if (fightId != null) GaveUp?.Invoke(fightId);
         }
 
-        var hero = HeroController.instance;
+        HeroController hero = HeroController.instance;
         if (hero == null)
         {
             return;
         }
 
         _settling.Tick(hero);
-        var scene = UnitySceneManager.GetActiveScene().name;
+        string scene = UnitySceneManager.GetActiveScene().name;
         if (Connected && hero.acceptingInput && !hero.cState.transitioning && _spectating?.Invoke() != true)
         {
             if (_queriedScene != scene)
             {
                 _queriedScene = scene;
-                foreach (var fight in _starts.InScene(scene))
+                foreach (BossFight fight in _starts.InScene(scene))
                 {
                     _sender.SendSingleData(PacketId.BarrierUpdate,
                         new BarrierUpdatePacket { FightId = fight.Id, Query = true });
                 }
             }
-            foreach (var fight in _starts.InScene(scene).Where(fight =>
+            foreach (BossFight fight in _starts.InScene(scene).Where(fight =>
                 (fight.AreaArrival && _pending.Contains(fight.Id) && (_points.ContainsKey(fight.Id) || Gated(fight.Id)))
                 || _approaching.Contains(fight.Id)).ToArray())
             {
@@ -225,7 +225,7 @@ public sealed class BarrierClient
             Sense(hero);
         }
 
-        foreach (var group in _starts.Held.ToArray().GroupBy(start => start.FightId))
+        foreach (IGrouping<string, HeldStart> group in _starts.Held.ToArray().GroupBy(start => start.FightId))
         {
             // Alternate entrances and inactive HKMP originals must not rearm a start the player is still touching.
             if (_session.HasLeft(group.Key) && AwayFromWait(group.Key, hero.transform.position)
@@ -248,7 +248,7 @@ public sealed class BarrierClient
     /// </summary>
     private void ReleaseInActiveFight()
     {
-        foreach (var start in _starts.Held.Where(start => start.Hold.IsHeld && _activeFight?.Invoke(start.FightId) == true).ToArray())
+        foreach (HeldStart start in _starts.Held.Where(start => start.Hold.IsHeld && _activeFight?.Invoke(start.FightId) == true).ToArray())
         {
             _log.Info($"Fight {start.FightId}: {start.Machine.GameObject.name} found held during the fight; letting it run.");
             start.Hold.Release();
@@ -262,8 +262,8 @@ public sealed class BarrierClient
     /// </summary>
     private void Sense(HeroController hero)
     {
-        var knight = hero.GetComponent<Collider2D>();
-        foreach (var start in _starts.Held.Where(start => start.Sensor != null && start.CountsArrival && start.Armed).ToArray())
+        Collider2D knight = hero.GetComponent<Collider2D>();
+        foreach (HeldStart start in _starts.Held.Where(start => start.Sensor != null && start.CountsArrival && start.Armed).ToArray())
         {
             if (!start.Holds(knight))
             {
@@ -304,7 +304,7 @@ public sealed class BarrierClient
         _pinned = false;
     }
 
-    private bool AtPoint(string fightId, Vector2 position) => !_points.TryGetValue(fightId, out var point)
+    private bool AtPoint(string fightId, Vector2 position) => !_points.TryGetValue(fightId, out Vector2 point)
         || new WaitPoint(point.x, point.y).Contains(new WaitPoint(position.x, position.y));
 
     // Behind gates a knight waits anywhere between them; elsewhere it waits beside whoever waited first.
@@ -314,7 +314,7 @@ public sealed class BarrierClient
     private bool AwayFromWait(string fightId, Vector2 position)
     {
         if (Gated(fightId)) return !_gate.Encloses(position, Gate(fightId));
-        return _arrivalPoints.TryGetValue(fightId, out var arrival) && Vector2.Distance(position, arrival) > 4f;
+        return _arrivalPoints.TryGetValue(fightId, out Vector2 arrival) && Vector2.Distance(position, arrival) > 4f;
     }
 
     private void RetryArrival(string fightId)
@@ -334,7 +334,7 @@ public sealed class BarrierClient
 
     private void Retreat(string fightId)
     {
-        var gate = Gate(fightId);
+        WaitGateSettings gate = Gate(fightId);
         if (_retreat.Begin(gate, position => _gate.Encloses(position, gate))) _log.Info(gate.PathFor(RetreatSide.Single) != null ? "Giving up the wait: following the recorded way out of the side the knight came in from." : $"Giving up the wait: walking back towards {gate.Exit}.");
         else _log.Warn($"Wait gate exit {gate.Exit} not found; the knight stays where it gave up.");
     }
@@ -353,7 +353,7 @@ public sealed class BarrierClient
             // An AI event or forwarded hit is not evidence of an action by this local player.
             if (!IsPreparing(fightId))
             {
-                foreach (var start in _starts.Of(fightId).ToArray()) start.Hold.Release();
+                foreach (HeldStart start in _starts.Of(fightId).ToArray()) start.Hold.Release();
             }
             return;
         }
@@ -366,13 +366,13 @@ public sealed class BarrierClient
         {
             _log.Info($"Fight {fightId}: start reached during {(_spectating?.Invoke() == true ? "spectating" : "an active fight")}; letting it run.");
             _pending.Remove(fightId);
-            foreach (var start in _starts.Of(fightId).ToArray()) start.Hold.Release();
+            foreach (HeldStart start in _starts.Of(fightId).ToArray()) start.Hold.Release();
             return;
         }
         if (!countsArrival && Connected)
         {
             // Dream warriors require each player's dream nail. Accepting the native dialogue is not confirmation.
-            foreach (var start in _starts.Of(fightId).Where(start => !start.CountsArrival).ToArray()) start.Hold.Rearm();
+            foreach (HeldStart start in _starts.Of(fightId).Where(start => !start.CountsArrival).ToArray()) start.Hold.Rearm();
             return;
         }
         // A start passed in the air counts at once: waiting for a landing would let a knight jump or fall
@@ -384,7 +384,7 @@ public sealed class BarrierClient
             _approaching.Add(fightId);
             return;
         }
-        var decision = _session.StartReached(fightId, Connected);
+        BarrierDecision decision = _session.StartReached(fightId, Connected);
         if (decision != BarrierDecision.Wait) _log.Info($"Fight {fightId}: start reached, decision {decision}.");
         Apply(decision, fightId);
     }
@@ -476,7 +476,7 @@ public sealed class BarrierClient
                 _gate.HideOnceClosed(Gate(fightId));
                 _retreat.Finish();
                 if (fightId != null) _starts.ActivateHitStart(fightId);
-                foreach (var start in _starts.Held.ToArray())
+                foreach (HeldStart start in _starts.Held.ToArray())
                 {
                     if (fightId == null || start.FightId == fightId) start.Hold.Release();
                 }
@@ -496,7 +496,7 @@ public sealed class BarrierClient
                 break;
 
             case BarrierDecision.Rearm:
-                foreach (var start in _starts.Of(fightId).ToArray())
+                foreach (HeldStart start in _starts.Of(fightId).ToArray())
                 {
                     start.Hold.Rearm();
                 }

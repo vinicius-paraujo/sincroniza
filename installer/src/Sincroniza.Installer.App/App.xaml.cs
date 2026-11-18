@@ -20,7 +20,7 @@ public partial class App : Application
 
     private static string FolderArgument(string[] args)
     {
-        var index = Array.IndexOf(args, Elevation.FolderArgument);
+        int index = Array.IndexOf(args, Elevation.FolderArgument);
         return index >= 0 && index + 1 < args.Length ? args[index + 1] : null;
     }
 }

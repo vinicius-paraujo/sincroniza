@@ -43,8 +43,8 @@ public class StartRetentionTests
     [Fact]
     public void Cancelling_a_timed_confirmation_runs_cleanup_instead_of_replaying_the_confirmation()
     {
-        var scene = new Scene("room"); var reached = 0; var cleaned = 0;
-        var fsm = Machine(scene, () => { });
+        var scene = new Scene("room"); int reached = 0; int cleaned = 0;
+        PlayMakerFSM fsm = Machine(scene, () => { });
         var cleanup = new FsmState(fsm.Fsm) { Name = "End", Actions = new FsmStateAction[] { new Run(() => cleaned++) } };
         fsm.Fsm.States = fsm.Fsm.States.Concat(new[] { cleanup }).ToArray();
         fsm.Fsm.GetState("Sleep").Actions = new FsmStateAction[] { new Run(() => fsm.SendEvent("HIT")) };
@@ -56,8 +56,8 @@ public class StartRetentionTests
     [Fact]
     public void A_global_transition_cannot_escape_the_hold_but_runs_after_release()
     {
-        var wakes = 0; var scene = new Scene("room");
-        var fsm = Machine(scene, () => wakes++);
+        int wakes = 0; var scene = new Scene("room");
+        PlayMakerFSM fsm = Machine(scene, () => wakes++);
         fsm.Fsm.GlobalTransitions = new[] { new FsmTransition { FsmEvent = FsmEvent.GetFsmEvent("STUN"), ToState = "Wake" } };
         var starts = new FightStarts(new BossCatalog(new[] { Fight() }), new Log());
         starts.Register((_, __) => { });
@@ -69,9 +69,9 @@ public class StartRetentionTests
 
     private static PlayMakerFSM ArenaWithEarlyEnd(Action opened)
     {
-        var fsm = Machine(new Scene("room"), () => { });
+        PlayMakerFSM fsm = Machine(new Scene("room"), () => { });
         var killed = new FsmState(fsm.Fsm) { Name = "Enemy Killed", Actions = new FsmStateAction[] { new Run(opened) } };
-        var sleep = fsm.Fsm.GetState("Sleep");
+        FsmState sleep = fsm.Fsm.GetState("Sleep");
         sleep.Transitions = sleep.Transitions.Concat(new[] { new FsmTransition { FsmEvent = FsmEvent.GetFsmEvent("KILLED"), ToState = "Enemy Killed", ToFsmState = killed } }).ToArray();
         fsm.Fsm.States = fsm.Fsm.States.Concat(new[] { killed }).ToArray();
         return fsm;
@@ -80,9 +80,9 @@ public class StartRetentionTests
     [Fact]
     public void The_declared_early_end_passes_the_hold_and_ends_the_wait()
     {
-        var opened = 0; var ended = new List<string>();
-        var fsm = ArenaWithEarlyEnd(() => opened++);
-        var fight = Fight(); fight.Starts[0].EarlyEnd = "KILLED";
+        int opened = 0; var ended = new List<string>();
+        PlayMakerFSM fsm = ArenaWithEarlyEnd(() => opened++);
+        BossFight fight = Fight(); fight.Starts[0].EarlyEnd = "KILLED";
         var starts = new FightStarts(new BossCatalog(new[] { fight }), new Log()) { EndedEarly = ended.Add };
         starts.Register((_, __) => { });
         fsm.SetState("Sleep"); fsm.SendEvent("HIT"); Assert.True(starts.Held.First().Hold.IsHeld);
@@ -94,8 +94,8 @@ public class StartRetentionTests
     [Fact]
     public void An_undeclared_early_end_is_still_swallowed_by_the_hold()
     {
-        var opened = 0; var ended = new List<string>();
-        var fsm = ArenaWithEarlyEnd(() => opened++);
+        int opened = 0; var ended = new List<string>();
+        PlayMakerFSM fsm = ArenaWithEarlyEnd(() => opened++);
         var starts = new FightStarts(new BossCatalog(new[] { Fight() }), new Log()) { EndedEarly = ended.Add };
         starts.Register((_, __) => { });
         fsm.SetState("Sleep"); fsm.SendEvent("HIT"); fsm.SendEvent("KILLED");
@@ -105,9 +105,9 @@ public class StartRetentionTests
     [Fact]
     public void A_native_start_is_retained_before_wake_side_effects_and_released_once()
     {
-        var wakes = 0; var reached = 0;
-        var fsm = Machine(new Scene("room"), () => wakes++);
-        var original = fsm.Fsm.States.ToArray();
+        int wakes = 0; int reached = 0;
+        PlayMakerFSM fsm = Machine(new Scene("room"), () => wakes++);
+        FsmState[] original = fsm.Fsm.States.ToArray();
         var hold = FsmHold.Install(fsm, "Sleep", "HIT", () => reached++);
         fsm.SetState("Sleep"); fsm.SendEvent("HIT");
         Assert.True(hold.IsHeld); Assert.Equal(1, reached); Assert.Equal(0, wakes);
@@ -118,8 +118,8 @@ public class StartRetentionTests
     [Fact]
     public void Rearming_returns_to_the_native_sleep_state_without_waking()
     {
-        var wakes = 0; var reached = 0;
-        var fsm = Machine(new Scene("room"), () => wakes++);
+        int wakes = 0; int reached = 0;
+        PlayMakerFSM fsm = Machine(new Scene("room"), () => wakes++);
         var hold = FsmHold.Install(fsm, "Sleep", "HIT", () => reached++);
         fsm.SetState("Sleep"); fsm.SendEvent("HIT"); hold.Rearm();
         Assert.Equal("Sleep", fsm.ActiveStateName); Assert.Equal(0, wakes);
@@ -128,11 +128,11 @@ public class StartRetentionTests
     [Fact]
     public void A_new_fsm_after_scene_loading_is_bound_before_its_first_native_state()
     {
-        var scene = new Scene("room"); var wakes = 0; var reached = 0;
+        var scene = new Scene("room"); int wakes = 0; int reached = 0;
         var starts = new FightStarts(new BossCatalog(new[] { Fight() }), new Log());
         starts.Register((_, __) => reached++);
         starts.InstallIn(scene, (_, __) => reached++);
-        var fsm = Machine(scene, () => wakes++);
+        PlayMakerFSM fsm = Machine(scene, () => wakes++);
         fsm.SetState("Sleep"); fsm.SendEvent("HIT");
         Assert.Equal(1, reached); Assert.Equal(0, wakes);
         Assert.True(Assert.Single(starts.Held).Hold.IsHeld);
@@ -147,7 +147,7 @@ public class StartRetentionTests
         var starts = new FightStarts(new BossCatalog(new[] { Fight() }), new Log());
         starts.Register((_, __) => { });
         starts.InstallIn(scene, (_, __) => { });
-        var fsm = Machine(scene, () => { });
+        PlayMakerFSM fsm = Machine(scene, () => { });
         var enemy = new HealthManager { gameObject = new GameObject("Spitter", scene), battleScene = fsm.gameObject };
         var stranger = new HealthManager { gameObject = new GameObject("Spitter", scene), battleScene = new GameObject("Other", scene) };
         Assert.False(starts.IsHeldBoss(enemy));
@@ -278,10 +278,10 @@ public class StartRetentionTests
     [Fact]
     public void Rebinding_a_copied_wait_replaces_the_original_callback_without_appending_states()
     {
-        var fsm = Machine(new Scene("room"), () => { });
-        var old = 0; var current = 0;
+        PlayMakerFSM fsm = Machine(new Scene("room"), () => { });
+        int old = 0; int current = 0;
         FsmHold.Install(fsm, "Sleep", "HIT", () => old++);
-        var count = fsm.Fsm.States.Length;
+        int count = fsm.Fsm.States.Length;
         var hold = FsmHold.Install(fsm, "Sleep", "HIT", () => current++);
         fsm.SetState("Sleep"); fsm.SendEvent("HIT");
         Assert.Equal(count, fsm.Fsm.States.Length); Assert.Equal(0, old); Assert.Equal(1, current); Assert.True(hold.IsHeld);
@@ -290,7 +290,7 @@ public class StartRetentionTests
     public void Each_body_has_its_own_hold_and_scene_removal_forgets_both()
     {
         var scene = new Scene("room");
-        var a = Machine(scene, () => { }); var b = Machine(scene, () => { }); b.gameObject.name += "(Clone)";
+        PlayMakerFSM a = Machine(scene, () => { }); PlayMakerFSM b = Machine(scene, () => { }); b.gameObject.name += "(Clone)";
         var starts = new FightStarts(new BossCatalog(new[] { Fight() }), new Log());
         starts.Register((_, __) => { }); starts.InstallIn(scene, (_, __) => { });
         a.SetState("Sleep"); b.SetState("Sleep"); a.SendEvent("HIT"); b.SendEvent("HIT");

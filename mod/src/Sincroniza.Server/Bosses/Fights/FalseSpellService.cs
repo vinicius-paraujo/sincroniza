@@ -26,7 +26,7 @@ public sealed class FalseSpellService
     private void Relay(ushort id, FalseSpellPacket packet)
     {
         packet.Player = id;
-        var others = _manager.OthersInRoom(id, packet.Scene).ToArray();
+        ushort[] others = _manager.OthersInRoom(id, packet.Scene).ToArray();
         if (others.Length > 0) _sender.SendSingleData(PacketId.FalseSpell, packet, others);
     }
 }

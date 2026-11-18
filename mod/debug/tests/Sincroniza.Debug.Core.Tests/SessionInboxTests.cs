@@ -15,23 +15,23 @@ public sealed class SessionInboxTests : IDisposable
     {
         var inbox = new SessionInbox(_folder, _started);
         Write(new SessionRequest { Ticket = "first", Scenario = Path.Combine(_folder, "case.json"), CreatedUtc = _started });
-        Assert.True(inbox.TryTake(out var first)); Assert.Equal("first", first.Ticket);
+        Assert.True(inbox.TryTake(out SessionRequest first)); Assert.Equal("first", first.Ticket);
         Assert.False(inbox.TryTake(out _));
         Write(new SessionRequest { Ticket = "second", Scenario = first.Scenario, CreatedUtc = _started });
-        Assert.True(inbox.TryTake(out var second)); Assert.Equal("second", second.Ticket);
+        Assert.True(inbox.TryTake(out SessionRequest second)); Assert.Equal("second", second.Ticket);
     }
     [Fact]
     public void An_equivalent_UTC_offset_is_not_mistaken_for_a_stale_local_timestamp()
     {
         var inbox = new SessionInbox(_folder, _started);
-        var json = JsonConvert.SerializeObject(new
+        string json = JsonConvert.SerializeObject(new
         {
             Ticket = "offset",
             Scenario = Path.Combine(_folder, "case.json"),
             CreatedUtc = _started.AddSeconds(1).ToString("yyyy-MM-dd'T'HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture) + "+00:00",
         });
         File.WriteAllText(Path.Combine(_folder, "request.json"), json);
-        Assert.True(inbox.TryTake(out var request)); Assert.Equal("offset", request.Ticket);
+        Assert.True(inbox.TryTake(out SessionRequest request)); Assert.Equal("offset", request.Ticket);
     }
 
     [Fact]
@@ -47,7 +47,7 @@ public sealed class SessionInboxTests : IDisposable
         var inbox = new SessionInbox(_folder, _started);
         File.WriteAllText(Path.Combine(_folder, "request.json"), "{"); Assert.False(inbox.TryTake(out _));
         Write(new SessionRequest { Ticket = "cancel", Cancel = true, CreatedUtc = _started });
-        Assert.True(inbox.TryTake(out var request)); Assert.True(request.Cancel);
+        Assert.True(inbox.TryTake(out SessionRequest request)); Assert.True(request.Cancel);
     }
     [Theory]
     [InlineData("../escape", "case.json")]

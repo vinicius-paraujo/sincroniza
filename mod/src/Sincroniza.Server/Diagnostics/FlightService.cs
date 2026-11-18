@@ -49,13 +49,13 @@ public sealed class FlightService
     {
         lock (_sync)
         {
-            var player = _manager.GetPlayer(id);
+            IServerPlayer player = _manager.GetPlayer(id);
             if (player == null || !FlightBuffer.Finite(packet.LocalTime) || packet.LocalTime < 0) return;
             // Stopping an in-game server can omit disconnect events. IDs can also be reused after restart.
-            foreach (var stale in _members.Where(p => !ReferenceEquals(_manager.GetPlayer(p.Key), p.Value)).Select(p => p.Key).ToArray()) Remove(stale);
+            foreach (ushort stale in _members.Where(p => !ReferenceEquals(_manager.GetPlayer(p.Key), p.Value)).Select(p => p.Key).ToArray()) Remove(stale);
             _members[id] = player;
-            if (!_limits.TryGetValue(id, out var limit)) _limits[id] = limit = new DumpThrottle(10);
-            var now = _time();
+            if (!_limits.TryGetValue(id, out DumpThrottle limit)) _limits[id] = limit = new DumpThrottle(10);
+            double now = _time();
             _sender.SendSingleData(PacketId.FlightClock, new FlightClockPacket
             {
                 Session = _session,
@@ -64,15 +64,15 @@ public sealed class FlightService
                 ServerTime = now
             }, id);
             if (packet.Session != _session || string.IsNullOrEmpty(player.CurrentScene) || packet.Scene != player.CurrentScene) return;
-            if (_lastReports.TryGetValue(id, out var last) && packet.LocalTime <= last) return;
+            if (_lastReports.TryGetValue(id, out double last) && packet.LocalTime <= last) return;
             _lastReports[id] = packet.LocalTime;
             _hosts.Report(id, packet.Scene, packet.IsHost, now);
-            var reason = packet.Trigger;
+            FlightTrigger reason = packet.Trigger;
             if (_hosts.PersistentConflict(packet.Scene, now)) reason = FlightTrigger.Divergence;
             if (reason < FlightTrigger.Mark || reason > FlightTrigger.Divergence || !limit.Allow("capture", now)) return;
             // A shared bound also prevents a crowd from producing one capture per player in the same instant.
             if (!_roomLimit.Allow("capture", now)) return;
-            var peers = _manager.Players.Where(p => p.CurrentScene == player.CurrentScene).Select(p => p.Id).Take(256).ToArray();
+            ushort[] peers = _manager.Players.Where(p => p.CurrentScene == player.CurrentScene).Select(p => p.Id).Take(256).ToArray();
             var capture = new FlightCapturePacket
             {
                 Session = _session,
@@ -83,7 +83,7 @@ public sealed class FlightService
                 Trigger = reason,
                 Players = peers
             };
-            foreach (var peer in peers) _sender.SendSingleData(PacketId.FlightCapture, capture, peer);
+            foreach (ushort peer in peers) _sender.SendSingleData(PacketId.FlightCapture, capture, peer);
         }
     }
 }

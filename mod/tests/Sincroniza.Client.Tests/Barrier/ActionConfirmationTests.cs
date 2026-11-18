@@ -28,7 +28,7 @@ public class ActionConfirmationTests
     public void Replica_without_a_running_wait_blocks_contact_and_received_damage_until_release(string id, string state, string evt)
     {
         var test = new Client(id, install: false, state: state, eventName: evt);
-        var damage = 0;
+        int damage = 0;
         var child = new GameObject("Contact", test.Boss.scene) { Health = test.Boss.Health };
         test.Slash(); test.Hit();
         On.HealthManager.Hit(test.Boss.Health, () => damage++);
@@ -83,7 +83,7 @@ public class ActionConfirmationTests
         Assert.Single(test.Arrivals);
         Assert.Equal(id, test.ClientBarrier.WaitingAt);
         Assert.Equal(0, test.Wakes); Assert.Equal(0, test.Damage);
-        var healthDamage = 0;
+        int healthDamage = 0;
         On.HealthManager.Hit(test.Boss.Health, () => healthDamage++);
         On.HealthManager.Extra(test.Boss.Health, () => healthDamage++);
         Assert.Equal(0, healthDamage);
@@ -252,11 +252,11 @@ public class ActionConfirmationTests
             from.Transitions = new[] { new FsmTransition { FsmEvent = FsmEvent.GetFsmEvent(Start.Event), ToState = wake.Name, ToFsmState = wake } };
             StartMachine.Fsm.States = new[] { from, wake, cleanup };
             var starts = new FightStarts(new BossCatalog(new[] { Fight }), new Log());
-            var sender = Proxy<IClientAddonNetworkSender<PacketId>>.Create(call =>
+            IClientAddonNetworkSender<PacketId> sender = Proxy<IClientAddonNetworkSender<PacketId>>.Create(call =>
             {
                 if (call.Args.Length > 1 && call.Args[1] is IPacketData p) _sent.Add(p); return null;
             });
-            var receiver = Proxy<IClientAddonNetworkReceiver<PacketId>>.Create(call =>
+            IClientAddonNetworkReceiver<PacketId> receiver = Proxy<IClientAddonNetworkReceiver<PacketId>>.Create(call =>
             {
                 _handlers[call.MethodBase.GetGenericArguments()[0]] = (Delegate)call.Args[1]; return null;
             });

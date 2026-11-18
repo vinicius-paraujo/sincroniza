@@ -41,10 +41,10 @@ public class WaitGateTests
     [Fact]
     public void A_waiting_knight_moving_between_the_gates_is_counted_once()
     {
-        var test = Arena();
+        ActionConfirmationTests.Client test = Arena();
         test.StartMachine.SendEvent(test.Start.Event);
         Status(test, 1);
-        foreach (var x in new[] { 2f, 28f, 15f, 1f })
+        foreach (float x in new[] { 2f, 28f, 15f, 1f })
         {
             HeroController.instance.transform.position = new Vector2(x, 0f);
             test.ClientBarrier.Tick(false);
@@ -59,7 +59,7 @@ public class WaitGateTests
     [Fact]
     public void A_player_outside_arrives_by_crossing_the_gate_and_is_not_walked_to_the_other_knight()
     {
-        var test = Arena();
+        ActionConfirmationTests.Client test = Arena();
         HeroController.instance.transform.position = new Vector2(40f, 0f);
         Status(test, 1);
         test.ClientBarrier.Tick(false);
@@ -75,7 +75,7 @@ public class WaitGateTests
     [Fact]
     public void Giving_up_stops_counting_until_the_knight_leaves_and_comes_back_in()
     {
-        var test = Arena();
+        ActionConfirmationTests.Client test = Arena();
         test.StartMachine.SendEvent(test.Start.Event);
         Status(test, 1);
         test.ClientBarrier.Tick(true);
@@ -99,7 +99,7 @@ public class WaitGateTests
     [Fact]
     public void A_release_begins_the_fight_when_the_knights_waited_without_touching_its_trigger()
     {
-        var test = Arena();
+        ActionConfirmationTests.Client test = Arena();
         Status(test, 1);
         test.ClientBarrier.Tick(false);
         test.ClientBarrier.Tick(false);
@@ -114,7 +114,7 @@ public class WaitGateTests
     [Fact]
     public void A_release_after_the_trigger_was_reached_begins_the_fight_once()
     {
-        var test = Arena();
+        ActionConfirmationTests.Client test = Arena();
         test.StartMachine.SendEvent(test.Start.Event);
         test.Receive(new BarrierReleasePacket { FightId = test.Fight.Id });
         Assert.Equal(1, test.Wakes);
@@ -123,7 +123,7 @@ public class WaitGateTests
     [Fact]
     public void A_fight_begun_outside_the_gates_walks_the_knight_in_before_they_turn_solid()
     {
-        var test = Arena();
+        ActionConfirmationTests.Client test = Arena();
         HeroController.instance.transform.position = new Vector2(-2f, 0f);
         test.StartMachine.SendEvent(test.Start.Event);
         Assert.False(Solid(test));

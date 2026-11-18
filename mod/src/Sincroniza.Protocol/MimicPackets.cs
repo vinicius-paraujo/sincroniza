@@ -16,15 +16,15 @@ public sealed class MimicRequestPacket : ReliablePacket
     {
         packet.Write(Scene);
         packet.Write((byte)Objects.Count);
-        foreach (var name in Objects) packet.Write(name);
+        foreach (string name in Objects) packet.Write(name);
     }
 
     public override void ReadData(IPacket packet)
     {
         Scene = packet.ReadString();
-        var count = packet.ReadByte();
+        byte count = packet.ReadByte();
         Objects = new List<string>(count);
-        for (var i = 0; i < count; i++) Objects.Add(packet.ReadString());
+        for (int i = 0; i < count; i++) Objects.Add(packet.ReadString());
     }
 }
 

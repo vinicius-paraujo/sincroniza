@@ -16,7 +16,7 @@ public sealed class DumpThrottle
     public bool Allow(string reason, double now)
     {
         if (string.IsNullOrEmpty(reason) || !FlightBuffer.Finite(now)) return false;
-        if (_last.TryGetValue(reason, out var last) && now - last < _intervalSeconds) return false;
+        if (_last.TryGetValue(reason, out double last) && now - last < _intervalSeconds) return false;
         // Callers use fixed categories. Unknown categories cannot grow memory indefinitely.
         if (!_last.ContainsKey(reason) && _last.Count >= 32) return false;
         _last[reason] = now;

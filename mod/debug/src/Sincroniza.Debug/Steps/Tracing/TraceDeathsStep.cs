@@ -28,7 +28,7 @@ public sealed class TraceDeathsStep : IStep
 
     private static void Damage(On.HealthManager.orig_TakeDamage orig, HealthManager self, HitInstance hit)
     {
-        var before = self.hp;
+        int before = self.hp;
         orig(self, hit);
         Write(string.Format(CultureInfo.InvariantCulture, "{0:HH:mm:ss.fff} DAMAGE {1} ({2}) {3}->{4} from {5} {6} x{7} host {8}{9}",
             DateTime.Now, self.name, self.gameObject.activeInHierarchy ? "on" : "off", before, self.hp,

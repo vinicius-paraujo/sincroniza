@@ -10,7 +10,7 @@ public class FlightRecorderCoreTests
     public void The_buffer_keeps_only_the_latest_samples_in_order()
     {
         var buffer = new FlightBuffer(3);
-        foreach (var sample in new[] { "a", "b", "c", "d", "e" }) buffer.Add(sample);
+        foreach (string sample in new[] { "a", "b", "c", "d", "e" }) buffer.Add(sample);
         Assert.Equal(new[] { "c", "d", "e" }, buffer.Snapshot().ToArray());
     }
 

@@ -32,7 +32,7 @@ public sealed class HelperJourney
 
     public HelperMessage? TakeAnnounced()
     {
-        var message = Announced;
+        HelperMessage? message = Announced;
         Announced = null;
         return message;
     }
@@ -116,7 +116,7 @@ public sealed class HelperJourney
 
     private void FlyOff()
     {
-        var pose = Pose;
+        HelperPose pose = Pose;
         _departX = pose.HelperX;
         _departY = pose.HelperY;
         _elapsed = 0f;

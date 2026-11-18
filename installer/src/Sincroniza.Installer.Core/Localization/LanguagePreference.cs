@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Web.Script.Serialization;
 using Sincroniza.Installer.Core.Logging;
@@ -31,9 +32,9 @@ public sealed class LanguagePreference
 
     public Language Load()
     {
-        foreach (var folder in new[] { _primaryFolder, _fallbackFolder })
+        foreach (string folder in new[] { _primaryFolder, _fallbackFolder })
         {
-            var path = Path.Combine(folder, FileName);
+            string path = Path.Combine(folder, FileName);
             if (File.Exists(path) && Parse(File.ReadAllText(path)) is Language language)
             {
                 _log.Read(path, new Message("log.preference.read", language.NativeName));
@@ -46,8 +47,8 @@ public sealed class LanguagePreference
 
     public void Save(Language language)
     {
-        var json = new JavaScriptSerializer().Serialize(new { language = language.Id });
-        var path = TryWrite(_primaryFolder, json) ?? TryWrite(_fallbackFolder, json);
+        string json = new JavaScriptSerializer().Serialize(new { language = language.Id });
+        string path = TryWrite(_primaryFolder, json) ?? TryWrite(_fallbackFolder, json);
         if (path != null)
         {
             _log.Write(path, new Message("log.preference.saved", language.NativeName));
@@ -60,7 +61,7 @@ public sealed class LanguagePreference
         try
         {
             Directory.CreateDirectory(folder);
-            var path = Path.Combine(folder, FileName);
+            string path = Path.Combine(folder, FileName);
             File.WriteAllText(path, json);
             return path;
         }
@@ -74,8 +75,8 @@ public sealed class LanguagePreference
     {
         try
         {
-            var values = new JavaScriptSerializer().Deserialize<System.Collections.Generic.Dictionary<string, string>>(json);
-            return values != null && values.TryGetValue("language", out var id) ? Language.FromId(id) : null;
+            Dictionary<string, string> values = new JavaScriptSerializer().Deserialize<System.Collections.Generic.Dictionary<string, string>>(json);
+            return values != null && values.TryGetValue("language", out string id) ? Language.FromId(id) : null;
         }
         catch (ArgumentException)
         {

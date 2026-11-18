@@ -14,7 +14,7 @@ public class RetreatPathTests
             new RetreatPoint { X = 30f, Y = 6f }, new RetreatPoint { X = 7f, Y = 6f },
             new RetreatPoint { X = 122f, Y = 24f }, new RetreatPoint { X = 20f, Y = 6f },
         };
-        var kept = RetreatPath.InRoom(path, 40f, 30f);
+        List<RetreatPoint> kept = RetreatPath.InRoom(path, 40f, 30f);
         Assert.Equal(2, kept.Count);
         Assert.Equal(7f, kept[1].X);
         Assert.Empty(RetreatPath.InRoom(new List<RetreatPoint> { new RetreatPoint { X = -1f, Y = 0f } }, 40f, 30f));
@@ -56,20 +56,20 @@ public class RetreatPathTests
     public void A_recording_keeps_a_point_every_fifth_of_a_unit_and_where_a_jump_begins_and_is_let_go()
     {
         var recording = new RetreatRecording();
-        for (var i = 0; i <= 100; i++) recording.Sample(At(i * 0.02f, 0f));
-        var xs = recording.Points.Select(p => p.X).ToArray();
+        for (int i = 0; i <= 100; i++) recording.Sample(At(i * 0.02f, 0f));
+        float[] xs = recording.Points.Select(p => p.X).ToArray();
         Assert.InRange(xs.Length, 10, 11);
         Assert.All(xs.Zip(xs.Skip(1), (a, b) => b - a), gap => Assert.InRange(gap, 0.19f, 0.23f));
 
-        var jumping = At(2.05f, 0f);
+        RetreatSample jumping = At(2.05f, 0f);
         jumping.Jumping = true;
         recording.Sample(jumping);
         jumping = At(2.1f, 0.3f, false);
         jumping.Jumping = true;
         recording.Sample(jumping);
         recording.Sample(At(2.15f, 0.6f, false));
-        var jump = recording.Points.Single(p => p.Jump);
-        var release = recording.Points.Single(p => p.Release);
+        RetreatPoint jump = recording.Points.Single(p => p.Jump);
+        RetreatPoint release = recording.Points.Single(p => p.Release);
         Assert.True(jump.Grounded);
         Assert.Equal(2.05f, jump.X);
         Assert.False(release.Grounded);
@@ -80,18 +80,18 @@ public class RetreatPathTests
     public void A_recording_keeps_thirty_points_a_second_while_the_knight_moves_slowly()
     {
         var recording = new RetreatRecording();
-        for (var frame = 0; frame <= 60; frame++)
+        for (int frame = 0; frame <= 60; frame++)
         {
-            var sample = At(frame * 0.06f, 3f, false);
+            RetreatSample sample = At(frame * 0.06f, 3f, false);
             sample.Time = frame / 60f;
             recording.Sample(sample);
         }
         Assert.Equal(31, recording.Points.Count);
 
         var still = new RetreatRecording();
-        for (var frame = 0; frame <= 60; frame++)
+        for (int frame = 0; frame <= 60; frame++)
         {
-            var sample = At(frame % 2 * 0.001f, 0f);
+            RetreatSample sample = At(frame % 2 * 0.001f, 0f);
             sample.Time = frame / 60f;
             still.Sample(sample);
         }
@@ -106,10 +106,10 @@ public class RetreatPathTests
             new RetreatPoint { X = 2f, Y = 2f }, new RetreatPoint { X = 3f, Y = 2f, Grounded = true },
         };
         Assert.Equal((1.2f, 1f), RetreatPath.Kept(path, 1, 1.2f, 1f));
-        var kept = RetreatPath.Kept(path, 1, 1f, -1f);
+        (float X, float Y) kept = RetreatPath.Kept(path, 1, 1f, -1f);
         Assert.InRange(System.Math.Sqrt((kept.X - 0f) * (kept.X - 0f) + (kept.Y - 0f) * (kept.Y - 0f)), 0.39, 0.41);
         Assert.True(kept.Y > -1f);
-        var below = RetreatPath.Kept(path, 3, 2.5f, 0f);
+        (float X, float Y) below = RetreatPath.Kept(path, 3, 2.5f, 0f);
         Assert.Equal(2.5f, below.X, 3);
         Assert.Equal(2f - RetreatPath.Drift, below.Y, 3);
     }
@@ -119,14 +119,14 @@ public class RetreatPathTests
     {
         var recording = new RetreatRecording();
         recording.Sample(At(0f, 0f));
-        var dash = At(0.1f, 0f);
+        RetreatSample dash = At(0.1f, 0f);
         dash.FacingRight = false;
         dash.Dashing = true;
         recording.Sample(dash);
         dash.X = 0.2f;
         recording.Sample(dash);
         Assert.Equal("dash", recording.LastAction);
-        var air = At(0.3f, 2f, false);
+        RetreatSample air = At(0.3f, 2f, false);
         air.DoubleJumping = true;
         recording.Sample(air);
         Assert.Equal("double jump", recording.LastAction);
@@ -134,7 +134,7 @@ public class RetreatPathTests
         air.WallJumping = true;
         recording.Sample(air);
 
-        var started = recording.Points.Single(p => p.Dash);
+        RetreatPoint started = recording.Points.Single(p => p.Dash);
         Assert.False(started.FacingRight);
         Assert.Equal(0.1f, started.X);
         Assert.Single(recording.Points, p => p.DoubleJump);
@@ -257,7 +257,7 @@ public class RetreatPathTests
         recording.Sample(new RetreatSample { X = 0.2f, Y = 0.5f, Jumping = true, JumpHeld = true, Time = 1.02f });
         recording.Sample(new RetreatSample { X = 0.4f, Y = 0.9f, JumpHeld = true, Time = 1.1f });
         recording.Sample(new RetreatSample { X = 0.6f, Y = 1.1f, Time = 1.14f });
-        var jump = recording.Points.Single(p => p.Jump);
+        RetreatPoint jump = recording.Points.Single(p => p.Jump);
         Assert.Equal(0.12f, jump.Hold.Value, 3);
     }
 
@@ -265,10 +265,10 @@ public class RetreatPathTests
     public void A_change_of_direction_is_kept_where_it_happened()
     {
         var recording = new RetreatRecording();
-        var right = At(0f, 0f);
+        RetreatSample right = At(0f, 0f);
         right.Input = 1f;
         recording.Sample(right);
-        var left = At(0.1f, 0f);
+        RetreatSample left = At(0.1f, 0f);
         left.Input = -1f;
         recording.Sample(left);
         Assert.Equal(2, recording.Points.Count);
@@ -288,10 +288,10 @@ public class RetreatPathTests
     public void A_dash_begun_on_a_wall_is_kept_as_one_even_though_the_slide_ends_as_it_begins()
     {
         var recording = new RetreatRecording();
-        var slide = At(0f, 3f, false);
+        RetreatSample slide = At(0f, 3f, false);
         slide.WallSliding = true;
         recording.Sample(slide);
-        var dash = At(0.1f, 3f, false);
+        RetreatSample dash = At(0.1f, 3f, false);
         dash.Dashing = true;
         recording.Sample(dash);
         Assert.True(recording.Points.Single(p => p.Dash).FromWall);

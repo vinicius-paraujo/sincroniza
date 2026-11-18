@@ -17,10 +17,10 @@ public sealed class SpectatorShades
     public void Apply(IEnumerable<GameObject> shades, bool hide)
     {
         if (!hide) { Restore(); return; }
-        foreach (var shade in shades)
+        foreach (GameObject shade in shades)
         {
             if (shade == null) continue;
-            foreach (var renderer in shade.GetComponentsInChildren<Renderer>(true))
+            foreach (Renderer renderer in shade.GetComponentsInChildren<Renderer>(true))
             {
                 if (!_hidden.ContainsKey(renderer)) _hidden.Add(renderer, renderer.forceRenderingOff);
                 // Leave enabled, the FSM, collisions and saved Geo under native ownership.
@@ -31,7 +31,7 @@ public sealed class SpectatorShades
 
     public void Restore()
     {
-        foreach (var entry in _hidden)
+        foreach (KeyValuePair<Renderer, bool> entry in _hidden)
         {
             if (entry.Key != null) entry.Key.forceRenderingOff = entry.Value;
         }

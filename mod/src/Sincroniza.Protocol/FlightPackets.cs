@@ -36,14 +36,14 @@ public sealed class FlightCapturePacket : ReliablePacket
     public override void WriteData(IPacket p)
     {
         p.Write(Session); p.Write(Incident); p.Write(Scene); p.Write(Initiator); p.Write(ServerTime); p.Write((byte)Trigger);
-        p.Write((ushort)Players.Length); foreach (var id in Players) p.Write(id);
+        p.Write((ushort)Players.Length); foreach (ushort id in Players) p.Write(id);
     }
     public override void ReadData(IPacket p)
     {
         Session = p.ReadString(PacketLimits.Guid); Incident = p.ReadString(PacketLimits.Guid); Scene = p.ReadString(PacketLimits.FlightScene); Initiator = p.ReadUShort();
         ServerTime = p.ReadDouble(); Trigger = (FlightTrigger)p.ReadByte();
-        var count = p.ReadUShort();
+        ushort count = p.ReadUShort();
         if (count > 256) throw new System.FormatException("Invalid capture roster.");
-        Players = new ushort[count]; for (var i = 0; i < count; i++) Players[i] = p.ReadUShort();
+        Players = new ushort[count]; for (int i = 0; i < count; i++) Players[i] = p.ReadUShort();
     }
 }

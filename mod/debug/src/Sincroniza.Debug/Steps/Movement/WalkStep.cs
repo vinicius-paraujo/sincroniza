@@ -40,14 +40,14 @@ public sealed class WalkStep : IStep
     {
         if (_direction == "right") return 1f;
         if (_direction == "left") return -1f;
-        var target = Target;
+        Transform target = Target;
         return target == null || Mathf.Abs(target.position.x - knight.transform.position.x) <= Reach ? 0f
             : Mathf.Sign(target.position.x - knight.transform.position.x);
     }
 
     public StepResult Poll()
     {
-        var hero = HeroController.instance;
+        HeroController hero = HeroController.instance;
         if (hero == null) return StepResult.Waiting("waiting for the knight");
         var position = (Vector2)hero.transform.position;
         _pad?.Update(hero);
@@ -81,7 +81,7 @@ public sealed class ExpectHeroNearStep : IStep
     public StepResult Poll()
     {
         var at = (Vector2)HeroController.instance.transform.position;
-        var detail = $"knight at {at}";
+        string detail = $"knight at {at}";
         return Mathf.Abs(at.x - _point.x) <= _tolerance && Mathf.Abs(at.y - _point.y) <= _tolerance
             ? StepResult.Succeeded(detail) : StepResult.Failed(detail);
     }
@@ -103,8 +103,8 @@ public sealed class ExpectWaitingAtStep : IStep
     public void Start() { }
     public StepResult Poll()
     {
-        var waiting = BarrierProbe.Client.WaitingAt;
-        var detail = $"waiting at {waiting ?? "nothing"}, knight at {(Vector2)HeroController.instance.transform.position}";
+        string waiting = BarrierProbe.Client.WaitingAt;
+        string detail = $"waiting at {waiting ?? "nothing"}, knight at {(Vector2)HeroController.instance.transform.position}";
         return waiting == _fight ? StepResult.Succeeded(detail) : StepResult.Failed(detail);
     }
 }
@@ -120,15 +120,15 @@ public sealed class ExpectInsideGatesStep : IStep
 
     public StepResult Poll()
     {
-        var hero = HeroController.instance;
-        var gates = UnityEngine.Object.FindObjectsOfType<PlayMakerFSM>()
+        HeroController hero = HeroController.instance;
+        Collider2D[] gates = UnityEngine.Object.FindObjectsOfType<PlayMakerFSM>()
             .Where(machine => machine.gameObject.scene.name == Game.Scene && machine.FsmName == "BG Control")
             .Select(machine => machine.GetComponent<Collider2D>()).Where(collider => collider != null && collider.enabled).ToArray();
         if (hero == null || gates.Length < 2) return StepResult.Waiting($"waiting for closed gates ({gates.Length})");
-        var x = hero.transform.position.x;
-        var left = gates.Min(g => g.bounds.center.x);
-        var right = gates.Max(g => g.bounds.center.x);
-        var detail = $"knight at {(Vector2)hero.transform.position}; gates " +
+        float x = hero.transform.position.x;
+        float left = gates.Min(g => g.bounds.center.x);
+        float right = gates.Max(g => g.bounds.center.x);
+        string detail = $"knight at {(Vector2)hero.transform.position}; gates " +
             string.Join(", ", gates.Select(g => $"{g.name} {(Vector2)g.bounds.center}"));
         return x > left && x < right ? StepResult.Succeeded(detail) : StepResult.Failed("outside the gates: " + detail);
     }

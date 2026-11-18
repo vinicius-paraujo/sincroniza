@@ -11,7 +11,7 @@ public sealed class WaitGateGlow : MonoBehaviour
     private void Update()
     {
         if (Renderer == null) return;
-        var breath = 0.8f + 0.2f * Mathf.Sin(Time.time * 2.4f);
+        float breath = 0.8f + 0.2f * Mathf.Sin(Time.time * 2.4f);
         Renderer.color = new Color(1f, 1f, 1f, Strength * breath);
     }
 }

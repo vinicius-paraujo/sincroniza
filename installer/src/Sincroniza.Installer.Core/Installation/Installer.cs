@@ -24,9 +24,9 @@ public sealed class Installer
     /// <param name="onActionStarted">Receives the index of the action that is about to run, for progress display.</param>
     public async Task RunAsync(Diagnosis diagnosis, bool includeOptional, Action<int> onActionStarted)
     {
-        var actions = Selected(diagnosis, includeOptional);
+        IReadOnlyList<PlannedAction> actions = Selected(diagnosis, includeOptional);
         var game = new GamePaths(diagnosis.Facts.GameFolder);
-        var workFolder = Path.Combine(Path.GetTempPath(), "Sincroniza-" + Guid.NewGuid().ToString("N"));
+        string workFolder = Path.Combine(Path.GetTempPath(), "Sincroniza-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(workFolder);
 
         // The log becomes a file only now, because inspection must not leave anything on disk.
@@ -36,7 +36,7 @@ public sealed class Installer
 
         try
         {
-            for (var i = 0; i < actions.Count; i++)
+            for (int i = 0; i < actions.Count; i++)
             {
                 onActionStarted(i);
                 await _steps[actions[i].Kind].RunAsync(context).ConfigureAwait(false);

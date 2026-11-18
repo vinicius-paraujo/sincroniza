@@ -32,7 +32,7 @@ internal static class VisualMenuLayout
     {
         if (count < 1 || count > 3 || index < 0 || index >= count) throw new ArgumentOutOfRangeException(nameof(index));
         const float height = 80, gap = 11.52f;
-        var top = List.CenterY - (count * height + (count - 1) * gap) / 2;
+        float top = List.CenterY - (count * height + (count - 1) * gap) / 2;
         return new MenuBox(List.X, top + index * (height + gap), List.Width, height);
     }
 

@@ -25,7 +25,7 @@ public sealed class HeroFreeze
     /// </summary>
     public void Freeze(bool walking = false)
     {
-        var hero = HeroController.instance;
+        HeroController hero = HeroController.instance;
         if (_frozen || hero == null)
         {
             return;
@@ -44,7 +44,7 @@ public sealed class HeroFreeze
     /// <summary>Takes the movement away too, once a walking knight has arrived.</summary>
     public void Hold()
     {
-        var hero = HeroController.instance;
+        HeroController hero = HeroController.instance;
         if (!_frozen || hero == null) return;
         if (_landing && !hero.cState.onGround) return;
         _landing = false;
@@ -57,7 +57,7 @@ public sealed class HeroFreeze
     /// </summary>
     public void Steer()
     {
-        var hero = HeroController.instance;
+        HeroController hero = HeroController.instance;
         if (!_frozen || hero == null) return;
         _landing = false;
         hero.RegainControl();
@@ -83,7 +83,7 @@ public sealed class HeroFreeze
     /// </summary>
     public void Loosen()
     {
-        var hero = HeroController.instance;
+        HeroController hero = HeroController.instance;
         if (!_frozen || hero == null) return;
         _landing = false;
         if (_body != null) _body.constraints = _constraints;
@@ -93,7 +93,7 @@ public sealed class HeroFreeze
 
     public void Unfreeze()
     {
-        var hero = HeroController.instance;
+        HeroController hero = HeroController.instance;
         if (!_frozen)
         {
             return;

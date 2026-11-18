@@ -19,7 +19,7 @@ internal sealed class EntityCapture
     {
         _entities = Field(manager.GetType(), "_entityManager").GetValue(manager);
         _entries = Field(_entities.GetType(), "_entities");
-        var entityType = _entries.FieldType.GetGenericArguments()[1];
+        Type entityType = _entries.FieldType.GetGenericArguments()[1];
         _objects = entityType.GetProperty("Object"); _type = entityType.GetProperty("Type");
         _host = _objects.PropertyType.GetProperty("Host"); _client = _objects.PropertyType.GetProperty("Client");
         _controlled = Field(entityType, "_isControlled");
@@ -28,7 +28,7 @@ internal sealed class EntityCapture
     {
         for (; type != null; type = type.BaseType)
         {
-            var field = type.GetField(name, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+            FieldInfo field = type.GetField(name, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
             if (field != null) return field;
         }
         throw new MissingFieldException(name);
@@ -43,7 +43,7 @@ internal sealed class EntityCapture
         foreach (DictionaryEntry entry in entries)
         {
             if (result.Count >= 256) break;
-            var pair = _objects.GetValue(entry.Value, null);
+            object pair = _objects.GetValue(entry.Value, null);
             result.Add(new
             {
                 id = (ushort)entry.Key,
@@ -58,11 +58,11 @@ internal sealed class EntityCapture
     private object Body(GameObject body)
     {
         if (body == null) return null;
-        var position = body.transform.position;
+        Vector3 position = body.transform.position;
         if (!Core.Diagnostics.FlightBuffer.Finite(position.x) || !Core.Diagnostics.FlightBuffer.Finite(position.y)) InvalidPosition = true;
-        var health = body.GetComponent<HealthManager>();
-        var physics = body.GetComponent<Rigidbody2D>();
-        var animator = body.GetComponent<tk2dSpriteAnimator>();
+        HealthManager health = body.GetComponent<HealthManager>();
+        Rigidbody2D physics = body.GetComponent<Rigidbody2D>();
+        tk2dSpriteAnimator animator = body.GetComponent<tk2dSpriteAnimator>();
         return new
         {
             name = body.name,

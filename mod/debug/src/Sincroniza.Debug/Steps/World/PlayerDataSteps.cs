@@ -19,7 +19,7 @@ public sealed class RecordPlayerDataStep : IStep
 
     public void Start()
     {
-        foreach (var field in _fields) Recorded[field] = PlayerData.instance.GetInt(field);
+        foreach (string field in _fields) Recorded[field] = PlayerData.instance.GetInt(field);
     }
 
     public StepResult Poll() => StepResult.Succeeded(string.Join(", ", _fields.Select(f => $"{f} {Recorded[f]}")));
@@ -43,12 +43,12 @@ public sealed class PlayerDataDeltaStep : IStep
 
     public StepResult Poll()
     {
-        if (!RecordPlayerDataStep.Recorded.TryGetValue(_field, out var before))
+        if (!RecordPlayerDataStep.Recorded.TryGetValue(_field, out int before))
         {
             return StepResult.Failed($"{_field} was not recorded");
         }
 
-        var now = PlayerData.instance.GetInt(_field);
+        int now = PlayerData.instance.GetInt(_field);
         return now - before == _delta
             ? StepResult.Succeeded($"{_field} {before} -> {now}")
             : StepResult.Waiting($"{_field} {before} -> {now}");

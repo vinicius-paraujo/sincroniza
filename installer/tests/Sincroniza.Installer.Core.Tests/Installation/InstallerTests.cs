@@ -16,8 +16,8 @@ public class InstallerTests
 {
     private static async Task<InstallerServices> InstallAsync(FakeGame game, bool includeOptional = true)
     {
-        var services = TestServices.For(game);
-        var diagnosis = services.Diagnostician.Diagnose(game.Paths.Root);
+        InstallerServices services = TestServices.For(game);
+        Diagnosis diagnosis = services.Diagnostician.Diagnose(game.Paths.Root);
         await services.Installer.RunAsync(diagnosis, includeOptional, _ => { });
         return services;
     }
@@ -27,9 +27,9 @@ public class InstallerTests
     {
         using (var game = new FakeGame())
         {
-            var services = await InstallAsync(game);
+            InstallerServices services = await InstallAsync(game);
 
-            var after = services.Diagnostician.Diagnose(game.Paths.Root);
+            Diagnosis after = services.Diagnostician.Diagnose(game.Paths.Root);
             Assert.Equal(InstallState.E8UpToDate, after.State);
             Assert.True(after.Facts.FullSyncEnabled);
             Assert.True(after.IsInstalled);
@@ -44,7 +44,7 @@ public class InstallerTests
     {
         using (var game = new FakeGame())
         {
-            var originalAssembly = Hashing.Sha256(game.Paths.GameAssembly);
+            string originalAssembly = Hashing.Sha256(game.Paths.GameAssembly);
 
             await InstallAsync(game);
 
@@ -58,12 +58,12 @@ public class InstallerTests
     [InlineData(false)]
     public async Task Reinstall_preserves_the_existing_pvp_choice(bool enabled)
     {
-        var settings = "{\"FullSynchronisation\":true,\"ServerSettings\":{\"IsPvpEnabled\":" +
+        string settings = "{\"FullSynchronisation\":true,\"ServerSettings\":{\"IsPvpEnabled\":" +
             enabled.ToString().ToLowerInvariant() + ",\"IsBodyDamageEnabled\":true}}";
-        using (var game = new FakeGame().WithApiInstalled().WithEmbeddedHkmp().WithSettings(settings))
+        using (FakeGame game = new FakeGame().WithApiInstalled().WithEmbeddedHkmp().WithSettings(settings))
         {
-            var services = TestServices.For(game);
-            var diagnosis = services.Diagnostician.Diagnose(game.Paths.Root, reinstall: true);
+            InstallerServices services = TestServices.For(game);
+            Diagnosis diagnosis = services.Diagnostician.Diagnose(game.Paths.Root, reinstall: true);
 
             await services.Installer.RunAsync(diagnosis, true, _ => { });
 
@@ -76,9 +76,9 @@ public class InstallerTests
     [Fact]
     public async Task Existing_original_backup_is_never_overwritten()
     {
-        using (var game = new FakeGame().WithModsFolderOnly())
+        using (FakeGame game = new FakeGame().WithModsFolderOnly())
         {
-            var scarabCopy = game.Paths.GameAssembly + ".v";
+            string scarabCopy = game.Paths.GameAssembly + ".v";
             File.WriteAllText(scarabCopy, "copy made by scarab");
 
             await InstallAsync(game);
@@ -90,12 +90,12 @@ public class InstallerTests
     [Fact]
     public async Task Upgrading_hkmp_keeps_user_files_and_makes_a_backup()
     {
-        using (var game = new FakeGame().WithApiInstalled().WithHkmp("2.4.3"))
+        using (FakeGame game = new FakeGame().WithApiInstalled().WithHkmp("2.4.3"))
         {
             await InstallAsync(game);
 
             Assert.Equal("{\"user\":\"kept\"}", File.ReadAllText(Path.Combine(game.Paths.Hkmp, "whitelist.json")));
-            var backup = Directory.GetDirectories(game.Paths.Root, "HKMP-backup-2.4.3-*").Single();
+            string backup = Directory.GetDirectories(game.Paths.Root, "HKMP-backup-2.4.3-*").Single();
             Assert.True(File.Exists(Path.Combine(backup, "HKMP.dll")));
         }
     }
@@ -103,7 +103,7 @@ public class InstallerTests
     [Fact]
     public async Task Unchecked_backup_is_skipped()
     {
-        using (var game = new FakeGame().WithApiInstalled().WithHkmp("2.4.3"))
+        using (FakeGame game = new FakeGame().WithApiInstalled().WithHkmp("2.4.3"))
         {
             await InstallAsync(game, includeOptional: false);
 
@@ -116,9 +116,9 @@ public class InstallerTests
     {
         using (var game = new FakeGame())
         {
-            var services = await InstallAsync(game);
+            InstallerServices services = await InstallAsync(game);
 
-            var log = File.ReadAllText(Path.Combine(game.Paths.Root, "Sincroniza.log"));
+            string log = File.ReadAllText(Path.Combine(game.Paths.Root, "Sincroniza.log"));
             Assert.Contains(Localizer.Get("log.kind.download"), log);
             Assert.Contains(Localizer.Get("log.kind.write"), log);
             Assert.Equal(services.Log.FilePath, Path.Combine(game.Paths.Root, "Sincroniza.log"));
@@ -131,9 +131,9 @@ public class InstallerTests
         using (var game = new FakeGame())
         {
             File.AppendAllText(game.ApiZip, "tampered");
-            var before = Hashing.Sha256(game.Paths.GameAssembly);
-            var services = TestServices.For(game);
-            var diagnosis = services.Diagnostician.Diagnose(game.Paths.Root);
+            string before = Hashing.Sha256(game.Paths.GameAssembly);
+            InstallerServices services = TestServices.For(game);
+            Diagnosis diagnosis = services.Diagnostician.Diagnose(game.Paths.Root);
 
             await Assert.ThrowsAsync<InvalidOperationException>(() => services.Installer.RunAsync(diagnosis, true, _ => { }));
 
@@ -146,11 +146,11 @@ public class InstallerTests
     [Fact]
     public async Task Failure_after_files_were_replaced_rolls_them_back()
     {
-        using (var game = new FakeGame().WithApiInstalled().WithHkmp("2.4.3").WithSettings("not json"))
+        using (FakeGame game = new FakeGame().WithApiInstalled().WithHkmp("2.4.3").WithSettings("not json"))
         {
-            var hkmpBefore = Hashing.Sha256(game.Paths.HkmpAssembly);
-            var services = TestServices.For(game);
-            var diagnosis = services.Diagnostician.Diagnose(game.Paths.Root);
+            string hkmpBefore = Hashing.Sha256(game.Paths.HkmpAssembly);
+            InstallerServices services = TestServices.For(game);
+            Diagnosis diagnosis = services.Diagnostician.Diagnose(game.Paths.Root);
 
             await Assert.ThrowsAnyAsync<Exception>(() => services.Installer.RunAsync(diagnosis, true, _ => { }));
 
@@ -165,8 +165,8 @@ public class InstallerTests
     {
         using (var game = new FakeGame())
         {
-            var services = TestServices.For(game);
-            var diagnosis = services.Diagnostician.Diagnose(game.Paths.Root);
+            InstallerServices services = TestServices.For(game);
+            Diagnosis diagnosis = services.Diagnostician.Diagnose(game.Paths.Root);
             var started = new System.Collections.Generic.List<int>();
 
             await services.Installer.RunAsync(diagnosis, true, started.Add);

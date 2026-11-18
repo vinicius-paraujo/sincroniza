@@ -53,12 +53,12 @@ public sealed class HkmpSettingsFile
             return options;
         }
 
-        options.FullSynchronisation = values.TryGetValue(HkmpOptions.FullSynchronisationKey, out var sync) && sync is true;
-        options.DisplayPing = values.TryGetValue(HkmpOptions.DisplayPingKey, out var ping) && ping is true;
-        if (values.TryGetValue(HkmpOptions.ServerSettingsKey, out var server) &&
+        options.FullSynchronisation = values.TryGetValue(HkmpOptions.FullSynchronisationKey, out object sync) && sync is true;
+        options.DisplayPing = values.TryGetValue(HkmpOptions.DisplayPingKey, out object ping) && ping is true;
+        if (values.TryGetValue(HkmpOptions.ServerSettingsKey, out object server) &&
             server is Dictionary<string, object> settings)
         {
-            options.IsPvpEnabled = settings.TryGetValue(HkmpOptions.IsPvpEnabledKey, out var pvp) && pvp is true;
+            options.IsPvpEnabled = settings.TryGetValue(HkmpOptions.IsPvpEnabledKey, out object pvp) && pvp is true;
         }
 
         _log.Read(Path, Describe(options));
@@ -67,12 +67,12 @@ public sealed class HkmpSettingsFile
 
     public void Write(HkmpOptions options, Transaction transaction)
     {
-        var folder = System.IO.Path.GetDirectoryName(Path);
+        string folder = System.IO.Path.GetDirectoryName(Path);
         WriteAccess.RejectReparsePoint(folder);
         Directory.CreateDirectory(folder);
 
-        var original = File.Exists(Path) ? File.ReadAllText(Path) : "{}";
-        var updated = HkmpOptions.Keys.Aggregate(original, (json, key) => JsonBooleanEditor.Set(json, key, options.Get(key)));
+        string original = File.Exists(Path) ? File.ReadAllText(Path) : "{}";
+        string updated = HkmpOptions.Keys.Aggregate(original, (json, key) => JsonBooleanEditor.Set(json, key, options.Get(key)));
         updated = JsonBooleanEditor.SetNested(updated, HkmpOptions.ServerSettingsKey,
             HkmpOptions.IsPvpEnabledKey, options.IsPvpEnabled);
         JsonBooleanEditor.EnsureOnlyKeysChanged(original, updated,

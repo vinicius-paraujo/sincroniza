@@ -42,7 +42,7 @@ public sealed class StepCatalog
 
         return scenario.Steps.Select(spec =>
         {
-            if (spec.Action == null || !_builders.TryGetValue(spec.Action, out var build))
+            if (spec.Action == null || !_builders.TryGetValue(spec.Action, out Func<StepSpec, IStep> build))
             {
                 throw new ScenarioException(
                     $"Unknown action '{spec.Action}'. Known actions: {string.Join(", ", _builders.Keys.OrderBy(k => k))}.");

@@ -117,12 +117,12 @@ namespace HutongGames.PlayMaker
         }
         public void ProcessEvent(FsmEvent evt, FsmEventData data)
         {
-            var transition = GlobalTransitions.Concat(ActiveState.Transitions).FirstOrDefault(t => t.EventName == evt.Name);
+            FsmTransition transition = GlobalTransitions.Concat(ActiveState.Transitions).FirstOrDefault(t => t.EventName == evt.Name);
             if (transition != null) SetState(transition.ToState);
         }
         public void SetState(string name)
         {
-            var state = ActiveState = GetState(name);
+            FsmState state = ActiveState = GetState(name);
             if (MonoMod.RuntimeDetour.Hook.Enter is Action<Action<FsmState>, FsmState> hook) hook(s => s.OnEnter(), state);
             else state.OnEnter();
         }
@@ -132,7 +132,7 @@ namespace HutongGames.PlayMaker
         public Fsm Fsm; public string Name; public FsmStateAction[] Actions = new FsmStateAction[0];
         public FsmTransition[] Transitions = new FsmTransition[0];
         public FsmState(Fsm fsm) { Fsm = fsm; }
-        public void OnEnter() { foreach (var action in Actions) action.OnEnter(); }
+        public void OnEnter() { foreach (FsmStateAction action in Actions) action.OnEnter(); }
     }
     public abstract class FsmStateAction { public virtual void OnEnter() { } }
     public class FsmEventData { }
@@ -142,7 +142,7 @@ namespace HutongGames.PlayMaker
         private static readonly Dictionary<string, FsmEvent> Events = new Dictionary<string, FsmEvent>();
         public static FsmEvent GetFsmEvent(string name)
         {
-            if (!Events.TryGetValue(name, out var evt)) Events[name] = evt = new FsmEvent { Name = name };
+            if (!Events.TryGetValue(name, out FsmEvent evt)) Events[name] = evt = new FsmEvent { Name = name };
             return evt;
         }
     }
@@ -174,7 +174,7 @@ namespace UnityEngine.SceneManagement
         public static event Action<Scene, Scene> activeSceneChanged;
         public static event Action<Scene> sceneUnloaded;
         public static event Action<Scene, int> sceneLoaded;
-        public static void Change(Scene next) { var old = Current; Current = next; activeSceneChanged?.Invoke(old, next); }
+        public static void Change(Scene next) { Scene old = Current; Current = next; activeSceneChanged?.Invoke(old, next); }
         public static void Load(Scene scene) => sceneLoaded?.Invoke(scene, 0);
         public static void Unload(Scene scene) => sceneUnloaded?.Invoke(scene);
     }
@@ -239,7 +239,7 @@ namespace Sincroniza.Client.Barrier
         public bool Active { get; private set; }
         public bool Begin(Sincroniza.Core.Bosses.WaitGateSettings gate, System.Func<UnityEngine.Vector2, bool> inside) { Active = true; return true; }
         // The walk back ends on the next frame; where it ends is set by each test.
-        public bool Tick() { var was = Active; Active = false; return was; }
+        public bool Tick() { bool was = Active; Active = false; return was; }
         public void Finish() => Active = false;
         public void CancelCrossing() { }
     }
@@ -260,7 +260,7 @@ namespace Sincroniza.Client.Hero
         public static void Towards(float x)
         {
             Target = x;
-            var hero = global::HeroController.instance;
+            HeroController hero = global::HeroController.instance;
             if (hero != null) hero.transform.position = new UnityEngine.Vector3(x, hero.transform.position.y, hero.transform.position.z);
         }
         public static void Stop() => Target = null;

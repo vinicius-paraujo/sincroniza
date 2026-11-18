@@ -13,7 +13,7 @@ public class ScenarioRunnerTests
     public void Cancelling_a_case_preserves_its_progress_and_does_not_execute_later_steps()
     {
         var later = new FakeStep("later");
-        var runner = Runner(new ScheduledStep(new FakeStep("waiting")), new ScheduledStep(later));
+        ScenarioRunner runner = Runner(new ScheduledStep(new FakeStep("waiting")), new ScheduledStep(later));
         runner.Tick(); runner.Cancel("peer case failed"); runner.Tick();
         Assert.True(runner.Cancelled); Assert.True(runner.IsFinished); Assert.Equal(0, later.Starts);
         Assert.Contains("Result: CANCELLED", ReportFormatter.Format("case", runner, 2));
@@ -23,7 +23,7 @@ public class ScenarioRunnerTests
     [Fact]
     public void Cancellation_restores_resources_owned_by_the_current_step_exactly_once()
     {
-        var step = new OwnedStep(false); var runner = Runner(new ScheduledStep(step));
+        var step = new OwnedStep(false); ScenarioRunner runner = Runner(new ScheduledStep(step));
         runner.Tick(); runner.Cancel("manual input"); runner.Cancel("again");
         Assert.Equal(1, step.Disposals);
     }
@@ -31,7 +31,7 @@ public class ScenarioRunnerTests
     [Fact]
     public void Completion_restores_resources_owned_by_the_current_step()
     {
-        var step = new OwnedStep(true); var runner = Runner(new ScheduledStep(step));
+        var step = new OwnedStep(true); ScenarioRunner runner = Runner(new ScheduledStep(step));
         runner.Tick(); runner.Tick(); Assert.Equal(1, step.Disposals);
     }
 
@@ -50,7 +50,7 @@ public class ScenarioRunnerTests
     {
         var first = new FakeStep("first", StepResult.Running, StepResult.Succeeded());
         var second = new FakeStep("second", StepResult.Succeeded("seen"));
-        var runner = Runner(new ScheduledStep(first), new ScheduledStep(second));
+        ScenarioRunner runner = Runner(new ScheduledStep(first), new ScheduledStep(second));
 
         runner.Tick();
         Assert.Equal(0, second.Starts);
@@ -67,7 +67,7 @@ public class ScenarioRunnerTests
     public void Each_step_starts_once()
     {
         var step = new FakeStep("slow", StepResult.Running, StepResult.Running, StepResult.Succeeded());
-        var runner = Runner(new ScheduledStep(step));
+        ScenarioRunner runner = Runner(new ScheduledStep(step));
 
         runner.Tick();
         runner.Tick();
@@ -81,7 +81,7 @@ public class ScenarioRunnerTests
     {
         var failing = new FakeStep("broken", StepResult.Failed("no hero"));
         var never = new FakeStep("never");
-        var runner = Runner(new ScheduledStep(failing), new ScheduledStep(never));
+        ScenarioRunner runner = Runner(new ScheduledStep(failing), new ScheduledStep(never));
 
         runner.Tick();
         runner.Tick();
@@ -96,7 +96,7 @@ public class ScenarioRunnerTests
     public void A_step_that_runs_too_long_fails()
     {
         var stuck = new FakeStep("stuck");
-        var runner = Runner(new ScheduledStep(stuck, timeoutSeconds: 5));
+        ScenarioRunner runner = Runner(new ScheduledStep(stuck, timeoutSeconds: 5));
 
         runner.Tick();
         _now = 4;
@@ -114,7 +114,7 @@ public class ScenarioRunnerTests
     public void A_timeout_reports_what_the_step_was_waiting_for()
     {
         var stuck = new FakeStep("load", StepResult.Waiting("game state LOADING"));
-        var runner = Runner(new ScheduledStep(stuck, timeoutSeconds: 1));
+        ScenarioRunner runner = Runner(new ScheduledStep(stuck, timeoutSeconds: 1));
 
         runner.Tick();
         _now = 2;
@@ -127,7 +127,7 @@ public class ScenarioRunnerTests
     public void Records_how_long_each_step_took()
     {
         var step = new FakeStep("timed", StepResult.Running, StepResult.Succeeded());
-        var runner = Runner(new ScheduledStep(step));
+        ScenarioRunner runner = Runner(new ScheduledStep(step));
 
         _now = 10;
         runner.Tick();
@@ -140,7 +140,7 @@ public class ScenarioRunnerTests
     [Fact]
     public void Ticking_after_the_end_does_nothing()
     {
-        var runner = Runner(new ScheduledStep(new FakeStep("done", StepResult.Succeeded())));
+        ScenarioRunner runner = Runner(new ScheduledStep(new FakeStep("done", StepResult.Succeeded())));
         runner.Tick();
         runner.Tick();
         Assert.Single(runner.Records);
@@ -151,7 +151,7 @@ public class ScenarioRunnerTests
     [InlineData(false)]
     public void A_step_exception_records_failure_and_stops_the_unattended_run(bool duringStart)
     {
-        var runner = Runner(new ScheduledStep(new ThrowingStep(duringStart)));
+        ScenarioRunner runner = Runner(new ScheduledStep(new ThrowingStep(duringStart)));
         runner.Tick();
         Assert.True(runner.IsFinished);
         Assert.True(runner.Failed);

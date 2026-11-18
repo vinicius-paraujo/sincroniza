@@ -44,10 +44,10 @@ public sealed class MimicService
     {
         _aware.Add(id);
         var players = _manager.Players.Select(player => player.Id).ToList();
-        foreach (var name in packet.Objects.Distinct())
+        foreach (string name in packet.Objects.Distinct())
         {
-            var drawn = _draw.For(new MimicSpot { Scene = packet.Scene, Object = name }.Key, players);
-            if (drawn == null || !_manager.TryGetPlayer(drawn.Value, out var player)) continue;
+            ushort? drawn = _draw.For(new MimicSpot { Scene = packet.Scene, Object = name }.Key, players);
+            if (drawn == null || !_manager.TryGetPlayer(drawn.Value, out IServerPlayer player)) continue;
             _sender.SendCollectionData(PacketId.MimicAssign, new MimicAssignPacket
             {
                 Scene = packet.Scene,
@@ -62,7 +62,7 @@ public sealed class MimicService
     private void Relay(ushort id, MimicAppearPacket packet)
     {
         packet.Player = id;
-        var others = _manager.OthersInRoom(id, packet.Scene).Where(_aware.Contains).ToArray();
+        ushort[] others = _manager.OthersInRoom(id, packet.Scene).Where(_aware.Contains).ToArray();
         if (others.Length > 0) _sender.SendCollectionData(PacketId.MimicAppear, packet, others);
     }
 }

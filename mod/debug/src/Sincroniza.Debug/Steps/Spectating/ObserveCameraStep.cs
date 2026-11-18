@@ -23,8 +23,8 @@ public sealed class ObserveCameraStep : IStep
 
     public StepResult Poll()
     {
-        var camera = GameManager.instance.cameraCtrl;
-        var locks = camera.lockZoneList.Count == 0
+        CameraController camera = GameManager.instance.cameraCtrl;
+        string locks = camera.lockZoneList.Count == 0
             ? "none"
             : string.Join(", ", camera.lockZoneList.Select(area => area.name).ToArray());
         return StepResult.Succeeded(

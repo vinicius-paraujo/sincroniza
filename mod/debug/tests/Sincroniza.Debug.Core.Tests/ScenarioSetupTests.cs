@@ -10,7 +10,7 @@ public class ScenarioSetupTests
     [InlineData(new[] { "-popupwindow", "--sincroniza-scenario", "\"C:\\my s\\load.json\"" }, "C:\\my s\\load.json")]
     public void Finds_the_scenario_path(string[] args, string expected)
     {
-        Assert.True(ScenarioArguments.TryFind(args, out var path));
+        Assert.True(ScenarioArguments.TryFind(args, out string path));
         Assert.Equal(expected, path);
     }
 
@@ -31,7 +31,7 @@ public class ScenarioSetupTests
     [Fact]
     public void Builds_known_actions_with_their_time_limits()
     {
-        var catalog = new StepCatalog().Add("noop", spec => new FakeStep(spec.Action));
+        StepCatalog catalog = new StepCatalog().Add("noop", spec => new FakeStep(spec.Action));
         var scenario = new ScenarioSpec
         {
             Steps = new List<StepSpec> {
@@ -40,7 +40,7 @@ public class ScenarioSetupTests
             },
         };
 
-        var steps = catalog.Build(scenario);
+        IReadOnlyList<ScheduledStep> steps = catalog.Build(scenario);
 
         Assert.Equal(ScheduledStep.DefaultTimeoutSeconds, steps[0].TimeoutSeconds);
         Assert.Equal(3, steps[1].TimeoutSeconds);
@@ -49,10 +49,10 @@ public class ScenarioSetupTests
     [Fact]
     public void An_unknown_action_fails_before_the_run()
     {
-        var catalog = new StepCatalog().Add("noop", spec => new FakeStep(spec.Action));
+        StepCatalog catalog = new StepCatalog().Add("noop", spec => new FakeStep(spec.Action));
         var scenario = new ScenarioSpec { Steps = new List<StepSpec> { new StepSpec { Action = "fly" } } };
 
-        var error = Assert.Throws<ScenarioException>(() => catalog.Build(scenario));
+        ScenarioException error = Assert.Throws<ScenarioException>(() => catalog.Build(scenario));
         Assert.Contains("fly", error.Message);
         Assert.Contains("noop", error.Message);
     }
@@ -67,7 +67,7 @@ public class ScenarioSetupTests
     public void A_missing_argument_names_the_step_and_the_argument()
     {
         var spec = new StepSpec { Action = "goToScene" };
-        var error = Assert.Throws<ScenarioException>(() => spec.Arg("scene"));
+        ScenarioException error = Assert.Throws<ScenarioException>(() => spec.Arg("scene"));
         Assert.Contains("goToScene", error.Message);
         Assert.Contains("scene", error.Message);
     }
@@ -75,7 +75,7 @@ public class ScenarioSetupTests
     [Fact]
     public void Wait_step_succeeds_after_its_time()
     {
-        var now = 0.0;
+        double now = 0.0;
         var wait = new WaitStep(2, () => now);
         wait.Start();
         Assert.Equal(StepState.Running, wait.Poll().State);
@@ -86,7 +86,7 @@ public class ScenarioSetupTests
     [Fact]
     public void Report_lists_each_step_with_its_outcome()
     {
-        var now = 0.0;
+        double now = 0.0;
         var runner = new ScenarioRunner(new[] {
             new ScheduledStep(new FakeStep("load", StepResult.Succeeded())),
             new ScheduledStep(new FakeStep("go", StepResult.Failed("no gate"))),
@@ -94,7 +94,7 @@ public class ScenarioSetupTests
         runner.Tick();
         runner.Tick();
 
-        var lines = ReportFormatter.Format("smoke", runner, 2);
+        IReadOnlyList<string> lines = ReportFormatter.Format("smoke", runner, 2);
 
         Assert.Equal("Result: FAILED", lines[1]);
         Assert.Contains(lines, line => line.Contains("[ok] load"));

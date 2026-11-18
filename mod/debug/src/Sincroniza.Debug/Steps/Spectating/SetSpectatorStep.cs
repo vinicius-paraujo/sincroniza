@@ -26,12 +26,12 @@ public sealed class SetSpectatorStep : IStep
 
     public void Start()
     {
-        var hero = HeroController.instance;
+        HeroController hero = HeroController.instance;
         hero.RelinquishControl();
         hero.StopAnimationControl();
         hero.AffectedByGravity(false);
 
-        var body = hero.GetComponent<Rigidbody2D>();
+        Rigidbody2D body = hero.GetComponent<Rigidbody2D>();
         body.velocity = Vector2.zero;
         body.isKinematic = true;
 

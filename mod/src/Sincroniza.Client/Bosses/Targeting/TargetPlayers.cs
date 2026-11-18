@@ -21,20 +21,20 @@ public sealed class TargetPlayers
 
     public GameObject Nearest(Vector2 origin)
     {
-        var id = NearestTarget.Choose(origin.x, origin.y, Candidates());
+        int? id = NearestTarget.Choose(origin.x, origin.y, Candidates());
         if (!id.HasValue) return null;
         return id == LocalId ? HeroController.instance.gameObject : _manager.GetPlayer((ushort)id.Value)?.PlayerObject;
     }
 
     private IEnumerable<TargetCandidate> Candidates()
     {
-        var hero = HeroController.instance;
+        HeroController hero = HeroController.instance;
         if (hero != null)
         {
             yield return Candidate(LocalId, hero.gameObject, _combat.LocalStatus, hero.gameObject.activeInHierarchy);
         }
 
-        foreach (var player in _manager.Players)
+        foreach (IClientPlayer player in _manager.Players)
         {
             if (player.PlayerObject == null) continue;
             yield return Candidate(player.Id, player.PlayerObject, _combat.StatusOf(player.Id),
@@ -44,7 +44,7 @@ public sealed class TargetPlayers
 
     private static TargetCandidate Candidate(int id, GameObject obj, CombatStatus status, bool present)
     {
-        var position = obj.transform.position;
+        Vector3 position = obj.transform.position;
         return new TargetCandidate
         {
             Id = id,

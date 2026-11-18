@@ -18,7 +18,7 @@ public sealed class WatchedPlayer
         }
         else if (!Current.HasValue || !_players.Contains(Current.Value))
         {
-            var next = Current.HasValue ? _players.FindIndex(id => id > Current.Value) : 0;
+            int next = Current.HasValue ? _players.FindIndex(id => id > Current.Value) : 0;
             Current = _players[next < 0 ? 0 : next];
         }
     }
@@ -26,7 +26,7 @@ public sealed class WatchedPlayer
     public void Move(int direction)
     {
         if (_players.Count == 0 || direction == 0) return;
-        var index = Current.HasValue ? _players.IndexOf(Current.Value) : 0;
+        int index = Current.HasValue ? _players.IndexOf(Current.Value) : 0;
         Current = _players[(index + (direction > 0 ? 1 : -1) + _players.Count) % _players.Count];
     }
 

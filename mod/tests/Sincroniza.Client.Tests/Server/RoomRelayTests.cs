@@ -57,12 +57,12 @@ public class RoomRelayTests
 
         public Room()
         {
-            var players = new ushort[] { 1, 2, 3 }.Select(id => Proxy<IServerPlayer>.Create(c =>
+            IServerPlayer[] players = new ushort[] { 1, 2, 3 }.Select(id => Proxy<IServerPlayer>.Create(c =>
                 c.MethodName == "get_Id" ? (object)id : c.MethodName == "get_CurrentScene" ? (id == 3 ? "other" : "room") : null)).ToArray();
             Manager = Proxy<IServerManager>.Create(c => c.MethodName == "get_Players" ? players : null);
             Sender = Proxy<IServerAddonNetworkSender<PacketId>>.Create(c =>
             {
-                var to = c.Args[2] as ushort[] ?? new[] { (ushort)c.Args[2] };
+                ushort[] to = c.Args[2] as ushort[] ?? new[] { (ushort)c.Args[2] };
                 Sent.Add((to, (IPacketData)c.Args[1]));
                 return null;
             });

@@ -1,5 +1,6 @@
 using Sincroniza.Client.Ui;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Sincroniza.Client.Spectating.Presentation;
 
@@ -12,8 +13,8 @@ public sealed class WhiteFade : MonoBehaviour
 
     public static WhiteFade Create()
     {
-        var canvas = UiFactory.Canvas("Sincroniza White Fade", sortingOrder: 50);
-        var fade = canvas.gameObject.AddComponent<WhiteFade>();
+        Canvas canvas = UiFactory.Canvas("Sincroniza White Fade", sortingOrder: 50);
+        WhiteFade fade = canvas.gameObject.AddComponent<WhiteFade>();
         fade.Build(canvas.transform);
         return fade;
     }
@@ -38,10 +39,10 @@ public sealed class WhiteFade : MonoBehaviour
         _group = root.GetComponent<CanvasGroup>();
         _group.alpha = 0f;
         _group.blocksRaycasts = false;
-        var veil = UiFactory.Image(root, "Veil", DrawnSprites.Glow, Color.white, Vector2.zero, Vector2.zero);
+        Image veil = UiFactory.Image(root, "Veil", DrawnSprites.Glow, Color.white, Vector2.zero, Vector2.zero);
         veil.sprite = null;
         veil.color = Color.Lerp(Color.white, Palette.LilacWhite, 0.5f);
-        var rect = veil.rectTransform;
+        RectTransform rect = veil.rectTransform;
         rect.anchorMin = Vector2.zero;
         rect.anchorMax = Vector2.one;
         rect.sizeDelta = Vector2.zero;

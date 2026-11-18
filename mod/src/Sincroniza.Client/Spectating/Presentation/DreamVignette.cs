@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Sincroniza.Client.Ui;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Sincroniza.Client.Spectating.Presentation;
 
@@ -18,8 +19,8 @@ public sealed class DreamVignette : MonoBehaviour
 
     public static DreamVignette Create()
     {
-        var canvas = UiFactory.Canvas("Sincroniza Dream Vignette", sortingOrder: 48);
-        var vignette = canvas.gameObject.AddComponent<DreamVignette>();
+        Canvas canvas = UiFactory.Canvas("Sincroniza Dream Vignette", sortingOrder: 48);
+        DreamVignette vignette = canvas.gameObject.AddComponent<DreamVignette>();
         vignette.Build(canvas.transform);
         return vignette;
     }
@@ -36,15 +37,15 @@ public sealed class DreamVignette : MonoBehaviour
         _group.alpha = 0f;
         _group.blocksRaycasts = false;
 
-        var rim = UiFactory.Image(root, "Rim", DrawnSprites.DreamRim, Palette.LilacWhite, Vector2.zero, Vector2.zero);
-        var rect = rim.rectTransform;
+        Image rim = UiFactory.Image(root, "Rim", DrawnSprites.DreamRim, Palette.LilacWhite, Vector2.zero, Vector2.zero);
+        RectTransform rect = rim.rectTransform;
         rect.anchorMin = Vector2.zero;
         rect.anchorMax = Vector2.one;
         rect.sizeDelta = Vector2.zero;
 
-        for (var i = 0; i < ParticleCount; i++)
+        for (int i = 0; i < ParticleCount; i++)
         {
-            var image = UiFactory.Image(root, "Particle", DrawnSprites.Dot, Palette.LilacWhite, Vector2.zero, Vector2.one * 8f);
+            Image image = UiFactory.Image(root, "Particle", DrawnSprites.Dot, Palette.LilacWhite, Vector2.zero, Vector2.one * 8f);
             var particle = new Particle(image.rectTransform, image);
             particle.Respawn(Random.value);
             _particles.Add(particle);
@@ -55,7 +56,7 @@ public sealed class DreamVignette : MonoBehaviour
     {
         _group.alpha = Mathf.MoveTowards(_group.alpha, _targetAlpha, 1.5f * Time.unscaledDeltaTime);
         if (_group.alpha <= 0f) return;
-        foreach (var particle in _particles) particle.Advance(Time.unscaledDeltaTime);
+        foreach (Particle particle in _particles) particle.Advance(Time.unscaledDeltaTime);
     }
 
     private sealed class Particle
@@ -75,11 +76,11 @@ public sealed class DreamVignette : MonoBehaviour
         public void Respawn(float progress)
         {
             // A point inside the border band, on any side of the screen.
-            var side = Random.Range(0, 4);
-            var along = Random.value;
-            var depth = Random.value * Edge;
-            var x = side == 0 ? depth : side == 1 ? Width - depth : along * Width;
-            var y = side == 2 ? depth : side == 3 ? Height - depth : along * Height;
+            int side = Random.Range(0, 4);
+            float along = Random.value;
+            float depth = Random.value * Edge;
+            float x = side == 0 ? depth : side == 1 ? Width - depth : along * Width;
+            float y = side == 2 ? depth : side == 3 ? Height - depth : along * Height;
             _rect.anchoredPosition = new Vector2(x - Width / 2f, y - Height / 2f);
             _rect.sizeDelta = Vector2.one * Random.Range(4f, 9f);
             _speed = Random.Range(18f, 40f);
@@ -97,7 +98,7 @@ public sealed class DreamVignette : MonoBehaviour
             }
 
             _rect.anchoredPosition += Vector2.up * (_speed * delta);
-            var fade = Mathf.Sin(Mathf.PI * _age / _life);
+            float fade = Mathf.Sin(Mathf.PI * _age / _life);
             _image.color = new Color(Palette.LilacWhite.r, Palette.LilacWhite.g, Palette.LilacWhite.b, 0.7f * fade);
         }
     }

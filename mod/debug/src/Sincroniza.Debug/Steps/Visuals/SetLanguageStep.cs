@@ -18,7 +18,7 @@ public sealed class SetLanguageStep : IStep
 
     public StepResult Poll()
     {
-        var game = GameManager.instance;
+        GameManager game = GameManager.instance;
         if (game == null) return StepResult.Waiting("waiting for the game manager");
         var code = (Language.LanguageCode)Enum.Parse(typeof(Language.LanguageCode), _code);
         game.gameSettings.gameLanguage = (GlobalEnums.SupportedLanguages)Enum.Parse(typeof(GlobalEnums.SupportedLanguages), _code);

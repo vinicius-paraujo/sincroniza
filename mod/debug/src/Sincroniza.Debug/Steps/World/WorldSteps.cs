@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using HutongGames.PlayMaker;
 using Sincroniza.Debug.Core;
 using UnityEngine;
 
@@ -46,7 +47,7 @@ namespace Sincroniza.Debug.Steps
 
         public StepResult Poll()
         {
-            var activated = RoomObject.Activated(_object);
+            FsmBool activated = RoomObject.Activated(_object);
             if (activated == null) return StepResult.Waiting($"{_object} not in the room");
             activated.Value = _value;
             return StepResult.Succeeded();
@@ -70,7 +71,7 @@ namespace Sincroniza.Debug.Steps
 
         public StepResult Poll()
         {
-            var activated = RoomObject.Activated(_object);
+            FsmBool activated = RoomObject.Activated(_object);
             return activated != null && activated.Value == _value
                 ? StepResult.Succeeded()
                 : StepResult.Waiting($"{_object} is {(activated == null ? "absent" : activated.Value.ToString())}");
@@ -81,10 +82,10 @@ namespace Sincroniza.Debug.Steps
     {
         public static HutongGames.PlayMaker.FsmBool Activated(string name)
         {
-            foreach (var fsm in Object.FindObjectsOfType<PlayMakerFSM>())
+            foreach (PlayMakerFSM fsm in Object.FindObjectsOfType<PlayMakerFSM>())
             {
                 if (fsm.gameObject.name != name) continue;
-                var activated = fsm.FsmVariables.FindFsmBool("Activated");
+                FsmBool activated = fsm.FsmVariables.FindFsmBool("Activated");
                 if (activated != null) return activated;
             }
 
@@ -142,8 +143,8 @@ namespace Sincroniza.Debug.Steps
 
         public StepResult Poll()
         {
-            var data = SceneData.instance.FindMyState(new PersistentBoolData { sceneName = _scene, id = _id });
-            var value = data != null && data.activated;
+            PersistentBoolData data = SceneData.instance.FindMyState(new PersistentBoolData { sceneName = _scene, id = _id });
+            bool value = data != null && data.activated;
             return value == _value ? StepResult.Succeeded() : StepResult.Waiting($"state {value}");
         }
     }
@@ -168,7 +169,7 @@ namespace Sincroniza.Debug.Steps
 
         public void Start()
         {
-            var game = GameManager.instance;
+            GameManager game = GameManager.instance;
             game.gameConfig.disableSaveGame = false;
             game.SaveGame(ok => { _ok = ok; _done = true; });
         }

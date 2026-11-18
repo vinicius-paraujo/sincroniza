@@ -34,7 +34,7 @@ public sealed class ModPackage
 
     public Stream Open(string name)
     {
-        var path = Path.Combine(_folder, name);
+        string path = Path.Combine(_folder, name);
         if (!File.Exists(path))
             throw new FileNotFoundException(Localizer.Get("error.mod.missing.payload", name), path);
         if (Hashing.Sha256(path) != Sha256(name))
@@ -47,11 +47,11 @@ public sealed class ModPackage
 
     public static string ReadVersion(string folder)
     {
-        var path = Path.Combine(folder, "Sincroniza.Core.dll");
+        string path = Path.Combine(folder, "Sincroniza.Core.dll");
         const string type = "Sincroniza.Core.Versioning.ModVersion";
-        var major = AssemblyConstants.Read(path, type, "Major") as int?;
-        var minor = AssemblyConstants.Read(path, type, "Minor") as int?;
-        var patch = AssemblyConstants.Read(path, type, "Patch") as int?;
+        int? major = AssemblyConstants.Read(path, type, "Major") as int?;
+        int? minor = AssemblyConstants.Read(path, type, "Minor") as int?;
+        int? patch = AssemblyConstants.Read(path, type, "Patch") as int?;
         return major.HasValue && minor.HasValue && patch.HasValue ? $"{major}.{minor}.{patch}" : null;
     }
 }

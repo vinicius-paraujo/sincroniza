@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Sincroniza.Client.Barrier;
 
@@ -29,8 +30,8 @@ public sealed class WaitGate
     {
         if (Anchored(settings))
             return Sincroniza.Core.Bosses.WaitArea.Contains(settings.Anchor.X, settings.Anchor.X, settings.Anchor.Y, settings.Height, position.x, position.y, settings.Below, settings.Raise, settings.WidenLeft, settings.WidenRight);
-        var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
-        var key = scene.name + "|" + string.Join("|", settings.Gates.ToArray());
+        Scene scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+        string key = scene.name + "|" + string.Join("|", settings.Gates.ToArray());
         if (_measured != key) Measure(scene, settings.Gates, key);
         return Sincroniza.Core.Bosses.WaitArea.Contains(_left, _right, _bottom, settings.Height, position.x, position.y, settings.Below, settings.Raise, settings.WidenLeft, settings.WidenRight);
     }
@@ -51,7 +52,7 @@ public sealed class WaitGate
     {
         var gates = Gates(UnityEngine.SceneManagement.SceneManager.GetActiveScene(), names).ToList();
         if (gates.Count == 0) return null;
-        var bounds = Bounds(gates);
+        Vector3 bounds = Bounds(gates);
         return new Rect(bounds.x, bounds.z, bounds.y - bounds.x, 0f);
     }
 
@@ -68,13 +69,13 @@ public sealed class WaitGate
         _measured = found.Count >= gates.Count ? key : null;
         if (found.Count > 0)
         {
-            var bounds = Bounds(found);
+            Vector3 bounds = Bounds(found);
             _left = bounds.x;
             _right = bounds.y;
             _bottom = bounds.z;
         }
         // Measured again every frame while gates are missing; told only when what is found changes.
-        var told = key + "#" + found.Count;
+        string told = key + "#" + found.Count;
         if (_told == told) return;
         _told = told;
         Modding.Logger.Log($"[Sincroniza] Wait area measured in {scene.name}: {found.Count} of {gates.Count} gates, x {_left:F2} to {_right:F2}, base {_bottom:F2}. {Describe(scene, gates)}");
@@ -99,12 +100,12 @@ public sealed class WaitGate
             if (gates.Count == 0) return null;
             bounds = Bounds(gates);
         }
-        var left = bounds.x - settings.WidenLeft;
-        var right = bounds.y + settings.WidenRight;
-        var floor = bounds.z + settings.Raise;
-        var bottom = floor - settings.Below;
+        float left = bounds.x - settings.WidenLeft;
+        float right = bounds.y + settings.WidenRight;
+        float floor = bounds.z + settings.Raise;
+        float bottom = floor - settings.Below;
         // With no limit any height counts as inside, so the walls reach well above anything to stand on.
-        var top = settings.Height < 0f ? floor + Unlimited : floor + settings.Height;
+        float top = settings.Height < 0f ? floor + Unlimited : floor + settings.Height;
         return Rect.MinMaxRect(left, bottom, right, top);
     }
 
@@ -125,13 +126,13 @@ public sealed class WaitGate
     {
         if (gates.Count == 1)
         {
-            var gate = gates[0];
-            var below = Physics2D.Raycast(new Vector2(gate.center.x, gate.yMin - 0.1f), Vector2.down, FloorSearch, 1 << TerrainLayer);
-            var floor = below.collider != null ? below.point.y : (float?)null;
-            var single = Sincroniza.Core.Bosses.WaitArea.SingleGate(gate.xMin, gate.xMax, gate.yMin, gate.yMax, floor);
+            Rect gate = gates[0];
+            RaycastHit2D below = Physics2D.Raycast(new Vector2(gate.center.x, gate.yMin - 0.1f), Vector2.down, FloorSearch, 1 << TerrainLayer);
+            float? floor = below.collider != null ? below.point.y : (float?)null;
+            (float Left, float Right, float Bottom) single = Sincroniza.Core.Bosses.WaitArea.SingleGate(gate.xMin, gate.xMax, gate.yMin, gate.yMax, floor);
             return new Vector3(single.Left, single.Right, single.Bottom);
         }
-        var sides = Sides(gates);
+        Vector2 sides = Sides(gates);
         return new Vector3(sides.x, sides.y, gates.Min(gate => gate.yMin));
     }
 
@@ -143,13 +144,13 @@ public sealed class WaitGate
         var standing = gates.Where(gate => !Lying(gate)).ToList();
         var lying = gates.Where(Lying).ToList();
         if (lying.Count == 0) return new Vector2(standing.Min(gate => gate.center.x), standing.Max(gate => gate.center.x));
-        var lidLeft = lying.Min(gate => gate.xMin);
-        var lidRight = lying.Max(gate => gate.xMax);
-        var middle = (lidLeft + lidRight) / 2f;
+        float lidLeft = lying.Min(gate => gate.xMin);
+        float lidRight = lying.Max(gate => gate.xMax);
+        float middle = (lidLeft + lidRight) / 2f;
         var walledLeft = standing.Where(gate => gate.center.x < middle).ToList();
         var walledRight = standing.Where(gate => gate.center.x >= middle).ToList();
-        var left = walledLeft.Count > 0 ? walledLeft.Max(gate => gate.center.x) : lidLeft;
-        var right = walledRight.Count > 0 ? walledRight.Min(gate => gate.center.x) : lidRight;
+        float left = walledLeft.Count > 0 ? walledLeft.Max(gate => gate.center.x) : lidLeft;
+        float right = walledRight.Count > 0 ? walledRight.Min(gate => gate.center.x) : lidRight;
         return new Vector2(left, right);
     }
 
@@ -162,19 +163,19 @@ public sealed class WaitGate
         if (FightId == fightId) return;
         Hide();
         FightId = fightId;
-        var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+        Scene scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
         var gates = Gates(scene, settings.Gates).ToList();
-        var shown = Area(settings);
+        Rect? shown = Area(settings);
         Modding.Logger.Log($"[Sincroniza] Wait gates of {fightId}: area {(shown is Rect r ? $"x {r.xMin:F2}-{r.xMax:F2}, y {r.yMin:F2}-{r.yMax:F2}" : "none")}; base +{settings.Raise:F2}, left {settings.WidenLeft:F2}, right {settings.WidenRight:F2}, height {settings.Height:F2}. {Describe(scene, settings.Gates)}");
         if (shown is Rect area && (gates.Count > 0 || Anchored(settings)))
         {
-            var width = gates.Count > 0 ? gates.Average(gate => Mathf.Min(gate.width, gate.height)) : AnchoredWall;
+            float width = gates.Count > 0 ? gates.Average(gate => Mathf.Min(gate.width, gate.height)) : AnchoredWall;
             // The area counts the knight by its middle, which stands this far above its feet: the floor is put
             // where the feet of a knight at the area's base are, and the ceiling where its head is at the top.
-            var floor = area.yMin - Feet;
-            var ceiling = area.yMax;
+            float floor = area.yMin - Feet;
+            float ceiling = area.yMax;
             var size = new Vector2(width, ceiling - floor + 2f * width);
-            var middle = (floor + ceiling) / 2f;
+            float middle = (floor + ceiling) / 2f;
             _blocks.Add(Block(new Vector2(area.xMin, middle), size, false));
             _blocks.Add(Block(new Vector2(area.xMax, middle), size, false));
             // Closed above and below too: a floor can have a way down, such as a hole a lid closes only once the
@@ -190,7 +191,7 @@ public sealed class WaitGate
     private static string Name(GameObject gate)
     {
         const string clone = "(Clone)";
-        var name = gate.name;
+        string name = gate.name;
         return name.EndsWith(clone) ? name.Substring(0, name.Length - clone.Length) : name;
     }
 
@@ -201,20 +202,20 @@ public sealed class WaitGate
     {
         // Inactive gates count too: on a guest's game HKMP switches off the arena that holds them, since the
         // arena only runs on the scene host, yet they still stand where the area is.
-        foreach (var machine in Object.FindObjectsOfType<PlayMakerFSM>(true))
+        foreach (PlayMakerFSM machine in Object.FindObjectsOfType<PlayMakerFSM>(true))
         {
             // A boss room loaded over its main room keeps some of the arena's gates in the boss part.
-            var own = machine.gameObject.scene;
+            Scene own = machine.gameObject.scene;
             if (machine.FsmName != GateFsm || (own != scene && own.name != scene.name + "_boss") || !Sincroniza.Core.Bosses.WaitArea.Names(names, own.name, Name(machine.gameObject))) continue;
-            var area = machine.GetComponent<BoxCollider2D>();
+            BoxCollider2D area = machine.GetComponent<BoxCollider2D>();
             if (area == null) continue;
             // The collider's own bounds are empty while the gate is open, so the area is rebuilt from its corners.
             // Through the transform, so a gate turned on its side, such as one closing a hole in the floor, reads
             // as lying across and not as a wall.
-            var half = area.size / 2f;
+            Vector2 half = area.size / 2f;
             var min = new Vector2(float.MaxValue, float.MaxValue);
             var max = new Vector2(float.MinValue, float.MinValue);
-            foreach (var corner in new[] { new Vector2(-1f, -1f), new Vector2(-1f, 1f), new Vector2(1f, -1f), new Vector2(1f, 1f) })
+            foreach (Vector2 corner in new[] { new Vector2(-1f, -1f), new Vector2(-1f, 1f), new Vector2(1f, -1f), new Vector2(1f, 1f) })
             {
                 var point = (Vector2)machine.transform.TransformPoint(area.offset + Vector2.Scale(half, corner));
                 min = Vector2.Min(min, point);
@@ -228,12 +229,12 @@ public sealed class WaitGate
     public void Solid(bool solid)
     {
         Continuous(solid);
-        foreach (var block in _blocks)
+        foreach (BoxCollider2D block in _blocks)
         {
             if (block == null) continue;
             block.enabled = solid;
             // A gate the knight can walk through looks fainter, so the player outside reads it as passable.
-            var glow = block.GetComponentInChildren<WaitGateGlow>();
+            WaitGateGlow glow = block.GetComponentInChildren<WaitGateGlow>();
             if (glow != null) glow.Strength = solid ? 1f : 0.45f;
         }
     }
@@ -244,8 +245,8 @@ public sealed class WaitGate
 
     private void Continuous(bool solid)
     {
-        var hero = HeroController.instance;
-        var body = hero == null ? null : hero.GetComponent<Rigidbody2D>();
+        HeroController hero = HeroController.instance;
+        Rigidbody2D body = hero == null ? null : hero.GetComponent<Rigidbody2D>();
         if (body == null) return;
         if (solid)
         {
@@ -281,7 +282,7 @@ public sealed class WaitGate
     public void Tick()
     {
         if (_closing == null) return;
-        var waited = Time.unscaledTime - _closingSince;
+        float waited = Time.unscaledTime - _closingSince;
         if (!Closed(_closing) && waited < CloseLimit) return;
         Modding.Logger.Log($"[Sincroniza] Wait gates of {FightId} removed {waited:F2} s after the fight began; the arena's own gates {(Closed(_closing) ? "closed" : "did not report closing")}.");
         Hide();
@@ -293,11 +294,11 @@ public sealed class WaitGate
 
     private static bool Closed(Sincroniza.Core.Bosses.WaitGateSettings settings)
     {
-        var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
-        var any = false;
-        foreach (var machine in Object.FindObjectsOfType<PlayMakerFSM>())
+        Scene scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+        bool any = false;
+        foreach (PlayMakerFSM machine in Object.FindObjectsOfType<PlayMakerFSM>())
         {
-            var own = machine.gameObject.scene;
+            Scene own = machine.gameObject.scene;
             if (machine.FsmName != GateFsm || (own != scene && own.name != scene.name + "_boss") || !Sincroniza.Core.Bosses.WaitArea.Names(settings.Gates, own.name, Name(machine.gameObject))) continue;
             any = true;
             if (!ClosedStates.Contains(machine.ActiveStateName)) return false;
@@ -309,7 +310,7 @@ public sealed class WaitGate
     {
         _closing = null;
         Continuous(false);
-        foreach (var block in _blocks) if (block != null) Object.Destroy(block.gameObject);
+        foreach (BoxCollider2D block in _blocks) if (block != null) Object.Destroy(block.gameObject);
         _blocks.Clear();
         FightId = null;
     }
@@ -323,14 +324,14 @@ public sealed class WaitGate
         var block = new GameObject("Sincroniza Wait Gate") { layer = TerrainLayer };
         block.transform.position = new Vector3(centre.x, centre.y, 0f);
         if (across) block.transform.rotation = Quaternion.Euler(0f, 0f, 90f);
-        var collider = block.AddComponent<BoxCollider2D>();
+        BoxCollider2D collider = block.AddComponent<BoxCollider2D>();
         collider.size = size;
 
         // The look is a child so it can glow wider than the part that blocks.
         var look = new GameObject("Look");
         look.transform.SetParent(block.transform, false);
         look.transform.localScale = new Vector3(size.x * 2.5f / WaitGateTexture.Aspect, size.y, 1f);
-        var sprite = look.AddComponent<SpriteRenderer>();
+        SpriteRenderer sprite = look.AddComponent<SpriteRenderer>();
         sprite.sprite = WaitGateTexture.Sprite();
         sprite.sortingOrder = 10;
         look.AddComponent<WaitGateGlow>().Renderer = sprite;

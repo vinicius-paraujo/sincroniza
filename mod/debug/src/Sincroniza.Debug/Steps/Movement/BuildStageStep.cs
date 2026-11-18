@@ -26,7 +26,7 @@ public sealed class BuildStageStep : IStep
     public StepResult Poll()
     {
         if (HeroController.instance == null || !Game.InControl) return StepResult.Waiting(Game.Describe());
-        foreach (var block in Built) if (block != null) Object.Destroy(block);
+        foreach (GameObject block in Built) if (block != null) Object.Destroy(block);
         Built.Clear();
         // Floor, wider than the walls, so nothing at their foot is a gap.
         Block("Floor", new Vector2((Left + Right) / 2f, Floor - 1f), new Vector2(Right - Left + 20f, 2f));
@@ -46,7 +46,7 @@ public sealed class BuildStageStep : IStep
         var look = new GameObject("Look");
         look.transform.SetParent(block.transform, false);
         look.transform.localScale = new Vector3(size.x, size.y, 1f);
-        var sprite = look.AddComponent<SpriteRenderer>();
+        SpriteRenderer sprite = look.AddComponent<SpriteRenderer>();
         sprite.sprite = Square();
         sprite.color = new Color(0.35f, 0.35f, 0.4f, 1f);
         Built.Add(block);

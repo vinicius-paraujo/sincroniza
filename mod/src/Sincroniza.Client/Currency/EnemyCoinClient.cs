@@ -35,7 +35,7 @@ public sealed class EnemyCoinClient : MonoBehaviour
     {
         var host = new GameObject("Sincroniza Enemy Coins");
         DontDestroyOnLoad(host);
-        var client = host.AddComponent<EnemyCoinClient>();
+        EnemyCoinClient client = host.AddComponent<EnemyCoinClient>();
         client._network = network; client._sender = sender; client._wallet = wallet; client._log = log;
         // HKMP adds this component only to the visual replica, including enemies spawned during a fight.
         client._replicaType = typeof(ClientAddon).Assembly.GetType("Hkmp.Fsm.PositionInterpolation");
@@ -59,12 +59,12 @@ public sealed class EnemyCoinClient : MonoBehaviour
         {
             _collected.Add(packet.Id);
             _waiting.Remove(packet.Id);
-            if (_views.TryGetValue(packet.Id, out var view)) { view.Remove(); _views.Remove(packet.Id); }
+            if (_views.TryGetValue(packet.Id, out EnemyCoinView view)) { view.Remove(); _views.Remove(packet.Id); }
         });
         manager.DisconnectEvent += () =>
         {
             // A disconnected game resumes native pickups with the coins that are still on its screen.
-            foreach (var view in _views.Values.Concat(_pending.Values))
+            foreach (EnemyCoinView view in _views.Values.Concat(_pending.Values))
             {
                 if (view.Current) view.Control.GetComponent<EnemyCoinBody>().View = null;
             }
@@ -72,7 +72,7 @@ public sealed class EnemyCoinClient : MonoBehaviour
         };
         UnityEngine.SceneManagement.SceneManager.activeSceneChanged += (previous, _) =>
         {
-            foreach (var pair in _views.Where(pair => pair.Value.Scene == previous.name).ToArray())
+            foreach (KeyValuePair<uint, EnemyCoinView> pair in _views.Where(pair => pair.Value.Scene == previous.name).ToArray())
             {
                 pair.Value.Remove(); _views.Remove(pair.Key); _seen.Remove(pair.Key);
             }
@@ -82,14 +82,14 @@ public sealed class EnemyCoinClient : MonoBehaviour
     private void EnemyDied(On.HealthManager.orig_Die original, HealthManager enemy, float? direction, AttackTypes attack, bool ignoreEvasion)
     {
         if (!Connected) { original(enemy, direction, attack, ignoreEvasion); return; }
-        var previous = _drop;
+        Drop previous = _drop;
         var capture = new Drop { Replica = enemy.GetComponent(_replicaType) != null };
         _drop = capture;
         try { original(enemy, direction, attack, ignoreEvasion); }
         finally
         {
             _drop = previous;
-            foreach (var coin in capture.Coins)
+            foreach (EnemyCoinView coin in capture.Coins)
             {
                 try { Publish(coin); }
                 catch (Exception error) { _log.Error($"Could not publish enemy coin: {error}"); }
@@ -100,7 +100,7 @@ public sealed class EnemyCoinClient : MonoBehaviour
     private void CoinEnabled(On.GeoControl.orig_OnEnable original, GeoControl coin)
     {
         original(coin);
-        var body = coin.GetComponent<EnemyCoinBody>();
+        EnemyCoinBody body = coin.GetComponent<EnemyCoinBody>();
         if (body != null) body.View = null;
         if (_drop == null || !Connected) return;
         if (_drop.Replica) { coin.Disable(0); return; }
@@ -113,9 +113,9 @@ public sealed class EnemyCoinClient : MonoBehaviour
     private void Publish(EnemyCoinView view)
     {
         if (!view.Current) return;
-        var control = view.Control;
-        var position = control.transform.position;
-        var velocity = control.GetComponent<Rigidbody2D>().velocity;
+        GeoControl control = view.Control;
+        Vector3 position = control.transform.position;
+        Vector2 velocity = control.GetComponent<Rigidbody2D>().velocity;
         _sender.SendSingleData(PacketId.EnemyCoinSpawn, new EnemyCoinPacket
         {
             Token = view.Token,
@@ -130,7 +130,7 @@ public sealed class EnemyCoinClient : MonoBehaviour
 
     private void CoinTouched(On.GeoControl.orig_OnTriggerEnter2D original, GeoControl control, Collider2D collision)
     {
-        var previous = _pickup;
+        EnemyCoinView previous = _pickup;
         _pickup = Connected && collision.CompareTag("HeroBox") ? control.GetComponent<EnemyCoinBody>()?.View : null;
         try { original(control, collision); }
         finally { _pickup = previous; }
@@ -149,7 +149,7 @@ public sealed class EnemyCoinClient : MonoBehaviour
     private void Spawned(EnemyCoinPacket packet)
     {
         if (!_seen.Add(packet.Id)) return;
-        if (packet.Local && _pending.TryGetValue(packet.Token, out var native))
+        if (packet.Local && _pending.TryGetValue(packet.Token, out EnemyCoinView native))
         {
             _pending.Remove(packet.Token);
             native.Id = packet.Id;
@@ -164,7 +164,7 @@ public sealed class EnemyCoinClient : MonoBehaviour
     private void Update()
     {
         if (!Connected || HeroController.instance == null || HeroController.instance.cState.transitioning) return;
-        foreach (var packet in _waiting.Values.Where(packet => packet.Scene == ActiveScene()).ToArray())
+        foreach (EnemyCoinPacket packet in _waiting.Values.Where(packet => packet.Scene == ActiveScene()).ToArray())
         {
             if (!SpawnReplica(packet)) continue;
             _waiting.Remove(packet.Id);
@@ -173,7 +173,7 @@ public sealed class EnemyCoinClient : MonoBehaviour
 
     private bool SpawnReplica(EnemyCoinPacket packet)
     {
-        if (!_prefabs.TryGetValue(packet.Value, out var prefab) || prefab == null)
+        if (!_prefabs.TryGetValue(packet.Value, out GeoControl prefab) || prefab == null)
         {
             prefab = Resources.FindObjectsOfTypeAll<GeoControl>().FirstOrDefault(control => control.sizes[control.type].value == packet.Value);
             if (prefab == null) return false;
@@ -181,7 +181,7 @@ public sealed class EnemyCoinClient : MonoBehaviour
         }
         try
         {
-            var coin = Object.Instantiate(prefab, new Vector3(packet.X, packet.Y, 0), Quaternion.identity);
+            GeoControl coin = Object.Instantiate(prefab, new Vector3(packet.X, packet.Y, 0), Quaternion.identity);
             coin.gameObject.SetActive(true);
             coin.GetComponent<Rigidbody2D>().velocity = new Vector2(packet.VelocityX, packet.VelocityY);
             var view = new EnemyCoinView { Control = coin, Id = packet.Id, Scene = packet.Scene };
@@ -198,7 +198,7 @@ public sealed class EnemyCoinClient : MonoBehaviour
 
     private static void Bind(EnemyCoinView view)
     {
-        var body = view.Control.GetComponent<EnemyCoinBody>() ?? view.Control.gameObject.AddComponent<EnemyCoinBody>();
+        EnemyCoinBody body = view.Control.GetComponent<EnemyCoinBody>() ?? view.Control.gameObject.AddComponent<EnemyCoinBody>();
         body.View = view;
     }
 

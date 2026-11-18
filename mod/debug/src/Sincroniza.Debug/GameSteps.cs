@@ -224,7 +224,7 @@ public static class GameSteps
 
     private static int Int(StepSpec spec, string name)
     {
-        if (!int.TryParse(spec.Arg(name), NumberStyles.None, CultureInfo.InvariantCulture, out var value))
+        if (!int.TryParse(spec.Arg(name), NumberStyles.None, CultureInfo.InvariantCulture, out int value))
         {
             throw new ScenarioException($"Step '{spec.Action}' needs a whole number for '{name}'.");
         }
@@ -233,14 +233,14 @@ public static class GameSteps
     }
 
     private static string Optional(StepSpec spec, string name) =>
-        spec.Args != null && spec.Args.TryGetValue(name, out var value) ? value : null;
+        spec.Args != null && spec.Args.TryGetValue(name, out string value) ? value : null;
 
     private static bool Flag(StepSpec spec, string name) =>
-        spec.Args != null && spec.Args.TryGetValue(name, out var value)
+        spec.Args != null && spec.Args.TryGetValue(name, out string value)
             && string.Equals(value, "true", StringComparison.OrdinalIgnoreCase);
 
     private static string[] List(StepSpec spec, string name) =>
-        spec.Args != null && spec.Args.TryGetValue(name, out var value) && !string.IsNullOrEmpty(value)
+        spec.Args != null && spec.Args.TryGetValue(name, out string value) && !string.IsNullOrEmpty(value)
             ? value.Split(',').Select(item => item.Trim()).ToArray()
             : new string[0];
 
@@ -248,8 +248,8 @@ public static class GameSteps
     private static System.Collections.Generic.Dictionary<string, int> Numbers(StepSpec spec, string name) =>
         List(spec, name).ToDictionary(pair => pair.Split('=')[0].Trim(), pair =>
         {
-            var parts = pair.Split('=');
-            if (parts.Length != 2 || !int.TryParse(parts[1].Trim(), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var value))
+            string[] parts = pair.Split('=');
+            if (parts.Length != 2 || !int.TryParse(parts[1].Trim(), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int value))
             {
                 throw new ScenarioException($"Step '{spec.Action}' needs '{name}' as name=number pairs, got '{pair}'.");
             }
@@ -259,7 +259,7 @@ public static class GameSteps
 
     private static double Number(StepSpec spec, string name)
     {
-        if (!double.TryParse(spec.Arg(name), NumberStyles.Float, CultureInfo.InvariantCulture, out var value))
+        if (!double.TryParse(spec.Arg(name), NumberStyles.Float, CultureInfo.InvariantCulture, out double value))
         {
             throw new ScenarioException($"Step '{spec.Action}' needs a number for '{name}'.");
         }

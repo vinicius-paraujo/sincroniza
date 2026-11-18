@@ -24,17 +24,17 @@ public sealed class PoseAtBenchStep : IStep, IForcedStep
     public StepResult Poll()
     {
         var bench = GameObject.Find("RestBench");
-        var hero = HeroController.instance;
+        HeroController hero = HeroController.instance;
         if (bench == null || hero == null) return StepResult.Waiting("waiting for the bench");
 
         hero.RelinquishControl();
         hero.StopAnimationControl();
         hero.AffectedByGravity(false);
-        var body = hero.GetComponent<Rigidbody2D>();
+        Rigidbody2D body = hero.GetComponent<Rigidbody2D>();
         body.velocity = Vector2.zero;
         body.isKinematic = true;
         if (_faceRight) hero.FaceRight(); else hero.FaceLeft();
-        var position = hero.transform.position;
+        Vector3 position = hero.transform.position;
         hero.transform.position = new Vector3(bench.transform.position.x + _offset, position.y, position.z);
         hero.GetComponent<tk2dSpriteAnimator>().Play(_clip);
         return StepResult.Succeeded($"bench at {bench.transform.position.x}, knight at {hero.transform.position}");

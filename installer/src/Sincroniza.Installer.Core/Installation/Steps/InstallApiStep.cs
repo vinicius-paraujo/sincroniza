@@ -17,9 +17,9 @@ public sealed class InstallApiStep : IInstallStep
             throw new InvalidOperationException(Localizer.Get("error.api.not.downloaded"));
         }
 
-        foreach (var file in Directory.GetFiles(context.ApiStagingFolder))
+        foreach (string file in Directory.GetFiles(context.ApiStagingFolder))
         {
-            var destination = Path.Combine(context.Game.Managed, Path.GetFileName(file));
+            string destination = Path.Combine(context.Game.Managed, Path.GetFileName(file));
             FileOps.CopyTracked(file, destination, context, new Message("log.api.installed"));
         }
 

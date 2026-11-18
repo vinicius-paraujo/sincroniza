@@ -28,7 +28,7 @@ public sealed class ReconnectionClient : MonoBehaviour
     {
         var host = new GameObject("Sincroniza Reconnection Client");
         DontDestroyOnLoad(host);
-        var client = host.AddComponent<ReconnectionClient>();
+        ReconnectionClient client = host.AddComponent<ReconnectionClient>();
         client._manager = manager;
         client._texts = texts;
         client._log = log;
@@ -80,7 +80,7 @@ public sealed class ReconnectionClient : MonoBehaviour
     {
         if (_session.State == ReconnectionState.Connected && _shown == ReconnectionState.Connected) return;
 
-        var now = Now;
+        float now = Now;
         _session.Tick(now);
         if (_session.ShouldDropSession(now))
         {
@@ -99,7 +99,7 @@ public sealed class ReconnectionClient : MonoBehaviour
 
     private void Present(float now)
     {
-        var state = _session.State;
+        ReconnectionState state = _session.State;
         if (_session.Frozen)
         {
             if (!_pause.Paused)
@@ -122,7 +122,7 @@ public sealed class ReconnectionClient : MonoBehaviour
                 if (_reloadRoom)
                 {
                     _reloadRoom = false;
-                    var entrance = RoomReload.Reload();
+                    string entrance = RoomReload.Reload();
                     if (entrance == null) _log.Warn("No entrance found to enter the room again after reconnecting.");
                     else _log.Info($"Entering {entrance} again after reconnecting.");
                 }
@@ -148,8 +148,8 @@ public sealed class ReconnectionClient : MonoBehaviour
 
     private string Counter(float now)
     {
-        var elapsed = (int)_session.Elapsed(now);
-        var time = $"{elapsed / 60}:{elapsed % 60:00}";
+        int elapsed = (int)_session.Elapsed(now);
+        string time = $"{elapsed / 60}:{elapsed % 60:00}";
         return _session.Attempt == 0 ? time : _texts.Get("reconnect.attempt", _session.Attempt, time);
     }
 
@@ -173,12 +173,12 @@ public sealed class ReconnectionClient : MonoBehaviour
     // The other players stop moving while their updates are missing; fading them says they are not live.
     private void FadeOthers(float alpha)
     {
-        foreach (var player in _manager.Players)
+        foreach (IClientPlayer player in _manager.Players)
         {
             if (!player.IsInLocalScene || player.PlayerObject == null) continue;
-            foreach (var sprite in player.PlayerObject.GetComponentsInChildren<tk2dSprite>())
+            foreach (tk2dSprite sprite in player.PlayerObject.GetComponentsInChildren<tk2dSprite>())
             {
-                var color = sprite.color;
+                Color color = sprite.color;
                 sprite.color = new Color(color.r, color.g, color.b, alpha);
             }
         }

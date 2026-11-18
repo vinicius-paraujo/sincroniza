@@ -31,7 +31,7 @@ public sealed class SpectatorScreenClutter
         if (!_hidden) return;
         _hidden = false;
         SendHud("IN");
-        foreach (var tag in _hiddenTags) if (tag != null) tag.SetActive(true);
+        foreach (GameObject tag in _hiddenTags) if (tag != null) tag.SetActive(true);
         _hiddenTags.Clear();
     }
 
@@ -40,13 +40,13 @@ public sealed class SpectatorScreenClutter
     {
         if (!_hidden) return;
         HideTag(HeroController.instance?.gameObject);
-        foreach (var player in _manager.Players) HideTag(player.PlayerContainer);
+        foreach (IClientPlayer player in _manager.Players) HideTag(player.PlayerContainer);
     }
 
     private void HideTag(GameObject owner)
     {
         if (owner == null) return;
-        var tag = Find(owner.transform, NameTag);
+        GameObject tag = Find(owner.transform, NameTag);
         if (tag == null || !tag.activeSelf) return;
         tag.SetActive(false);
         _hiddenTags.Add(tag);
@@ -57,7 +57,7 @@ public sealed class SpectatorScreenClutter
         foreach (Transform child in parent)
         {
             if (child.name == name) return child.gameObject;
-            var found = Find(child, name);
+            GameObject found = Find(child, name);
             if (found != null) return found;
         }
 
@@ -66,9 +66,9 @@ public sealed class SpectatorScreenClutter
 
     private static void SendHud(string fsmEvent)
     {
-        var hud = GameCameras.instance != null ? GameCameras.instance.hudCanvas : null;
+        GameObject hud = GameCameras.instance != null ? GameCameras.instance.hudCanvas : null;
         if (hud == null) return;
-        foreach (var fsm in hud.GetComponents<PlayMakerFSM>())
+        foreach (PlayMakerFSM fsm in hud.GetComponents<PlayMakerFSM>())
         {
             if (fsm.FsmName == HudFsm) fsm.SendEvent(fsmEvent);
         }

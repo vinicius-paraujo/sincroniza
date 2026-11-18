@@ -66,8 +66,8 @@ public sealed class ScenarioRunner
             return;
         }
 
-        var scheduled = _steps[_current];
-        var now = _clock();
+        ScheduledStep scheduled = _steps[_current];
+        double now = _clock();
         StepResult result;
         try
         {
@@ -85,18 +85,18 @@ public sealed class ScenarioRunner
             result = StepResult.Failed((error.InnerException ?? error).ToString());
         }
 
-        var elapsed = now - _startedAt;
+        double elapsed = now - _startedAt;
         // Waiting out a step's time limit after the outcome is already known only costs time.
-        var aborted = result.State == StepState.Running ? _abort?.Invoke() : null;
+        string aborted = result.State == StepState.Running ? _abort?.Invoke() : null;
         if (aborted != null) result = StepResult.Failed("stopped early: " + aborted);
         if (result.State == StepState.Running && elapsed > scheduled.TimeoutSeconds)
         {
-            var waitingFor = string.IsNullOrEmpty(result.Message) ? string.Empty : $" ({result.Message})";
+            string waitingFor = string.IsNullOrEmpty(result.Message) ? string.Empty : $" ({result.Message})";
             result = StepResult.Failed($"timed out after {scheduled.TimeoutSeconds:0.#} s{waitingFor}");
         }
 
         // A forced step breaks the guard on purpose, and its scenario is already reported as forced.
-        var violation = scheduled.Phase == StepPhase.Act && !(scheduled.Step is IForcedStep) ? _guard?.Invoke() : null;
+        string violation = scheduled.Phase == StepPhase.Act && !(scheduled.Step is IForcedStep) ? _guard?.Invoke() : null;
         if (violation != null)
         {
             result = StepResult.Inconclusive("invalid game state: " + violation);

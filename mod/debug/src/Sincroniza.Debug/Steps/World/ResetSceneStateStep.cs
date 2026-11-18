@@ -26,13 +26,13 @@ public sealed class ResetSceneStateStep : IStep
 
     public void Start()
     {
-        var data = SceneData.instance;
+        SceneData data = SceneData.instance;
         var known = data.persistentBoolItems.Where(item => item.sceneName == _scene).Select(item => item.id)
             .Concat(data.persistentIntItems.Where(item => item.sceneName == _scene).Select(item => item.id))
             .ToList();
 
         bool Matches(string scene, string id) => scene == _scene && (_ids.Length == 0 || _ids.Contains(id));
-        var cleared = data.persistentBoolItems.RemoveAll(item => Matches(item.sceneName, item.id))
+        int cleared = data.persistentBoolItems.RemoveAll(item => Matches(item.sceneName, item.id))
                       + data.persistentIntItems.RemoveAll(item => Matches(item.sceneName, item.id));
 
         // Listing what the room remembered helps choose the ids for the next scenario.

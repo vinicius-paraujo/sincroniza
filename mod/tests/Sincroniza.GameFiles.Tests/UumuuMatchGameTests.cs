@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Xunit;
 
@@ -15,7 +16,7 @@ public class UumuuMatchGameTests
     [GameIndexFact]
     public void The_boss_sleeps_until_the_arena_starts_the_battle()
     {
-        var states = GameIndex.Current.Fsm(Scenes, "Mega Jellyfish", "Mega Jellyfish");
+        Dictionary<string, List<string>> states = GameIndex.Current.Fsm(Scenes, "Mega Jellyfish", "Mega Jellyfish");
         Assert.NotNull(states);
         Assert.Equal(new[] { "BATTLE START" }, states["Sleep"]);
     }
@@ -23,7 +24,7 @@ public class UumuuMatchGameTests
     [GameIndexFact]
     public void Quirrel_opens_the_shell_and_the_boss_closes_it_again()
     {
-        var states = GameIndex.Current.Fsm(Scenes, "Mega Jellyfish", "Mega Jellyfish");
+        Dictionary<string, List<string>> states = GameIndex.Current.Fsm(Scenes, "Mega Jellyfish", "Mega Jellyfish");
         Assert.NotNull(states);
         // Quirrel's arrival leads to the strike, the strike to the open window and the window back to the shell.
         Assert.Contains("ATTACK", states["Q Arrive"]);
@@ -42,14 +43,14 @@ public class UumuuMatchGameTests
         Assert.Equal(new[] { "SetInvincible Invincible=false" }, Shell("Slash"));
         Assert.Equal(new[] { "SetInvincible Invincible=true" }, Shell("Recover"));
         // No other state of the boss opens or closes the shell, so the window is the only time hits land.
-        var states = GameIndex.Current.Fsm(Scenes, "Mega Jellyfish", "Mega Jellyfish");
+        Dictionary<string, List<string>> states = GameIndex.Current.Fsm(Scenes, "Mega Jellyfish", "Mega Jellyfish");
         Assert.All(states.Keys.Where(state => state != "Slash" && state != "Recover"), state => Assert.Empty(Shell(state)));
     }
 
     [GameIndexFact]
     public void The_arena_starts_on_entry_and_ends_on_the_boss_death()
     {
-        var states = GameIndex.Current.Fsm(Scenes, "Battle Scene", "Control");
+        Dictionary<string, List<string>> states = GameIndex.Current.Fsm(Scenes, "Battle Scene", "Control");
         Assert.NotNull(states);
         Assert.Contains("ENTER", states["Idle"]);
         // A won fight opens the room without a battle on later visits.
@@ -61,7 +62,7 @@ public class UumuuMatchGameTests
     [GameIndexFact]
     public void The_entrance_gate_closes_with_the_battle()
     {
-        var states = GameIndex.Current.Fsm(Scenes, "Battle Gate Archives (2)", "BG Control");
+        Dictionary<string, List<string>> states = GameIndex.Current.Fsm(Scenes, "Battle Gate Archives (2)", "BG Control");
         Assert.NotNull(states);
         Assert.Contains("BG CLOSE", states["Init"]);
     }

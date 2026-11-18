@@ -33,7 +33,7 @@ internal sealed class ObstacleHop : IDisposable
     /// <summary>Called every frame while the walk wants to move.</summary>
     public void Update(HeroController knight, bool moving)
     {
-        var x = knight.transform.position.x;
+        float x = knight.transform.position.x;
         if (!moving || float.IsNaN(_lastX) || Mathf.Abs(x - _lastX) > StuckDistance)
         {
             _lastX = x;

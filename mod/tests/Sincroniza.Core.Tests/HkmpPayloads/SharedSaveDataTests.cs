@@ -42,7 +42,7 @@ public class SharedSaveDataTests
     [MemberData(nameof(Shared))]
     public void Inventory_is_shared(string field)
     {
-        Assert.True(PlayerData.Value.TryGetValue(field, out var entry), $"{field} is not synchronised");
+        Assert.True(PlayerData.Value.TryGetValue(field, out JToken entry), $"{field} is not synchronised");
         Assert.Equal("Server", (string)entry["SyncType"]);
     }
 
@@ -51,7 +51,7 @@ public class SharedSaveDataTests
     [MemberData(nameof(Individual))]
     public void The_body_of_each_player_stays_individual(string field)
     {
-        if (PlayerData.Value.TryGetValue(field, out var entry))
+        if (PlayerData.Value.TryGetValue(field, out JToken entry))
         {
             Assert.Equal("Player", (string)entry["SyncType"]);
         }
@@ -65,14 +65,14 @@ public class SharedSaveDataTests
     [InlineData("Town", "Mines Lever", false)]
     public void Semi_persistent_room_objects_are_marked(string scene, string id, bool semiPersistent)
     {
-        var entry = ((JArray)Root.Value["persistentBoolItems"])
+        JToken entry = ((JArray)Root.Value["persistentBoolItems"])
             .Single(item => (string)item["Key"]["sceneName"] == scene && (string)item["Key"]["id"] == id);
         Assert.Equal(semiPersistent, (bool?)entry["Value"]["SemiPersistent"] ?? false);
     }
 
     private static JObject Load()
     {
-        using (var stream = HkmpPayload.Assembly.GetManifestResourceStream(Resource))
+        using (Stream stream = HkmpPayload.Assembly.GetManifestResourceStream(Resource))
         using (var reader = new StreamReader(stream))
         {
             return JObject.Parse(reader.ReadToEnd());

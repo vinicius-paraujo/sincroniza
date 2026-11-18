@@ -26,8 +26,8 @@ public sealed class LoadingScreen : MonoBehaviour
 
     public static LoadingScreen Create(string name, Sprite mascot)
     {
-        var canvas = UiFactory.Canvas("Sincroniza Loading Screen", SortingOrder);
-        var screen = canvas.gameObject.AddComponent<LoadingScreen>();
+        Canvas canvas = UiFactory.Canvas("Sincroniza Loading Screen", SortingOrder);
+        LoadingScreen screen = canvas.gameObject.AddComponent<LoadingScreen>();
         screen.Build(canvas.transform, name, mascot);
         return screen;
     }
@@ -43,14 +43,14 @@ public sealed class LoadingScreen : MonoBehaviour
         _group = root.GetComponent<CanvasGroup>();
         _group.blocksRaycasts = false;
 
-        var black = UiFactory.Image(root, "Background", null, Color.black, Vector2.zero, new Vector2(4000, 4000));
+        Image black = UiFactory.Image(root, "Background", null, Color.black, Vector2.zero, new Vector2(4000, 4000));
         black.raycastTarget = false;
         UiFactory.Image(root, "Glow", DrawnSprites.Glow, Palette.Amber * new Color(1, 1, 1, 0.10f), new Vector2(0, 20), new Vector2(1100, 800));
 
         if (mascot != null)
         {
-            var height = 270f;
-            var width = height * mascot.rect.width / mascot.rect.height;
+            float height = 270f;
+            float width = height * mascot.rect.width / mascot.rect.height;
             _mascot = UiFactory.Image(root, "Mascot", mascot, Color.white, new Vector2(0, 190), new Vector2(width, height)).rectTransform;
         }
 
@@ -61,16 +61,16 @@ public sealed class LoadingScreen : MonoBehaviour
     // Unity's text has no letter spacing, so each letter is its own text in a row.
     private static void BuildName(Transform root, string name)
     {
-        var row = UiFactory.Node(root, "Name", new Vector2(0.5f, 0.5f), new Vector2(0, 10), new Vector2(1200, 70));
-        var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+        RectTransform row = UiFactory.Node(root, "Name", new Vector2(0.5f, 0.5f), new Vector2(0, 10), new Vector2(1200, 70));
+        HorizontalLayoutGroup layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
         layout.childAlignment = TextAnchor.MiddleCenter;
         layout.spacing = LetterSpacing;
         layout.childControlWidth = layout.childControlHeight = true;
         layout.childForceExpandWidth = layout.childForceExpandHeight = false;
 
-        foreach (var letter in name.ToUpperInvariant())
+        foreach (char letter in name.ToUpperInvariant())
         {
-            var text = UiFactory.Text(row, letter.ToString(), GameFonts.Title, 58, Palette.LilacWhite, Vector2.zero, Vector2.zero);
+            Text text = UiFactory.Text(row, letter.ToString(), GameFonts.Title, 58, Palette.LilacWhite, Vector2.zero, Vector2.zero);
             text.text = letter.ToString();
         }
     }
@@ -82,15 +82,15 @@ public sealed class LoadingScreen : MonoBehaviour
         UiFactory.Image(root, "Bar Border", null, Palette.Brown, new Vector2(0, y), new Vector2(BarWidth + 4, 13));
         UiFactory.Image(root, "Bar Background", null, Palette.DarkBrown, new Vector2(0, y), new Vector2(BarWidth, 9));
 
-        var track = UiFactory.Node(root, "Bar Track", new Vector2(0.5f, 0.5f), new Vector2(0, y), new Vector2(BarWidth, 9));
+        RectTransform track = UiFactory.Node(root, "Bar Track", new Vector2(0.5f, 0.5f), new Vector2(0, y), new Vector2(BarWidth, 9));
         track.gameObject.AddComponent<RectMask2D>();
         _shimmer = UiFactory.Image(track, "Shimmer", DrawnSprites.Band, Palette.Amber * new Color(1, 1, 1, 0.8f), Vector2.zero, new Vector2(ShimmerWidth, 9)).rectTransform;
     }
 
     private void Update()
     {
-        var travel = BarWidth + ShimmerWidth;
-        var phase = Time.unscaledTime % ShimmerSeconds / ShimmerSeconds;
+        float travel = BarWidth + ShimmerWidth;
+        float phase = Time.unscaledTime % ShimmerSeconds / ShimmerSeconds;
         _shimmer.anchoredPosition = new Vector2(phase * travel - travel / 2f, 0);
 
         if (_mascot != null)

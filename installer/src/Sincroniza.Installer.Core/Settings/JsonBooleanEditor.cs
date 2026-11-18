@@ -17,16 +17,16 @@ public static class JsonBooleanEditor
 
     public static string SetNested(string json, string section, string key, bool value)
     {
-        var values = Parse(json);
-        values.TryGetValue(section, out var contents);
+        IReadOnlyDictionary<string, object> values = Parse(json);
+        values.TryGetValue(section, out object contents);
         if (contents != null && !(contents is Dictionary<string, object>))
         {
             throw new FormatException(Localizer.Get("error.settings.format"));
         }
 
-        var span = FindValue(json, section);
-        var before = contents == null ? "{}" : json.Substring(span.Value.Start, span.Value.End - span.Value.Start);
-        var after = Set(before, key, value);
+        (int Start, int End)? span = FindValue(json, section);
+        string before = contents == null ? "{}" : json.Substring(span.Value.Start, span.Value.End - span.Value.Start);
+        string after = Set(before, key, value);
         EnsureOnlyKeysChanged(before, after, new[] { key });
         return SetValue(json, section, after);
     }
@@ -34,34 +34,34 @@ public static class JsonBooleanEditor
     private static string SetValue(string json, string key, string literal)
     {
         Parse(json);
-        var existing = FindValue(json, key);
+        (int Start, int End)? existing = FindValue(json, key);
         if (existing.HasValue)
         {
             return json.Remove(existing.Value.Start, existing.Value.End - existing.Value.Start)
                 .Insert(existing.Value.Start, literal);
         }
 
-        var brace = json.IndexOf('{');
+        int brace = json.IndexOf('{');
         if (brace < 0)
         {
             throw new FormatException(Localizer.Get("error.settings.format"));
         }
 
-        var separator = json.IndexOf('"', brace) >= 0 ? "," : string.Empty;
+        string separator = json.IndexOf('"', brace) >= 0 ? "," : string.Empty;
         return json.Insert(brace + 1, $"{Environment.NewLine}  \"{key}\": {literal}{separator}");
     }
 
     private static (int Start, int End)? FindValue(string json, string key)
     {
-        var position = SkipWhitespace(json, json.IndexOf('{') + 1);
+        int position = SkipWhitespace(json, json.IndexOf('{') + 1);
         (int Start, int End)? found = null;
         while (position < json.Length && json[position] != '}')
         {
-            var nameEnd = StringEnd(json, position);
-            var name = new JavaScriptSerializer().Deserialize<string>(json.Substring(position, nameEnd - position));
-            var colon = SkipWhitespace(json, nameEnd);
-            var start = SkipWhitespace(json, colon + 1);
-            var end = ValueEnd(json, start);
+            int nameEnd = StringEnd(json, position);
+            string name = new JavaScriptSerializer().Deserialize<string>(json.Substring(position, nameEnd - position));
+            int colon = SkipWhitespace(json, nameEnd);
+            int start = SkipWhitespace(json, colon + 1);
+            int end = ValueEnd(json, start);
             if (name == key)
             {
                 // Duplicate keys have ambiguous meaning across JSON readers; do not choose one silently.
@@ -85,10 +85,10 @@ public static class JsonBooleanEditor
 
     private static int ValueEnd(string json, int position)
     {
-        var depth = 0;
-        for (var i = position; i < json.Length; i++)
+        int depth = 0;
+        for (int i = position; i < json.Length; i++)
         {
-            var ch = json[i];
+            char ch = json[i];
             if (ch == '"')
             {
                 i = StringEnd(json, i) - 1;
@@ -108,7 +108,7 @@ public static class JsonBooleanEditor
 
     private static int StringEnd(string json, int position)
     {
-        for (var i = position + 1; i < json.Length; i++)
+        for (int i = position + 1; i < json.Length; i++)
         {
             if (json[i] == '\\') i++;
             else if (json[i] == '"') return i + 1;
@@ -134,13 +134,13 @@ public static class JsonBooleanEditor
     public static void EnsureOnlyKeysChanged(string before, string after, IEnumerable<string> allowedKeys)
     {
         var allowed = new HashSet<string>(allowedKeys);
-        var a = Parse(before);
-        var b = Parse(after);
+        IReadOnlyDictionary<string, object> a = Parse(before);
+        IReadOnlyDictionary<string, object> b = Parse(after);
         var serializer = new JavaScriptSerializer();
-        foreach (var key in a.Keys.Union(b.Keys).Where(k => !allowed.Contains(k)))
+        foreach (string key in a.Keys.Union(b.Keys).Where(k => !allowed.Contains(k)))
         {
-            a.TryGetValue(key, out var oldValue);
-            b.TryGetValue(key, out var newValue);
+            a.TryGetValue(key, out object oldValue);
+            b.TryGetValue(key, out object newValue);
             if (serializer.Serialize(oldValue) != serializer.Serialize(newValue))
             {
                 throw new InvalidOperationException(Localizer.Get("error.settings.unmanaged"));

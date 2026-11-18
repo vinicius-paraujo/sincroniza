@@ -48,7 +48,7 @@ public sealed class GoToStep : IStep, IDisposable
 
     public StepResult Poll()
     {
-        var hero = HeroController.instance;
+        HeroController hero = HeroController.instance;
         if (hero == null || !Game.InControl) return StepResult.Waiting(Game.Describe());
         var position = (Vector2)hero.transform.position;
         if (Mathf.Abs(Offset(hero)) <= Reach && hero.cState.onGround)
@@ -65,7 +65,7 @@ public sealed class GoToStep : IStep, IDisposable
         }
 
         _pad.Update(hero);
-        var distance = Mathf.Abs(Offset(hero));
+        float distance = Mathf.Abs(Offset(hero));
         if (distance < _closest - Progress)
         {
             _closest = distance;
@@ -91,8 +91,8 @@ public sealed class BreakPhysicsStep : IStep
 
     public void Start()
     {
-        var hero = HeroController.instance;
-        var position = hero.transform.position;
+        HeroController hero = HeroController.instance;
+        Vector3 position = hero.transform.position;
         if (_kind == "kinematic")
         {
             hero.GetComponent<Rigidbody2D>().isKinematic = true;
@@ -113,8 +113,8 @@ public sealed class BreakPhysicsStep : IStep
 
     public StepResult Poll()
     {
-        var hero = HeroController.instance;
-        var body = hero.GetComponent<Collider2D>().bounds;
+        HeroController hero = HeroController.instance;
+        Bounds body = hero.GetComponent<Collider2D>().bounds;
         return StepResult.Succeeded($"knight at {hero.transform.position}, body {body}, collider {hero.GetComponent<Collider2D>().GetType().Name}");
     }
 }

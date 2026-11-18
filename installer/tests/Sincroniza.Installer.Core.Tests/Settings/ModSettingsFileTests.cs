@@ -18,7 +18,7 @@ public sealed class ModSettingsFileTests : IDisposable
 
     private ModSettingsFile File(string json = null)
     {
-        var path = Path.Combine(_folder, ModSettingsFile.FileName);
+        string path = Path.Combine(_folder, ModSettingsFile.FileName);
         if (json != null) System.IO.File.WriteAllText(path, json);
         return new ModSettingsFile(path, _log);
     }
@@ -40,7 +40,7 @@ public sealed class ModSettingsFileTests : IDisposable
     [Fact]
     public void A_missing_file_is_created_with_the_choice()
     {
-        var file = File();
+        ModSettingsFile file = File();
 
         Write(file, false);
 
@@ -50,7 +50,7 @@ public sealed class ModSettingsFileTests : IDisposable
     [Fact]
     public void Changing_skins_keeps_the_selected_visual()
     {
-        var file = File("{\"Selected\": 2, \"SkinsEnabled\": true}");
+        ModSettingsFile file = File("{\"Selected\": 2, \"SkinsEnabled\": true}");
 
         Write(file, false);
 

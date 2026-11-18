@@ -11,7 +11,7 @@ public class NearestTargetTests
     [Fact]
     public void Chooses_by_distance_from_the_boss_in_both_axes()
     {
-        var players = new[] { Player(1, 10, 18), Player(2, 13, 14) };
+        TargetCandidate[] players = new[] { Player(1, 10, 18), Player(2, 13, 14) };
         Assert.Equal(2, NearestTarget.Choose(10, 10, players));
     }
 
@@ -21,7 +21,7 @@ public class NearestTargetTests
     [InlineData(true, true, true)]
     public void Excludes_dead_absent_and_spectating_players(bool alive, bool present, bool spectating)
     {
-        var excluded = Player(1, 0, 0);
+        TargetCandidate excluded = Player(1, 0, 0);
         excluded.Alive = alive;
         excluded.Present = present;
         excluded.Spectating = spectating;
@@ -38,9 +38,9 @@ public class NearestTargetTests
     [Fact]
     public void Reconsiders_positions_and_deaths_for_the_next_attack()
     {
-        var first = Player(1, 1, 0);
-        var second = Player(2, 10, 0);
-        var players = new[] { first, second };
+        TargetCandidate first = Player(1, 1, 0);
+        TargetCandidate second = Player(2, 10, 0);
+        TargetCandidate[] players = new[] { first, second };
         Assert.Equal(1, NearestTarget.Choose(0, 0, players));
         second.X = 0;
         Assert.Equal(2, NearestTarget.Choose(0, 0, players));
@@ -51,7 +51,7 @@ public class NearestTargetTests
     [Fact]
     public void Each_boss_chooses_from_its_own_position()
     {
-        var players = new[] { Player(1, -5, 0), Player(2, 5, 0) };
+        TargetCandidate[] players = new[] { Player(1, -5, 0), Player(2, 5, 0) };
         Assert.Equal(1, NearestTarget.Choose(-10, 0, players));
         Assert.Equal(2, NearestTarget.Choose(10, 0, players));
     }
@@ -59,8 +59,8 @@ public class NearestTargetTests
     [Fact]
     public void Equal_distances_do_not_depend_on_enumeration_order()
     {
-        var first = Player(1, -1, 0);
-        var second = Player(2, 1, 0);
+        TargetCandidate first = Player(1, -1, 0);
+        TargetCandidate second = Player(2, 1, 0);
         Assert.Equal(1, NearestTarget.Choose(0, 0, new[] { first, second }));
         Assert.Equal(1, NearestTarget.Choose(0, 0, new[] { second, first }));
     }

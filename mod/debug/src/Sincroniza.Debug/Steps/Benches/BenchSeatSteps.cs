@@ -1,4 +1,5 @@
 using System.Linq;
+using Hkmp.Api.Client;
 using Sincroniza.Core.Benches;
 using Sincroniza.Debug.Core;
 using UnityEngine;
@@ -19,11 +20,11 @@ public sealed class ExpectBenchCapacityStep : IStep
     public void Start() { }
     public StepResult Poll()
     {
-        var bench = Bench.Fsm();
+        PlayMakerFSM bench = Bench.Fsm();
         if (bench == null) return StepResult.Waiting("waiting for the bench");
-        var width = Sincroniza.Client.Benches.BenchGeometry.Width(bench.gameObject);
-        var count = BenchSeats.Count(width);
-        var detail = $"width {width:0.00}, seats {count}, expected {_count}";
+        float width = Sincroniza.Client.Benches.BenchGeometry.Width(bench.gameObject);
+        int count = BenchSeats.Count(width);
+        string detail = $"width {width:0.00}, seats {count}, expected {_count}";
         return count == _count ? StepResult.Succeeded(detail) : StepResult.Failed(detail);
     }
 }
@@ -38,12 +39,12 @@ public sealed class ExpectRemoteSeatStep : IStep
     public void Start() { }
     public StepResult Poll()
     {
-        var bench = Bench.Fsm();
-        var player = HkmpMenu.Find().ClientManager.Players.FirstOrDefault(p => p.Username == _username);
+        PlayMakerFSM bench = Bench.Fsm();
+        IClientPlayer player = HkmpMenu.Find().ClientManager.Players.FirstOrDefault(p => p.Username == _username);
         if (bench == null || player?.PlayerObject == null || !player.IsInLocalScene)
             return StepResult.Waiting("waiting for the remote player at the bench");
-        var offset = player.PlayerObject.transform.position.x - bench.transform.position.x;
-        var matches = Mathf.Abs(offset - BenchSeats.Offset(_seat)) <= 0.1f;
+        float offset = player.PlayerObject.transform.position.x - bench.transform.position.x;
+        bool matches = Mathf.Abs(offset - BenchSeats.Offset(_seat)) <= 0.1f;
         if (!matches) _stableSince = -1f;
         else if (_stableSince < 0f) _stableSince = Time.unscaledTime;
         return matches && Time.unscaledTime - _stableSince >= 2f
@@ -70,13 +71,13 @@ public sealed class SitOnBenchStep : IStep
 
     public StepResult Poll()
     {
-        var bench = Bench.Fsm();
-        var hero = HeroController.instance;
+        PlayMakerFSM bench = Bench.Fsm();
+        HeroController hero = HeroController.instance;
         if (bench == null || hero == null) return StepResult.Waiting("waiting for the bench");
 
         if (!_placed)
         {
-            var position = hero.transform.position;
+            Vector3 position = hero.transform.position;
             hero.transform.position = new Vector3(bench.transform.position.x + _offset, position.y + 0.3f, position.z);
             hero.GetComponent<Rigidbody2D>().isKinematic = false;
             hero.AffectedByGravity(true);
@@ -102,7 +103,7 @@ public sealed class GetUpStep : IStep
     public StepResult Poll()
     {
         if (Game.InControl && !PlayerData.instance.atBench) return StepResult.Succeeded("already standing");
-        var bench = Bench.Fsm();
+        PlayMakerFSM bench = Bench.Fsm();
         if (bench == null || bench.ActiveStateName != "Resting") return StepResult.Waiting($"bench in {bench?.ActiveStateName}");
         bench.SendEvent("GET UP");
         return StepResult.Succeeded();
@@ -129,15 +130,15 @@ public sealed class ExpectSeatStep : IStep
 
     public StepResult Poll()
     {
-        var bench = Bench.Fsm();
-        var hero = HeroController.instance;
+        PlayMakerFSM bench = Bench.Fsm();
+        HeroController hero = HeroController.instance;
         if (bench == null || hero == null) return StepResult.Waiting("waiting for the bench");
 
-        var offset = hero.transform.position.x - bench.transform.position.x;
-        var expected = BenchSeats.Offset(_seat);
-        var state = $"offset {offset:0.00}, expected {expected:0.00}, at bench {PlayerData.instance.atBench}, bench state {bench.ActiveStateName}";
-        var resting = PlayerData.instance.atBench && bench.ActiveStateName == "Resting";
-        var matches = Mathf.Abs(offset - expected) <= Tolerance;
+        float offset = hero.transform.position.x - bench.transform.position.x;
+        float expected = BenchSeats.Offset(_seat);
+        string state = $"offset {offset:0.00}, expected {expected:0.00}, at bench {PlayerData.instance.atBench}, bench state {bench.ActiveStateName}";
+        bool resting = PlayerData.instance.atBench && bench.ActiveStateName == "Resting";
+        bool matches = Mathf.Abs(offset - expected) <= Tolerance;
         if (_strict && resting && !matches) return StepResult.Failed(state);
         if (!resting || !matches) _stableSince = -1f;
         else if (_stableSince < 0f) _stableSince = Time.unscaledTime;

@@ -34,7 +34,7 @@ public class HeroMembersByNameTests
     {
         using (var assembly = AssemblyDefinition.ReadAssembly(Path.Combine(Managed, "Assembly-CSharp.dll")))
         {
-            var field = Hero(assembly).Fields.SingleOrDefault(entry => entry.Name == name);
+            FieldDefinition field = Hero(assembly).Fields.SingleOrDefault(entry => entry.Name == name);
             Assert.NotNull(field);
             Assert.False(field.IsStatic);
             Assert.Equal(type, field.FieldType.FullName);

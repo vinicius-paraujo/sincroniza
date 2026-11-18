@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using HutongGames.PlayMaker;
 using Sincroniza.Core.Bosses;
 using Sincroniza.Core.Logging;
 using UnityEngine;
@@ -25,21 +26,21 @@ public sealed class LateMachines : MonoBehaviour
     {
         var host = new GameObject("Sincroniza Late Machines");
         DontDestroyOnLoad(host);
-        var late = host.AddComponent<LateMachines>();
+        LateMachines late = host.AddComponent<LateMachines>();
         late._catalog = catalog; late._log = log;
     }
 
     private void Update()
     {
-        var scene = UnitySceneManager.GetActiveScene().name;
+        string scene = UnitySceneManager.GetActiveScene().name;
         var wanted = _catalog.InScene(scene).SelectMany(fight => fight.LateMachines).ToList();
         if (wanted.Count == 0) { _behind.Clear(); return; }
-        foreach (var late in wanted)
+        foreach (LateMachine late in wanted)
         {
-            foreach (var machine in FindObjectsOfType<PlayMakerFSM>().Where(fsm => fsm.FsmName == late.Fsm && fsm.gameObject.name == late.Object))
+            foreach (PlayMakerFSM machine in FindObjectsOfType<PlayMakerFSM>().Where(fsm => fsm.FsmName == late.Fsm && fsm.gameObject.name == late.Object))
             {
                 var others = new HashSet<PlayMakerFSM>(machine.GetComponents<PlayMakerFSM>().Where(fsm => fsm != machine && fsm.enabled));
-                if (_behind.TryGetValue(machine, out var before) && others.IsSubsetOf(before)) continue;
+                if (_behind.TryGetValue(machine, out HashSet<PlayMakerFSM> before) && others.IsSubsetOf(before)) continue;
                 // Restarted, the machine begins again; it is moved only while it rests, never in the middle of its work.
                 if (!Resting(machine)) continue;
                 machine.enabled = false;
@@ -53,9 +54,9 @@ public sealed class LateMachines : MonoBehaviour
     // At its first state, or where that state leads by itself.
     private static bool Resting(PlayMakerFSM machine)
     {
-        var start = machine.Fsm.StartState;
+        string start = machine.Fsm.StartState;
         if (machine.ActiveStateName == start) return true;
-        var first = machine.Fsm.GetState(start);
+        FsmState first = machine.Fsm.GetState(start);
         return first != null && first.Transitions.Any(transition => transition.EventName == "FINISHED" && transition.ToState == machine.ActiveStateName);
     }
 }

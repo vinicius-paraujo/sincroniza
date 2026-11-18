@@ -30,25 +30,25 @@ public sealed class RetreatCollection
     {
         var fights = catalog.All.Where(f => f.Scenes.Count > 0).ToList();
         var order = new List<KeyValuePair<BossFight, FightFamily>>();
-        foreach (var family in families ?? Enumerable.Empty<FightFamily>())
+        foreach (FightFamily family in families ?? Enumerable.Empty<FightFamily>())
         {
-            var members = family.Members.OrderBy(id => id == family.BaseCase ? 0 : 1).ThenBy(id => id, StringComparer.Ordinal);
-            foreach (var id in members)
+            IOrderedEnumerable<string> members = family.Members.OrderBy(id => id == family.BaseCase ? 0 : 1).ThenBy(id => id, StringComparer.Ordinal);
+            foreach (string id in members)
             {
-                var fight = fights.FirstOrDefault(f => f.Id == id);
+                BossFight fight = fights.FirstOrDefault(f => f.Id == id);
                 if (fight != null && order.All(entry => entry.Key != fight)) order.Add(new KeyValuePair<BossFight, FightFamily>(fight, family));
             }
         }
         order.AddRange(fights.Where(f => order.All(entry => entry.Key != f)).Select(f => new KeyValuePair<BossFight, FightFamily>(f, null)));
-        var items = order.Select(entry =>
+        IEnumerable<RetreatItem> items = order.Select(entry =>
         {
-            var fight = entry.Key;
+            BossFight fight = entry.Key;
             var item = new RetreatItem(fight.Id, fight.Scenes[0], fight.Starts, fight.WaitGate, fight.AreaArrival)
             {
                 Family = entry.Value?.BaseCase ?? "",
                 BaseCase = entry.Value?.BaseCase == fight.Id,
             };
-            if (item.Door.Length == 0 && doors != null && doors.TryGetValue(item.Scene, out var known) && known.Count > 0) item.Door = known[0];
+            if (item.Door.Length == 0 && doors != null && doors.TryGetValue(item.Scene, out List<string> known) && known.Count > 0) item.Door = known[0];
             return item;
         });
         var collection = new RetreatCollection(items);
@@ -58,12 +58,12 @@ public sealed class RetreatCollection
 
     private void Keep(IDictionary<string, BossFight> fights)
     {
-        foreach (var item in _items)
+        foreach (RetreatItem item in _items)
         {
             if (fights[item.FightId].WaitGate == null) continue;
-            foreach (var side in new[] { RetreatSide.Single, RetreatSide.Left, RetreatSide.Right })
+            foreach (RetreatSide side in new[] { RetreatSide.Single, RetreatSide.Left, RetreatSide.Right })
             {
-                var path = fights[item.FightId].WaitGate.PathOf(side);
+                List<RetreatPoint> path = fights[item.FightId].WaitGate.PathOf(side);
                 if (path.Count > 0) _recorded[Key(item.FightId, side)] = path;
             }
         }
@@ -84,7 +84,7 @@ public sealed class RetreatCollection
 
     /// <summary>The way out kept for an arena and side, or null.</summary>
     public List<RetreatPoint> KeptFor(RetreatItem item, RetreatSide side) =>
-        _recorded.TryGetValue(Key(item.FightId, side), out var points) ? points : null;
+        _recorded.TryGetValue(Key(item.FightId, side), out List<RetreatPoint> points) ? points : null;
 
     /// <summary>The whole of what the editor holds for an arena, as it is saved.</summary>
     public ArenaRecord Snapshot(RetreatItem item)
@@ -112,9 +112,9 @@ public sealed class RetreatCollection
     /// </summary>
     public void Load(ArenaRecord record)
     {
-        var item = record == null ? null : Find(record.FightId);
+        RetreatItem item = record == null ? null : Find(record.FightId);
         if (item == null || !item.HasArea) return;
-        foreach (var side in new[] { RetreatSide.Single, RetreatSide.Left, RetreatSide.Right }) _recorded.Remove(Key(item.FightId, side));
+        foreach (RetreatSide side in new[] { RetreatSide.Single, RetreatSide.Left, RetreatSide.Right }) _recorded.Remove(Key(item.FightId, side));
         item.Fork = record.Mode == ArenaRecord.ForkMode;
         item.TwoSided = item.Fork || record.Mode == ArenaRecord.TwoSidedMode;
         void Put(RetreatSide side, List<RetreatPoint> points)
@@ -152,10 +152,10 @@ public sealed class RetreatCollection
 
     private void SetKind(bool twoSided, bool fork)
     {
-        var item = Current;
+        RetreatItem item = Current;
         if (item == null || !item.HasArea || (item.TwoSided == twoSided && item.Fork == fork)) return;
         Recording = null;
-        foreach (var side in item.Sides) _recorded.Remove(Key(item.FightId, side));
+        foreach (RetreatSide side in item.Sides) _recorded.Remove(Key(item.FightId, side));
         item.TwoSided = twoSided;
         item.Fork = fork;
         Side = item.Sides[0];
@@ -188,7 +188,7 @@ public sealed class RetreatCollection
     {
         if (Recording == null) throw new InvalidOperationException("Nothing is being recorded.");
         Recording.Finish(x, y, grounded);
-        var points = Recording.Points;
+        List<RetreatPoint> points = Recording.Points;
         _recorded[Key(Current.FightId, Side)] = points;
         Recording = null;
         return points;
@@ -228,7 +228,7 @@ public sealed class RetreatCollection
     private void Move(int index)
     {
         Index = index;
-        var item = Current;
+        RetreatItem item = Current;
         if (item == null) return;
         if (!item.HasArea)
         {

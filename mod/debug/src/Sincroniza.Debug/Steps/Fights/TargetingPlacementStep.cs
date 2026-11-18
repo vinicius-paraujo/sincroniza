@@ -21,10 +21,10 @@ public sealed class TargetingPlacementStep : IStep, IForcedStep
 
     public StepResult Poll()
     {
-        var boss = Object.FindObjectsOfType<HealthManager>(true).FirstOrDefault(h => h.gameObject.name == _boss);
+        HealthManager boss = Object.FindObjectsOfType<HealthManager>(true).FirstOrDefault(h => h.gameObject.name == _boss);
         if (boss == null || !Game.InGame) return StepResult.Waiting($"waiting for {_boss}");
 
-        var hero = HeroController.instance;
+        HeroController hero = HeroController.instance;
         hero.RelinquishControl();
         hero.AffectedByGravity(false);
         hero.GetComponent<Rigidbody2D>().velocity = Vector2.zero;

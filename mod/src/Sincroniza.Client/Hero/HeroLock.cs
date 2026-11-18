@@ -31,7 +31,7 @@ public static class HeroLock
     {
         MoveInput.SetValue(hero, direction);
         HeroWall.Hold(hero, direction);
-        var state = hero.cState;
+        HeroControllerStates state = hero.cState;
         if (direction == 0f || state.dashing || state.wallSliding || state.wallJumping || state.recoiling) return;
         if (direction > 0f && !state.facingRight) hero.FaceRight();
         else if (direction < 0f && state.facingRight) hero.FaceLeft();

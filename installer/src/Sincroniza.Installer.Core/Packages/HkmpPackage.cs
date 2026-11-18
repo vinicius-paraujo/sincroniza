@@ -78,7 +78,7 @@ public sealed class HkmpPackage
 
     public Stream Open(string fileName)
     {
-        var path = Path.Combine(_folder, fileName);
+        string path = Path.Combine(_folder, fileName);
         if (!File.Exists(path))
             throw new FileNotFoundException(Localizer.Get("error.hkmp.missing.payload", fileName, FolderName), path);
         if (Hashing.Sha256(path) != Pinned[fileName])
@@ -90,8 +90,8 @@ public sealed class HkmpPackage
 
     public bool IsPreviousBuild(string folder)
     {
-        var hkmp = Path.Combine(folder, "HKMP.dll");
-        var dependency = Path.Combine(folder, "BouncyCastle.Cryptography.dll");
+        string hkmp = Path.Combine(folder, "HKMP.dll");
+        string dependency = Path.Combine(folder, "BouncyCastle.Cryptography.dll");
         return File.Exists(hkmp) && File.Exists(dependency) &&
             PreviousBuilds.Contains(Hashing.Sha256(hkmp)) &&
             Hashing.Sha256(dependency) == Sha256("BouncyCastle.Cryptography.dll");
@@ -100,7 +100,7 @@ public sealed class HkmpPackage
     public bool IsInstalledIn(string hkmpFolder) =>
         Files.All(name =>
         {
-            var path = Path.Combine(hkmpFolder, name);
+            string path = Path.Combine(hkmpFolder, name);
             return File.Exists(path) && Hashing.Sha256(path) == Sha256(name);
         });
 }

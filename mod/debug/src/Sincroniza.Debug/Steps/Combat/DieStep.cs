@@ -38,7 +38,7 @@ public sealed class DieStep : IStep, IForcedStep
     // cState.dead is set one frame before GameManager.PlayerDead; only the hook proves the death went on.
     public StepResult Poll()
     {
-        var hero = HeroController.instance;
+        HeroController hero = HeroController.instance;
         return _reached ? StepResult.Succeeded("native death reached GameManager.PlayerDead")
             : StepResult.Waiting($"waiting for the death hook: dead {hero.cState.dead}, layer {hero.gameObject.layer}, input {hero.acceptingInput}");
     }

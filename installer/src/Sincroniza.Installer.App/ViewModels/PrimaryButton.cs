@@ -74,7 +74,7 @@ public sealed class PrimaryButton
             return Make(PrimaryIntent.Reinstall, "ui.button.reinstall", ButtonLook.Neutral);
         }
 
-        var label = diagnosis.Facts.Mod == ModStatus.Missing ? "ui.button.install" : "ui.button.update";
+        string label = diagnosis.Facts.Mod == ModStatus.Missing ? "ui.button.install" : "ui.button.update";
         return diagnosis.RequiresConfirmation && !confirmed
             ? Make(PrimaryIntent.None, label, ButtonLook.Disabled)
             : Make(PrimaryIntent.Install, label, ButtonLook.Accent);

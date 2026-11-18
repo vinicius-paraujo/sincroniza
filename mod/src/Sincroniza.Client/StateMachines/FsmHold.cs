@@ -46,18 +46,18 @@ public sealed class FsmHold
     public static FsmHold Install(PlayMakerFSM fsm, string fromState, string eventName, Action reached, string rearmState = null,
         string earlyEnd = null)
     {
-        var state = fsm.Fsm.GetState(fromState);
-        var transition = state?.Transitions.FirstOrDefault(t => t.EventName == eventName);
+        FsmState state = fsm.Fsm.GetState(fromState);
+        FsmTransition transition = state?.Transitions.FirstOrDefault(t => t.EventName == eventName);
         if (transition == null)
         {
             return null;
         }
 
-        var target = transition.ToFsmState ?? fsm.Fsm.GetState(transition.ToState);
-        var rearm = fsm.Fsm.GetState(rearmState ?? fromState);
+        FsmState target = transition.ToFsmState ?? fsm.Fsm.GetState(transition.ToState);
+        FsmState rearm = fsm.Fsm.GetState(rearmState ?? fromState);
         if (rearm == null) return null;
-        var name = WaitStatePrefix + fromState + " " + eventName;
-        var existing = fsm.Fsm.GetState(name);
+        string name = WaitStatePrefix + fromState + " " + eventName;
+        FsmState existing = fsm.Fsm.GetState(name);
         if (existing != null)
         {
             // A clone must report its own arrival, never call a delegate copied from the original body.
@@ -69,10 +69,10 @@ public sealed class FsmHold
             new FsmTransition { FsmEvent = RearmEvent, ToState = rearm.Name, ToFsmState = rearm },
         };
         // The native way out of the start that ends the encounter stays open while held.
-        var early = earlyEnd == null ? null : state.Transitions.FirstOrDefault(t => t.EventName == earlyEnd);
+        FsmTransition early = earlyEnd == null ? null : state.Transitions.FirstOrDefault(t => t.EventName == earlyEnd);
         if (early != null)
         {
-            var to = early.ToFsmState ?? fsm.Fsm.GetState(early.ToState);
+            FsmState to = early.ToFsmState ?? fsm.Fsm.GetState(early.ToState);
             transitions.Add(new FsmTransition { FsmEvent = early.FsmEvent ?? FsmEvent.GetFsmEvent(earlyEnd), ToState = to.Name, ToFsmState = to });
         }
         var wait = new FsmState(fsm.Fsm)

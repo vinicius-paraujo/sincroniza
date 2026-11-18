@@ -27,7 +27,7 @@ public sealed class AimedNailStep : IStep, IForcedStep
     // The slash hitbox comes from the hero's animation, which needs control back after the scripted approach.
     public void Start()
     {
-        var hero = HeroController.instance;
+        HeroController hero = HeroController.instance;
         hero.RegainControl();
         hero.StartAnimationControl();
         hero.AffectedByGravity(false);
@@ -39,8 +39,8 @@ public sealed class AimedNailStep : IStep, IForcedStep
 
     public StepResult Poll()
     {
-        var boss = Target();
-        var hero = HeroController.instance;
+        HealthManager boss = Target();
+        HeroController hero = HeroController.instance;
         if (hero.cState.dead) return StepResult.Failed($"the knight died after {_attacks} swings");
         // Some bosses are removed in the frame they die, so a damaged boss that vanishes counts as a kill.
         // Right after a change of scene host the active copy may not exist yet, so a boss never hit is waited for.
@@ -51,13 +51,13 @@ public sealed class AimedNailStep : IStep, IForcedStep
         if (_lastHp >= 0 && boss.hp < _lastHp) _misses = 0;
         _lastHp = boss.hp;
         // A boss can swap between several colliders, so any live one makes it reachable.
-        var body = boss.GetComponentsInChildren<Collider2D>().FirstOrDefault(collider => collider.enabled && !collider.isTrigger)
+        Collider2D body = boss.GetComponentsInChildren<Collider2D>().FirstOrDefault(collider => collider.enabled && !collider.isTrigger)
             ?? boss.GetComponentsInChildren<Collider2D>().FirstOrDefault(collider => collider.enabled);
         if (body == null || boss.IsInvincible)
         {
             // A burrowed boss only comes out for a knight standing in range, so it falls to the floor here.
             hero.AffectedByGravity(true);
-            var ground = hero.transform.position;
+            Vector3 ground = hero.transform.position;
             // Moved only when out of range: following it every frame drags the knight through walls and gates.
             if (Mathf.Abs(ground.x - boss.transform.position.x) > Lure * 2f)
             {
@@ -68,7 +68,7 @@ public sealed class AimedNailStep : IStep, IForcedStep
         }
 
         hero.AffectedByGravity(false);
-        var side = hero.transform.position.x <= body.bounds.center.x ? -1f : 1f;
+        float side = hero.transform.position.x <= body.bounds.center.x ? -1f : 1f;
         var spot = new Vector3(body.bounds.center.x + side * (body.bounds.extents.x + Gap), body.bounds.center.y, hero.transform.position.z);
         hero.transform.position = spot;
         hero.GetComponent<Rigidbody2D>().velocity = Vector2.zero;

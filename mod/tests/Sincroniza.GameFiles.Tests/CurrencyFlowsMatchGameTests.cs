@@ -23,7 +23,7 @@ public class CurrencyFlowsMatchGameTests
     [InlineData("Knight_Pickup", "Hero Death", "Hero Death Anim", "Remove Geo", "Remove Geo")]
     public void Native_payments_have_a_transition_to_hold_and_a_safe_decline_state(string scene, string obj, string fsm, string target, string declined)
     {
-        var machine = Fsms.Value.First(item => (string)item["cena"] == scene && (string)item["objeto"] == obj && (string)item["fsm"] == fsm);
+        JToken machine = Fsms.Value.First(item => (string)item["cena"] == scene && (string)item["objeto"] == obj && (string)item["fsm"] == fsm);
         var states = (JArray)machine["estados"];
         Assert.Contains(states, state => (string)state["nome"] == target);
         Assert.Contains(states, state => (string)state["nome"] == declined);
@@ -35,8 +35,8 @@ public class CurrencyFlowsMatchGameTests
     [InlineData("Withdraw Menu", "Decrement Balance")]
     public void Bank_transfers_write_the_balance_after_moving_geo(string obj, string stateName)
     {
-        var fsm = Fsms.Value.First(item => (string)item["cena"] == "Fungus3_35" && (string)item["objeto"] == obj && (string)item["fsm"] == "Menu Control");
-        var state = fsm["estados"].First(item => (string)item["nome"] == stateName);
+        JToken fsm = Fsms.Value.First(item => (string)item["cena"] == "Fungus3_35" && (string)item["objeto"] == obj && (string)item["fsm"] == "Menu Control");
+        JToken state = fsm["estados"].First(item => (string)item["nome"] == stateName);
         Assert.Contains(state["acoes"], action => (string)action["acao"] == "SetPlayerDataInt" && (string)action["params"]["intName"] == "bankerBalance");
     }
 }

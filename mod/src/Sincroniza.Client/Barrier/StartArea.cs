@@ -26,7 +26,7 @@ public sealed class StartArea
     /// <summary>Whether the given knight stands in the area; false while no copy of the area is active.</summary>
     public bool Holds(Collider2D knight)
     {
-        var area = Live();
+        Collider2D area = Live();
         return area != null && knight != null && area.Distance(knight).isOverlapped;
     }
 
@@ -35,7 +35,7 @@ public sealed class StartArea
         if (_area != null && _area.enabled && _area.gameObject.activeInHierarchy) return _area;
         if (Time.unscaledTime - _lookedAt < LookAgain) return null;
         _lookedAt = Time.unscaledTime;
-        var areas = Object.FindObjectsOfType<Collider2D>().Where(area => area.name == _name && area.enabled).ToArray();
+        Collider2D[] areas = Object.FindObjectsOfType<Collider2D>().Where(area => area.name == _name && area.enabled).ToArray();
         // An area named alike can belong to another enemy; the one under this boss, or its copy, is wanted.
         _area = areas.FirstOrDefault(area => Under(area.transform)) ?? (areas.Length == 1 ? areas[0] : null);
         return _area;
@@ -43,7 +43,7 @@ public sealed class StartArea
 
     private bool Under(Transform item)
     {
-        for (var parent = item.parent; parent != null; parent = parent.parent)
+        for (Transform parent = item.parent; parent != null; parent = parent.parent)
         {
             if (parent.name == _owner || parent.name == _owner + "(Clone)") return true;
         }

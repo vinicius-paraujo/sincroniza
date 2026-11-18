@@ -17,7 +17,7 @@ public sealed class SpacedText
         _size = size;
         _color = color;
         _row = UiFactory.Node(parent, name, new Vector2(0.5f, 0.5f), position, new Vector2(0, size * 1.4f));
-        var layout = _row.gameObject.AddComponent<HorizontalLayoutGroup>();
+        HorizontalLayoutGroup layout = _row.gameObject.AddComponent<HorizontalLayoutGroup>();
         layout.childAlignment = TextAnchor.MiddleCenter;
         layout.spacing = spacing;
         layout.childControlWidth = layout.childControlHeight = true;
@@ -30,9 +30,9 @@ public sealed class SpacedText
     public void Set(string text)
     {
         foreach (Transform child in _row) Object.Destroy(child.gameObject);
-        foreach (var letter in text)
+        foreach (char letter in text)
         {
-            var piece = UiFactory.Text(_row, letter.ToString(), _font, _size, _color, Vector2.zero, Vector2.zero);
+            Text piece = UiFactory.Text(_row, letter.ToString(), _font, _size, _color, Vector2.zero, Vector2.zero);
             piece.text = letter.ToString();
         }
 

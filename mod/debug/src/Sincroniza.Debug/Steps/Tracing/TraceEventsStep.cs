@@ -5,6 +5,7 @@ using System.Linq;
 using HutongGames.PlayMaker;
 using MonoMod.RuntimeDetour;
 using Sincroniza.Debug.Core;
+using UnityEngine;
 
 namespace Sincroniza.Debug.Steps;
 
@@ -52,8 +53,8 @@ public sealed class TraceEventsStep : IStep
         {
             if (state.Fsm.Name == "Battle Control" && state.Name.StartsWith("Wave"))
             {
-                var group = state.Fsm.Variables.FindFsmGameObject(state.Name)?.Value;
-                var held = group == null ? "no group" : string.Join(", ", group.GetComponentsInChildren<UnityEngine.Transform>(true)
+                GameObject group = state.Fsm.Variables.FindFsmGameObject(state.Name)?.Value;
+                string held = group == null ? "no group" : string.Join(", ", group.GetComponentsInChildren<UnityEngine.Transform>(true)
                     .Where(child => child != group.transform && child.parent == group.transform)
                     .Select(child => $"{child.name} ({(child.gameObject.activeSelf ? "on" : "off")}, {child.GetComponents<PlayMakerFSM>().Length} fsm)"));
                 File.AppendAllText(_file, $"{DateTime.Now:HH:mm:ss.fff}\tenter {state.Name}\tgroup {(group == null ? "-" : group.name)} holds: {held}{Environment.NewLine}");
@@ -61,13 +62,13 @@ public sealed class TraceEventsStep : IStep
             else if (_names.Any(name => (state.Fsm.GameObjectName ?? "").Contains(name.Trim())))
             {
                 // Each state a traced object enters, with its object variables, to follow a projectile's life.
-                var owner = state.Fsm.GameObject;
-                var refs = string.Join(",", state.Fsm.Variables.GameObjectVariables.Select(v => v.Name + "=" + (v.Value == null ? "none" : v.Value.name)));
+                GameObject owner = state.Fsm.GameObject;
+                string refs = string.Join(",", state.Fsm.Variables.GameObjectVariables.Select(v => v.Name + "=" + (v.Value == null ? "none" : v.Value.name)));
                 if (Described.Add(state.Fsm.Name + "/" + state.Name))
                 {
                     // The first time a state is seen, its actions and their values, since a projectile's machine
                     // lives in a template that the extracted rooms do not contain.
-                    var actions = string.Join(" | ", state.Actions.Select(action => action.GetType().Name + "(" + string.Join(", ",
+                    string actions = string.Join(" | ", state.Actions.Select(action => action.GetType().Name + "(" + string.Join(", ",
                         action.GetType().GetFields().Select(field => field.Name + "=" + Describe(field.GetValue(action)))) + ")"));
                     File.AppendAllText(_file, $"describe\t{state.Fsm.Name}\t{state.Name}\t{actions}{Environment.NewLine}");
                 }
@@ -98,12 +99,12 @@ public sealed class TraceEventsStep : IStep
 
     private static void OnEvent(Action<Fsm, FsmEvent> original, Fsm fsm, FsmEvent fsmEvent)
     {
-        var before = fsm.ActiveStateName;
+        string before = fsm.ActiveStateName;
         original(fsm, fsmEvent);
         try
         {
-            var name = fsm.GameObjectName ?? "";
-            foreach (var wanted in _names)
+            string name = fsm.GameObjectName ?? "";
+            foreach (string wanted in _names)
             {
                 if (!name.Contains(wanted.Trim())) continue;
                 File.AppendAllText(_file, string.Format(CultureInfo.InvariantCulture, "{0:HH:mm:ss.fff}\t{1}\t{2}\t{3}\t{4} -> {5}\tactive {6}\thost {7}{8}",

@@ -54,7 +54,7 @@ public sealed class SeatRequester
 
     private void Answer(int seat)
     {
-        var pending = _pending;
+        Action<int> pending = _pending;
         _pending = null;
         _pendingBench = null;
         pending?.Invoke(seat);

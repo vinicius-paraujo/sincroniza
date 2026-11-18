@@ -18,12 +18,12 @@ public sealed class DescribeObjectStep : IStep
 
     public StepResult Poll()
     {
-        var target = Resources.FindObjectsOfTypeAll<GameObject>().FirstOrDefault(o => o.name == _object && o.scene.name == Game.Scene);
-        var hero = HeroController.instance;
+        GameObject target = Resources.FindObjectsOfTypeAll<GameObject>().FirstOrDefault(o => o.name == _object && o.scene.name == Game.Scene);
+        HeroController hero = HeroController.instance;
         if (target == null || hero == null) return StepResult.Failed($"{_object} or the knight not found in {Game.Scene}");
         string Colliders(GameObject o) => string.Join("; ", o.GetComponents<Collider2D>().Select(c =>
             $"{c.GetType().Name} enabled {c.enabled} trigger {c.isTrigger} bounds {c.bounds.min:F1}-{c.bounds.max:F1}"));
-        var body = hero.GetComponent<Rigidbody2D>();
+        Rigidbody2D body = hero.GetComponent<Rigidbody2D>();
         return StepResult.Succeeded($"{_object}: active {target.activeInHierarchy}, layer {target.layer}, {Colliders(target)} | " +
             $"knight: at {(Vector2)hero.transform.position}, layer {hero.gameObject.layer}, {Colliders(hero.gameObject)}, " +
             $"body simulated {body?.simulated} kinematic {body?.isKinematic} constraints {body?.constraints}");

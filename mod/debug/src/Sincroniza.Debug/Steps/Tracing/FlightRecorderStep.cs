@@ -27,7 +27,7 @@ public sealed class FlightRecorderStep : IStep
     }
     public StepResult Poll()
     {
-        var recorder = FlightRecorder.Current;
+        FlightRecorder recorder = FlightRecorder.Current;
         if (recorder == null) return StepResult.Failed("Recorder was not attached.");
         if (_kind == "remember") return StepResult.Succeeded("session recorded");
         if (_kind == "ready") return recorder.ClockReady && recorder.SampleCount >= 10
@@ -39,13 +39,13 @@ public sealed class FlightRecorderStep : IStep
             if (recorder.LastCapture != _before) return StepResult.Failed("A capture reached a player in another room.");
             return Time.realtimeSinceStartup - _start >= 6 ? StepResult.Succeeded("other-room client was not captured") : StepResult.Waiting("observing room isolation");
         }
-        var path = recorder.LastCapture;
+        string path = recorder.LastCapture;
         if (path == null || (_kind != "expect" && path == _before) || !File.Exists(path)) return StepResult.Waiting("capture file");
-        var rows = File.ReadAllLines(path).Select(JObject.Parse).ToArray();
-        var header = rows[0];
+        JObject[] rows = File.ReadAllLines(path).Select(JObject.Parse).ToArray();
+        JObject header = rows[0];
         if (((JArray)header["peers"]).Count != _peers) return StepResult.Waiting("coordinated capture for expected peers");
         if (header.Value<string>("reason") != _reason) return StepResult.Waiting("capture reason " + _reason);
-        var frames = rows.Skip(1).ToArray();
+        JObject[] frames = rows.Skip(1).ToArray();
         if (frames.Length < 2 || frames.Length > 301) return StepResult.Failed("Invalid frame count.");
         if (frames.Last().Value<double>("localTime") - frames.First().Value<double>("localTime") > 60.01)
             return StepResult.Failed("History exceeded 60 seconds.");

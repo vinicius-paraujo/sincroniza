@@ -18,7 +18,7 @@ public static class VdfReader
     /// <summary>Returns null on the default branch, where Steam writes an empty BetaKey or none.</summary>
     public static string BetaKey(string appManifest)
     {
-        var match = Regex.Match(appManifest, "\"BetaKey\"\\s+\"([^\"]*)\"");
+        Match match = Regex.Match(appManifest, "\"BetaKey\"\\s+\"([^\"]*)\"");
         return match.Success && match.Groups[1].Value.Length > 0 ? match.Groups[1].Value : null;
     }
 }

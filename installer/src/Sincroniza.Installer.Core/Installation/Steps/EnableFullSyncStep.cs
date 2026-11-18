@@ -20,7 +20,7 @@ public sealed class EnableFullSyncStep : IInstallStep
 
     public Task RunAsync(InstallContext context)
     {
-        var options = _settings.Read();
+        HkmpOptions options = _settings.Read();
         options.FullSynchronisation = true;
         _settings.Write(options, context.Transaction);
         return Task.CompletedTask;

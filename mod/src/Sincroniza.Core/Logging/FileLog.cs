@@ -71,11 +71,11 @@ public sealed class FileLog : ILog
     /// </summary>
     public void Label(string player)
     {
-        var safe = new string((player ?? string.Empty).Where(c => char.IsLetterOrDigit(c) || c == '-' || c == '_').Take(32).ToArray());
+        string safe = new string((player ?? string.Empty).Where(c => char.IsLetterOrDigit(c) || c == '-' || c == '_').Take(32).ToArray());
         if (safe.Length == 0) return;
         lock (_gate)
         {
-            var target = Path.Combine(_folder, _stamp + "_" + safe + Extension);
+            string target = Path.Combine(_folder, _stamp + "_" + safe + Extension);
             if (target == _path) return;
             try
             {
@@ -106,7 +106,7 @@ public sealed class FileLog : ILog
             context = null;
         }
 
-        var line = string.Format(CultureInfo.InvariantCulture, "{0:HH:mm:ss.fff} {1,-5} {2} {3}{4}",
+        string line = string.Format(CultureInfo.InvariantCulture, "{0:HH:mm:ss.fff} {1,-5} {2} {3}{4}",
             _clock(), level, string.IsNullOrEmpty(context) ? "-" : context, message, Environment.NewLine);
 
         lock (_gate)
@@ -136,7 +136,7 @@ public sealed class FileLog : ILog
     private static void Prune(string folder, int keep)
     {
         var sessions = Directory.GetFiles(folder, "*" + Extension).OrderByDescending(Path.GetFileName, StringComparer.Ordinal).ToList();
-        foreach (var old in sessions.Skip(keep))
+        foreach (string old in sessions.Skip(keep))
         {
             try
             {

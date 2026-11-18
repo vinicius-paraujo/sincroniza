@@ -11,7 +11,7 @@ internal static class FakeAssemblies
 {
     public static void GameAssembly(string path, string gameVersion, int? apiVersion)
     {
-        using (var assembly = Create("Assembly-CSharp"))
+        using (AssemblyDefinition assembly = Create("Assembly-CSharp"))
         {
             AddConstant(assembly.MainModule, "", "Constants", "GAME_VERSION", gameVersion);
             if (apiVersion.HasValue)
@@ -25,7 +25,7 @@ internal static class FakeAssemblies
 
     public static void HkmpAssembly(string path, string version)
     {
-        using (var assembly = Create("HKMP"))
+        using (AssemblyDefinition assembly = Create("HKMP"))
         {
             AddConstant(assembly.MainModule, "Hkmp", "Version", "String", version);
             assembly.Write(path);
@@ -39,7 +39,7 @@ internal static class FakeAssemblies
     {
         var type = new TypeDefinition(ns, typeName, TypeAttributes.Public | TypeAttributes.Abstract | TypeAttributes.Sealed,
             module.TypeSystem.Object);
-        var fieldType = value is string ? module.TypeSystem.String : module.TypeSystem.Int32;
+        TypeReference fieldType = value is string ? module.TypeSystem.String : module.TypeSystem.Int32;
         type.Fields.Add(new FieldDefinition(field, FieldAttributes.Public | FieldAttributes.Static | FieldAttributes.Literal | FieldAttributes.HasDefault, fieldType)
         {
             Constant = value

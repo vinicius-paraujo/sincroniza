@@ -45,13 +45,13 @@ public sealed class ShopPaymentStep : IStep
     public StepResult Poll()
     {
         if (!_machine.gameObject.activeInHierarchy) _machine.Fsm.Update();
-        var state = _machine.ActiveStateName;
+        string state = _machine.ActiveStateName;
         if (state != "Listen" && state != "Reset" || Time.unscaledTime - _started < 0.5f)
             return StepResult.Waiting($"state {state}");
         _exit.ToState = _originalExit;
         _exit.ToFsmState = _originalState;
         ModHooks.SetPlayerIntHook -= ObserveDebit;
-        var owned = PlayerData.instance.GetBool(_stock);
+        bool owned = PlayerData.instance.GetBool(_stock);
         return _debited == _accepted && owned == _accepted
             ? StepResult.Succeeded($"native debit {_debited}, stock {owned}, Geo {PlayerData.instance.geo}")
             : StepResult.Failed($"native debit {_debited}, stock {owned}, Geo {PlayerData.instance.geo}");

@@ -26,13 +26,13 @@ public sealed class ReconnectionKeyStep : IStep
     public StepResult Poll()
     {
         var screen = GameObject.Find("Sincroniza Reconnection");
-        var button = screen != null ? screen.GetComponentInChildren<Button>() : null;
-        var group = screen != null ? screen.GetComponent<CanvasGroup>() : null;
+        Button button = screen != null ? screen.GetComponentInChildren<Button>() : null;
+        CanvasGroup group = screen != null ? screen.GetComponent<CanvasGroup>() : null;
         if (button == null || group == null || group.alpha < 0.9f) return StepResult.Waiting("reconnection screen not shown");
 
-        var selected = EventSystem.current != null && EventSystem.current.currentSelectedGameObject == button.gameObject;
-        var state = $"cursor visible {Cursor.visible}, button selected {selected}, {EventSystemState(button)}";
-        var window = Process.GetCurrentProcess().MainWindowHandle;
+        bool selected = EventSystem.current != null && EventSystem.current.currentSelectedGameObject == button.gameObject;
+        string state = $"cursor visible {Cursor.visible}, button selected {selected}, {EventSystemState(button)}";
+        IntPtr window = Process.GetCurrentProcess().MainWindowHandle;
         {
             if (!selected) return StepResult.Failed(state);
             PostMessage(window, KeyDown, (IntPtr)Return, (IntPtr)1);
@@ -45,15 +45,15 @@ public sealed class ReconnectionKeyStep : IStep
     // What Unity's event system would do with a pointer over the button: which module is active and what it hits.
     private static string EventSystemState(Button button)
     {
-        var events = EventSystem.current;
+        EventSystem events = EventSystem.current;
         if (events == null) return "no event system";
         var rect = (RectTransform)button.transform;
         var data = new PointerEventData(events) { position = RectTransformUtility.WorldToScreenPoint(null, rect.TransformPoint(rect.rect.center)) };
         var hits = new System.Collections.Generic.List<RaycastResult>();
         events.RaycastAll(data, hits);
-        var module = events.currentInputModule;
-        var top = hits.Count > 0 ? hits[0].gameObject.name : "nothing";
-        var flags = module == null ? "" : string.Join(" ", System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(
+        BaseInputModule module = events.currentInputModule;
+        string top = hits.Count > 0 ? hits[0].gameObject.name : "nothing";
+        string flags = module == null ? "" : string.Join(" ", System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(
             System.Linq.Enumerable.Where(module.GetType().GetFields(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic),
                 f => f.FieldType == typeof(bool)), f => $"{f.Name}={f.GetValue(module)}")));
         return $"event system {events.name} enabled {events.isActiveAndEnabled}, module {(module != null ? module.GetType().Name + " " + module.isActiveAndEnabled : "none")}, " +

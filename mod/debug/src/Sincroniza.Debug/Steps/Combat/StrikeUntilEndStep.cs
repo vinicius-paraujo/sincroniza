@@ -28,10 +28,10 @@ public sealed class StrikeUntilEndStep : IStep
         if (Object.FindObjectOfType<SpectatorClient>()?.Fight?.Active != true) return StepResult.Succeeded($"fight ended after {_hits} hits");
         if (Time.unscaledTime - _last < Interval) return StepResult.Waiting($"{_hits} hits; " + string.Join(", ", Object.FindObjectsOfType<HealthManager>().Where(b => _bodies.Contains(b.gameObject.name.Replace("(Clone)", ""))).Select(b => $"{b.gameObject.name} hp {b.hp} dead {b.isDead} invincible {b.IsInvincible}")));
         _last = Time.unscaledTime;
-        var hero = HeroController.instance.gameObject;
-        foreach (var body in Object.FindObjectsOfType<HealthManager>())
+        GameObject hero = HeroController.instance.gameObject;
+        foreach (HealthManager body in Object.FindObjectsOfType<HealthManager>())
         {
-            var name = body.gameObject.name.Replace("(Clone)", "");
+            string name = body.gameObject.name.Replace("(Clone)", "");
             if (body.isDead || !_bodies.Contains(name)) continue;
             body.Hit(new HitInstance
             {

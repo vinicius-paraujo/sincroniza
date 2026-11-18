@@ -1,3 +1,4 @@
+using System.IO;
 using Sincroniza.Core.Helper;
 using UnityEngine;
 
@@ -38,18 +39,18 @@ public sealed class HelperView
 
     public void Show(HelperPose pose, float seconds)
     {
-        var sprites = Load();
+        Sprite[] sprites = Load();
         if (sprites == null) return;
         _clock += seconds;
         _renderer.sprite = sprites[(int)(_clock * FramesPerSecond) % sprites.Length];
         // The frames face left; flying right, the Helper turns round, and it keeps facing that way while it
         // hovers instead of flipping back and forth on the spot.
-        var dx = pose.HelperX - _lastX;
+        float dx = pose.HelperX - _lastX;
         if (Mathf.Abs(dx) > 0.01f) _facingRight = dx > 0f;
         _lastX = pose.HelperX;
         _renderer.flipX = _facingRight;
-        var hero = HeroController.instance;
-        var z = hero != null ? hero.transform.position.z - 0.05f : 0f;
+        HeroController hero = HeroController.instance;
+        float z = hero != null ? hero.transform.position.z - 0.05f : 0f;
         _object.transform.position = new Vector3(pose.HelperX, pose.HelperY, z);
         _object.SetActive(true);
     }
@@ -68,10 +69,10 @@ public sealed class HelperView
     {
         if (_sprites != null) return _sprites;
         var loaded = new Sprite[Frames.Length];
-        for (var i = 0; i < Frames.Length; i++)
+        for (int i = 0; i < Frames.Length; i++)
         {
-            var (name, x, y) = Frames[i];
-            var texture = Texture(name);
+            (string name, float x, float y) = Frames[i];
+            Texture2D texture = Texture(name);
             if (texture == null) return null;
             // Sprite pivots are measured from the bottom left, the frames' origins from the top left.
             loaded[i] = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), new Vector2(x / texture.width, 1f - y / texture.height), PixelsPerUnit);
@@ -81,10 +82,10 @@ public sealed class HelperView
 
     private static Texture2D Texture(string name)
     {
-        using (var stream = typeof(HelperView).Assembly.GetManifestResourceStream($"Sincroniza.Helper.{name}.png"))
+        using (Stream stream = typeof(HelperView).Assembly.GetManifestResourceStream($"Sincroniza.Helper.{name}.png"))
         {
             if (stream == null) return null;
-            var bytes = new byte[stream.Length];
+            byte[] bytes = new byte[stream.Length];
             stream.Read(bytes, 0, bytes.Length);
             var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
             return texture.LoadImage(bytes) ? texture : null;

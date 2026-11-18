@@ -14,8 +14,8 @@ public static class DarkTitleBar
 
     public static void Apply(Window window)
     {
-        var handle = new WindowInteropHelper(window).Handle;
-        var enabled = 1;
+        IntPtr handle = new WindowInteropHelper(window).Handle;
+        int enabled = 1;
         if (DwmSetWindowAttribute(handle, ImmersiveDarkMode, ref enabled, sizeof(int)) != 0)
         {
             DwmSetWindowAttribute(handle, ImmersiveDarkModeLegacy, ref enabled, sizeof(int));

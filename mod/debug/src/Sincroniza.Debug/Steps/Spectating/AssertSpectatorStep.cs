@@ -1,4 +1,5 @@
 using System.Linq;
+using Hkmp.Api.Client;
 using Sincroniza.Client.Session;
 using Sincroniza.Client.Spectating;
 using Sincroniza.Core.Session;
@@ -22,9 +23,9 @@ public sealed class AssertSpectatorStep : IStep
 
     public StepResult Poll()
     {
-        var client = Object.FindObjectOfType<SpectatorClient>();
-        var combat = Object.FindObjectOfType<CombatPlayers>();
-        var hero = HeroController.instance;
+        SpectatorClient client = Object.FindObjectOfType<SpectatorClient>();
+        CombatPlayers combat = Object.FindObjectOfType<CombatPlayers>();
+        HeroController hero = HeroController.instance;
         if (client == null || hero == null) return StepResult.Waiting("waiting for spectator client");
         if (_expected == "returning") return client.Phase.ToString() == "Returning" && !client.CameraReady
             ? StepResult.Succeeded("returning with the camera reveal still held") : StepResult.Waiting($"phase {client.Phase}");
@@ -36,15 +37,15 @@ public sealed class AssertSpectatorStep : IStep
             : StepResult.Waiting("waiting for authoritative fight start");
         if (_expected == "liveBoss")
         {
-            var boss = Object.FindObjectsOfType<HealthManager>(true).FirstOrDefault(enemy => enemy.gameObject.name == "False Knight New");
-            var fsm = boss?.GetComponents<PlayMakerFSM>().FirstOrDefault(machine => machine.FsmName == "FalseyControl");
+            HealthManager boss = Object.FindObjectsOfType<HealthManager>(true).FirstOrDefault(enemy => enemy.gameObject.name == "False Knight New");
+            PlayMakerFSM fsm = boss?.GetComponents<PlayMakerFSM>().FirstOrDefault(machine => machine.FsmName == "FalseyControl");
             return boss != null && boss.gameObject.activeInHierarchy && boss.hp > 0 && fsm != null && fsm.enabled
                 ? StepResult.Succeeded($"boss alive: hp {boss.hp}, state {fsm.ActiveStateName}")
                 : StepResult.Waiting($"boss {boss?.hp}, active {boss?.gameObject.activeInHierarchy}, state {fsm?.ActiveStateName}");
         }
         if (_expected == "remoteHidden")
         {
-            var player = HkmpMenu.Find().ClientManager.Players.FirstOrDefault();
+            IClientPlayer player = HkmpMenu.Find().ClientManager.Players.FirstOrDefault();
             if (player == null || combat.StatusOf(player.Id) != CombatStatus.Spectating || player.PlayerContainer == null)
                 return StepResult.Waiting("waiting for remote spectator return");
             return !player.PlayerContainer.activeSelf && player.IsInLocalScene
@@ -53,7 +54,7 @@ public sealed class AssertSpectatorStep : IStep
         if (_expected == "remoteHiddenUntilLeft")
         {
             // The spectator stops spectating when the fight ends but stays in the arena until its bench loads.
-            var player = HkmpMenu.Find().ClientManager.Players.FirstOrDefault();
+            IClientPlayer player = HkmpMenu.Find().ClientManager.Players.FirstOrDefault();
             if (player == null || !player.IsInLocalScene)
                 return StepResult.Succeeded($"remote spectator left first, status {(player == null ? "gone" : combat.StatusOf(player.Id).ToString())}");
             if (!Game.InGame || Game.Scene != _arena)
@@ -66,7 +67,7 @@ public sealed class AssertSpectatorStep : IStep
         {
             if (client.Phase.ToString() != "None" || !Game.InGame || Game.Scene != PlayerData.instance.respawnScene)
                 return StepResult.Waiting($"phase {client.Phase}, {Game.Describe()}");
-            var fade = GameCameras.instance?.cameraFadeFSM;
+            PlayMakerFSM fade = GameCameras.instance?.cameraFadeFSM;
             if (fade == null || fade.ActiveStateName != "Normal")
                 return StepResult.Waiting($"bench loaded but camera fade is {fade?.ActiveStateName}");
             return !combat.Spectating && !hero.cState.dead && hero.gameObject.layer == 9 && PlayerData.instance.health > 0
@@ -81,13 +82,13 @@ public sealed class AssertSpectatorStep : IStep
             return StepResult.Waiting($"waiting for camera lock; knight {hero.transform.position}, " +
                 $"areas {string.Join("; ", Object.FindObjectsOfType<CameraLockArea>().Select(area =>
                 {
-                    var collider = area.GetComponent<Collider2D>();
+                    Collider2D collider = area.GetComponent<Collider2D>();
                     return $"{area.name}: enabled {collider?.enabled}, inside {collider?.OverlapPoint(hero.transform.position)}";
                 }))}");
-        var remote = HkmpMenu.Find().ClientManager.GetPlayer(client.WatchedPlayerId.Value);
+        IClientPlayer remote = HkmpMenu.Find().ClientManager.GetPlayer(client.WatchedPlayerId.Value);
         if (Vector2.Distance(hero.transform.position, remote.PlayerObject.transform.position) > 0.5f)
             return StepResult.Waiting("waiting for followed position");
-        var body = hero.GetComponent<Rigidbody2D>();
+        Rigidbody2D body = hero.GetComponent<Rigidbody2D>();
         if (!combat.Spectating || hero.gameObject.layer != 2 || hero.GetComponent<MeshRenderer>().enabled
             || !body.isKinematic || !HeroBox.inactive || hero.acceptingInput)
             return StepResult.Failed($"spectator body: status {combat.LocalStatus}, layer {hero.gameObject.layer}, " +

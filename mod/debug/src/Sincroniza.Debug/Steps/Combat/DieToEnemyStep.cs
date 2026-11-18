@@ -22,7 +22,7 @@ public sealed class DieToEnemyStep : IStep, IDisposable
     public void Start()
     {
         DieStep.Track();
-        var hero = HeroController.instance;
+        HeroController hero = HeroController.instance;
         PlayerData.instance.SetBool("isInvincible", false);
         PlayerData.instance.SetInt("health", 1);
         hero.GetComponent<Rigidbody2D>().isKinematic = false;
@@ -36,14 +36,14 @@ public sealed class DieToEnemyStep : IStep, IDisposable
 
     private float Direction(HeroController knight)
     {
-        var enemy = BarrierProbe.LiveBoss(_enemy);
+        HealthManager enemy = BarrierProbe.LiveBoss(_enemy);
         return enemy == null ? 0f : Mathf.Sign(enemy.transform.position.x - knight.transform.position.x);
     }
 
     public StepResult Poll()
     {
         if (DieStep.Reached) return StepResult.Succeeded("contact damage reached GameManager.PlayerDead");
-        var hero = HeroController.instance;
+        HeroController hero = HeroController.instance;
         if (!hero.cState.dead) _pad.Update(hero);
         if (Time.unscaledTime - _started > GiveUpSeconds)
             return StepResult.Inconclusive($"{_enemy} never hit the knight; health {PlayerData.instance.health}, knight at {(Vector2)hero.transform.position}");

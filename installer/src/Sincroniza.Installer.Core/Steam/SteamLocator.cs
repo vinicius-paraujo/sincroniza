@@ -27,7 +27,7 @@ public sealed class SteamLocator
 
     public string FindGame()
     {
-        foreach (var library in Libraries())
+        foreach (string library in Libraries())
         {
             var game = new GamePaths(Path.Combine(library, "steamapps", "common", "Hollow Knight"));
             if (game.HasExecutable)
@@ -42,13 +42,13 @@ public sealed class SteamLocator
 
     public string ReadBranch(GamePaths game)
     {
-        var manifest = Path.Combine(game.SteamAppsFolder ?? string.Empty, $"appmanifest_{HollowKnightAppId}.acf");
+        string manifest = Path.Combine(game.SteamAppsFolder ?? string.Empty, $"appmanifest_{HollowKnightAppId}.acf");
         if (!File.Exists(manifest))
         {
             return null;
         }
 
-        var branch = VdfReader.BetaKey(File.ReadAllText(manifest));
+        string branch = VdfReader.BetaKey(File.ReadAllText(manifest));
         _log.Read(manifest, new Message("log.steam.branch", (object)branch ?? new Message("log.steam.branch.default")));
         // An empty branch means the default one; null is reserved for "no manifest found".
         return branch ?? string.Empty;
@@ -57,7 +57,7 @@ public sealed class SteamLocator
     private IEnumerable<string> Libraries()
     {
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var (key, value) in RegistryRoots)
+        foreach ((string key, string value) in RegistryRoots)
         {
             if (!(Registry.GetValue(key, value, null) is string root) || root.Length == 0)
             {
@@ -65,20 +65,20 @@ public sealed class SteamLocator
             }
 
             _log.Read($@"{key}\{value}", new Message("log.steam.path"));
-            var steam = Path.GetFullPath(root.Replace('/', '\\'));
+            string steam = Path.GetFullPath(root.Replace('/', '\\'));
             if (seen.Add(steam))
             {
                 yield return steam;
             }
 
-            var vdf = Path.Combine(steam, "steamapps", "libraryfolders.vdf");
+            string vdf = Path.Combine(steam, "steamapps", "libraryfolders.vdf");
             if (!File.Exists(vdf))
             {
                 continue;
             }
 
             _log.Read(vdf, new Message("log.steam.libraries"));
-            foreach (var library in VdfReader.LibraryPaths(File.ReadAllText(vdf)))
+            foreach (string library in VdfReader.LibraryPaths(File.ReadAllText(vdf)))
             {
                 if (seen.Add(library))
                 {

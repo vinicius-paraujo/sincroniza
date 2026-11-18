@@ -25,7 +25,7 @@ public sealed class CombatPlayers : MonoBehaviour
         get
         {
             if (Spectating) return CombatStatus.Spectating;
-            var hero = HeroController.instance;
+            HeroController hero = HeroController.instance;
             if (hero == null) return CombatStatus.Unknown;
             if (hero.cState.dead || PlayerData.instance.health <= 0) return CombatStatus.Dead;
             return Fight?.LocalCanFight(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name) == false
@@ -38,7 +38,7 @@ public sealed class CombatPlayers : MonoBehaviour
 
     public CombatStatus StatusOf(ushort id)
     {
-        var status = _remote.StatusOf(id);
+        CombatStatus status = _remote.StatusOf(id);
         if (status != CombatStatus.Dead && Fight?.Active == true
             && !Fight.CanFight(id, UnityEngine.SceneManagement.SceneManager.GetActiveScene().name)) return CombatStatus.Spectating;
         return status;
@@ -49,7 +49,7 @@ public sealed class CombatPlayers : MonoBehaviour
     {
         var host = new GameObject("Sincroniza Combat Players");
         DontDestroyOnLoad(host);
-        var players = host.AddComponent<CombatPlayers>();
+        CombatPlayers players = host.AddComponent<CombatPlayers>();
         players._sender = sender;
         players._network = api.NetClient;
         players.Register(api.ClientManager, receiver);

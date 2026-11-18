@@ -13,14 +13,14 @@ public sealed class BodyContinuityTests
     [Fact]
     public void Every_material_assignment_already_contains_the_selected_atlas()
     {
-        var body = Body();
+        GameObject body = Body();
         VisualBody.Apply(body, _sheets, 1);
-        var renderer = body.GetComponent<Renderer>();
-        var animator = body.GetComponent<tk2dSpriteAnimator>();
-        var sprite = body.GetComponent<tk2dSprite>();
-        foreach (var name in new[] { "Idle", "Sprint", "Idle", "Sprint", "Idle" })
+        Renderer renderer = body.GetComponent<Renderer>();
+        tk2dSpriteAnimator animator = body.GetComponent<tk2dSpriteAnimator>();
+        tk2dSprite sprite = body.GetComponent<tk2dSprite>();
+        foreach (string name in new[] { "Idle", "Sprint", "Idle", "Sprint", "Idle" })
         {
-            var expected = _sheets.Texture(1, name == "Sprint");
+            Texture expected = _sheets.Texture(1, name == "Sprint");
             renderer.Assigned = material => Assert.Same(expected, material.mainTexture);
             sprite.SetFrame(animator.GetClipByName(name).frames[0].spriteCollection);
             Assert.Same(expected, renderer.Effective);
@@ -30,9 +30,9 @@ public sealed class BodyContinuityTests
     [Fact]
     public void Replacing_and_clearing_effect_blocks_never_removes_the_skin()
     {
-        var body = Body();
+        GameObject body = Body();
         VisualBody.Apply(body, _sheets, 2);
-        var renderer = body.GetComponent<Renderer>();
+        Renderer renderer = body.GetComponent<Renderer>();
         renderer.Block = new Dictionary<string, object> { ["_FlashAmount"] = 0.75f, ["_FlashColor"] = "white" };
         Assert.Same(_sheets.Texture(2, false), renderer.Effective);
         Assert.Equal(0.75f, renderer.Block["_FlashAmount"]);
@@ -44,10 +44,10 @@ public sealed class BodyContinuityTests
     [Fact]
     public void Two_players_share_source_assets_without_sharing_their_private_materials()
     {
-        var first = Body();
-        var second = Body(first.GetComponent<tk2dSprite>().Collection);
-        var native = first.GetComponent<tk2dSprite>().GetCurrentSpriteDef().materialInst;
-        var original = native.mainTexture;
+        GameObject first = Body();
+        GameObject second = Body(first.GetComponent<tk2dSprite>().Collection);
+        Material native = first.GetComponent<tk2dSprite>().GetCurrentSpriteDef().materialInst;
+        Texture original = native.mainTexture;
         VisualBody.Apply(first, _sheets, 1);
         VisualBody.Apply(second, _sheets, 2);
         Assert.Same(original, native.mainTexture);
@@ -62,8 +62,8 @@ public sealed class BodyContinuityTests
     [Fact]
     public void A_pooled_body_changes_owner_without_a_frame_of_the_previous_choice()
     {
-        var body = Body();
-        foreach (var choice in new byte[] { 1, 2, 0, 1 })
+        GameObject body = Body();
+        foreach (byte choice in new byte[] { 1, 2, 0, 1 })
         {
             VisualBody.Apply(body, _sheets, choice);
             Assert.Same(_sheets.Texture(choice, false) ?? body.GetComponent<tk2dSprite>().GetCurrentSpriteDef().materialInst.mainTexture,
@@ -74,9 +74,9 @@ public sealed class BodyContinuityTests
     [Fact]
     public void Unsupported_collections_and_missing_art_use_the_native_material()
     {
-        var body = Body();
+        GameObject body = Body();
         VisualBody.Apply(body, _sheets, 1);
-        var slug = Collection();
+        tk2dSpriteCollectionData slug = Collection();
         body.GetComponent<tk2dSprite>().SetFrame(slug);
         Assert.Same(slug.Definition.materialInst, body.GetComponent<Renderer>().sharedMaterial);
         body.GetComponent<tk2dSprite>().SetFrame(body.GetComponent<tk2dSpriteAnimator>().GetClipByName("Idle").frames[0].spriteCollection);
@@ -88,11 +88,11 @@ public sealed class BodyContinuityTests
     [Fact]
     public void A_replaced_source_material_preserves_the_choice_and_its_own_properties()
     {
-        var body = Body();
+        GameObject body = Body();
         VisualBody.Apply(body, _sheets, 1);
-        var sprite = body.GetComponent<tk2dSprite>();
-        var definition = sprite.GetCurrentSpriteDef();
-        var original = definition.materialInst;
+        tk2dSprite sprite = body.GetComponent<tk2dSprite>();
+        tk2dSpriteDefinition definition = sprite.GetCurrentSpriteDef();
+        Material original = definition.materialInst;
         var replacement = new Material { mainTexture = new Texture(), Flash = 0.6f };
         definition.materialInst = replacement;
         body.GetComponent<Renderer>().Assigned = value => Assert.Same(_sheets.Texture(1, false), value.mainTexture);
@@ -105,14 +105,14 @@ public sealed class BodyContinuityTests
     [Fact]
     public void Repeated_frames_reuse_materials_and_cleanup_releases_only_owned_materials()
     {
-        var body = Body();
+        GameObject body = Body();
         VisualBody.Apply(body, _sheets, 1);
-        var renderer = body.GetComponent<Renderer>();
-        var material = renderer.sharedMaterial;
-        var sprite = body.GetComponent<tk2dSprite>();
-        var source = sprite.GetCurrentSpriteDef().materialInst;
+        Renderer renderer = body.GetComponent<Renderer>();
+        Material material = renderer.sharedMaterial;
+        tk2dSprite sprite = body.GetComponent<tk2dSprite>();
+        Material source = sprite.GetCurrentSpriteDef().materialInst;
         source.Flash = 0.4f;
-        for (var i = 0; i < 20; i++) sprite.SetFrame(sprite.Collection);
+        for (int i = 0; i < 20; i++) sprite.SetFrame(sprite.Collection);
         Assert.Same(material, renderer.sharedMaterial);
         Assert.Equal(0.4f, material.Flash);
         Object.Destroy(body.GetComponent<VisualBody>());
@@ -129,8 +129,8 @@ public sealed class BodyContinuityTests
     {
         var body = new GameObject();
         body.AddComponent<Renderer>();
-        var sprite = body.AddComponent<tk2dSprite>();
-        var animator = body.AddComponent<tk2dSpriteAnimator>();
+        tk2dSprite sprite = body.AddComponent<tk2dSprite>();
+        tk2dSpriteAnimator animator = body.AddComponent<tk2dSpriteAnimator>();
         animator.Clips["Idle"] = new tk2dSpriteAnimator.Clip { frames = new[] { new tk2dSpriteAnimator.Frame { spriteCollection = knight ?? Collection() } } };
         animator.Clips["Sprint"] = new tk2dSpriteAnimator.Clip { frames = new[] { new tk2dSpriteAnimator.Frame { spriteCollection = Collection() } } };
         sprite.SetFrame(animator.Clips["Idle"].frames[0].spriteCollection);

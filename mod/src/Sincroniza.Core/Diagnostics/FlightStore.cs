@@ -22,23 +22,23 @@ public sealed class FlightStore
         // Only generated IDs form paths; scene names, log messages and player names never do.
         if (!Guid.TryParseExact(session, "N", out _) || !Guid.TryParseExact(incident, "N", out _) || !Guid.TryParseExact(copy, "N", out _))
             throw new ArgumentException("Invalid recorder ID.");
-        var directory = Path.Combine(_root, session); Directory.CreateDirectory(directory);
-        var path = Path.Combine(directory, incident + "-" + copy + ".flight.jsonl");
-        var temporary = path + ".tmp";
+        string directory = Path.Combine(_root, session); Directory.CreateDirectory(directory);
+        string path = Path.Combine(directory, incident + "-" + copy + ".flight.jsonl");
+        string temporary = path + ".tmp";
         try
         {
             using (var writer = new StreamWriter(temporary, false, new UTF8Encoding(false)))
             {
                 writer.WriteLine(header);
-                foreach (var frame in frames) writer.WriteLine(frame);
+                foreach (string frame in frames) writer.WriteLine(frame);
             }
             if (new FileInfo(temporary).Length > _bytes) throw new IOException("Capture exceeds disk budget.");
             if (File.Exists(path)) { File.Delete(temporary); return path; }
             File.Move(temporary, path);
-            var files = new DirectoryInfo(_root).GetFiles("*.flight.jsonl", SearchOption.AllDirectories)
+            FileInfo[] files = new DirectoryInfo(_root).GetFiles("*.flight.jsonl", SearchOption.AllDirectories)
                 .OrderByDescending(f => f.LastWriteTimeUtc).ThenByDescending(f => f.FullName).ToArray();
             long total = 0;
-            for (var i = 0; i < files.Length; i++)
+            for (int i = 0; i < files.Length; i++)
             {
                 total += files[i].Length;
                 if (i >= _files || total > _bytes) files[i].Delete();

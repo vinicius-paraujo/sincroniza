@@ -17,7 +17,7 @@ public class HkmpPackageTests : IDisposable
     public void Shipped_payload_matches_the_pinned_hashes()
     {
         var package = new HkmpPackage();
-        foreach (var name in HkmpPackage.Files)
+        foreach (string name in HkmpPackage.Files)
         {
             using (package.Open(name))
             {

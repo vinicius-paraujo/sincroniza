@@ -44,7 +44,7 @@ public class EliteEnemiesMatchGameTests
     [HealthIndexFact]
     public void Every_listed_enemy_lives_in_the_common_world_at_or_above_the_threshold()
     {
-        var wrong = Listed.Where(name => !World.Value.TryGetValue(name, out var enemy) || enemy.health < Threshold).ToList();
+        var wrong = Listed.Where(name => !World.Value.TryGetValue(name, out (int health, List<string> scenes) enemy) || enemy.health < Threshold).ToList();
         Assert.True(wrong.Count == 0, "Not common-world enemies at or above the threshold: " + string.Join(", ", wrong));
     }
 

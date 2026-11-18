@@ -32,7 +32,7 @@ public static class WaitArea
     {
         if (xMax - xMin <= yMax - yMin)
         {
-            var middle = (xMin + xMax) / 2f;
+            float middle = (xMin + xMax) / 2f;
             return (middle - SingleGateHalfWidth, middle + SingleGateHalfWidth, yMin);
         }
         return (xMin, xMax, floorBelow ?? yMin);

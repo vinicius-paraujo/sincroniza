@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -41,7 +42,7 @@ public sealed class ForceHandoverStep : IStep
     public void Start()
     {
         HandoverChaos.Stop();
-        var chaos = new GameObject("Sincroniza handover chaos").AddComponent<HandoverChaos>();
+        HandoverChaos chaos = new GameObject("Sincroniza handover chaos").AddComponent<HandoverChaos>();
         UnityEngine.Object.DontDestroyOnLoad(chaos.gameObject);
         chaos.Begin(_folder, _schedule, _object, _fsm, _states);
     }
@@ -57,7 +58,7 @@ public sealed class StopHandoversStep : IStep
 
     public StepResult Poll()
     {
-        var done = HandoverChaos.Stop();
+        int done = HandoverChaos.Stop();
         return StepResult.Succeeded($"{done} changes of scene host");
     }
 }
@@ -83,9 +84,9 @@ internal sealed class HandoverChaos : MonoBehaviour
         Directory.CreateDirectory(folder);
         _file = Path.Combine(folder, "handovers.jsonl");
         _schedule = schedule; _object = obj; _fsm = fsm; _states = states ?? new string[0];
-        var game = Field(ModHooks.GetMod("HKMP") ?? throw new ScenarioException("HKMP is not loaded."), "_gameManager");
+        object game = Field(ModHooks.GetMod("HKMP") ?? throw new ScenarioException("HKMP is not loaded."), "_gameManager");
         _server = Field(game, "ServerManager");
-        for (var type = _server.GetType(); type != null && _transfer == null; type = type.BaseType)
+        for (Type type = _server.GetType(); type != null && _transfer == null; type = type.BaseType)
         {
             _transfer = type.GetMethod("TransferSceneHost", Instance | BindingFlags.DeclaredOnly);
         }
@@ -99,7 +100,7 @@ internal sealed class HandoverChaos : MonoBehaviour
     public static int Stop()
     {
         if (_current == null) return 0;
-        var done = _current._schedule.Done;
+        int done = _current._schedule.Done;
         _current.Write("stop", $"\"done\":{done}");
         Destroy(_current.gameObject);
         _current = null;
@@ -117,7 +118,7 @@ internal sealed class HandoverChaos : MonoBehaviour
                 return;
             }
 
-            var state = HostedState();
+            string state = HostedState();
             if (state != null && state == _heldState) _heldFrames++; else { _heldState = state; _heldFrames = state == null ? 0 : 1; }
             if (_heldFrames >= DwellFrames && Time.unscaledTime - _last > MinimumGap && Move(state))
             {
@@ -138,21 +139,21 @@ internal sealed class HandoverChaos : MonoBehaviour
     {
         var menu = HkmpMenu.Find();
         if (!menu.Connected || !menu.ClientManager.IsSceneHost) return null;
-        var fsm = FindObjectsOfType<PlayMakerFSM>().FirstOrDefault(machine =>
+        PlayMakerFSM fsm = FindObjectsOfType<PlayMakerFSM>().FirstOrDefault(machine =>
             (machine.gameObject.name == _object) && machine.FsmName == _fsm && machine.gameObject.activeInHierarchy);
-        var state = fsm == null ? null : fsm.ActiveStateName;
+        string state = fsm == null ? null : fsm.ActiveStateName;
         return _states.Contains(state) ? state : null;
     }
 
     private bool Move(string state)
     {
-        var scene = Game.Scene;
-        var players = Players();
-        var host = players.FirstOrDefault(player => player.Scene == scene && player.IsHost);
-        var others = players.Count(player => player.Scene == scene && !player.IsHost);
+        string scene = Game.Scene;
+        List<Player> players = Players();
+        Player host = players.FirstOrDefault(player => player.Scene == scene && player.IsHost);
+        int others = players.Count(player => player.Scene == scene && !player.IsHost);
         if (host == null || others == 0) return false;
         _transfer.Invoke(_server, new object[] { host.Id, true });
-        var to = Players().FirstOrDefault(player => player.Scene == scene && player.IsHost);
+        Player to = Players().FirstOrDefault(player => player.Scene == scene && player.IsHost);
         _last = Time.unscaledTime;
         Write("handover", $"\"n\":{_schedule.Done + 1},\"scene\":{Json(scene)},\"from\":{Json(host.Name)},\"to\":{Json(to?.Name)}" +
             (state == null ? "" : $",\"state\":{Json(state)}"));
@@ -171,8 +172,8 @@ internal sealed class HandoverChaos : MonoBehaviour
         var list = new System.Collections.Generic.List<Player>();
         foreach (DictionaryEntry entry in (IDictionary)Field(_server, "_playerData"))
         {
-            var data = entry.Value;
-            var type = data.GetType();
+            object data = entry.Value;
+            Type type = data.GetType();
             list.Add(new Player
             {
                 Id = (ushort)entry.Key,
@@ -186,7 +187,7 @@ internal sealed class HandoverChaos : MonoBehaviour
 
     private void Write(string kind, string fields)
     {
-        var line = $"{{\"wall\":\"{DateTime.Now.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture)}\",\"t\":{Time.unscaledTime.ToString("0.000", CultureInfo.InvariantCulture)},\"kind\":\"{kind}\",{fields}}}";
+        string line = $"{{\"wall\":\"{DateTime.Now.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture)}\",\"t\":{Time.unscaledTime.ToString("0.000", CultureInfo.InvariantCulture)},\"kind\":\"{kind}\",{fields}}}";
         try { File.AppendAllText(_file, line + Environment.NewLine); } catch (Exception) { }
     }
 
@@ -196,9 +197,9 @@ internal sealed class HandoverChaos : MonoBehaviour
     // Private fields of a base class are only visible from that class, so the search walks up the hierarchy.
     private static object Field(object owner, string name)
     {
-        for (var type = owner.GetType(); type != null; type = type.BaseType)
+        for (Type type = owner.GetType(); type != null; type = type.BaseType)
         {
-            var field = type.GetField(name, Instance);
+            FieldInfo field = type.GetField(name, Instance);
             if (field != null) return field.GetValue(owner) ?? throw new ScenarioException($"HKMP's {type.Name}.{name} is not set.");
         }
         throw new ScenarioException($"HKMP has no field {owner.GetType().Name}.{name}.");

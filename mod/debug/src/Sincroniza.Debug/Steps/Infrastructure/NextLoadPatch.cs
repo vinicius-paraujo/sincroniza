@@ -26,7 +26,7 @@ public sealed class NextLoadPatch : MonoBehaviour
     {
         var host = new GameObject("Sincroniza Debug Next Load");
         DontDestroyOnLoad(host);
-        var patch = host.AddComponent<NextLoadPatch>();
+        NextLoadPatch patch = host.AddComponent<NextLoadPatch>();
         patch._slot = slot;
         patch._fields = fields;
         patch._numbers = numbers;
@@ -48,20 +48,20 @@ public sealed class NextLoadPatch : MonoBehaviour
         ModHooks.SavegameLoadHook -= OnLoaded;
         GameManager.instance.gameConfig.disableSaveGame = true;
 
-        foreach (var field in _fields)
+        foreach (KeyValuePair<string, bool> field in _fields)
         {
             PlayerData.instance.SetBool(field.Key, field.Value);
         }
 
-        foreach (var field in _numbers)
+        foreach (KeyValuePair<string, int> field in _numbers)
         {
-            var before = PlayerData.instance.GetInt(field.Key);
+            int before = PlayerData.instance.GetInt(field.Key);
             PlayerData.instance.SetInt(field.Key, field.Value);
             Modding.Logger.Log($"[Sincroniza Debug] {field.Key}: {before} -> {PlayerData.instance.GetInt(field.Key)}.");
         }
 
-        var data = SceneData.instance;
-        var wholeArena = _forget.Contains("*");
+        SceneData data = SceneData.instance;
+        bool wholeArena = _forget.Contains("*");
         bool Forget(string scene, string id) => _forget.Contains(scene + "/*") || (wholeArena
             ? scene == _scene || scene == _scene + "_boss"
             : scene == _scene && _forget.Contains(id));

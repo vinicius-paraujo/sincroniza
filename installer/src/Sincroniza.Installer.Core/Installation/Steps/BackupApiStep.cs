@@ -18,11 +18,11 @@ public sealed class BackupApiStep : IInstallStep
 
     public Task RunAsync(InstallContext context)
     {
-        var backup = Path.Combine(context.Game.Managed, $"Sincroniza-backup-{context.Stamp}");
+        string backup = Path.Combine(context.Game.Managed, $"Sincroniza-backup-{context.Stamp}");
         Directory.CreateDirectory(backup);
-        foreach (var name in _release.Files.Keys)
+        foreach (string name in _release.Files.Keys)
         {
-            var current = Path.Combine(context.Game.Managed, name);
+            string current = Path.Combine(context.Game.Managed, name);
             if (File.Exists(current))
             {
                 File.Copy(current, Path.Combine(backup, name), true);

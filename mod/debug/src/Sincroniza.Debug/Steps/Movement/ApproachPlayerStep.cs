@@ -1,10 +1,12 @@
 using System;
 using System.Linq;
 using System.Reflection;
+using Hkmp.Api.Client;
 using MonoMod.RuntimeDetour;
 using Sincroniza.Client.Barrier;
 using Sincroniza.Client.Spectating;
 using Sincroniza.Debug.Core;
+using Sincroniza.Protocol;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -28,13 +30,13 @@ public sealed class ApproachPlayerStep : IStep, IDisposable
     public StepResult Poll()
     {
         if (!Game.InControl && !_ready) return StepResult.Waiting(Game.Describe());
-        var hero = HeroController.instance;
-        var peer = HkmpMenu.Find().ClientManager.Players.FirstOrDefault(p => p.IsInLocalScene && p.PlayerObject != null);
+        HeroController hero = HeroController.instance;
+        IClientPlayer peer = HkmpMenu.Find().ClientManager.Players.FirstOrDefault(p => p.IsInLocalScene && p.PlayerObject != null);
         if (peer == null) return StepResult.Waiting("waiting for the remote body");
         var position = (Vector2)hero.transform.position;
-        var boss = EnemyObservation.Find(_boss);
+        HealthManager boss = EnemyObservation.Find(_boss);
         if (boss == null) return StepResult.Waiting("waiting for the boss body");
-        var fight = UnityEngine.Object.FindObjectOfType<SpectatorClient>()?.Fight;
+        FightStatePacket fight = UnityEngine.Object.FindObjectOfType<SpectatorClient>()?.Fight;
         if (!_ready)
         {
             if (PlayerData.instance.GetBool("isInvincible"))
@@ -50,21 +52,21 @@ public sealed class ApproachPlayerStep : IStep, IDisposable
             _slash = new Hook(typeof(NailSlash).GetMethod("OnTriggerEnter2D", BindingFlags.Instance | BindingFlags.NonPublic),
                 (Action<Action<NailSlash, Collider2D>, NailSlash, Collider2D>)((original, source, target) =>
                 {
-                    var health = target?.GetComponentInParent<HealthManager>();
+                    HealthManager health = target?.GetComponentInParent<HealthManager>();
                     if (health != null && (health.name == _boss || health.name == _boss + "(Clone)")) _slashContacts++;
                     original(source, target);
                 }));
             _move = new Hook(typeof(HeroController).GetMethod("Move", BindingFlags.Instance | BindingFlags.NonPublic),
                 (Action<Action<HeroController, float>, HeroController, float>)((original, knight, direction) =>
                 {
-                    var target = peer.PlayerObject;
-                    var walk = Time.unscaledTime - _started >= 2f && target != null && _released == 0f
+                    GameObject target = peer.PlayerObject;
+                    bool walk = Time.unscaledTime - _started >= 2f && target != null && _released == 0f
                         && (_attacked == 0f || Time.unscaledTime - _attacked > 0.8f);
                     original(knight, walk ? Mathf.Sign(target.transform.position.x - knight.transform.position.x) : 0f);
                 }));
         }
-        var elapsed = Time.unscaledTime - _started;
-        var jump = Mathf.Abs(position.x - _previous.x);
+        float elapsed = Time.unscaledTime - _started;
+        float jump = Mathf.Abs(position.x - _previous.x);
         if (jump > 12f * (Time.unscaledTime - _lastTime) + 0.5f)
             return StepResult.Failed($"unexpected position jump: {jump:F3}");
         _lastTime = Time.unscaledTime; _previous = position; _samples++;
@@ -83,8 +85,8 @@ public sealed class ApproachPlayerStep : IStep, IDisposable
         }
         if (elapsed < 2f) return StepResult.Failed("fight started before voluntary approach");
         if (_released == 0f) _released = Time.unscaledTime;
-        var indicator = UnityEngine.Object.FindObjectOfType<WaitingIndicator>();
-        var title = indicator?.GetComponentsInChildren<Text>().FirstOrDefault(t => t.text == "A luta começa" || t.text == "The fight begins");
+        WaitingIndicator indicator = UnityEngine.Object.FindObjectOfType<WaitingIndicator>();
+        Text title = indicator?.GetComponentsInChildren<Text>().FirstOrDefault(t => t.text == "A luta começa" || t.text == "The fight begins");
         if (title == null) return StepResult.Waiting("waiting for the fight-start title");
         if (indicator.GetComponent<CanvasGroup>().alpha < 0.9f) return StepResult.Waiting("waiting for visible start title");
         if (_boss == "Hornet Boss 1" && (_contacts == 0 || _slashContacts == 0))
@@ -94,7 +96,7 @@ public sealed class ApproachPlayerStep : IStep, IDisposable
     private void Contact(Action<HeroController, GameObject, GlobalEnums.CollisionSide, int, int> original, HeroController hero, GameObject source,
         GlobalEnums.CollisionSide side, int damage, int hazard)
     {
-        var health = source?.GetComponentInParent<HealthManager>();
+        HealthManager health = source?.GetComponentInParent<HealthManager>();
         if (health != null && (health.name == _boss || health.name == _boss + "(Clone)")) _contacts++;
         original(hero, source, side, damage, hazard);
     }

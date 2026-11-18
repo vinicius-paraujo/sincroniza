@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Newtonsoft.Json;
@@ -21,7 +22,7 @@ public class ArenaExtrasMatchGameTests
     [GameIndexFact]
     public void Every_arena_enemy_named_by_hand_has_health_in_its_rooms()
     {
-        var missing = Fights().SelectMany(fight => fight.ArenaEnemies
+        string[] missing = Fights().SelectMany(fight => fight.ArenaEnemies
             .Where(name => !GameIndex.Current.HasHealth(fight.Scenes, name)).Select(name => $"{fight.Id}: {name}")).ToArray();
         Assert.Empty(missing);
     }
@@ -29,8 +30,8 @@ public class ArenaExtrasMatchGameTests
     [GameIndexFact]
     public void Every_locked_object_has_the_event_it_ignores_in_its_rooms()
     {
-        var missing = Fights().SelectMany(fight => fight.Locks
-            .Where(entry => !Scenes(fight).Any(scene => scene.TryGetValue(entry.Object, out var fsms)
+        string[] missing = Fights().SelectMany(fight => fight.Locks
+            .Where(entry => !Scenes(fight).Any(scene => scene.TryGetValue(entry.Object, out Dictionary<string, Dictionary<string, List<string>>> fsms)
                 && fsms.Values.Any(states => states.Values.Any(events => events.Contains(entry.Event)))))
             .Select(entry => $"{fight.Id}: {entry.Object} / {entry.Event}")).ToArray();
         Assert.Empty(missing);

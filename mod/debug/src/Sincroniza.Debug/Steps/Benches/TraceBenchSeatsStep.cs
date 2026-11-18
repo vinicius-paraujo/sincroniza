@@ -41,7 +41,7 @@ public sealed class BenchSeatTrace : MonoBehaviour
     private void LateUpdate()
     {
         // Automated seat events must not compete with keys pressed while another window is in use.
-        var input = InputHandler.Instance;
+        InputHandler input = InputHandler.Instance;
         if (_ignoreInput && input?.inputActions != null)
         {
             if (!_inputCaptured) { _inputWasEnabled = input.inputActions.Enabled; _inputCaptured = true; }
@@ -49,18 +49,18 @@ public sealed class BenchSeatTrace : MonoBehaviour
         }
         if (_writer == null || Time.unscaledTime < _next) return;
         _next = Time.unscaledTime + 0.02f;
-        var hero = HeroController.instance;
+        HeroController hero = HeroController.instance;
         if (hero == null) return;
         if (_bench == null) _bench = Bench.Fsm();
-        var bench = _bench;
+        PlayMakerFSM bench = _bench;
         if (bench == null) return;
-        var position = hero.transform.position;
-        var clip = hero.GetComponent<tk2dSpriteAnimator>().CurrentClip?.name;
-        var adjust = bench.FsmVariables.FindFsmVector3("Adjust Vector")?.Value.x;
+        Vector3 position = hero.transform.position;
+        string clip = hero.GetComponent<tk2dSpriteAnimator>().CurrentClip?.name;
+        float? adjust = bench.FsmVariables.FindFsmVector3("Adjust Vector")?.Value.x;
         _writer.WriteLine(string.Format(CultureInfo.InvariantCulture, "{0:F3},{1},{2},{3},{4:F4},{5:F4},{6:F4},{7:F4},{8},local",
             Time.unscaledTime, Game.Scene, bench.ActiveStateName, clip, position.x, position.y,
             bench.transform.position.x, adjust, PlayerData.instance.atBench));
-        foreach (var player in _manager.Players)
+        foreach (IClientPlayer player in _manager.Players)
         {
             if (!player.IsInLocalScene || player.PlayerObject == null) continue;
             position = player.PlayerObject.transform.position;
@@ -76,7 +76,7 @@ public sealed class BenchSeatTrace : MonoBehaviour
     public void ReleaseInput()
     {
         _ignoreInput = false;
-        var actions = InputHandler.Instance?.inputActions;
+        HeroActions actions = InputHandler.Instance?.inputActions;
         if (_inputCaptured && actions != null) actions.Enabled = _inputWasEnabled;
         _inputCaptured = false;
     }

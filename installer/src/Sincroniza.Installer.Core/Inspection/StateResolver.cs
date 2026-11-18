@@ -33,7 +33,7 @@ public sealed class StateResolver
 
         if (f.BlockingProcess != null)
         {
-            var reason = f.BlockingProcess == "Hollow Knight" ? "state.e10.game" : "state.e10.manager";
+            string reason = f.BlockingProcess == "Hollow Knight" ? "state.e10.game" : "state.e10.manager";
             return (InstallState.E10ProcessOpen, M("state.e10.situation", f.BlockingProcess),
                 new[] { M(reason), M("state.e10.close", f.BlockingProcess) });
         }
@@ -125,7 +125,7 @@ public sealed class StateResolver
     private static IReadOnlyList<Message> Steps(params string[] keys)
     {
         var steps = new Message[keys.Length];
-        for (var i = 0; i < keys.Length; i++)
+        for (int i = 0; i < keys.Length; i++)
         {
             steps[i] = M(keys[i]);
         }

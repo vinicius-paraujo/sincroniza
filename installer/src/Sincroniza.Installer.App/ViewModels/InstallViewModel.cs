@@ -91,14 +91,14 @@ public sealed class InstallViewModel : ObservableObject, ILocalizedScreen
     {
         get
         {
-            var key = _errorKey ?? (_phase == InstallPhase.Done ? "ui.footer.after" : null);
+            string key = _errorKey ?? (_phase == InstallPhase.Done ? "ui.footer.after" : null);
             return key == null ? null : Localizer.Get(key);
         }
     }
 
     public void RefreshTexts()
     {
-        foreach (var row in Actions)
+        foreach (ActionRowViewModel row in Actions)
         {
             row.RefreshTexts();
         }
@@ -116,8 +116,8 @@ public sealed class InstallViewModel : ObservableObject, ILocalizedScreen
     private void RebuildRows()
     {
         Actions.Clear();
-        var selected = Core.Installation.Installer.Selected(_diagnosis, _backup);
-        for (var i = 0; i < selected.Count; i++)
+        IReadOnlyList<PlannedAction> selected = Core.Installation.Installer.Selected(_diagnosis, _backup);
+        for (int i = 0; i < selected.Count; i++)
         {
             Actions.Add(new ActionRowViewModel(i + 1, selected[i]));
         }
@@ -127,7 +127,7 @@ public sealed class InstallViewModel : ObservableObject, ILocalizedScreen
 
     private void Browse()
     {
-        var picked = FolderPicker.Pick(_path);
+        string picked = FolderPicker.Pick(_path);
         if (picked != null)
         {
             Path = picked;
@@ -191,7 +191,7 @@ public sealed class InstallViewModel : ObservableObject, ILocalizedScreen
 
     private void MarkStarted(IReadOnlyList<ActionRowViewModel> rows, int index)
     {
-        for (var i = 0; i < rows.Count; i++)
+        for (int i = 0; i < rows.Count; i++)
         {
             rows[i].Status = i < index ? RowStatus.Done : i == index ? RowStatus.Active : RowStatus.Pending;
         }

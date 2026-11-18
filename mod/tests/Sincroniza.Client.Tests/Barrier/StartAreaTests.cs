@@ -27,7 +27,7 @@ public class StartAreaTests
     {
         try
         {
-            var test = Refight();
+            ActionConfirmationTests.Client test = Refight();
             test.StartMachine.SendEvent(test.Start.Event);
             test.ClientBarrier.Tick(false);
             Assert.Empty(test.Arrivals);
@@ -45,7 +45,7 @@ public class StartAreaTests
     {
         try
         {
-            var test = Refight();
+            ActionConfirmationTests.Client test = Refight();
             StartArea.Inside = true;
             test.ClientBarrier.Tick(false);
             test.ClientBarrier.Tick(false);
@@ -64,7 +64,7 @@ public class StartAreaTests
     {
         try
         {
-            var test = Refight();
+            ActionConfirmationTests.Client test = Refight();
             test.StartMachine.enabled = false;
             StartArea.Inside = true;
             test.ClientBarrier.Tick(false);
@@ -82,7 +82,7 @@ public class StartAreaTests
     {
         try
         {
-            var test = Refight();
+            ActionConfirmationTests.Client test = Refight();
             test.Boss.activeInHierarchy = false;
             StartArea.Inside = true;
             test.ClientBarrier.Tick(false);
@@ -99,7 +99,7 @@ public class StartAreaTests
     {
         try
         {
-            var test = Refight();
+            ActionConfirmationTests.Client test = Refight();
             StartArea.Inside = true;
             test.StartMachine.SendEvent(test.Start.Event);
             Assert.Equal(test.Fight.Id, test.ClientBarrier.WaitingAt);
@@ -116,7 +116,7 @@ public class StartAreaTests
     {
         try
         {
-            var test = Refight();
+            ActionConfirmationTests.Client test = Refight();
             test.Receive(new BarrierStatusPacket { FightId = test.Fight.Id, Waiting = 1, Required = 2, HasPoint = true, X = 10f, Y = 0f });
             test.ClientBarrier.Tick(false);
             test.Receive(new BarrierReleasePacket { FightId = test.Fight.Id });

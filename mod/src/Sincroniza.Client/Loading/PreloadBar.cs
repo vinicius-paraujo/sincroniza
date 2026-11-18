@@ -24,7 +24,7 @@ public sealed class PreloadBar
     /// <summary>The type of the API's bar, or null when this API version has no bar the screen can find.</summary>
     public static Type ReadableType()
     {
-        var type = typeof(Modding.Mod).Assembly.GetType(TypeName);
+        Type type = typeof(Modding.Mod).Assembly.GetType(TypeName);
         return type != null && typeof(Component).IsAssignableFrom(type) ? type : null;
     }
 

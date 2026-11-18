@@ -45,8 +45,8 @@ public sealed class Transaction
 
     public void Rollback()
     {
-        var restored = true;
-        for (var i = _entries.Count - 1; i >= 0; i--)
+        bool restored = true;
+        for (int i = _entries.Count - 1; i >= 0; i--)
         {
             restored &= Restore(_entries[i].Path, _entries[i].Copy);
         }

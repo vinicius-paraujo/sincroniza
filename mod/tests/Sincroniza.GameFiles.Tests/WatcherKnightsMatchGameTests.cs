@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Xunit;
 
@@ -14,9 +15,9 @@ public class WatcherKnightsMatchGameTests
     [GameIndexFact]
     public void Each_of_the_six_knights_rests_until_the_arena_wakes_it()
     {
-        for (var i = 1; i <= 6; i++)
+        for (int i = 1; i <= 6; i++)
         {
-            var states = GameIndex.Current.Fsm(Scenes, $"Black Knight {i}", "Black Knight");
+            Dictionary<string, List<string>> states = GameIndex.Current.Fsm(Scenes, $"Black Knight {i}", "Black Knight");
             Assert.True(states != null, $"Black Knight {i}");
             Assert.Contains("WAKE", states["Rest"]);
         }
@@ -25,7 +26,7 @@ public class WatcherKnightsMatchGameTests
     [GameIndexFact]
     public void The_arena_goes_through_the_six_knights_to_its_end()
     {
-        var states = GameIndex.Current.Fsm(Scenes, "Battle Control", "Battle Control");
+        Dictionary<string, List<string>> states = GameIndex.Current.Fsm(Scenes, "Battle Control", "Battle Control");
         Assert.NotNull(states);
         Assert.All(Enumerable.Range(1, 6), i => Assert.Contains("NEXT", states[$"Knight {i}"]));
         Assert.Contains("FINISHED", states["Music End"]);

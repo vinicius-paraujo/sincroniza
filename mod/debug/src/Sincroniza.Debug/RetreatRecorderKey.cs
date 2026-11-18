@@ -1,14 +1,18 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using HutongGames.PlayMaker;
 using Modding;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
+using Sincroniza.Client.Barrier;
 using Sincroniza.Client.Bosses;
 using Sincroniza.Core.Bosses;
 using Sincroniza.Core.Bosses.Retreat;
 using Sincroniza.Core.Logging;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace Sincroniza.Debug;
@@ -50,7 +54,7 @@ public sealed class RetreatRecorderKey : MonoBehaviour
         On.GameManager.SaveLevelState += (orig, game) =>
         {
             orig(game);
-            var item = _instance._forgetting;
+            RetreatItem item = _instance._forgetting;
             if (item == null) return;
             // Leaving the arena itself: what it stores now is the session's own, so a fight won stays won.
             if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == item.Scene) _instance._forgetting = null;
@@ -73,7 +77,7 @@ public sealed class RetreatRecorderKey : MonoBehaviour
     {
         _instance._closed = false;
         _instance.OpenCollection();
-        var hero = HeroController.instance;
+        HeroController hero = HeroController.instance;
         if (hero != null && _instance._collection != null) _instance.Panel(true, hero);
     }
 
@@ -100,7 +104,7 @@ public sealed class RetreatRecorderKey : MonoBehaviour
     private void OpenCollection()
     {
         if (_collection != null) return;
-        var catalog = WithPending(EmbeddedBossLoader.Load(new ModLog()));
+        BossCatalog catalog = WithPending(EmbeddedBossLoader.Load(new ModLog()));
         _collection = RetreatCollection.For(catalog, Resource<FamilyList>("fight-families.json")?.Families,
             Resource<System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<string>>>("fight-doors.json"));
         _defeats = Resource<System.Collections.Generic.Dictionary<string, Defeat>>("fight-defeats.json");
@@ -133,13 +137,13 @@ public sealed class RetreatRecorderKey : MonoBehaviour
     private System.Collections.Generic.Dictionary<string, Defeat> _defeats;
 
     private Defeat DefeatOf(RetreatItem item) =>
-        _defeats != null && _defeats.TryGetValue(item.FightId, out var defeat) ? defeat : new Defeat();
+        _defeats != null && _defeats.TryGetValue(item.FightId, out Defeat defeat) ? defeat : new Defeat();
 
     // Fights whose card has not given them a fight file yet are listed too, so every arena still to come can be
     // recorded in one session; the editor holds their start itself, since the mod does not know them.
     private static BossCatalog WithPending(BossCatalog catalog)
     {
-        var pending = Resource<System.Collections.Generic.List<BossFight>>("pending-fights.json") ?? new System.Collections.Generic.List<BossFight>();
+        List<BossFight> pending = Resource<System.Collections.Generic.List<BossFight>>("pending-fights.json") ?? new System.Collections.Generic.List<BossFight>();
         return new BossCatalog(catalog.All.Concat(pending.Where(fight => catalog.All.All(known => known.Id != fight.Id))));
     }
 
@@ -154,7 +158,7 @@ public sealed class RetreatRecorderKey : MonoBehaviour
     {
         try
         {
-            using (var stream = typeof(RetreatRecorderKey).Assembly.GetManifestResourceStream("Sincroniza.Debug." + name))
+            using (Stream stream = typeof(RetreatRecorderKey).Assembly.GetManifestResourceStream("Sincroniza.Debug." + name))
             {
                 if (stream == null) return null;
                 using (var reader = new StreamReader(stream)) return JsonConvert.DeserializeObject<T>(reader.ReadToEnd());
@@ -191,7 +195,7 @@ public sealed class RetreatRecorderKey : MonoBehaviour
 
     private void Update()
     {
-        var hero = HeroController.instance;
+        HeroController hero = HeroController.instance;
         if (hero == null)
         {
             _text.enabled = false;
@@ -234,7 +238,7 @@ public sealed class RetreatRecorderKey : MonoBehaviour
     {
         if (Input.GetKeyDown(PanelKey)) Panel(!_panel, hero);
         // The base is moved with the room in view, where the drawn area shows where the arena really is.
-        var item = _collection?.Current;
+        RetreatItem item = _collection?.Current;
         if (item != null && !item.HasArea) item = null;
         // Held keys keep changing the area, a step at a time, so a large arena needs no long run of presses.
         if (item != null && Repeats(KeyCode.PageUp)) item.Lift(1);
@@ -287,17 +291,17 @@ public sealed class RetreatRecorderKey : MonoBehaviour
     // control, following the recording to its end.
     private void StartPreview(HeroController hero)
     {
-        var item = _collection.Current;
-        var path = _collection.Kept;
-        var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+        RetreatItem item = _collection.Current;
+        List<RetreatPoint> path = _collection.Kept;
+        string scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
         if (item == null || path == null || path.Count == 0 || scene != item.Scene) return;
-        var start = path[0];
+        RetreatPoint start = path[0];
         hero.transform.position = new Vector3(start.X, start.Y, hero.transform.position.z);
-        var body = hero.GetComponent<Rigidbody2D>();
+        Rigidbody2D body = hero.GetComponent<Rigidbody2D>();
         if (body != null) body.velocity = Vector2.zero;
-        var gate = Settings(item);
+        WaitGateSettings gate = Settings(item);
         gate.Path = path;
-        var span = Sincroniza.Client.Barrier.WaitGate.Span(gate);
+        Rect? span = Sincroniza.Client.Barrier.WaitGate.Span(gate);
         System.Func<Vector2, bool> inside = position => span != null
             && WaitArea.Contains(span.Value.xMin, span.Value.xMax, span.Value.yMin, item.Height, position.x, position.y, item.Below, item.Raise, item.WidenLeft, item.WidenRight);
         _note = _preview.Begin(gate, inside) ? "" : "The preview could not start.";
@@ -338,7 +342,7 @@ public sealed class RetreatRecorderKey : MonoBehaviour
     private void LeaveFor()
     {
         if (_leaving == null || !Steps.Game.InControl || GameManager.instance.IsInSceneTransition) return;
-        var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+        string scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
         if (scene == _leaving.Scene)
         {
             Release();
@@ -352,7 +356,7 @@ public sealed class RetreatRecorderKey : MonoBehaviour
     // Goes wherever the leading copy last went, in the mode it went there in.
     private void Follow()
     {
-        var state = _link.Next();
+        RecorderLink.State state = _link.Next();
         if (state == null) return;
         if (state.Done)
         {
@@ -376,13 +380,13 @@ public sealed class RetreatRecorderKey : MonoBehaviour
         System.Collections.Generic.List<RetreatPoint> left, System.Collections.Generic.List<RetreatPoint> right, float height, bool fork, float raise, float widenLeft, float widenRight,
         ArenaSpot anchor = null)
     {
-        var client = Steps.BarrierProbe.Client;
+        BarrierClient client = Steps.BarrierProbe.Client;
         if (client == null) return;
-        var starts = Modding.ReflectionHelper.GetField<Sincroniza.Client.Barrier.BarrierClient, Sincroniza.Client.Barrier.FightStarts>(client, "_starts");
-        var fight = starts?.Fight(fightId);
+        FightStarts starts = Modding.ReflectionHelper.GetField<Sincroniza.Client.Barrier.BarrierClient, Sincroniza.Client.Barrier.FightStarts>(client, "_starts");
+        BossFight fight = starts?.Fight(fightId);
         // A fight whose area is only being marked has no wait gate in the mod yet; it plays with the one marked.
         if (fight != null && fight.WaitGate == null && anchor != null) fight.WaitGate = new WaitGateSettings();
-        var gate = fight?.WaitGate;
+        WaitGateSettings gate = fight?.WaitGate;
         if (gate == null) return;
         if (anchor != null) gate.Anchor = anchor;
         gate.Path = path ?? new System.Collections.Generic.List<RetreatPoint>();
@@ -415,21 +419,21 @@ public sealed class RetreatRecorderKey : MonoBehaviour
     private string Screen()
     {
         if (_collection.Done) return $"Every way out is recorded, in {Folder}. {Record}: close.";
-        var item = _collection.Current;
-        var side = SideName(_collection.Side);
+        RetreatItem item = _collection.Current;
+        string side = SideName(_collection.Side);
         if (Following) return $"{item.FightId}: following the other copy ({(_live ? "normal play" : "recording")}).";
-        var note = _note.Length > 0 ? $"  {_note}" : "";
+        string note = _note.Length > 0 ? $"  {_note}" : "";
         if (_live) return $"{item.FightId}: normal play, the fight not held. {PanelKey}: panel{note}";
         if (_preview.Active) return $"{item.FightId}: previewing the {side}. {PanelKey}: panel{note}";
         if (_collection.Recording != null)
         {
-            var recording = _collection.Recording;
-            var action = recording.LastAction.Length > 0 ? $", last ability {recording.LastAction}" : "";
+            RetreatRecording recording = _collection.Recording;
+            string action = recording.LastAction.Length > 0 ? $", last ability {recording.LastAction}" : "";
             return $"Recording - {item.FightId} - {side} - {recording.Points.Count} points{action} - {Record}: stop{note}";
         }
-        var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+        string scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
         if (scene != item.Scene) return $"{item.FightId}: {(item.Door.Length > 0 ? "taking the knight to" : "go to")} {item.Scene}. {PanelKey}: panel{note}";
-        var state = _collection.Kept != null ? $"{side} kept" : $"{side} missing";
+        string state = _collection.Kept != null ? $"{side} kept" : $"{side} missing";
         return $"{item.FightId} - {state} - {Record}: record - {PanelKey}: panel{note}";
     }
 
@@ -486,7 +490,7 @@ public sealed class RetreatRecorderKey : MonoBehaviour
     private void Tabs()
     {
         GUILayout.BeginHorizontal();
-        foreach (var tab in new[] { Tab.Arenas, Tab.Abilities })
+        foreach (Tab tab in new[] { Tab.Arenas, Tab.Abilities })
         {
             if (GUILayout.Button(tab.ToString(), tab == _shown ? _tabChosen : _tab, GUILayout.Width(110))) _shown = tab;
         }
@@ -506,10 +510,10 @@ public sealed class RetreatRecorderKey : MonoBehaviour
     private void OnGUI()
     {
         if (!_panel || _collection == null) return;
-        var hero = HeroController.instance;
+        HeroController hero = HeroController.instance;
         if (hero == null) return;
         Styles();
-        var scale = Mathf.Min(UnityEngine.Screen.width / LayoutWidth, UnityEngine.Screen.height / LayoutHeight);
+        float scale = Mathf.Min(UnityEngine.Screen.width / LayoutWidth, UnityEngine.Screen.height / LayoutHeight);
         GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(scale, scale, 1f));
         GUI.color = new Color(0f, 0f, 0f, 0.45f);
         GUI.DrawTexture(new Rect(0, 0, LayoutWidth, LayoutHeight), Texture2D.whiteTexture);
@@ -518,7 +522,7 @@ public sealed class RetreatRecorderKey : MonoBehaviour
         GUI.Box(area, GUIContent.none, _box);
         GUILayout.BeginArea(new Rect(area.x + 4, area.y + 4, area.width - 8, area.height - 8));
         Tabs();
-        var height = area.height - 8 - 30;
+        float height = area.height - 8 - 30;
         if (_shown == Tab.Abilities) _abilities.Draw(_head, _label, _dim, _button, _chosen);
         else if (Following) Copies(hero);
         else
@@ -535,25 +539,25 @@ public sealed class RetreatRecorderKey : MonoBehaviour
     private void FightList(float width, float height)
     {
         GUILayout.BeginVertical(GUILayout.Width(width), GUILayout.Height(height));
-        var items = _collection.Items;
+        IReadOnlyList<RetreatItem> items = _collection.Items;
         var waits = items.Where(item => item.HasArea).ToList();
-        var ready = waits.Count(item => item.Sides.All(side => _collection.KeptFor(item, side) != null));
+        int ready = waits.Count(item => item.Sides.All(side => _collection.KeptFor(item, side) != null));
         GUILayout.Label($"{items.Count} fights - waits ready: {ready} of {waits.Count}", _head);
         _scroll = GUILayout.BeginScrollView(_scroll);
-        for (var i = 0; i < items.Count; i++)
+        for (int i = 0; i < items.Count; i++)
         {
-            var item = items[i];
-            var chosen = i == _collection.Index;
+            RetreatItem item = items[i];
+            bool chosen = i == _collection.Index;
             if (i == 0 || items[i - 1].Family != item.Family)
                 GUILayout.Label(item.Family.Length > 0 ? $"Family of {item.Family}" : "No family", _dim);
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(item.BaseCase ? item.FightId + " (base)" : item.FightId, chosen ? _chosen : _button, GUILayout.Width(width * 0.6f))) Pick(i);
             GUILayout.FlexibleSpace();
             if (!item.HasArea) GUILayout.Label("no area", _dim);
-            foreach (var side in item.Sides)
+            foreach (RetreatSide side in item.Sides)
             {
-                var kept = _collection.KeptFor(item, side) != null;
-                var name = side == RetreatSide.Left ? "left" : side == RetreatSide.Right ? "right" : kept ? "single" : "missing";
+                bool kept = _collection.KeptFor(item, side) != null;
+                string name = side == RetreatSide.Left ? "left" : side == RetreatSide.Right ? "right" : kept ? "single" : "missing";
                 GUILayout.Label(name, kept ? _ok : _pending);
             }
             GUILayout.EndHorizontal();
@@ -576,7 +580,7 @@ public sealed class RetreatRecorderKey : MonoBehaviour
             GUILayout.EndVertical();
             return;
         }
-        var item = _collection.Current;
+        RetreatItem item = _collection.Current;
         GUILayout.Label($"{item.FightId} - {item.Scene}", _head);
         if (item.HasArea) AreaRows(hero, item);
         else
@@ -631,13 +635,13 @@ public sealed class RetreatRecorderKey : MonoBehaviour
         GUILayout.BeginHorizontal();
         GUILayout.Label("Mode", _dim, GUILayout.Width(60));
         if (GUILayout.Button("One way out", item.TwoSided ? _button : _chosen) && item.TwoSided) Sided(false);
-        var sides = item.TwoSided && !item.Fork;
+        bool sides = item.TwoSided && !item.Fork;
         if (GUILayout.Button("Two sides", sides ? _chosen : _button) && !sides) Sided(true);
         if (GUILayout.Button("Fork", item.Fork ? _chosen : _button) && !item.Fork) Forked();
         GUILayout.FlexibleSpace();
         GUILayout.EndHorizontal();
         GUILayout.Space(4);
-        foreach (var side in item.Sides) Exit(hero, item, side);
+        foreach (RetreatSide side in item.Sides) Exit(hero, item, side);
         GUILayout.Space(4);
         GUILayout.BeginHorizontal();
         GUILayout.Label("Area", _dim, GUILayout.Width(60));
@@ -682,7 +686,7 @@ public sealed class RetreatRecorderKey : MonoBehaviour
         GUILayout.BeginHorizontal();
         GUILayout.Label("Copies", _dim, GUILayout.Width(60));
         if (GUILayout.Button("Alone", _link == null ? _chosen : _button) && _link != null) Link(null, hero);
-        var leads = _link != null && !_link.Follows;
+        bool leads = _link != null && !_link.Follows;
         if (GUILayout.Button("Lead the other", leads ? _chosen : _button) && !leads) Link(RecorderLink.Lead(), hero);
         if (GUILayout.Button("Follow the other", Following ? _chosen : _button) && !Following) Link(RecorderLink.Follow(), hero);
         GUILayout.FlexibleSpace();
@@ -704,9 +708,9 @@ public sealed class RetreatRecorderKey : MonoBehaviour
 
     private void Exit(HeroController hero, RetreatItem item, RetreatSide side)
     {
-        var kept = _collection.KeptFor(item, side);
+        List<RetreatPoint> kept = _collection.KeptFor(item, side);
         GUILayout.BeginHorizontal();
-        var name = side == RetreatSide.Left ? "Left" : side == RetreatSide.Right ? "Right" : "Way out";
+        string name = side == RetreatSide.Left ? "Left" : side == RetreatSide.Right ? "Right" : "Way out";
         GUILayout.Label(name, _dim, GUILayout.Width(60));
         GUILayout.Label(kept != null ? $"kept, {kept.Count} points" : "missing", kept != null ? _ok : _pending, GUILayout.Width(110));
         if (kept != null && GUILayout.Button("Preview", _button))
@@ -762,20 +766,20 @@ public sealed class RetreatRecorderKey : MonoBehaviour
     // boss as a player first meets them. Going back to the previous way out brings it there again.
     private void Travel()
     {
-        var item = _collection?.Current;
+        RetreatItem item = _collection?.Current;
         if (item == null || item.Door.Length == 0) return;
-        var key = $"{_collection.Index}|{item.FightId}";
+        string key = $"{_collection.Index}|{item.FightId}";
         if (_travelledTo == key) return;
         if (!Steps.Game.InControl || GameManager.instance.IsInSceneTransition) return;
         if (!FollowerOut(key, item)) return;
         _travelledTo = key;
-        var defeat = DefeatOf(item);
+        Defeat defeat = DefeatOf(item);
         var cleared = item.FalseFields.Concat(defeat.Bools).Distinct().ToList();
         var zeroed = defeat.Ints.ToDictionary(name => name, name => 0);
-        foreach (var value in defeat.Values) zeroed[value.Key] = value.Value;
-        foreach (var field in cleared) PlayerData.instance.SetBool(field, false);
-        foreach (var field in defeat.Trues) PlayerData.instance.SetBool(field, true);
-        foreach (var field in zeroed) PlayerData.instance.SetInt(field.Key, field.Value);
+        foreach (KeyValuePair<string, int> value in defeat.Values) zeroed[value.Key] = value.Value;
+        foreach (string field in cleared) PlayerData.instance.SetBool(field, false);
+        foreach (string field in defeat.Trues) PlayerData.instance.SetBool(field, true);
+        foreach (KeyValuePair<string, int> field in zeroed) PlayerData.instance.SetInt(field.Key, field.Value);
         _forgetting = item;
         // The copy that runs the server also clears what the session's shared save holds of the room.
         if (_link == null || !_link.Follows)
@@ -832,21 +836,21 @@ public sealed class RetreatRecorderKey : MonoBehaviour
     {
         // A few frames: a lever that comes in pulled tells the arena it is done a frame after it starts, and a
         // machine that already took the done branch is started over.
-        for (var frame = 0; frame < 4; frame++)
+        for (int frame = 0; frame < 4; frame++)
         {
             yield return null;
-            foreach (var item in FindObjectsOfType<PersistentBoolItem>())
+            foreach (PersistentBoolItem item in FindObjectsOfType<PersistentBoolItem>())
             {
                 if (item.gameObject.scene.name != loaded) continue;
                 if (item.persistentBoolData != null) item.persistentBoolData.activated = false;
-                foreach (var machine in item.GetComponents<PlayMakerFSM>())
+                foreach (PlayMakerFSM machine in item.GetComponents<PlayMakerFSM>())
                 {
-                    var activated = machine.FsmVariables.FindFsmBool("Activated");
+                    FsmBool activated = machine.FsmVariables.FindFsmBool("Activated");
                     // Told by the lever, an arena takes its done branch with its own flag still down.
-                    var done = machine.ActiveStateName == "Activate" || machine.ActiveStateName == "Activated";
+                    bool done = machine.ActiveStateName == "Activate" || machine.ActiveStateName == "Activated";
                     if (activated == null || (!activated.Value && !done)) continue;
                     activated.Value = false;
-                    var from = machine.ActiveStateName;
+                    string from = machine.ActiveStateName;
                     machine.SetState(machine.Fsm.StartState);
                     Modding.Logger.Log($"[Sincroniza Debug] {item.name} in {loaded} came in done at {from}; started over.");
                 }
@@ -859,7 +863,7 @@ public sealed class RetreatRecorderKey : MonoBehaviour
     // Clears what the game stored of the arena, so it comes back as on a first visit.
     private static void ForgetRoom(RetreatItem item)
     {
-        var data = SceneData.instance;
+        SceneData data = SceneData.instance;
         if (data == null) return;
         bool Arena(string scene) => scene == item.Scene || scene == item.Scene + "_boss";
         data.persistentBoolItems.RemoveAll(entry => Arena(entry.sceneName));
@@ -909,8 +913,8 @@ public sealed class RetreatRecorderKey : MonoBehaviour
     // out is walked; a machine that is not running never hears the arena's trigger.
     private void Hold()
     {
-        var item = _collection?.Current;
-        var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+        RetreatItem item = _collection?.Current;
+        Scene scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
         _held.RemoveAll(machine => machine == null);
         if (item == null || scene.name != item.Scene || _live)
         {
@@ -919,12 +923,12 @@ public sealed class RetreatRecorderKey : MonoBehaviour
         }
         if (item.Anchored && item.Anchor == null) StartAnchor(item);
         if (item.HasArea) DrawWaitArea(item);
-        foreach (var start in item.Starts)
+        foreach (FightStart start in item.Starts)
         {
             var obj = GameObject.Find(start.Object);
             if (obj == null) continue;
             Mark(obj);
-            foreach (var machine in obj.GetComponents<PlayMakerFSM>())
+            foreach (PlayMakerFSM machine in obj.GetComponents<PlayMakerFSM>())
             {
                 // Only once it waits for its start: stopped before its first states, a boss is left where the
                 // scene placed it, visible and hurting, instead of tucked away as the game sets it to wait.
@@ -940,9 +944,9 @@ public sealed class RetreatRecorderKey : MonoBehaviour
     // stands in opens the fight in the frames before the room is gone. The room entered next brings its own.
     private void Release(bool resume = false)
     {
-        if (resume) foreach (var machine in _held) if (machine != null) machine.enabled = true;
+        if (resume) foreach (PlayMakerFSM machine in _held) if (machine != null) machine.enabled = true;
         _held.Clear();
-        foreach (var area in _areas) if (area != null) Destroy(area);
+        foreach (GameObject area in _areas) if (area != null) Destroy(area);
         _areas.Clear();
         if (_waitArea != null) Destroy(_waitArea);
         _waitArea = null;
@@ -955,17 +959,17 @@ public sealed class RetreatRecorderKey : MonoBehaviour
     private void DrawWaitArea(RetreatItem item)
     {
         // The same area the game's waiting gates are put around, so what is drawn is what blocks.
-        var area = Sincroniza.Client.Barrier.WaitGate.Area(Settings(item));
+        Rect? area = Sincroniza.Client.Barrier.WaitGate.Area(Settings(item));
         if (area == null) return;
         if (_waitArea == null)
         {
             _waitArea = new GameObject("Sincroniza Debug Waiting Area");
-            var renderer = _waitArea.AddComponent<SpriteRenderer>();
+            SpriteRenderer renderer = _waitArea.AddComponent<SpriteRenderer>();
             renderer.sprite = Square();
             renderer.color = new Color(0.25f, 0.5f, 1f, 0.22f);
             renderer.sortingOrder = 99;
         }
-        var rect = area.Value;
+        Rect rect = area.Value;
         _waitArea.transform.position = new Vector3(rect.center.x, rect.center.y, -0.1f);
         _waitArea.transform.localScale = new Vector3(rect.width, rect.height, 1f);
     }
@@ -990,14 +994,14 @@ public sealed class RetreatRecorderKey : MonoBehaviour
     // and as high as that area, or around the knight when the start has no area of its own.
     private void StartAnchor(RetreatItem item)
     {
-        var hero = HeroController.instance;
+        HeroController hero = HeroController.instance;
         if (hero == null || !Steps.Game.InControl || GameManager.instance.IsInSceneTransition) return;
-        foreach (var start in item.Starts)
+        foreach (FightStart start in item.Starts)
         {
             var trigger = GameObject.Find(start.Object);
-            var box = trigger == null ? null : trigger.GetComponent<BoxCollider2D>();
+            BoxCollider2D box = trigger == null ? null : trigger.GetComponent<BoxCollider2D>();
             if (box == null) continue;
-            var bounds = box.bounds;
+            Bounds bounds = box.bounds;
             if (bounds.size.x <= 0f)
             {
                 var centre = (Vector2)trigger.transform.TransformPoint(box.offset);
@@ -1015,8 +1019,8 @@ public sealed class RetreatRecorderKey : MonoBehaviour
 
     private void MarkAnchor(RetreatItem item, HeroController hero)
     {
-        var feet = hero.GetComponent<Collider2D>()?.bounds.min.y ?? hero.transform.position.y;
-        var first = item.Anchor == null;
+        float feet = hero.GetComponent<Collider2D>()?.bounds.min.y ?? hero.transform.position.y;
+        bool first = item.Anchor == null;
         item.Anchor = new ArenaSpot { X = hero.transform.position.x, Y = feet };
         if (first && item.WidenLeft == 0f && item.WidenRight == 0f)
         {
@@ -1042,13 +1046,13 @@ public sealed class RetreatRecorderKey : MonoBehaviour
     private void Mark(GameObject trigger)
     {
         if (_areas.Exists(area => area != null && area.transform.parent == trigger.transform)) return;
-        foreach (var box in trigger.GetComponents<BoxCollider2D>())
+        foreach (BoxCollider2D box in trigger.GetComponents<BoxCollider2D>())
         {
             var area = new GameObject("Sincroniza Debug Start Area");
             area.transform.SetParent(trigger.transform, false);
             area.transform.localPosition = new Vector3(box.offset.x, box.offset.y, -0.1f);
             area.transform.localScale = new Vector3(box.size.x, box.size.y, 1f);
-            var renderer = area.AddComponent<SpriteRenderer>();
+            SpriteRenderer renderer = area.AddComponent<SpriteRenderer>();
             renderer.sprite = Square();
             renderer.color = new Color(0.2f, 0.9f, 0.3f, 0.3f);
             renderer.sortingOrder = 100;
@@ -1062,15 +1066,15 @@ public sealed class RetreatRecorderKey : MonoBehaviour
     // The direction the player holds, as the game read it this frame.
     private static float Held(HeroController hero)
     {
-        var input = (float)MoveInput.GetValue(hero);
+        float input = (float)MoveInput.GetValue(hero);
         return Mathf.Abs(input) < 0.1f ? 0f : Mathf.Sign(input);
     }
 
     // Shared with the ability battery, which records its courses the way a player's way out is recorded.
     internal static RetreatSample Sample(HeroController hero)
     {
-        var position = hero.transform.position;
-        var state = hero.cState;
+        Vector3 position = hero.transform.position;
+        HeroControllerStates state = hero.cState;
         return new RetreatSample
         {
             X = position.x,
@@ -1095,8 +1099,8 @@ public sealed class RetreatRecorderKey : MonoBehaviour
 
     private void Arrive(HeroController hero)
     {
-        var item = _collection?.Current;
-        var visit = $"{_travelledTo}|{_visit}";
+        RetreatItem item = _collection?.Current;
+        string visit = $"{_travelledTo}|{_visit}";
         if (item == null || _live || _travelledTo == null || !_loaded || _arrivedAt == visit) return;
         if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != item.Scene) return;
         if (!Steps.Game.InControl || GameManager.instance.IsInSceneTransition) return;
@@ -1107,7 +1111,7 @@ public sealed class RetreatRecorderKey : MonoBehaviour
 
     private void KeepArrival(RetreatItem item, HeroController hero)
     {
-        var position = hero.transform.position;
+        Vector3 position = hero.transform.position;
         item.Arrival = new ArenaSpot { X = position.x, Y = position.y };
         _note = $"Arrival of {item.FightId} kept at {position.x:0.0}, {position.y:0.0}.";
     }
@@ -1116,10 +1120,10 @@ public sealed class RetreatRecorderKey : MonoBehaviour
     // while recording, or between the gates when the start has no area of its own.
     private void ToArena(RetreatItem item, HeroController hero)
     {
-        foreach (var start in item.Starts)
+        foreach (FightStart start in item.Starts)
         {
             var trigger = GameObject.Find(start.Object);
-            var box = trigger == null ? null : trigger.GetComponent<BoxCollider2D>();
+            BoxCollider2D box = trigger == null ? null : trigger.GetComponent<BoxCollider2D>();
             if (box == null) continue;
             var centre = (Vector2)trigger.transform.TransformPoint(box.offset);
             var size = Vector2.Scale(box.size, trigger.transform.lossyScale);
@@ -1129,7 +1133,7 @@ public sealed class RetreatRecorderKey : MonoBehaviour
             _note = $"Brought to where {item.FightId} starts. F8 keeps this spot as the arrival.";
             return;
         }
-        var span = Sincroniza.Client.Barrier.WaitGate.Span(Settings(item));
+        Rect? span = Sincroniza.Client.Barrier.WaitGate.Span(Settings(item));
         if (span == null) return;
         Put(hero, span.Value.center.x, span.Value.yMin + item.Raise + 1f);
     }
@@ -1144,9 +1148,9 @@ public sealed class RetreatRecorderKey : MonoBehaviour
     private bool Held(bool down, string name)
     {
         if (!down) return false;
-        var now = Time.unscaledTime;
+        float now = Time.unscaledTime;
         // When the press began, when it was last seen down, and when it last stepped.
-        if (!_holds.TryGetValue(name, out var hold) || now - hold[1] > 0.15f)
+        if (!_holds.TryGetValue(name, out float[] hold) || now - hold[1] > 0.15f)
         {
             _holds[name] = new[] { now, now, now };
             return true;
@@ -1160,7 +1164,7 @@ public sealed class RetreatRecorderKey : MonoBehaviour
     private static void Put(HeroController hero, float x, float y)
     {
         hero.transform.position = new Vector3(x, y, hero.transform.position.z);
-        var body = hero.GetComponent<Rigidbody2D>();
+        Rigidbody2D body = hero.GetComponent<Rigidbody2D>();
         if (body != null) body.velocity = Vector2.zero;
     }
 
@@ -1182,8 +1186,8 @@ public sealed class RetreatRecorderKey : MonoBehaviour
         // The following copy only mirrors the leading one, which writes the same folder; a recording under way
         // is saved when it ends.
         if (item == null || !item.HasArea || Following || _collection.Recording != null) return;
-        var text = JsonConvert.SerializeObject(_collection.Snapshot(item), Json);
-        if (_written.TryGetValue(item.FightId, out var last) && last == text) return;
+        string text = JsonConvert.SerializeObject(_collection.Snapshot(item), Json);
+        if (_written.TryGetValue(item.FightId, out string last) && last == text) return;
         try
         {
             Directory.CreateDirectory(ArenaFolder);
@@ -1200,9 +1204,9 @@ public sealed class RetreatRecorderKey : MonoBehaviour
     private void Reload()
     {
         _written.Clear();
-        foreach (var item in _collection.Items)
+        foreach (RetreatItem item in _collection.Items)
         {
-            var file = ArenaFile(item.FightId);
+            string file = ArenaFile(item.FightId);
             if (!File.Exists(file)) continue;
             try
             {
@@ -1219,7 +1223,7 @@ public sealed class RetreatRecorderKey : MonoBehaviour
 
     private void Save(HeroController hero)
     {
-        var item = _collection.Current;
+        RetreatItem item = _collection.Current;
         // Nothing sampled means the recording failed, not that the knight stood still: the first frame is
         // always kept. Saving it would leave a way out that only puts the knight back where it began.
         if (_collection.Recording.Points.Count == 0)
@@ -1229,8 +1233,8 @@ public sealed class RetreatRecorderKey : MonoBehaviour
             Modding.Logger.LogError($"[Sincroniza Debug] The way out of {item.FightId} had no points; not saved.");
             return;
         }
-        var position = hero.transform.position;
-        var path = _collection.Finish(position.x, position.y, hero.cState.onGround);
+        Vector3 position = hero.transform.position;
+        List<RetreatPoint> path = _collection.Finish(position.x, position.y, hero.cState.onGround);
         Modding.Logger.Log($"[Sincroniza Debug] Way out of {item.FightId} recorded: {path.Count} points.");
         _note = $"Saved the {SideName(_collection.Side)} of {item.FightId}: {path.Count} points.";
     }
@@ -1239,19 +1243,19 @@ public sealed class RetreatRecorderKey : MonoBehaviour
     {
         var canvasObject = new GameObject("Label");
         canvasObject.transform.SetParent(parent, false);
-        var canvas = canvasObject.AddComponent<Canvas>();
+        Canvas canvas = canvasObject.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         canvas.sortingOrder = 1001;
-        var scaler = canvasObject.AddComponent<CanvasScaler>();
+        CanvasScaler scaler = canvasObject.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920, 1080);
 
-        var rect = new GameObject("Text", typeof(RectTransform)).GetComponent<RectTransform>();
+        RectTransform rect = new GameObject("Text", typeof(RectTransform)).GetComponent<RectTransform>();
         rect.SetParent(canvasObject.transform, false);
         rect.anchorMin = new Vector2(0.04f, 0.74f);
         rect.anchorMax = new Vector2(0.96f, 0.96f);
         rect.sizeDelta = Vector2.zero;
-        var text = rect.gameObject.AddComponent<Text>();
+        Text text = rect.gameObject.AddComponent<Text>();
         text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
         text.fontSize = 32;
         text.alignment = TextAnchor.MiddleCenter;

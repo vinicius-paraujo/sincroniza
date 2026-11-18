@@ -33,9 +33,9 @@ public sealed class ReconnectionScreen : MonoBehaviour
 
     public static ReconnectionScreen Create(Localizer texts)
     {
-        var canvas = UiFactory.Canvas("Sincroniza Reconnection", sortingOrder: 60);
+        Canvas canvas = UiFactory.Canvas("Sincroniza Reconnection", sortingOrder: 60);
         canvas.gameObject.AddComponent<GraphicRaycaster>();
-        var screen = canvas.gameObject.AddComponent<ReconnectionScreen>();
+        ReconnectionScreen screen = canvas.gameObject.AddComponent<ReconnectionScreen>();
         screen.Build(canvas.transform, texts);
         ModHooks.CursorHook += screen.Cursor;
         return screen;
@@ -86,7 +86,7 @@ public sealed class ReconnectionScreen : MonoBehaviour
     {
         if (interactive == _interactive) return;
         _interactive = interactive;
-        var game = GameManager.instance;
+        GameManager game = GameManager.instance;
         if (interactive && game != null && game.gameState == GlobalEnums.GameState.PLAYING)
         {
             game.inputHandler.StartUIInput();
@@ -110,7 +110,7 @@ public sealed class ReconnectionScreen : MonoBehaviour
     private void KeepInteractive()
     {
         if (!_interactive) return;
-        var events = EventSystem.current;
+        EventSystem events = EventSystem.current;
         if (events != null && events.currentSelectedGameObject != _button) events.SetSelectedGameObject(_button);
     }
 
@@ -122,8 +122,8 @@ public sealed class ReconnectionScreen : MonoBehaviour
         _group.blocksRaycasts = false;
 
         _veil = UiFactory.Image(root, "Veil", null, new Color(0, 0, 0, 0), Vector2.zero, new Vector2(4000, 4000));
-        var panel = UiFactory.Node(root, "Band", new Vector2(0.5f, 0.5f), new Vector2(0, 90), new Vector2(1200, 260));
-        var band = UiFactory.Image(panel, "Background", DrawnSprites.Band, Palette.DarkBrown * new Color(1, 1, 1, 0.78f), Vector2.zero, panel.sizeDelta);
+        RectTransform panel = UiFactory.Node(root, "Band", new Vector2(0.5f, 0.5f), new Vector2(0, 90), new Vector2(1200, 260));
+        Image band = UiFactory.Image(panel, "Background", DrawnSprites.Band, Palette.DarkBrown * new Color(1, 1, 1, 0.78f), Vector2.zero, panel.sizeDelta);
         band.type = Image.Type.Simple;
 
         _title = UiFactory.Text(panel, "Title", GameFonts.Title, 52, Palette.LilacWhite, new Vector2(0, 82), new Vector2(1100, 64));
@@ -135,11 +135,11 @@ public sealed class ReconnectionScreen : MonoBehaviour
 
     private void BuildButton(Transform panel)
     {
-        var frame = UiFactory.Image(panel, "Button", null, Color.white, new Vector2(0, -84), new Vector2(330, 54));
+        Image frame = UiFactory.Image(panel, "Button", null, Color.white, new Vector2(0, -84), new Vector2(330, 54));
         frame.raycastTarget = true;
         UiFactory.Image(frame.transform, "Fill", null, Palette.DarkBrown, Vector2.zero, new Vector2(326, 50));
         _buttonLabel = UiFactory.Text(frame.transform, "Label", GameFonts.Title, 26, Palette.LilacWhite, Vector2.zero, new Vector2(320, 50));
-        var button = frame.gameObject.AddComponent<Button>();
+        Button button = frame.gameObject.AddComponent<Button>();
         // The button stays selected for the keyboard and the controller, and Unity lets the selected look win
         // over the hover one; the border is lit by the pointer directly instead.
         button.transition = Selectable.Transition.None;
@@ -153,11 +153,11 @@ public sealed class ReconnectionScreen : MonoBehaviour
     {
         KeepInteractive();
         _group.alpha = Mathf.MoveTowards(_group.alpha, _targetAlpha, FadeSpeed * Time.unscaledDeltaTime);
-        var veil = _veil.color.a;
+        float veil = _veil.color.a;
         _veil.color = new Color(0, 0, 0, Mathf.MoveTowards(veil, _veilAlpha, FadeSpeed * Time.unscaledDeltaTime));
         if (_dots)
         {
-            var count = 1 + (int)(Time.unscaledTime * 2f) % 3;
+            int count = 1 + (int)(Time.unscaledTime * 2f) % 3;
             _title.text = _texts.Get("reconnect.title") + new string('.', count);
         }
     }

@@ -19,13 +19,13 @@ public sealed class VisualMenu : MonoBehaviour
 
     public static void Attach(VisualClient client, Localizer texts, ILog log)
     {
-        var menu = client.gameObject.AddComponent<VisualMenu>();
+        VisualMenu menu = client.gameObject.AddComponent<VisualMenu>();
         menu._client = client; menu._texts = texts; menu._log = log;
     }
 
     private void Update()
     {
-        var pause = UIManager.instance?.pauseMenuScreen;
+        MenuScreen pause = UIManager.instance?.pauseMenuScreen;
         if (pause?.controls == null) return;
         if (pause == _installedPause)
         {
@@ -49,15 +49,15 @@ public sealed class VisualMenu : MonoBehaviour
     private void Install(MenuScreen pause)
     {
         // PauseMenuButton and the API's MenuButton are siblings; preserve the native pause actions.
-        var native = pause.controls.GetComponentsInChildren<PauseMenuButton>(true).OrderBy(b => (int)b.pauseButtonType).ToArray();
+        PauseMenuButton[] native = pause.controls.GetComponentsInChildren<PauseMenuButton>(true).OrderBy(b => (int)b.pauseButtonType).ToArray();
         if (native.Length != 3) return;
         VisualMenuView.Fit(pause);
         var controls = (RectTransform)pause.controls.transform;
-        foreach (var layout in controls.GetComponents<LayoutGroup>()) layout.enabled = false;
-        var fitter = controls.GetComponent<ContentSizeFitter>();
+        foreach (LayoutGroup layout in controls.GetComponents<LayoutGroup>()) layout.enabled = false;
+        ContentSizeFitter fitter = controls.GetComponent<ContentSizeFitter>();
         if (fitter != null) fitter.enabled = false;
         VisualMenuView.Place(controls, VisualMenuLayout.Screen);
-        var entry = VisualMenuView.Button(controls, "SincronizaVisuals", VisualMenuLayout.PauseRow(1), Open,
+        MenuButton entry = VisualMenuView.Button(controls, "SincronizaVisuals", VisualMenuLayout.PauseRow(1), Open,
             () => UIManager.instance.TogglePauseGame(), 40);
         _pauseLabel = entry.GetComponentInChildren<Text>();
         _pauseLabel.GetComponent<ContentSizeFitter>().enabled = true;
@@ -66,9 +66,9 @@ public sealed class VisualMenu : MonoBehaviour
         entry.proceed = true;
 
         var buttons = new MenuSelectable[] { native[0], entry, native[1], native[2] };
-        for (var i = 0; i < buttons.Length; i++)
+        for (int i = 0; i < buttons.Length; i++)
         {
-            var button = buttons[i];
+            MenuSelectable button = buttons[i];
             VisualMenuView.Place((RectTransform)button.transform, VisualMenuLayout.PauseRow(i));
             button.GetComponentInChildren<Text>().fontSize = 40;
             button.navigation = new Navigation
@@ -96,8 +96,8 @@ public sealed class VisualMenu : MonoBehaviour
         // The live pause cursor includes the native sprite and animation state, unlike an empty API image.
         target.runtimeAnimatorController = source.runtimeAnimatorController;
         target.enabled = true;
-        var original = source.GetComponent<Image>();
-        var image = target.GetComponent<Image>();
+        Image original = source.GetComponent<Image>();
+        Image image = target.GetComponent<Image>();
         image.sprite = original.sprite;
         image.material = original.material;
         image.color = original.color;
@@ -131,7 +131,7 @@ public sealed class VisualFlash : MonoBehaviour
     private void Awake() => _image = GetComponent<Image>();
     private void Update()
     {
-        var color = _image.color;
+        Color color = _image.color;
         color.a = Mathf.MoveTowards(color.a, 0f, Time.unscaledDeltaTime * 3f);
         _image.color = color;
     }

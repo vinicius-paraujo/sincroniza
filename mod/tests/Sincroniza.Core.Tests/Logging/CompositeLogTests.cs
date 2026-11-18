@@ -27,7 +27,7 @@ public class CompositeLogTests
         log.Warn("c");
         log.Error("d");
 
-        var expected = new[] { "D a", "I b", "W c", "E d" };
+        string[] expected = new[] { "D a", "I b", "W c", "E d" };
         Assert.Equal(expected, first.Lines);
         Assert.Equal(expected, second.Lines);
     }

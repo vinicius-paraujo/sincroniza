@@ -11,8 +11,8 @@ public sealed class PlaceInCameraLockStep : IStep, IForcedStep
 
     public StepResult Poll()
     {
-        var hero = HeroController.instance;
-        var area = Object.FindObjectsOfType<CameraLockArea>().Select(lockArea => lockArea.GetComponent<Collider2D>())
+        HeroController hero = HeroController.instance;
+        Collider2D area = Object.FindObjectsOfType<CameraLockArea>().Select(lockArea => lockArea.GetComponent<Collider2D>())
             .Where(collider => collider != null && collider.enabled)
             .OrderBy(collider => Vector2.SqrMagnitude(collider.bounds.center - hero.transform.position)).FirstOrDefault();
         if (area == null) return StepResult.Failed("no active camera lock collider");

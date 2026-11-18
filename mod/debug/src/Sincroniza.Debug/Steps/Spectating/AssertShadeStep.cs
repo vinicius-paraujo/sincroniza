@@ -17,10 +17,10 @@ public sealed class AssertShadeStep : IStep
     public void Start() { }
     public StepResult Poll()
     {
-        var shades = Object.FindObjectsOfType<HealthManager>()
+        HealthManager[] shades = Object.FindObjectsOfType<HealthManager>()
             .Where(health => SpectatorShades.IsShade(health.name)).ToArray();
         if (shades.Length == 0) return StepResult.Waiting("waiting for native recoverable shade");
-        var renderers = shades.SelectMany(shade => shade.GetComponentsInChildren<Renderer>(true)).ToArray();
+        Renderer[] renderers = shades.SelectMany(shade => shade.GetComponentsInChildren<Renderer>(true)).ToArray();
         if (renderers.Length == 0 || renderers.Any(renderer => renderer.forceRenderingOff != _hidden))
             return StepResult.Waiting("waiting for shade rendering override");
         if (shades.Any(shade => shade.isDead || shade.hp <= 0)) return StepResult.Failed("shade died instead of being hidden");

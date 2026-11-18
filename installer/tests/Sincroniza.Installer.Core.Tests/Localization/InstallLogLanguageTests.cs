@@ -17,7 +17,7 @@ public class InstallLogLanguageTests : IDisposable
         Localizer.Current = Language.PortugueseBrazil;
         var log = new InstallLog();
         log.Read(@"C:\game", new Message("log.game.executable"));
-        var portuguese = log.Text;
+        string portuguese = log.Text;
 
         Localizer.Current = Language.English;
 

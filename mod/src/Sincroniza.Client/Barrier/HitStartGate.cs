@@ -37,7 +37,7 @@ public sealed class HitStartGate
     private void OnSlash(Action<NailSlash, Collider2D> original, NailSlash source, Collider2D target)
     {
         // Replicated slashes must never confirm readiness on behalf of this client.
-        var local = HeroController.instance != null
+        bool local = HeroController.instance != null
             && source.gameObject.GetComponentInParent<HeroController>() == HeroController.instance;
         if (local && _spectating?.Invoke() == true) return;
         if (!local || !TryHit(target?.gameObject)) original(source, target);
@@ -51,7 +51,7 @@ public sealed class HitStartGate
 
     public BossFight FightFor(GameObject target)
     {
-        var health = target?.GetComponentInParent<HealthManager>();
+        HealthManager health = target?.GetComponentInParent<HealthManager>();
         if (health == null) return null;
         return _starts.InScene(health.gameObject.scene.name).FirstOrDefault(fight =>
             fight.Bosses.Any(name => health.gameObject.name == name || health.gameObject.name == name + "(Clone)"));
@@ -60,7 +60,7 @@ public sealed class HitStartGate
     /// <summary>Consumes hits before combat, including on an HKMP replica with disabled AI.</summary>
     public bool TryHit(GameObject target)
     {
-        var fight = FightFor(target);
+        BossFight fight = FightFor(target);
         if (fight == null || !_isPreparing(fight.Id)) return false;
         // Sensor and dialogue bosses also reject damage, but a hit must not confirm their activation.
         if (fight.RequiresHit) _confirm(fight.Id);

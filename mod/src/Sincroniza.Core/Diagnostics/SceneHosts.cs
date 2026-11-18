@@ -11,26 +11,26 @@ public sealed class SceneHosts
     public IReadOnlyList<ushort> Report(ushort player, string scene, bool isHost) => Report(player, scene, isHost, 0);
     public IReadOnlyList<ushort> Report(ushort player, string scene, bool isHost, double now)
     {
-        var same = _hosting.TryGetValue(player, out var previous) && previous.Scene == scene;
+        bool same = _hosting.TryGetValue(player, out (string Scene, double Time) previous) && previous.Scene == scene;
         if (!isHost || string.IsNullOrEmpty(scene)) { Remove(player); return new ushort[0]; }
         if (!same) Remove(player);
         _hosting[player] = (scene, now);
-        var hosts = HostsOf(scene);
+        IReadOnlyList<ushort> hosts = HostsOf(scene);
         return !same && hosts.Count > 1 ? hosts : (IReadOnlyList<ushort>)new ushort[0];
     }
     public void Remove(ushort player)
     {
-        if (!_hosting.TryGetValue(player, out var previous)) return;
+        if (!_hosting.TryGetValue(player, out (string Scene, double Time) previous)) return;
         _hosting.Remove(player);
         if (HostsOf(previous.Scene).Count < 2) _conflicts.Remove(previous.Scene);
     }
     public IReadOnlyList<ushort> HostsOf(string scene) => _hosting.Where(p => p.Value.Scene == scene).Select(p => p.Key).OrderBy(id => id).ToArray();
     public bool PersistentConflict(string scene, double now)
     {
-        foreach (var id in _hosting.Where(p => now - p.Value.Time > 3).Select(p => p.Key).ToArray()) _hosting.Remove(id);
-        foreach (var room in _conflicts.Keys.Where(r => HostsOf(r).Count < 2).ToArray()) _conflicts.Remove(room);
+        foreach (ushort id in _hosting.Where(p => now - p.Value.Time > 3).Select(p => p.Key).ToArray()) _hosting.Remove(id);
+        foreach (string room in _conflicts.Keys.Where(r => HostsOf(r).Count < 2).ToArray()) _conflicts.Remove(room);
         if (HostsOf(scene).Count < 2) return false;
-        if (!_conflicts.TryGetValue(scene, out var since)) { _conflicts[scene] = now; return false; }
+        if (!_conflicts.TryGetValue(scene, out double since)) { _conflicts[scene] = now; return false; }
         return now - since >= 2;
     }
     public void Clear() { _hosting.Clear(); _conflicts.Clear(); }

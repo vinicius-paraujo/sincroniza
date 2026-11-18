@@ -37,8 +37,8 @@ public sealed class WaitingIndicator : MonoBehaviour, IWaitingIndicator
 
     public static WaitingIndicator Create(Localizer texts)
     {
-        var canvas = UiFactory.Canvas("Sincroniza Waiting Indicator", sortingOrder: 50);
-        var indicator = canvas.gameObject.AddComponent<WaitingIndicator>();
+        Canvas canvas = UiFactory.Canvas("Sincroniza Waiting Indicator", sortingOrder: 50);
+        WaitingIndicator indicator = canvas.gameObject.AddComponent<WaitingIndicator>();
         indicator.Build(canvas.transform, texts);
         return indicator;
     }
@@ -65,7 +65,7 @@ public sealed class WaitingIndicator : MonoBehaviour, IWaitingIndicator
     public void FightStarting()
     {
         // After a countdown the announcement was already on screen for its whole length.
-        var counted = _countdownEnd >= 0f;
+        bool counted = _countdownEnd >= 0f;
         StopCountdown();
         _targetAlpha = 1f;
         _group.alpha = 1f;
@@ -94,8 +94,8 @@ public sealed class WaitingIndicator : MonoBehaviour, IWaitingIndicator
         _group.alpha = 0f;
 
         var bottom = new Vector2(0.5f, 0f);
-        var panel = UiFactory.Node(root, "Band", bottom, new Vector2(0, 150), new Vector2(960, 170));
-        var band = UiFactory.Image(panel, "Background", DrawnSprites.Band, Palette.DarkBrown * new Color(1, 1, 1, 0.66f), Vector2.zero, panel.sizeDelta);
+        RectTransform panel = UiFactory.Node(root, "Band", bottom, new Vector2(0, 150), new Vector2(960, 170));
+        Image band = UiFactory.Image(panel, "Background", DrawnSprites.Band, Palette.DarkBrown * new Color(1, 1, 1, 0.66f), Vector2.zero, panel.sizeDelta);
         band.type = Image.Type.Simple;
 
         _title = UiFactory.Text(panel, "Title", GameFonts.Title, 44, Palette.LilacWhite, new Vector2(0, 42), new Vector2(900, 56));
@@ -112,7 +112,7 @@ public sealed class WaitingIndicator : MonoBehaviour, IWaitingIndicator
     private void BuildHint(Transform panel)
     {
         _hint = UiFactory.Node(panel, "Leave", new Vector2(0.5f, 0.5f), new Vector2(0, -52), new Vector2(800, 44)).gameObject;
-        var layout = _hint.AddComponent<HorizontalLayoutGroup>();
+        HorizontalLayoutGroup layout = _hint.AddComponent<HorizontalLayoutGroup>();
         layout.childAlignment = TextAnchor.MiddleCenter;
         layout.spacing = 10;
         layout.childForceExpandWidth = layout.childForceExpandHeight = false;
@@ -120,7 +120,7 @@ public sealed class WaitingIndicator : MonoBehaviour, IWaitingIndicator
         _leaveBefore = UiFactory.Text(_hint.transform, "Before", GameFonts.Body, 28, Palette.LilacWhite, Vector2.zero, Vector2.zero);
         _leaveBefore.fontStyle = FontStyle.Italic;
 
-        var button = UiFactory.Node(_hint.transform, "Button", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(40, 40));
+        RectTransform button = UiFactory.Node(_hint.transform, "Button", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(40, 40));
         button.gameObject.AddComponent<LayoutElement>().preferredWidth = 40;
         _buttonImage = UiFactory.Image(button, "Sprite", null, Color.white, Vector2.zero, new Vector2(40, 40));
         _buttonSymbol = UiFactory.Text(button, "Symbol", GameFonts.Title, 22, Palette.LilacWhite, Vector2.zero, new Vector2(40, 40));
@@ -135,8 +135,8 @@ public sealed class WaitingIndicator : MonoBehaviour, IWaitingIndicator
         _leaveBefore.text = _texts.Get("barrier.leave.before");
         _leaveAfter.text = _texts.Get("barrier.leave.after");
 
-        var skins = UIManager.instance != null ? UIManager.instance.uiButtonSkins : null;
-        var skin = skins != null ? skins.GetButtonSkinFor(GlobalEnums.HeroActionButton.DASH) : null;
+        UIButtonSkins skins = UIManager.instance != null ? UIManager.instance.uiButtonSkins : null;
+        ButtonSkin skin = skins != null ? skins.GetButtonSkinFor(GlobalEnums.HeroActionButton.DASH) : null;
         _buttonImage.sprite = skin?.sprite;
         _buttonImage.enabled = skin?.sprite != null;
         _buttonSymbol.text = skin?.symbol ?? string.Empty;
@@ -149,12 +149,12 @@ public sealed class WaitingIndicator : MonoBehaviour, IWaitingIndicator
             _masks.Add(UiFactory.Image(_maskRow, "Mask", DrawnSprites.MaskOutline, Palette.Amber, Vector2.zero, new Vector2(32, 42)));
         }
 
-        for (var i = 0; i < _masks.Count; i++)
+        for (int i = 0; i < _masks.Count; i++)
         {
-            var mask = _masks[i];
+            Image mask = _masks[i];
             mask.gameObject.SetActive(i < total);
             mask.rectTransform.anchoredPosition = new Vector2((i - (total - 1) / 2f) * MaskSpacing, 0);
-            var arrived = i < filled;
+            bool arrived = i < filled;
             mask.sprite = arrived ? DrawnSprites.MaskFilled : DrawnSprites.MaskOutline;
             mask.color = arrived ? Palette.LilacWhite : Palette.Amber * new Color(1, 1, 1, 0.7f);
         }
@@ -164,7 +164,7 @@ public sealed class WaitingIndicator : MonoBehaviour, IWaitingIndicator
     {
         if (pause > 0f) yield return new WaitForSecondsRealtime(pause);
 
-        for (var t = 0f; t < FlashSeconds; t += Time.unscaledDeltaTime)
+        for (float t = 0f; t < FlashSeconds; t += Time.unscaledDeltaTime)
         {
             _flash.color = new Color(1, 1, 1, 0.7f * Mathf.Sin(Mathf.PI * t / FlashSeconds));
             if (t > FlashSeconds / 2f)
@@ -194,9 +194,9 @@ public sealed class WaitingIndicator : MonoBehaviour, IWaitingIndicator
     private void ShowNumber()
     {
         if (_countdownEnd < 0f) return;
-        var left = Mathf.Max(0f, _countdownEnd - Time.unscaledTime);
-        var second = Mathf.Max(1, Mathf.CeilToInt(left));
-        var into = Mathf.Clamp01(second - left);
+        float left = Mathf.Max(0f, _countdownEnd - Time.unscaledTime);
+        int second = Mathf.Max(1, Mathf.CeilToInt(left));
+        float into = Mathf.Clamp01(second - left);
         _number.enabled = true;
         _number.text = second.ToString();
         _number.rectTransform.localScale = Vector3.one * Mathf.Lerp(1.3f, 1f, Mathf.Clamp01(into / 0.2f));
@@ -206,16 +206,16 @@ public sealed class WaitingIndicator : MonoBehaviour, IWaitingIndicator
     // The glow pulses slowly around the knight, which is held in place while waiting.
     private void FollowKnight()
     {
-        var hero = HeroController.instance;
-        var camera = GameCameras.instance != null ? GameCameras.instance.mainCamera : null;
+        HeroController hero = HeroController.instance;
+        Camera camera = GameCameras.instance != null ? GameCameras.instance.mainCamera : null;
         _glow.enabled = hero != null && camera != null && _targetAlpha > 0f;
         if (!_glow.enabled)
         {
             return;
         }
 
-        var screen = camera.WorldToScreenPoint(hero.transform.position);
-        RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)transform, screen, null, out var local);
+        Vector3 screen = camera.WorldToScreenPoint(hero.transform.position);
+        RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)transform, screen, null, out Vector2 local);
         _glow.rectTransform.anchoredPosition = local;
         _glow.color = Palette.Amber * new Color(1, 1, 1, 0.5f + 0.15f * Mathf.Sin(Time.unscaledTime * 2.6f));
     }

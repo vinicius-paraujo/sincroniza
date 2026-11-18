@@ -20,7 +20,7 @@ public class EntityDeathSnapshotTests
     {
         var test = new Server();
         test.Send(kind);
-        var saved = test.Saved;
+        IList saved = test.Saved;
         Assert.Equal(retained ? 1 : 0, saved.Count);
         if (retained) Assert.Equal(kind, Property(saved[0], "Type").ToString());
     }
@@ -56,36 +56,36 @@ public class EntityDeathSnapshotTests
             _type = _assembly.GetType("Hkmp.Game.Server.ServerManager", true);
             _manager = FormatterServices.GetUninitializedObject(_assembly.GetType("Hkmp.Game.Server.ModServerManager", true));
             _type.GetField("FullSynchronisation", Fields).SetValue(_manager, true);
-            var playersField = _type.GetField("_playerData", Fields);
-            var players = Activator.CreateInstance(playersField.FieldType);
-            var player = Activator.CreateInstance(_assembly.GetType("Hkmp.Game.Server.ServerPlayerData", true),
+            FieldInfo playersField = _type.GetField("_playerData", Fields);
+            object players = Activator.CreateInstance(playersField.FieldType);
+            object player = Activator.CreateInstance(_assembly.GetType("Hkmp.Game.Server.ServerPlayerData", true),
                 new object[] { (ushort)1, "127.0.0.1", "Host", "test", null });
             player.GetType().GetProperty("CurrentScene").SetValue(player, "Fungus1_29", null);
             player.GetType().GetProperty("IsSceneHost").SetValue(player, true, null);
             players.GetType().GetMethod("TryAdd").Invoke(players, new[] { (object)(ushort)1, player });
             playersField.SetValue(_manager, players);
-            var entitiesField = _type.GetField("_entityData", Fields);
+            FieldInfo entitiesField = _type.GetField("_entityData", Fields);
             _entities = (IDictionary)Activator.CreateInstance(entitiesField.FieldType);
             entitiesField.SetValue(_manager, _entities);
         }
         public void Send(string kind)
         {
-            var packet = Activator.CreateInstance(_assembly.GetType("Hkmp.Networking.Packet.Data.ReliableEntityUpdate", true));
+            object packet = Activator.CreateInstance(_assembly.GetType("Hkmp.Networking.Packet.Data.ReliableEntityUpdate", true));
             packet.GetType().GetProperty("Id").SetValue(packet, (ushort)7, null);
-            var types = Property(packet, "UpdateTypes");
+            object types = Property(packet, "UpdateTypes");
             types.GetType().GetMethod("Add").Invoke(types, new[] { Enum.Parse(types.GetType().GetGenericArguments()[0], "Data") });
-            var data = Activator.CreateInstance(_assembly.GetType("Hkmp.Networking.Packet.Data.EntityNetworkData", true));
-            var field = data.GetType().GetProperty("Type"); field.SetValue(data, Enum.Parse(field.PropertyType, kind), null);
+            object data = Activator.CreateInstance(_assembly.GetType("Hkmp.Networking.Packet.Data.EntityNetworkData", true));
+            PropertyInfo field = data.GetType().GetProperty("Type"); field.SetValue(data, Enum.Parse(field.PropertyType, kind), null);
             ((IList)Property(packet, "GenericData")).Add(data);
             // Only the sender exists, so the real server caches the packet without transport or game objects.
             _type.GetMethod("OnReliableEntityUpdate", Fields).Invoke(_manager, new[] { (object)(ushort)1, packet });
         }
         public void Active(bool active)
         {
-            var packet = Activator.CreateInstance(_assembly.GetType("Hkmp.Networking.Packet.Data.ReliableEntityUpdate", true));
+            object packet = Activator.CreateInstance(_assembly.GetType("Hkmp.Networking.Packet.Data.ReliableEntityUpdate", true));
             packet.GetType().GetProperty("Id").SetValue(packet, (ushort)7, null);
             packet.GetType().GetProperty("IsActive").SetValue(packet, active, null);
-            var types = Property(packet, "UpdateTypes");
+            object types = Property(packet, "UpdateTypes");
             types.GetType().GetMethod("Add").Invoke(types, new[] { Enum.Parse(types.GetType().GetGenericArguments()[0], "Active") });
             _type.GetMethod("OnReliableEntityUpdate", Fields).Invoke(_manager, new[] { (object)(ushort)1, packet });
         }

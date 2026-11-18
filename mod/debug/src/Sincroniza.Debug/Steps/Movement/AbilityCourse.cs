@@ -142,7 +142,7 @@ internal sealed class AbilityTally
 
     public void Sample(HeroController hero)
     {
-        var state = hero.cState;
+        HeroControllerStates state = hero.cState;
         // A jump begun on a wall, clinging or only touching it in the air, is the wall jump the game allows
         // there; the game's own wall jump state is not set by it.
         if (state.jumping && !_jumping && (_wallSliding || _onWall)) WallJumps++;

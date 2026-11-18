@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -46,7 +47,7 @@ public sealed class ConnectionSilenceStep : IStep
     {
         _timers = _server ? ServerTimers() : new List<Timer> { SendTimer(Field(Game(), "NetClient"), "UpdateManager") };
         _players = PlayerCount();
-        foreach (var timer in _timers) timer.Stop();
+        foreach (Timer timer in _timers) timer.Stop();
         _since = Time.unscaledTime;
     }
 
@@ -63,8 +64,8 @@ public sealed class ConnectionSilenceStep : IStep
     private StepResult Resume(StepResult result)
     {
         // Reconnection replaces the update manager; restarting its old timer would send on a dead session.
-        var timers = _server && _allowDrop ? _timers.Intersect(ServerTimers(false)) : _timers;
-        foreach (var timer in timers) timer.Start();
+        IEnumerable<Timer> timers = _server && _allowDrop ? _timers.Intersect(ServerTimers(false)) : _timers;
+        foreach (Timer timer in timers) timer.Start();
         return result;
     }
 
@@ -73,8 +74,8 @@ public sealed class ConnectionSilenceStep : IStep
     // The host's own client is also a server client; it stays audible so only the others go silent.
     private List<Timer> ServerTimers(bool requirePlayers = true)
     {
-        var netServer = Field(Field(Game(), "ServerManager"), "_netServer");
-        var lookup = netServer.GetType().GetMethod("GetUpdateManagerForClient", Instance)
+        object netServer = Field(Field(Game(), "ServerManager"), "_netServer");
+        MethodInfo lookup = netServer.GetType().GetMethod("GetUpdateManagerForClient", Instance)
                      ?? throw new ScenarioException("HKMP's server has no GetUpdateManagerForClient.");
         var others = Server().Players.Where(player => player.Username != _host && (_target == null || player.Username == _target)).ToList();
         if (requirePlayers && others.Count == 0) throw new ScenarioException("No other player is connected to silence.");
@@ -91,9 +92,9 @@ public sealed class ConnectionSilenceStep : IStep
 
     private static Timer SendTimer(object updateManager)
     {
-        for (var type = updateManager.GetType(); type != null; type = type.BaseType)
+        for (Type type = updateManager.GetType(); type != null; type = type.BaseType)
         {
-            var field = type.GetField("_sendTimer", Instance);
+            FieldInfo field = type.GetField("_sendTimer", Instance);
             if (field != null) return (Timer)field.GetValue(updateManager);
         }
 
@@ -103,9 +104,9 @@ public sealed class ConnectionSilenceStep : IStep
     // Private fields of a base class are only visible from that class, so the search walks up the hierarchy.
     private static object Field(object owner, string name)
     {
-        for (var type = owner.GetType(); type != null; type = type.BaseType)
+        for (Type type = owner.GetType(); type != null; type = type.BaseType)
         {
-            var field = type.GetField(name, Instance);
+            FieldInfo field = type.GetField(name, Instance);
             if (field != null) return field.GetValue(owner) ?? throw new ScenarioException($"HKMP's {type.Name}.{name} is not set.");
         }
 

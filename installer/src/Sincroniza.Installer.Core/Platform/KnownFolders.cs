@@ -13,9 +13,9 @@ public static class KnownFolders
     /// </summary>
     public static string LocalLow()
     {
-        if (SHGetKnownFolderPath(LocalLowId, 0, IntPtr.Zero, out var pointer) == 0)
+        if (SHGetKnownFolderPath(LocalLowId, 0, IntPtr.Zero, out IntPtr pointer) == 0)
         {
-            var path = Marshal.PtrToStringUni(pointer);
+            string path = Marshal.PtrToStringUni(pointer);
             Marshal.FreeCoTaskMem(pointer);
             return path;
         }

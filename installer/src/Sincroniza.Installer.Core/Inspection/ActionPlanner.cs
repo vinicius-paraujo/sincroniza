@@ -55,7 +55,7 @@ public sealed class ActionPlanner
             M("action.api.download.detail", (_release.ZipSize / 1048576.0).ToString("0.0"), Hashing.Short(_release.ZipSha256))));
 
         // Originals only exist while the game assembly is unmodded; afterwards the previous API is what gets replaced.
-        var gameIsUnmodded = f.Api == ApiStatus.Missing || f.Api == ApiStatus.RestoredBySteam;
+        bool gameIsUnmodded = f.Api == ApiStatus.Missing || f.Api == ApiStatus.RestoredBySteam;
         actions.Add(gameIsUnmodded
             ? Action(ActionKind.SaveOriginals, M("action.originals"), M("action.originals.detail"))
             : Action(ActionKind.BackupApi, M("action.api.backup"), M("action.api.backup.detail")));
@@ -65,7 +65,7 @@ public sealed class ActionPlanner
 
     private static void PlanHkmp(InstallationFacts f, List<PlannedAction> actions)
     {
-        var present = f.Hkmp != HkmpStatus.Missing;
+        bool present = f.Hkmp != HkmpStatus.Missing;
         if (present)
         {
             actions.Add(new PlannedAction(ActionKind.BackupHkmp, M("action.hkmp.backup"),

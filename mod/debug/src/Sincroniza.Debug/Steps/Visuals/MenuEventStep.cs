@@ -1,6 +1,8 @@
 using System;
 using Sincroniza.Debug.Core;
+using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 namespace Sincroniza.Debug.Steps;
 
@@ -14,21 +16,21 @@ public sealed class MenuEventStep : IStep
     public void Start() { }
     public StepResult Poll()
     {
-        var system = EventSystem.current;
+        EventSystem system = EventSystem.current;
         if (_event == "isolate")
         {
             if (system == null) return StepResult.Waiting("waiting for the event system");
             // This fixture supplies native events directly; automatic pointer/controller input must not compete.
             system.sendNavigationEvents = false;
-            foreach (var module in system.GetComponents<BaseInputModule>()) module.enabled = false;
+            foreach (BaseInputModule module in system.GetComponents<BaseInputModule>()) module.enabled = false;
             return StepResult.Succeeded("automatic UI input disabled for the scenario");
         }
-        var selected = system?.currentSelectedGameObject;
+        GameObject selected = system?.currentSelectedGameObject;
         if (selected == null) return StepResult.Waiting("waiting for native menu selection");
         if (!_sent)
         {
             if (!GameManager.instance.inputHandler.acceptingInput) return StepResult.Waiting("waiting for menu input before the event");
-            var navigation = selected.GetComponent<UnityEngine.UI.Selectable>()?.navigation;
+            Navigation? navigation = selected.GetComponent<UnityEngine.UI.Selectable>()?.navigation;
             _selectionTrace = $"from {selected.name}, down {navigation?.selectOnDown?.name}, up {navigation?.selectOnUp?.name}";
             if (_event == "submit") ExecuteEvents.Execute(selected, new BaseEventData(system), ExecuteEvents.submitHandler);
             else if (_event == "cancel") ExecuteEvents.Execute(selected, new BaseEventData(system), ExecuteEvents.cancelHandler);

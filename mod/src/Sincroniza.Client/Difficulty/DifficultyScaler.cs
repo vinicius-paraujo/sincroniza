@@ -43,8 +43,8 @@ public sealed class DifficultyScaler
     private void OnTakeDamage(On.HealthManager.orig_TakeDamage orig, HealthManager self, HitInstance hit)
     {
         // The game rounds damage times multiplier; dividing that total keeps nail arts and charms intact.
-        var full = Mathf.RoundToInt(hit.DamageDealt * hit.Multiplier);
-        if (Scaled(self, full, $"{hit.AttackType} from {(hit.Source != null ? hit.Source.name : "nothing")}", out var share))
+        int full = Mathf.RoundToInt(hit.DamageDealt * hit.Multiplier);
+        if (Scaled(self, full, $"{hit.AttackType} from {(hit.Source != null ? hit.Source.name : "nothing")}", out int share))
         {
             hit.DamageDealt = share;
             hit.Multiplier = 1f;
@@ -55,17 +55,17 @@ public sealed class DifficultyScaler
 
     private void OnApplyExtraDamage(On.HealthManager.orig_ApplyExtraDamage orig, HealthManager self, int damage)
     {
-        orig(self, Scaled(self, damage, "extra damage", out var share) ? share : damage);
+        orig(self, Scaled(self, damage, "extra damage", out int share) ? share : damage);
     }
 
     /// <summary>The damage left after the entity's profile divides it; false when the entity has no profile.</summary>
     private bool Scaled(HealthManager self, int full, string origin, out int share)
     {
         share = full;
-        var profile = _catalog.For(self.gameObject.scene.name, self.gameObject.name);
-        var curve = profile?.Curve(Adjustment.DamageTaken);
+        DifficultyProfile profile = _catalog.For(self.gameObject.scene.name, self.gameObject.name);
+        IScalingCurve curve = profile?.Curve(Adjustment.DamageTaken);
         if (curve == null) return false;
-        var factor = curve.Factor(_players(self.gameObject.scene.name));
+        double factor = curve.Factor(_players(self.gameObject.scene.name));
         share = ShareOf(self).Apply(full, factor);
         _log.Debug($"{self.name} ({profile.Name}): {origin}, {full} damage divided by {factor} = {share}, health {self.hp}.");
         return true;
@@ -73,7 +73,7 @@ public sealed class DifficultyScaler
 
     private DamageShare ShareOf(HealthManager health)
     {
-        if (!_shares.TryGetValue(health, out var share))
+        if (!_shares.TryGetValue(health, out DamageShare share))
         {
             share = new DamageShare();
             _shares[health] = share;
@@ -84,7 +84,7 @@ public sealed class DifficultyScaler
 
     private static IEnumerable<string> LoadElite()
     {
-        using (var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(EliteResource))
+        using (Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(EliteResource))
         using (var reader = new StreamReader(stream))
         {
             return JObject.Parse(reader.ReadToEnd())["enemies"].ToObject<List<string>>();

@@ -1,4 +1,6 @@
 ﻿using Hkmp.Api.Server;
+using Hkmp.Api.Server.Networking;
+using Sincroniza.Core.Logging;
 using Sincroniza.Core.Versioning;
 using Sincroniza.Protocol;
 using Sincroniza.Server.Barrier;
@@ -27,9 +29,9 @@ public sealed class SincronizaServerAddon : ServerAddon
 
     public override void Initialize(IServerApi serverApi)
     {
-        var log = ModLog.Create(Logger, "Server");
-        var sender = serverApi.NetServer.GetNetworkSender<PacketId>(this);
-        var receiver = serverApi.NetServer.GetNetworkReceiver<PacketId>(this, PacketFactory.Create);
+        ILog log = ModLog.Create(Logger, "Server");
+        IServerAddonNetworkSender<PacketId> sender = serverApi.NetServer.GetNetworkSender<PacketId>(this);
+        IServerAddonNetworkReceiver<PacketId> receiver = serverApi.NetServer.GetNetworkReceiver<PacketId>(this, PacketFactory.Create);
 
         new Diagnostics.FlightService(serverApi.ServerManager, sender).Register(receiver);
 

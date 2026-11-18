@@ -5,6 +5,9 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using Hkmp.Api.Client;
+using Sincroniza.Client.Barrier;
+using Sincroniza.Client.Diagnostics;
 using Sincroniza.Client.Spectating;
 using Sincroniza.Debug.Core;
 using Sincroniza.Debug.Core.Handover;
@@ -32,7 +35,7 @@ public sealed class HandoverWatchStep : IStep
     public void Start()
     {
         HandoverWatch.Stop();
-        var watch = new GameObject("Sincroniza handover watch").AddComponent<HandoverWatch>();
+        HandoverWatch watch = new GameObject("Sincroniza handover watch").AddComponent<HandoverWatch>();
         UnityEngine.Object.DontDestroyOnLoad(watch.gameObject);
         watch.Begin(_folder, _bosses, _stopAfter);
     }
@@ -55,7 +58,7 @@ public sealed class HandoverVerdictStep : IStep
 
     public StepResult Poll()
     {
-        var summary = HandoverWatch.Stop();
+        WatchSummary summary = HandoverWatch.Stop();
         if (summary == null) return StepResult.Failed("the handover watch was not running");
         return _fail && summary.Findings > 0 ? StepResult.Failed(summary.Text) : StepResult.Succeeded(summary.Text);
     }
@@ -111,12 +114,12 @@ internal sealed class HandoverWatch : MonoBehaviour
     {
         AbortReason = null;
         if (_current == null) return null;
-        var watch = _current;
-        var findings = watch._findings;
-        var codes = string.Join(", ", findings.GroupBy(f => f.Code).Select(g => $"{g.Key} {g.Count()}"));
+        HandoverWatch watch = _current;
+        List<Finding> findings = watch._findings;
+        string codes = string.Join(", ", findings.GroupBy(f => f.Code).Select(g => $"{g.Key} {g.Count()}"));
         // The worst each boss went through is declared even when no limit was crossed.
-        var bosses = string.Join("; ", watch._progress.Summary());
-        var text = $"took the room {watch._takes} times, lost it {watch._losses} times; findings: {(findings.Count == 0 ? "none" : codes)}; {bosses}";
+        string bosses = string.Join("; ", watch._progress.Summary());
+        string text = $"took the room {watch._takes} times, lost it {watch._losses} times; findings: {(findings.Count == 0 ? "none" : codes)}; {bosses}";
         watch.Write("stop", $"\"takes\":{watch._takes},\"losses\":{watch._losses},\"findings\":{findings.Count},\"bosses\":{HandoverChaos.Json(bosses)}");
         Destroy(watch.gameObject);
         _current = null;
@@ -129,13 +132,13 @@ internal sealed class HandoverWatch : MonoBehaviour
         {
             // A dead or busy knight does not stop the room: the host's death is exactly when the room changes
             // hands, so only a scene transition, when no room exists, pauses the watch.
-            var gm = GameManager.instance;
+            GameManager gm = GameManager.instance;
             if (gm == null || gm.IsInSceneTransition || HeroController.instance == null) return;
             var menu = HkmpMenu.Find();
             if (!menu.Connected) return;
-            var now = Time.unscaledTime;
+            float now = Time.unscaledTime;
             if (_scene != Game.Scene) RoomChanged();
-            var entities = Entities(menu.ClientManager);
+            IDictionary entities = Entities(menu.ClientManager);
             if (entities == null) return;
             Role(menu.ClientManager.IsSceneHost, now, entities);
             Fight(now);
@@ -146,7 +149,7 @@ internal sealed class HandoverWatch : MonoBehaviour
         catch (Exception e)
         {
             // A failing sample repeats every frame; each distinct error is written once.
-            var message = e.GetType().Name + ": " + e.Message;
+            string message = e.GetType().Name + ": " + e.Message;
             if (_errors.Add(message)) Write("error", $"\"message\":{HandoverChaos.Json(message + " " + e.StackTrace)}");
         }
     }
@@ -162,14 +165,14 @@ internal sealed class HandoverWatch : MonoBehaviour
         _lastPulse.Clear();
         _monitor.LostRole();
         // Whatever already hurts in a new room, such as thorns, belongs to the room.
-        foreach (var hazard in FindObjectsOfType<DamageHero>()) _roomHazards.Add(hazard.GetInstanceID());
+        foreach (DamageHero hazard in FindObjectsOfType<DamageHero>()) _roomHazards.Add(hazard.GetInstanceID());
         Write("room", $"\"scene\":{HandoverChaos.Json(_scene)}");
     }
 
     private void Role(bool host, float now, IDictionary entities)
     {
         if (_host == host) return;
-        var first = _host == null;
+        bool first = _host == null;
         _host = host;
         if (!host)
         {
@@ -191,7 +194,7 @@ internal sealed class HandoverWatch : MonoBehaviour
         // What each body looks like the moment this copy takes it over, before its first frame as a host.
         foreach (DictionaryEntry entry in entities)
         {
-            var body = Running(entry.Value, out var original);
+            GameObject body = Running(entry.Value, out bool original);
             if (!original || body == null) continue;
             Write("took", $"\"n\":{_takes},\"entity\":{HandoverChaos.Json(Key((ushort)entry.Key, entry.Value))},{Describe(body)}");
         }
@@ -199,7 +202,7 @@ internal sealed class HandoverWatch : MonoBehaviour
 
     private void Fight(float now)
     {
-        var active = FindObjectOfType<SpectatorClient>()?.Fight?.Active == true;
+        bool active = FindObjectOfType<SpectatorClient>()?.Fight?.Active == true;
         if (active == _fight) return;
         _fight = active;
         _monitor.FightActive(active, now);
@@ -209,21 +212,21 @@ internal sealed class HandoverWatch : MonoBehaviour
 
     private void Body(ushort id, object entity, float now)
     {
-        var body = Running(entity, out var original);
+        GameObject body = Running(entity, out bool original);
         if (body == null) return;
-        var key = Key(id, entity);
-        var health = body.GetComponent<HealthManager>();
+        string key = Key(id, entity);
+        HealthManager health = body.GetComponent<HealthManager>();
         var states = body.GetComponents<PlayMakerFSM>().GroupBy(fsm => fsm.FsmName).ToDictionary(g => g.Key, g => g.First().ActiveStateName);
-        foreach (var pair in states)
+        foreach (KeyValuePair<string, string> pair in states)
         {
-            var machine = key + "/" + pair.Key;
-            if (_lastStates.TryGetValue(machine, out var last) && last == pair.Value) continue;
+            string machine = key + "/" + pair.Key;
+            if (_lastStates.TryGetValue(machine, out string last) && last == pair.Value) continue;
             _lastStates[machine] = pair.Value;
             // Only the copy that runs a body sees its real states; a replica's machines are switched off.
             if (original) Write("state", $"\"entity\":{HandoverChaos.Json(key)},\"fsm\":{HandoverChaos.Json(pair.Key)},\"from\":{HandoverChaos.Json(last)},\"to\":{HandoverChaos.Json(pair.Value)}");
         }
 
-        var boss = _bosses.Any(name => Named(body, name));
+        bool boss = _bosses.Any(name => Named(body, name));
         if (boss) Pulse(key, entity, body, original, health, now);
         if (health != null && health.isDead && boss && _deadBosses.Add(key))
         {
@@ -232,10 +235,10 @@ internal sealed class HandoverWatch : MonoBehaviour
         }
 
         if (!original) return;
-        var rigidbody = body.GetComponent<Rigidbody2D>();
-        var solid = body.GetComponents<Collider2D>().Any(collider => collider.enabled && !collider.isTrigger);
-        var at = body.transform.position;
-        var gm = GameManager.instance;
+        Rigidbody2D rigidbody = body.GetComponent<Rigidbody2D>();
+        bool solid = body.GetComponents<Collider2D>().Any(collider => collider.enabled && !collider.isTrigger);
+        Vector3 at = body.transform.position;
+        GameManager gm = GameManager.instance;
         Report(_monitor.Observe(now, new BodySample
         {
             Entity = key,
@@ -254,8 +257,8 @@ internal sealed class HandoverWatch : MonoBehaviour
         var bodies = new HashSet<GameObject>();
         foreach (DictionaryEntry entry in entities)
         {
-            var pair = entry.Value.GetType().GetProperty("Object").GetValue(entry.Value, null);
-            foreach (var side in new[] { "Host", "Client" })
+            object pair = entry.Value.GetType().GetProperty("Object").GetValue(entry.Value, null);
+            foreach (string side in new[] { "Host", "Client" })
             {
                 var body = (GameObject)pair.GetType().GetProperty(side).GetValue(pair, null);
                 if (body != null) bodies.Add(body);
@@ -263,19 +266,19 @@ internal sealed class HandoverWatch : MonoBehaviour
         }
 
         var seen = new HashSet<string>();
-        foreach (var hazard in FindObjectsOfType<DamageHero>())
+        foreach (DamageHero hazard in FindObjectsOfType<DamageHero>())
         {
             if (hazard.damageDealt <= 0 || !hazard.enabled) continue;
             // Hitboxes of entities move with their body and are judged with it.
             if (bodies.Any(body => hazard.transform.IsChildOf(body.transform))) continue;
-            var id = hazard.GetInstanceID();
-            var key = hazard.name + "#" + id.ToString(CultureInfo.InvariantCulture);
+            int id = hazard.GetInstanceID();
+            string key = hazard.name + "#" + id.ToString(CultureInfo.InvariantCulture);
             seen.Add(key);
-            var at = hazard.transform.position;
+            Vector3 at = hazard.transform.position;
             Report(_monitor.ObserveHazard(now, key, _roomHazards.Contains(id), at.x, at.y));
         }
 
-        foreach (var gone in _liveHazards.Where(key => !seen.Contains(key)).ToList()) _monitor.HazardGone(gone);
+        foreach (string gone in _liveHazards.Where(key => !seen.Contains(key)).ToList()) _monitor.HazardGone(gone);
         _liveHazards.Clear();
         _liveHazards.UnionWith(seen);
     }
@@ -287,16 +290,16 @@ internal sealed class HandoverWatch : MonoBehaviour
     /// </summary>
     private void Pulse(string key, object entity, GameObject body, bool original, HealthManager health, float now)
     {
-        var state = original
+        string state = original
             ? string.Join(";", body.GetComponents<PlayMakerFSM>().Select(fsm => fsm.FsmName + "=" + fsm.ActiveStateName))
             : SnapshotStates(entity);
         // Many bosses take hits through a trigger collider, which the nail reaches like any other.
-        var hittable = body.GetComponents<Collider2D>().Any(collider => collider.enabled);
-        var solid = body.GetComponents<Collider2D>().Any(collider => collider.enabled && !collider.isTrigger);
-        var renderer = body.GetComponent<MeshRenderer>();
-        var shown = body.activeInHierarchy && (renderer == null || renderer.enabled);
-        var invincible = health != null && health.IsInvincible;
-        var at = body.transform.position;
+        bool hittable = body.GetComponents<Collider2D>().Any(collider => collider.enabled);
+        bool solid = body.GetComponents<Collider2D>().Any(collider => collider.enabled && !collider.isTrigger);
+        MeshRenderer renderer = body.GetComponent<MeshRenderer>();
+        bool shown = body.activeInHierarchy && (renderer == null || renderer.enabled);
+        bool invincible = health != null && health.IsInvincible;
+        Vector3 at = body.transform.position;
         Report(_progress.Observe(now, new BossPulse
         {
             Entity = key,
@@ -307,14 +310,14 @@ internal sealed class HandoverWatch : MonoBehaviour
             Y = at.y,
             Reachable = shown && hittable && !invincible,
         }));
-        var record = _progress.Bosses[key];
-        var without = now - record.LastProgress;
+        BossRecord record = _progress.Bosses[key];
+        double without = now - record.LastProgress;
         if (_stopAfter > 0f && _fight && AbortReason == null && without > NoProgressSeconds + _stopAfter)
         {
             AbortReason = FormattableString.Invariant($"{key} made no progress for {without:0.0} s, in {record.State}");
             Write("abort", $"\"reason\":{HandoverChaos.Json(AbortReason)}");
         }
-        if (_lastPulse.TryGetValue(key, out var last) && now - last < PulseSeconds) return;
+        if (_lastPulse.TryGetValue(key, out float last) && now - last < PulseSeconds) return;
         _lastPulse[key] = now;
         Write("pulse", string.Join(",", new[] {
             $"\"entity\":{HandoverChaos.Json(key)}", $"\"source\":\"{(original ? "original" : "snapshot")}\"",
@@ -336,12 +339,12 @@ internal sealed class HandoverWatch : MonoBehaviour
     /// </summary>
     private static string Knights()
     {
-        var hero = HeroController.instance;
+        HeroController hero = HeroController.instance;
         var all = new List<string>();
         if (hero != null) all.Add("self " + Point(hero.transform.position));
         try
         {
-            foreach (var player in HkmpMenu.Find().ClientManager.Players)
+            foreach (IClientPlayer player in HkmpMenu.Find().ClientManager.Players)
             {
                 all.Add(player.Username + " " + (player.IsInLocalScene && player.PlayerObject != null
                     ? Point(player.PlayerObject.transform.position) : "elsewhere"));
@@ -360,12 +363,12 @@ internal sealed class HandoverWatch : MonoBehaviour
     /// <summary>How the fight's waiting band looks on this copy: count, shown alpha, target alpha and title.</summary>
     private static string Indicator()
     {
-        var all = FindObjectsOfType<Sincroniza.Client.Barrier.WaitingIndicator>();
+        WaitingIndicator[] all = FindObjectsOfType<Sincroniza.Client.Barrier.WaitingIndicator>();
         return string.Join(" | ", all.Select(indicator =>
         {
-            var type = indicator.GetType();
-            var group = indicator.GetComponent<CanvasGroup>();
-            var target = (float)Field(type, "_targetAlpha").GetValue(indicator);
+            Type type = indicator.GetType();
+            CanvasGroup group = indicator.GetComponent<CanvasGroup>();
+            float target = (float)Field(type, "_targetAlpha").GetValue(indicator);
             var title = (UnityEngine.UI.Text)Field(type, "_title").GetValue(indicator);
             return FormattableString.Invariant($"alpha {group.alpha:0.00} target {target:0.00} title {title.text}");
         })) + $" ({all.Length})";
@@ -374,15 +377,15 @@ internal sealed class HandoverWatch : MonoBehaviour
     /// <summary>The state of each of the original's machines as the host last published it.</summary>
     private static string SnapshotStates(object entity)
     {
-        var type = entity.GetType();
-        var fsms = Field(type, "_fsms").GetValue(entity);
+        Type type = entity.GetType();
+        object fsms = Field(type, "_fsms").GetValue(entity);
         var hosts = (IList)fsms.GetType().GetProperty("Host").GetValue(fsms, null);
         var snapshots = (IList)Field(type, "_fsmSnapshots").GetValue(entity);
         var parts = new List<string>();
-        for (var i = 0; i < hosts.Count && i < snapshots.Count; i++)
+        for (int i = 0; i < hosts.Count && i < snapshots.Count; i++)
         {
-            var snapshot = snapshots[i];
-            var state = snapshot.GetType().GetProperty("CurrentState", Instance)?.GetValue(snapshot, null);
+            object snapshot = snapshots[i];
+            object state = snapshot.GetType().GetProperty("CurrentState", Instance)?.GetValue(snapshot, null);
             parts.Add(((PlayMakerFSM)hosts[i]).FsmName + "=" + state);
         }
         return string.Join(";", parts);
@@ -390,7 +393,7 @@ internal sealed class HandoverWatch : MonoBehaviour
 
     private void Report(IList<Finding> found)
     {
-        foreach (var finding in found)
+        foreach (Finding finding in found)
         {
             _findings.Add(finding);
             Capture(finding);
@@ -405,21 +408,21 @@ internal sealed class HandoverWatch : MonoBehaviour
     private void Capture(Finding finding)
     {
         if (!_captured.Add(finding.Code)) return;
-        var name = $"finding-{finding.Code}-{DateTime.Now.ToString("HHmmss", CultureInfo.InvariantCulture)}.png";
+        string name = $"finding-{finding.Code}-{DateTime.Now.ToString("HHmmss", CultureInfo.InvariantCulture)}.png";
         try { ScreenCapture.CaptureScreenshot(Path.Combine(_folder, name)); } catch (Exception) { }
-        var recorder = Sincroniza.Client.Diagnostics.FlightRecorder.Current;
+        FlightRecorder recorder = Sincroniza.Client.Diagnostics.FlightRecorder.Current;
         try { if (recorder != null && recorder.Collecting) recorder.MarkProblem(); } catch (Exception) { }
         Write("capture", $"\"code\":\"{finding.Code}\",\"screenshot\":{HandoverChaos.Json(name)},\"flight\":{Bool(recorder != null && recorder.Collecting)}");
     }
 
     private static string Describe(GameObject body)
     {
-        var health = body.GetComponent<HealthManager>();
-        var rigidbody = body.GetComponent<Rigidbody2D>();
-        var collider = body.GetComponent<Collider2D>();
-        var renderer = body.GetComponent<MeshRenderer>();
-        var states = string.Join(";", body.GetComponents<PlayMakerFSM>().Select(fsm => fsm.FsmName + "=" + fsm.ActiveStateName));
-        var at = body.transform.position;
+        HealthManager health = body.GetComponent<HealthManager>();
+        Rigidbody2D rigidbody = body.GetComponent<Rigidbody2D>();
+        Collider2D collider = body.GetComponent<Collider2D>();
+        MeshRenderer renderer = body.GetComponent<MeshRenderer>();
+        string states = string.Join(";", body.GetComponents<PlayMakerFSM>().Select(fsm => fsm.FsmName + "=" + fsm.ActiveStateName));
+        Vector3 at = body.transform.position;
         return string.Join(",", new[] {
             $"\"states\":{HandoverChaos.Json(states)}",
             $"\"shown\":{Bool(body.activeInHierarchy)}",
@@ -445,15 +448,15 @@ internal sealed class HandoverWatch : MonoBehaviour
     /// <summary>The body this copy shows for the entity: the original when it runs it, otherwise the replica.</summary>
     private static GameObject Running(object entity, out bool original)
     {
-        var type = entity.GetType();
-        var pair = type.GetProperty("Object").GetValue(entity, null);
+        Type type = entity.GetType();
+        object pair = type.GetProperty("Object").GetValue(entity, null);
         original = !(bool)Field(type, "_isControlled").GetValue(entity);
         return (GameObject)pair.GetType().GetProperty(original ? "Host" : "Client").GetValue(pair, null);
     }
 
     private static IDictionary Entities(object manager)
     {
-        var entityManager = Field(manager.GetType(), "_entityManager").GetValue(manager);
+        object entityManager = Field(manager.GetType(), "_entityManager").GetValue(manager);
         return (IDictionary)Field(entityManager.GetType(), "_entities").GetValue(entityManager);
     }
 
@@ -461,7 +464,7 @@ internal sealed class HandoverWatch : MonoBehaviour
     {
         for (; type != null; type = type.BaseType)
         {
-            var field = type.GetField(name, Instance);
+            FieldInfo field = type.GetField(name, Instance);
             if (field != null) return field;
         }
         throw new MissingFieldException(name);
@@ -469,7 +472,7 @@ internal sealed class HandoverWatch : MonoBehaviour
 
     private void Write(string kind, string fields)
     {
-        var line = $"{{\"wall\":\"{DateTime.Now.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture)}\",\"t\":{Time.unscaledTime.ToString("0.000", CultureInfo.InvariantCulture)},\"kind\":\"{kind}\",{fields}}}";
+        string line = $"{{\"wall\":\"{DateTime.Now.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture)}\",\"t\":{Time.unscaledTime.ToString("0.000", CultureInfo.InvariantCulture)},\"kind\":\"{kind}\",{fields}}}";
         try { File.AppendAllText(_file, line + Environment.NewLine); } catch (Exception) { }
     }
 }

@@ -33,7 +33,7 @@ public sealed class KnightAbilities
 
         public void Apply(PlayerData data, bool on)
         {
-            foreach (var flag in Flags) if (data.GetBool(flag) != on) data.SetBool(flag, on);
+            foreach (string flag in Flags) if (data.GetBool(flag) != on) data.SetBool(flag, on);
             if (Level != null && (data.GetInt(Level) > 0) != on) data.SetInt(Level, on ? 1 : 0);
         }
     }
@@ -134,7 +134,7 @@ public sealed class KnightAbilities
         }
     }
 
-    private Choice Of(string id) => _choices.TryGetValue(id, out var choice) ? choice : Choice.Save;
+    private Choice Of(string id) => _choices.TryGetValue(id, out Choice choice) ? choice : Choice.Save;
 
     // The game and the shared save write these fields back on loads and room changes, so setting them once
     // would not hold.
@@ -145,14 +145,14 @@ public sealed class KnightAbilities
             _changed = false;
             Load();
         }
-        var data = PlayerData.instance;
+        PlayerData data = PlayerData.instance;
         if (data == null) return;
-        var changed = false;
-        foreach (var ability in Known)
+        bool changed = false;
+        foreach (Ability ability in Known)
         {
-            var choice = Of(ability.Id);
+            Choice choice = Of(ability.Id);
             if (choice == Choice.Save) continue;
-            var wanted = choice == Choice.On;
+            bool wanted = choice == Choice.On;
             if (ability.Matches(data, wanted)) continue;
             ability.Apply(data, wanted);
             changed = true;
@@ -173,10 +173,10 @@ public sealed class KnightAbilities
     private void ChangeNail(int steps)
     {
         Load();
-        var data = PlayerData.instance;
+        PlayerData data = PlayerData.instance;
         if (data == null) return;
         if (_saved.OriginalNailDamage == null) _saved.OriginalNailDamage = data.GetInt(NailField);
-        var current = _saved.NailDamage ?? data.GetInt(NailField);
+        int current = _saved.NailDamage ?? data.GetInt(NailField);
         _saved.NailDamage = Math.Max(LowestNail, current + steps * NailStep);
         Save();
         Enforce();
@@ -185,7 +185,7 @@ public sealed class KnightAbilities
     private void NailAsSaved()
     {
         Load();
-        var data = PlayerData.instance;
+        PlayerData data = PlayerData.instance;
         if (_saved.OriginalNailDamage is int original && data != null) SetNail(data, original);
         _saved.NailDamage = null;
         _saved.OriginalNailDamage = null;
@@ -194,7 +194,7 @@ public sealed class KnightAbilities
 
     private static void SyncSpellFlag(PlayerData data)
     {
-        var any = SpellLevels.Any(level => data.GetInt(level) > 0);
+        bool any = SpellLevels.Any(level => data.GetInt(level) > 0);
         if (data.GetBool(SpellFlag) != any) data.SetBool(SpellFlag, any);
     }
 
@@ -204,16 +204,16 @@ public sealed class KnightAbilities
         GUILayout.BeginVertical();
         GUILayout.Label("Abilities - kept in abilities.json and applied in every room and in both copies", head);
         GUILayout.Space(2);
-        foreach (var ability in Known)
+        foreach (Ability ability in Known)
         {
-            var choice = Of(ability.Id);
-            var has = PlayerData.instance != null && ability.Has(PlayerData.instance);
+            Choice choice = Of(ability.Id);
+            bool has = PlayerData.instance != null && ability.Has(PlayerData.instance);
             GUILayout.BeginHorizontal();
             GUILayout.Label(ability.Name, label, GUILayout.Width(120));
             GUILayout.Label(has ? "has it" : "lacks it", dim, GUILayout.Width(70));
-            foreach (var option in new[] { Choice.Save, Choice.On, Choice.Off })
+            foreach (Choice option in new[] { Choice.Save, Choice.On, Choice.Off })
             {
-                var text = option == Choice.Save ? "As in the save" : option == Choice.On ? "Always on" : "Always off";
+                string text = option == Choice.Save ? "As in the save" : option == Choice.On ? "Always on" : "Always off";
                 if (GUILayout.Button(text, option == choice ? chosen : button, GUILayout.Width(110)) && option != choice) Set(ability, option);
             }
             GUILayout.FlexibleSpace();
@@ -222,7 +222,7 @@ public sealed class KnightAbilities
         GUILayout.Space(4);
         GUILayout.BeginHorizontal();
         GUILayout.Label("Nail damage", label, GUILayout.Width(120));
-        var damage = PlayerData.instance != null ? PlayerData.instance.GetInt(NailField) : 0;
+        int damage = PlayerData.instance != null ? PlayerData.instance.GetInt(NailField) : 0;
         GUILayout.Label(damage.ToString(), dim, GUILayout.Width(70));
         if (GUILayout.Button("As in the save", _saved.NailDamage == null ? chosen : button, GUILayout.Width(110)) && _saved.NailDamage != null) NailAsSaved();
         if (GUILayout.Button("-", button, GUILayout.Width(40))) ChangeNail(-1);
@@ -236,7 +236,7 @@ public sealed class KnightAbilities
     {
         // Read first, so what the other copy chose meanwhile is kept and not written over.
         Load();
-        var data = PlayerData.instance;
+        PlayerData data = PlayerData.instance;
         if (choice == Choice.Save)
         {
             _choices.Remove(ability.Id);
@@ -255,7 +255,7 @@ public sealed class KnightAbilities
     private void Remember(Ability ability, PlayerData data)
     {
         if (data == null) return;
-        foreach (var flag in ability.Flags)
+        foreach (string flag in ability.Flags)
             if (!_saved.Original.ContainsKey(flag)) _saved.Original[flag] = data.GetBool(flag);
         if (ability.Level != null && !_saved.OriginalLevels.ContainsKey(ability.Level))
             _saved.OriginalLevels[ability.Level] = data.GetInt(ability.Level);
@@ -263,13 +263,13 @@ public sealed class KnightAbilities
 
     private void Restore(Ability ability, PlayerData data)
     {
-        foreach (var flag in ability.Flags)
+        foreach (string flag in ability.Flags)
         {
-            if (_saved.Original.TryGetValue(flag, out var original) && data != null) data.SetBool(flag, original);
+            if (_saved.Original.TryGetValue(flag, out bool original) && data != null) data.SetBool(flag, original);
             _saved.Original.Remove(flag);
         }
         if (ability.Level == null) return;
-        if (_saved.OriginalLevels.TryGetValue(ability.Level, out var level) && data != null) data.SetInt(ability.Level, level);
+        if (_saved.OriginalLevels.TryGetValue(ability.Level, out int level) && data != null) data.SetInt(ability.Level, level);
         _saved.OriginalLevels.Remove(ability.Level);
     }
 }

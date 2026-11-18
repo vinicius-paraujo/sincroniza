@@ -18,7 +18,7 @@ public class ScenarioFidelityTests
     [Fact]
     public void A_failed_setup_is_inconclusive_rather_than_a_failure()
     {
-        var runner = Runner(null, new ScheduledStep(new FakeStep("setup", StepResult.Failed("no room")), phase: StepPhase.Arrange));
+        ScenarioRunner runner = Runner(null, new ScheduledStep(new FakeStep("setup", StepResult.Failed("no room")), phase: StepPhase.Arrange));
         runner.Tick();
         Assert.True(runner.Inconclusive); Assert.False(runner.Failed); Assert.True(runner.IsFinished);
         Assert.Contains("Result: INCONCLUSIVE", ReportFormatter.Format("case", runner, 1));
@@ -27,7 +27,7 @@ public class ScenarioFidelityTests
     [Fact]
     public void A_failed_action_stays_a_failure()
     {
-        var runner = Runner(null, new ScheduledStep(new FakeStep("act", StepResult.Failed("wrong")), phase: StepPhase.Act));
+        ScenarioRunner runner = Runner(null, new ScheduledStep(new FakeStep("act", StepResult.Failed("wrong")), phase: StepPhase.Act));
         runner.Tick();
         Assert.True(runner.Failed); Assert.False(runner.Inconclusive);
     }
@@ -36,7 +36,7 @@ public class ScenarioFidelityTests
     public void A_guard_violation_during_an_action_overrides_its_success()
     {
         var later = new FakeStep("later");
-        var runner = Runner("inside terrain",
+        ScenarioRunner runner = Runner("inside terrain",
             new ScheduledStep(new FakeStep("act", StepResult.Succeeded()), phase: StepPhase.Act), new ScheduledStep(later));
         runner.Tick(); runner.Tick();
         Assert.True(runner.Inconclusive); Assert.Equal(0, later.Starts);
@@ -46,7 +46,7 @@ public class ScenarioFidelityTests
     [Fact]
     public void The_guard_does_not_judge_setup_steps()
     {
-        var runner = Runner("kinematic", new ScheduledStep(new FakeStep("setup", StepResult.Succeeded()), phase: StepPhase.Arrange));
+        ScenarioRunner runner = Runner("kinematic", new ScheduledStep(new FakeStep("setup", StepResult.Succeeded()), phase: StepPhase.Arrange));
         runner.Tick();
         Assert.False(runner.Inconclusive);
     }

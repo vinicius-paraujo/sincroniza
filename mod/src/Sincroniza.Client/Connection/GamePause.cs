@@ -21,7 +21,7 @@ public sealed class GamePause
         if (_paused) return;
         _paused = true;
         _hero.Freeze();
-        var config = GameManager.instance != null ? GameManager.instance.gameConfig : null;
+        GameConfig config = GameManager.instance != null ? GameManager.instance.gameConfig : null;
         if (config != null)
         {
             _savingWasDisabled = config.disableSaveGame;
@@ -42,7 +42,7 @@ public sealed class GamePause
         _paused = false;
         Time.timeScale = 1f;
         _hero.Unfreeze();
-        var config = GameManager.instance != null ? GameManager.instance.gameConfig : null;
+        GameConfig config = GameManager.instance != null ? GameManager.instance.gameConfig : null;
         if (config != null) config.disableSaveGame = _savingWasDisabled;
     }
 }

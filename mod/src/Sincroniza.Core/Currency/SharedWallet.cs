@@ -30,7 +30,7 @@ public sealed class SharedWallet
     {
         if (players < 1) throw new ArgumentOutOfRangeException(nameof(players));
         // Geo has no fractions; leaving the remainder in the wallet never takes more than the player's share.
-        var loss = this[CurrencyKind.Geo] / players;
+        int loss = this[CurrencyKind.Geo] / players;
         Change(CurrencyKind.Geo, -loss);
         return loss;
     }

@@ -25,7 +25,7 @@ public sealed class MoveHeroToStep : IStep, IForcedStep
     public void Start()
     {
         // A boss body can be inactive until its encounter wakes it; its position is still meaningful.
-        var target = GameObject.Find(_target) ?? System.Linq.Enumerable.FirstOrDefault(
+        GameObject target = GameObject.Find(_target) ?? System.Linq.Enumerable.FirstOrDefault(
             Resources.FindObjectsOfTypeAll<GameObject>(), candidate => candidate.name == _target
                 && (candidate.scene.name == Game.Scene || candidate.scene.name == Game.Scene + "_boss"));
         if (target == null)
@@ -35,7 +35,7 @@ public sealed class MoveHeroToStep : IStep, IForcedStep
         }
 
         // A trigger area's centre is its collider's, which may be offset from the object's position.
-        var area = target.GetComponent<Collider2D>();
+        Collider2D area = target.GetComponent<Collider2D>();
         _destination = area != null ? area.bounds.center : target.transform.position;
         _destination.x += _offsetX;
         _destination.z = HeroController.instance.transform.position.z;

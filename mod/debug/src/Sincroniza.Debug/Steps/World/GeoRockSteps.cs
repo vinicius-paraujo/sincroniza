@@ -22,9 +22,9 @@ public sealed class StrikeGeoRockStep : IStep, IForcedStep
 
     public StepResult Poll()
     {
-        var hits = GeoRocks.Hits(_name);
+        FsmInt hits = GeoRocks.Hits(_name);
         if (!Game.InGame || hits == null) return StepResult.Waiting($"{_name} not in the room");
-        var hero = HeroController.instance;
+        HeroController hero = HeroController.instance;
         if (hits.Value <= 0)
         {
             hero.AffectedByGravity(true);
@@ -42,7 +42,7 @@ public sealed class StrikeGeoRockStep : IStep, IForcedStep
         }
 
         // A trigger only fires on entering, and a knight held still can stop re-entering the rock.
-        var offset = _attacks % 2 == 0 ? -1.5f : -1.2f;
+        float offset = _attacks % 2 == 0 ? -1.5f : -1.2f;
         hero.transform.position = GeoRocks.Find(_name).transform.position + new Vector3(offset, 0, 0);
         if (Time.unscaledTime - _placed > 1f && Time.unscaledTime - _lastAttack > Interval)
         {
@@ -57,9 +57,9 @@ public sealed class StrikeGeoRockStep : IStep, IForcedStep
     // A stall can be the rock's FSM, its collider or an attack that never starts; the timeout message tells which.
     private string Probe(HeroController hero)
     {
-        var rock = GeoRocks.Find(_name);
-        var fsm = rock.GetComponent<PlayMakerFSM>();
-        var collider = rock.GetComponent<Collider2D>();
+        GeoRock rock = GeoRocks.Find(_name);
+        PlayMakerFSM fsm = rock.GetComponent<PlayMakerFSM>();
+        Collider2D collider = rock.GetComponent<Collider2D>();
         return $"state {fsm.ActiveStateName}, collider {collider?.enabled}, rock at {rock.transform.position}, " +
             $"hero at {hero.transform.position}, attacking {hero.cState.attacking}, " +
             $"events {string.Join(",", System.Linq.Enumerable.Select(fsm.FsmEvents, e => e.Name))}";
@@ -85,23 +85,23 @@ public sealed class WalkStrikeGeoRockStep : IStep, System.IDisposable
 
     private float Offset(HeroController hero)
     {
-        var rock = GeoRocks.Find(_name);
+        GeoRock rock = GeoRocks.Find(_name);
         if (rock == null) return 0f;
         // Measured to the rock's edge, because the nail's reach starts at the knight, not at the rock's centre.
-        var box = rock.GetComponent<Collider2D>().bounds;
-        var x = hero.transform.position.x;
+        Bounds box = rock.GetComponent<Collider2D>().bounds;
+        float x = hero.transform.position.x;
         return x < box.min.x ? box.min.x - x : x > box.max.x ? box.max.x - x : 0f;
     }
 
     public StepResult Poll()
     {
-        var hits = GeoRocks.Hits(_name);
+        FsmInt hits = GeoRocks.Hits(_name);
         if (!Game.InControl || hits == null) return StepResult.Waiting(Game.Describe());
-        var hero = HeroController.instance;
+        HeroController hero = HeroController.instance;
         if (_pad == null) _pad = new VirtualPad(k => Mathf.Abs(Offset(k)) <= Reach ? 0f : Mathf.Sign(Offset(k)));
         if (hits.Value <= 0) return StepResult.Succeeded($"broken after {_attacks} attacks, knight at {(Vector2)hero.transform.position}");
         _pad.Update(hero);
-        var offset = Offset(hero);
+        float offset = Offset(hero);
         if (Mathf.Abs(offset) <= Reach && Time.unscaledTime - _lastAttack > Interval)
         {
             _lastAttack = Time.unscaledTime;
@@ -136,7 +136,7 @@ public sealed class ExpectGeoRockStep : IStep
 
     public StepResult Poll()
     {
-        var hits = GeoRocks.Hits(_name);
+        FsmInt hits = GeoRocks.Hits(_name);
         if (hits == null) return StepResult.Waiting($"{_name} not in the room");
         return (hits.Value <= 0) == _broken
             ? StepResult.Succeeded($"{hits.Value} hits left")
@@ -158,10 +158,10 @@ public sealed class ShieldGeoRockStep : IStep
 
     public StepResult Poll()
     {
-        var rock = GeoRocks.Find(_name);
+        GeoRock rock = GeoRocks.Find(_name);
         if (rock == null) return StepResult.Waiting($"{_name} not in the room");
-        var colliders = rock.GetComponentsInChildren<Collider2D>();
-        foreach (var collider in colliders) collider.enabled = false;
+        Collider2D[] colliders = rock.GetComponentsInChildren<Collider2D>();
+        foreach (Collider2D collider in colliders) collider.enabled = false;
         return StepResult.Succeeded($"{colliders.Length} colliders off");
     }
 }
@@ -170,7 +170,7 @@ internal static class GeoRocks
 {
     public static GeoRock Find(string name)
     {
-        foreach (var rock in Object.FindObjectsOfType<GeoRock>())
+        foreach (GeoRock rock in Object.FindObjectsOfType<GeoRock>())
         {
             if (rock.gameObject.name == name) return rock;
         }

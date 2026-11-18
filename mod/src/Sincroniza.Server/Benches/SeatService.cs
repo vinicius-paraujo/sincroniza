@@ -20,7 +20,7 @@ public sealed class SeatService
     {
         receiver.RegisterPacketHandler<SeatRequestPacket>(PacketId.SeatRequest, (id, packet) =>
         {
-            var seat = _occupancy.Claim(packet.Bench, id, packet.SeatCount, packet.ArrivalSide);
+            int seat = _occupancy.Claim(packet.Bench, id, packet.SeatCount, packet.ArrivalSide);
             _sender.SendSingleData(PacketId.SeatAssigned, new SeatAssignedPacket { Bench = packet.Bench, Seat = (sbyte)seat }, id);
         });
         receiver.RegisterPacketHandler<SeatReleasePacket>(PacketId.SeatRelease, (id, _) => _occupancy.Release(id));

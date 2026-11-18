@@ -32,8 +32,8 @@ public sealed class WalletReplica
     {
         // Keep local pickups visible until acknowledged; an unrelated snapshot must not erase them.
         long visible = _balances[currency];
-        var limit = currency == CurrencyKind.Geo ? SharedWallet.GeoLimit : int.MaxValue;
-        foreach (var request in _pending)
+        int limit = currency == CurrencyKind.Geo ? SharedWallet.GeoLimit : int.MaxValue;
+        foreach (PendingWalletRequest request in _pending)
         {
             if (request.Operation == WalletOperation.Change && request.Currency == currency)
                 visible = System.Math.Max(0, System.Math.Min(limit, visible + request.Amount));
@@ -47,7 +47,7 @@ public sealed class WalletReplica
     public long Pending(CurrencyKind currency)
     {
         long total = 0;
-        foreach (var request in _pending)
+        foreach (PendingWalletRequest request in _pending)
         {
             if (request.Operation == WalletOperation.Change && request.Currency == currency) total += request.Amount;
         }

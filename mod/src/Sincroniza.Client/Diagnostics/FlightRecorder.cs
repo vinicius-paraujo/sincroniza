@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Threading;
@@ -60,7 +61,7 @@ public sealed class FlightRecorder : MonoBehaviour
         IClientAddonNetworkReceiver<PacketId> receiver, ILog log)
     {
         var obj = new GameObject("Sincroniza Flight Recorder"); DontDestroyOnLoad(obj);
-        var recorder = obj.AddComponent<FlightRecorder>(); Current = recorder;
+        FlightRecorder recorder = obj.AddComponent<FlightRecorder>(); Current = recorder;
         recorder._manager = api.ClientManager; recorder._network = api.NetClient; recorder._sender = sender; recorder._log = log;
         recorder._store = new FlightStore(Folder);
         try { recorder._entities = new EntityCapture(api.ClientManager); }
@@ -80,8 +81,8 @@ public sealed class FlightRecorder : MonoBehaviour
     }
     private void Update()
     {
-        var now = _watch.Elapsed.TotalSeconds;
-        var connected = _network.IsConnected && _admitted;
+        double now = _watch.Elapsed.TotalSeconds;
+        bool connected = _network.IsConnected && _admitted;
         if (connected != _online)
         {
             // Never mix two sessions, including reconnecting to the same server with a reused player ID.
@@ -90,7 +91,7 @@ public sealed class FlightRecorder : MonoBehaviour
             _connectedAt = now; _lastEcho = -1;
             while (_clocks.TryDequeue(out _)) { } while (_captures.TryDequeue(out _)) { }
         }
-        while (_clocks.TryDequeue(out var sync))
+        while (_clocks.TryDequeue(out FlightClockPacket sync))
         {
             if (!_online || sync.Echo < _connectedAt || sync.Echo <= _lastEcho || !Guid.TryParseExact(sync.Session, "N", out _)) continue;
             _lastEcho = sync.Echo;
@@ -126,21 +127,21 @@ public sealed class FlightRecorder : MonoBehaviour
             ServerTime = _clock.Ready ? _clock.ServerTime(now) : -1,
             Initiator = _player
         }, now);
-        while (Volatile.Read(ref _writing) == 0 && _captures.TryDequeue(out var capture))
+        while (Volatile.Read(ref _writing) == 0 && _captures.TryDequeue(out FlightCapturePacket capture))
         {
             if (_online && capture.Session == _session && Guid.TryParseExact(capture.Incident, "N", out _)
                 && capture.Incident != _lastIncident) Save(capture, now);
         }
-        while (_completed.TryDequeue(out var path)) { LastCapture = path; _log.Info("Flight capture saved: " + Path.GetFileName(path)); }
-        var failure = Interlocked.Exchange(ref _failure, null);
+        while (_completed.TryDequeue(out string path)) { LastCapture = path; _log.Info("Flight capture saved: " + Path.GetFileName(path)); }
+        string failure = Interlocked.Exchange(ref _failure, null);
         if (failure != null) _log.Warn(failure);
     }
     private void Sample(double now)
     {
-        var total = 0;
-        var entities = _entities?.Read(out total);
+        int total = 0;
+        object entities = _entities?.Read(out total);
         if (_entities != null && _entities.InvalidPosition) Request(FlightTrigger.Divergence);
-        var hero = HeroController.instance;
+        HeroController hero = HeroController.instance;
         _buffer.Add(JsonConvert.SerializeObject(new
         {
             kind = "sample",
@@ -162,8 +163,8 @@ public sealed class FlightRecorder : MonoBehaviour
     {
         if (!_collecting || Interlocked.CompareExchange(ref _writing, 1, 0) != 0) return;
         _lastIncident = capture.Incident;
-        var frames = _buffer.Snapshot(now);
-        var header = JsonConvert.SerializeObject(new
+        IReadOnlyList<string> frames = _buffer.Snapshot(now);
+        string header = JsonConvert.SerializeObject(new
         {
             kind = "capture",
             schema = 1,

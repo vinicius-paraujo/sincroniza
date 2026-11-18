@@ -90,23 +90,23 @@ public sealed class WaitRetreat
         if (!gate.TwoSided) return RetreatSide.Single;
         if (gate.Fork)
         {
-            var hero = HeroController.instance;
+            HeroController hero = HeroController.instance;
             if (hero == null || GameManager.instance == null) return RetreatSide.Single;
             return RetreatSides.Entered(hero.transform.position.x, GameManager.instance.sceneWidth / 2f);
         }
-        var name = GameManager.instance == null ? null : GameManager.instance.entryGateName;
-        var door = string.IsNullOrEmpty(name) ? null : GameObject.Find(name);
-        var span = WaitGate.Span(gate);
+        string name = GameManager.instance == null ? null : GameManager.instance.entryGateName;
+        GameObject door = string.IsNullOrEmpty(name) ? null : GameObject.Find(name);
+        Rect? span = WaitGate.Span(gate);
         if (door == null || span == null) return RetreatSide.Single;
         return RetreatSides.Entered(door.transform.position.x, span.Value.center.x);
     }
 
     public bool Begin(WaitGateSettings gate, Func<Vector2, bool> inside, RetreatSide entered)
     {
-        var hero = HeroController.instance;
+        HeroController hero = HeroController.instance;
         if (Active || hero == null) return false;
-        var whole = (IList<RetreatPoint>)gate.PathFor(entered) ?? Straight(gate, hero);
-        var path = whole;
+        IList<RetreatPoint> whole = (IList<RetreatPoint>)gate.PathFor(entered) ?? Straight(gate, hero);
+        IList<RetreatPoint> path = whole;
         if (path != null && GameManager.instance != null)
             path = RetreatPath.InRoom(path, GameManager.instance.sceneWidth, GameManager.instance.sceneHeight);
         if (path == null || path.Count == 0) return false;
@@ -125,11 +125,11 @@ public sealed class WaitRetreat
         // The knight must keep accepting input to move at all; the lock takes the player's actions instead.
         hero.AcceptInput();
         HeroLock.Lock();
-        var at = hero.transform.position;
+        Vector3 at = hero.transform.position;
         // Carried straight to where the way ends: set down partway, a knight can catch on what the recording
         // passes by and need a second carry.
         _closest = path.Count - 1;
-        var end = path[path.Count - 1];
+        RetreatPoint end = path[path.Count - 1];
         _helper = new HelperJourney(at.x, at.y, end.X, end.Y, end.X, end.Y);
         _carried = true;
         HelperDirector.Begin(_helper);
@@ -139,12 +139,12 @@ public sealed class WaitRetreat
     /// <summary>Called every frame; true on the frame the knight is given back to the player.</summary>
     public bool Tick()
     {
-        var hero = HeroController.instance;
+        HeroController hero = HeroController.instance;
         if (_path == null) return _crossing != null && Cross(hero);
         _elapsed += Time.unscaledDeltaTime;
         // Through the door the way leads out of, the knight has left the arena: that is where the walk ends.
         if (hero == null || UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != _scene) return Done();
-        if (Carry(hero, out var gaveBack)) return gaveBack;
+        if (Carry(hero, out bool gaveBack)) return gaveBack;
         if (_elapsed >= TimeLimit) return Stuck(hero);
         // Sent back to safe ground by a hazard, the knight rejoins the way from where it stands again.
         if (hero.cState.hazardRespawning)
@@ -163,7 +163,7 @@ public sealed class WaitRetreat
             return Stuck(hero);
         }
 
-        var position = hero.transform.position;
+        Vector3 position = hero.transform.position;
         // A jump is let go as long after it began as the player held it.
         if (_releaseAt >= 0f && _elapsed >= _releaseAt)
         {
@@ -185,19 +185,19 @@ public sealed class WaitRetreat
             _clinging = 0f;
         }
         if (!hero.cState.onGround) KeepOnTheWay(hero, ref position);
-        var point = _path[_index];
-        var offWall = point.Dash && point.FromWall;
+        RetreatPoint point = _path[_index];
+        bool offWall = point.Dash && point.FromWall;
         // Aimed ahead, so the walk never comes to a stop at each point it passes: a single frame without
         // direction drops the run animation back to idle and the knight seems to stutter. A dash off a wall
         // is the exception: the knight holds towards the wall, the way it clings to it, until it dashes.
         HeroWalk.Towards(offWall
             ? position.x + (point.FacingRight ? -1f : 1f)
             : RetreatPath.Target(_path, _index, position.x, hero.cState.onGround, HeroWalk.Tolerance));
-        var ready = Ready(hero, point);
+        bool ready = Ready(hero, point);
         // A knight sliding down a wall can pass beneath the point a wall jump was recorded at without ever
         // reaching it; an ability it can use now is used within a wider reach.
-        var near = (point.WallJump || offWall) && ready && Mathf.Abs(position.x - point.X) <= AbilityReach && Mathf.Abs(position.y - point.Y) <= AbilityReach;
-        var passed = point.Jump && hero.cState.onGround
+        bool near = (point.WallJump || offWall) && ready && Mathf.Abs(position.x - point.X) <= AbilityReach && Mathf.Abs(position.y - point.Y) <= AbilityReach;
+        bool passed = point.Jump && hero.cState.onGround
             ? RetreatPath.TookOff(_path, _index, position.x)
             : RetreatPath.Passed(_path, _index, position.x, position.y);
         if (!near && !passed) return false;
@@ -221,8 +221,8 @@ public sealed class WaitRetreat
         }
         if (_inside(position))
         {
-            var previous = _path[Mathf.Max(0, _index - 1)];
-            var away = Mathf.Sign(point.X - previous.X);
+            RetreatPoint previous = _path[Mathf.Max(0, _index - 1)];
+            float away = Mathf.Sign(point.X - previous.X);
             if (away == 0f) away = 1f;
             HeroWalk.Towards(position.x + away * Beyond);
             return false;
@@ -240,12 +240,12 @@ public sealed class WaitRetreat
         gaveBack = false;
         if (_helper == null) return false;
         if (!HelperDirector.Plays) _helper.Advance(Time.deltaTime);
-        var carrying = _helper.Stage == HelperStage.Carrying || _helper.Stage == HelperStage.Rescuing;
+        bool carrying = _helper.Stage == HelperStage.Carrying || _helper.Stage == HelperStage.Rescuing;
         if (carrying)
         {
-            var pose = _helper.Pose;
+            HelperPose pose = _helper.Pose;
             hero.AffectedByGravity(false);
-            var body = hero.GetComponent<Rigidbody2D>();
+            Rigidbody2D body = hero.GetComponent<Rigidbody2D>();
             if (body != null) body.velocity = Vector2.zero;
             hero.transform.position = new Vector3(pose.KnightX, pose.KnightY, hero.transform.position.z);
             _stalled = 0f;
@@ -278,7 +278,7 @@ public sealed class WaitRetreat
     {
         if (_helper == null || _helper.Rescued || _helper.Stage != HelperStage.Watching) return Done();
         HeroWalk.Stop();
-        var at = hero.transform.position;
+        Vector3 at = hero.transform.position;
         _helper.KnightStuck(at.x, at.y);
         _stalled = 0f;
         _elapsed = 0f;
@@ -290,9 +290,9 @@ public sealed class WaitRetreat
     // make is stopped, or gravity would take it straight back off.
     private void KeepOnTheWay(HeroController hero, ref Vector3 position)
     {
-        var kept = RetreatPath.Kept(_path, _index, position.x, position.y);
+        (float X, float Y) kept = RetreatPath.Kept(_path, _index, position.x, position.y);
         if (kept.X == position.x && kept.Y == position.y) return;
-        var body = hero.GetComponent<Rigidbody2D>();
+        Rigidbody2D body = hero.GetComponent<Rigidbody2D>();
         if (body != null && kept.Y > position.y && body.velocity.y < 0f) body.velocity = new Vector2(body.velocity.x, 0f);
         position = new Vector3(kept.X, kept.Y, position.z);
         hero.transform.position = position;
@@ -302,7 +302,7 @@ public sealed class WaitRetreat
     // what the knight could not, such as a second double jump.
     private void Act(HeroController hero, RetreatPoint point)
     {
-        var jumped = false;
+        bool jumped = false;
         if (point.WallJump && Can(CanWallJump, hero))
         {
             DoWallJump.Invoke(hero, null);
@@ -327,7 +327,7 @@ public sealed class WaitRetreat
         {
             // With no direction held, the game dashes the way the knight faces, except from a wall, where it
             // turns the knight round first: there it must face the wall to dash the way the player did.
-            var right = hero.cState.wallSliding ? !point.FacingRight : point.FacingRight;
+            bool right = hero.cState.wallSliding ? !point.FacingRight : point.FacingRight;
             if (right) hero.FaceRight(); else hero.FaceLeft();
             HeroDash.Invoke(hero, null);
         }
@@ -349,7 +349,7 @@ public sealed class WaitRetreat
     private bool Cross(HeroController hero)
     {
         _crossingWaited += Time.unscaledDeltaTime;
-        var here = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+        string here = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
         if (_arrival == null)
         {
             if (_crossingWaited > CrossingLimit)
@@ -361,7 +361,7 @@ public sealed class WaitRetreat
                 || !hero.acceptingInput) return false;
             hero.AcceptInput();
             HeroLock.Lock();
-            var at = hero.transform.position;
+            Vector3 at = hero.transform.position;
             _arrival = new HelperJourney(at.x, at.y, _crossing.X, _crossing.Y, _crossing.X, _crossing.Y);
             HelperDirector.Begin(_arrival);
             return false;
@@ -374,9 +374,9 @@ public sealed class WaitRetreat
         if (!HelperDirector.Plays) _arrival.Advance(Time.deltaTime);
         if (_arrival.Stage == HelperStage.Carrying)
         {
-            var pose = _arrival.Pose;
+            HelperPose pose = _arrival.Pose;
             hero.AffectedByGravity(false);
-            var body = hero.GetComponent<Rigidbody2D>();
+            Rigidbody2D body = hero.GetComponent<Rigidbody2D>();
             if (body != null) body.velocity = Vector2.zero;
             hero.transform.position = new Vector3(pose.KnightX, pose.KnightY, hero.transform.position.z);
             return false;
@@ -401,7 +401,7 @@ public sealed class WaitRetreat
         if (_arrival != null)
         {
             _arrival.Abandon();
-            var hero = HeroController.instance;
+            HeroController hero = HeroController.instance;
             if (hero != null) hero.AffectedByGravity(true);
             HeroLock.Unlock();
         }
@@ -415,7 +415,7 @@ public sealed class WaitRetreat
         _path = null;
         HeroWalk.Stop();
         HeroLock.Unlock();
-        var hero = HeroController.instance;
+        HeroController hero = HeroController.instance;
         if (hero != null && _carried) hero.AffectedByGravity(true);
         _carried = false;
         _helper?.Abandon();
@@ -431,9 +431,9 @@ public sealed class WaitRetreat
     // The entrance less a margin towards the knight, for fights nobody has recorded yet.
     private static IList<RetreatPoint> Straight(WaitGateSettings gate, HeroController hero)
     {
-        var door = string.IsNullOrEmpty(gate.Exit) ? null : GameObject.Find(gate.Exit);
+        GameObject door = string.IsNullOrEmpty(gate.Exit) ? null : GameObject.Find(gate.Exit);
         if (door == null) return null;
-        var x = door.transform.position.x + gate.Margin * Mathf.Sign(hero.transform.position.x - door.transform.position.x);
+        float x = door.transform.position.x + gate.Margin * Mathf.Sign(hero.transform.position.x - door.transform.position.x);
         return new List<RetreatPoint> { new RetreatPoint { X = x, Y = door.transform.position.y, Grounded = true } };
     }
 

@@ -20,8 +20,8 @@ public sealed class MimicDraw
     {
         if (players == null || players.Count == 0) return null;
         // A drawn player who is still here keeps the part, so games asking later see the same knight.
-        if (_drawn.TryGetValue(mimic, out var kept) && players.Contains(kept)) return kept;
-        var drawn = players.ElementAt(_random.Next(players.Count));
+        if (_drawn.TryGetValue(mimic, out ushort kept) && players.Contains(kept)) return kept;
+        ushort drawn = players.ElementAt(_random.Next(players.Count));
         _drawn[mimic] = drawn;
         return drawn;
     }
@@ -29,6 +29,6 @@ public sealed class MimicDraw
     /// <summary>A player who left can no longer be copied; their mimics are drawn again when next asked for.</summary>
     public void Forget(ushort player)
     {
-        foreach (var mimic in _drawn.Where(entry => entry.Value == player).Select(entry => entry.Key).ToList()) _drawn.Remove(mimic);
+        foreach (string mimic in _drawn.Where(entry => entry.Value == player).Select(entry => entry.Key).ToList()) _drawn.Remove(mimic);
     }
 }

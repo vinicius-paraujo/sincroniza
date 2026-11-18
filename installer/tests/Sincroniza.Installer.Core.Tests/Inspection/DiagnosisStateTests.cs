@@ -1,5 +1,7 @@
+using System.Collections.Generic;
 using System.IO;
 using Sincroniza.Installer.Core.Domain;
+using Sincroniza.Installer.Core.Localization;
 using Sincroniza.Installer.Core.Tests.Support;
 using Xunit;
 
@@ -60,9 +62,9 @@ public class DiagnosisStateTests
     [Fact]
     public void Wrong_game_version_outside_steam_gives_a_store_neutral_instruction()
     {
-        using (var game = new FakeGame(@"Games\Hollow Knight").WithGameVersion("1.5.12459"))
+        using (FakeGame game = new FakeGame(@"Games\Hollow Knight").WithGameVersion("1.5.12459"))
         {
-            var steps = TestServices.For(game).Diagnostician.Diagnose(game.Paths.Root).BlockSteps;
+            IReadOnlyList<Message> steps = TestServices.For(game).Diagnostician.Diagnose(game.Paths.Root).BlockSteps;
 
             Assert.Contains(steps, step => step.Key == "state.e2.step.other");
             Assert.DoesNotContain(steps, step => step.Key == "state.e2.step.betas");
@@ -72,9 +74,9 @@ public class DiagnosisStateTests
     [Fact]
     public void Wrong_game_version_blocks_with_instructions()
     {
-        using (var game = new FakeGame().WithGameVersion("1.5.12459"))
+        using (FakeGame game = new FakeGame().WithGameVersion("1.5.12459"))
         {
-            var diagnosis = TestServices.For(game).Diagnostician.Diagnose(game.Paths.Root);
+            Diagnosis diagnosis = TestServices.For(game).Diagnostician.Diagnose(game.Paths.Root);
 
             Assert.Equal(InstallState.E2WrongGameVersion, diagnosis.State);
             Assert.True(diagnosis.IsBlocked);
@@ -94,7 +96,7 @@ public class DiagnosisStateTests
     [Fact]
     public void Other_api_version_needs_reinstall()
     {
-        using (var game = new FakeGame().WithApiInstalled(version: 74))
+        using (FakeGame game = new FakeGame().WithApiInstalled(version: 74))
         {
             Assert.Equal(InstallState.E4ApiOtherVersion, StateOf(game));
         }
@@ -103,7 +105,7 @@ public class DiagnosisStateTests
     [Fact]
     public void Altered_api_files_need_reinstall()
     {
-        using (var game = new FakeGame().WithApiInstalled())
+        using (FakeGame game = new FakeGame().WithApiInstalled())
         {
             File.WriteAllText(Path.Combine(game.Paths.Managed, "MMHOOK_Assembly-CSharp.dll"), "tampered");
 
@@ -114,7 +116,7 @@ public class DiagnosisStateTests
     [Fact]
     public void Mods_folder_without_api_means_steam_restored_the_originals()
     {
-        using (var game = new FakeGame().WithModsFolderOnly())
+        using (FakeGame game = new FakeGame().WithModsFolderOnly())
         {
             Assert.Equal(InstallState.E5ApiRestoredBySteam, StateOf(game));
         }
@@ -123,7 +125,7 @@ public class DiagnosisStateTests
     [Fact]
     public void Api_without_hkmp()
     {
-        using (var game = new FakeGame().WithApiInstalled())
+        using (FakeGame game = new FakeGame().WithApiInstalled())
         {
             Assert.Equal(InstallState.E6NoHkmp, StateOf(game));
         }
@@ -132,7 +134,7 @@ public class DiagnosisStateTests
     [Fact]
     public void Hkmp_2x_is_old()
     {
-        using (var game = new FakeGame().WithApiInstalled().WithHkmp("2.4.3"))
+        using (FakeGame game = new FakeGame().WithApiInstalled().WithHkmp("2.4.3"))
         {
             Assert.Equal(InstallState.E7OldHkmp, StateOf(game));
         }
@@ -141,7 +143,7 @@ public class DiagnosisStateTests
     [Fact]
     public void Embedded_hkmp_is_up_to_date()
     {
-        using (var game = new FakeGame().WithApiInstalled().WithEmbeddedHkmp())
+        using (FakeGame game = new FakeGame().WithApiInstalled().WithEmbeddedHkmp())
         {
             Assert.Equal(InstallState.E8UpToDate, StateOf(game));
         }
@@ -150,9 +152,9 @@ public class DiagnosisStateTests
     [Fact]
     public void Hkmp_3_with_other_binaries_is_unknown_and_needs_confirmation()
     {
-        using (var game = new FakeGame().WithApiInstalled().WithHkmp("3.0.0"))
+        using (FakeGame game = new FakeGame().WithApiInstalled().WithHkmp("3.0.0"))
         {
-            var diagnosis = TestServices.For(game).Diagnostician.Diagnose(game.Paths.Root);
+            Diagnosis diagnosis = TestServices.For(game).Diagnostician.Diagnose(game.Paths.Root);
 
             Assert.Equal(InstallState.E9UnknownHkmp, diagnosis.State);
             Assert.True(diagnosis.RequiresConfirmation);

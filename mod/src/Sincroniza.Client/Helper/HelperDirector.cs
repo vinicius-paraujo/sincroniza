@@ -56,7 +56,7 @@ public sealed class HelperDirector : MonoBehaviour
 
     private void Update()
     {
-        var seconds = Time.deltaTime;
+        float seconds = Time.deltaTime;
         if (_journey != null)
         {
             _journey.Advance(seconds);
@@ -77,7 +77,7 @@ public sealed class HelperDirector : MonoBehaviour
             }
         }
         var gone = new List<ushort>();
-        foreach (var pair in _others)
+        foreach (KeyValuePair<ushort, (HelperReplay Replay, HelperView View)> pair in _others)
         {
             pair.Value.Replay.Advance(seconds);
             if (!pair.Value.Replay.Visible)
@@ -87,7 +87,7 @@ public sealed class HelperDirector : MonoBehaviour
             }
             pair.Value.View.Show(pair.Value.Replay.Pose, seconds);
         }
-        foreach (var id in gone)
+        foreach (ushort id in gone)
         {
             _others[id].View.Destroy();
             _others.Remove(id);
@@ -96,9 +96,9 @@ public sealed class HelperDirector : MonoBehaviour
 
     private void Announce()
     {
-        var message = _journey?.TakeAnnounced();
+        HelperMessage? message = _journey?.TakeAnnounced();
         if (message == null || _network == null || !_network.IsConnected) return;
-        var m = message.Value;
+        HelperMessage m = message.Value;
         _sender.SendSingleData(PacketId.Helper, new HelperPacket
         {
             Scene = UnitySceneManager.GetActiveScene().name,
@@ -115,7 +115,7 @@ public sealed class HelperDirector : MonoBehaviour
     private void Received(HelperPacket packet)
     {
         if (packet.Scene != UnitySceneManager.GetActiveScene().name) return;
-        if (!_others.TryGetValue(packet.Player, out var entry))
+        if (!_others.TryGetValue(packet.Player, out (HelperReplay Replay, HelperView View) entry))
         {
             entry = (new HelperReplay(), new HelperView());
             _others[packet.Player] = entry;
@@ -139,7 +139,7 @@ public sealed class HelperDirector : MonoBehaviour
         _journey = null;
         _view?.Destroy();
         _view = null;
-        foreach (var entry in _others.Values) entry.View.Destroy();
+        foreach ((HelperReplay Replay, HelperView View) entry in _others.Values) entry.View.Destroy();
         _others.Clear();
     }
 }

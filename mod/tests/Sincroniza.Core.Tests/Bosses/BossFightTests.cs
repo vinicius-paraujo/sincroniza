@@ -26,7 +26,7 @@ public class BossFightTests
     [Fact]
     public void A_route_that_does_not_confirm_arrival_requires_native_cleanup()
     {
-        var fight = Valid(); fight.Starts[0].CountsArrival = false;
+        BossFight fight = Valid(); fight.Starts[0].CountsArrival = false;
         Assert.Contains(BossFightValidator.Problems(fight), problem => problem.Contains("cleanup"));
         fight.Starts[0].RearmState = "End"; Assert.Empty(BossFightValidator.Problems(fight));
     }
@@ -41,10 +41,10 @@ public class BossFightTests
     [InlineData("markoth")]
     public void Each_dream_warrior_requires_the_dream_nail_route(string id)
     {
-        var path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Bosses", id + ".json");
-        var fight = JsonConvert.DeserializeObject<BossFight>(File.ReadAllText(path));
+        string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Bosses", id + ".json");
+        BossFight fight = JsonConvert.DeserializeObject<BossFight>(File.ReadAllText(path));
         Assert.False(fight.AreaArrival);
-        var confirmation = Assert.Single(fight.Starts, start => start.CountsArrival);
+        FightStart confirmation = Assert.Single(fight.Starts, start => start.CountsArrival);
         Assert.Equal("To Fight", confirmation.FromState); Assert.Equal("FINISHED", confirmation.Event);
         Assert.All(fight.Starts.Where(start => !start.CountsArrival), start => Assert.Equal("End", start.RearmState));
     }
@@ -59,16 +59,16 @@ public class BossFightTests
     [InlineData("massive-moss-charger", "Mega Moss Charger", "Hidden", "Wake Range")]
     public void A_boss_woken_by_its_own_area_names_that_area(string id, string boss, string state, string sensor)
     {
-        var path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Bosses", id + ".json");
-        var fight = JsonConvert.DeserializeObject<BossFight>(File.ReadAllText(path));
-        var start = Assert.Single(fight.Starts, item => item.Object == boss && item.FromState == state);
+        string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Bosses", id + ".json");
+        BossFight fight = JsonConvert.DeserializeObject<BossFight>(File.ReadAllText(path));
+        FightStart start = Assert.Single(fight.Starts, item => item.Object == boss && item.FromState == state);
         Assert.Equal(sensor, start.Sensor);
     }
 
     [Fact]
     public void A_required_hit_cannot_be_confirmed_by_presence()
     {
-        var fight = Valid(); fight.RequiresHit = true; fight.AreaArrival = true;
+        BossFight fight = Valid(); fight.RequiresHit = true; fight.AreaArrival = true;
         Assert.Contains(BossFightValidator.Problems(fight), problem => problem.Contains("area arrival"));
     }
 
@@ -78,16 +78,16 @@ public class BossFightTests
     [InlineData("flukemarm")]
     public void Sleeping_hit_bosses_require_an_individual_hit(string id)
     {
-        var fight = JsonConvert.DeserializeObject<BossFight>(File.ReadAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Bosses", id + ".json")));
+        BossFight fight = JsonConvert.DeserializeObject<BossFight>(File.ReadAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Bosses", id + ".json")));
         Assert.True(fight.RequiresHit); Assert.False(fight.AreaArrival);
     }
 
     [Fact]
     public void Mantis_challenge_counts_only_after_native_eligibility_and_rearms_to_interaction()
     {
-        var fight = JsonConvert.DeserializeObject<BossFight>(File.ReadAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Bosses", "mantis-lords.json")));
+        BossFight fight = JsonConvert.DeserializeObject<BossFight>(File.ReadAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Bosses", "mantis-lords.json")));
         Assert.False(fight.AreaArrival);
-        var start = Assert.Single(fight.Starts);
+        FightStart start = Assert.Single(fight.Starts);
         Assert.Equal("Can Talk?", start.FromState); Assert.Equal("FINISHED", start.Event);
         Assert.Equal("Idle 2", start.RearmState);
     }
@@ -97,7 +97,7 @@ public class BossFightTests
     [InlineData("HIT")]
     public void An_early_end_must_be_another_event_than_the_start(string earlyEnd)
     {
-        var fight = Valid(); fight.Starts[0].Event = "HIT"; fight.Starts[0].EarlyEnd = earlyEnd;
+        BossFight fight = Valid(); fight.Starts[0].Event = "HIT"; fight.Starts[0].EarlyEnd = earlyEnd;
         Assert.Contains(BossFightValidator.Problems(fight), problem => problem.Contains("early end"));
         fight.Starts[0].EarlyEnd = "KILLED"; Assert.Empty(BossFightValidator.Problems(fight));
     }
@@ -107,8 +107,8 @@ public class BossFightTests
     [Fact]
     public void Nosk_waits_in_front_of_the_boss_and_keeps_its_corridor_open()
     {
-        var path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Bosses", "nosk.json");
-        var fight = JsonConvert.DeserializeObject<BossFight>(File.ReadAllText(path));
+        string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Bosses", "nosk.json");
+        BossFight fight = JsonConvert.DeserializeObject<BossFight>(File.ReadAllText(path));
         Assert.Equal(new[] { "Hollow Idle TRANSFORM Alert Range", "Encountered WAKE Alert Range Encountered" },
             fight.Starts.Select(start => $"{start.FromState} {start.Event} {start.Sensor}"));
         Assert.All(fight.Starts, start => Assert.Equal("Mimic Spider", start.Object));
@@ -122,7 +122,7 @@ public class BossFightTests
     [Fact]
     public void A_late_machine_needs_its_object_and_machine()
     {
-        var fight = Valid();
+        BossFight fight = Valid();
         fight.LateMachines.Add(new LateMachine { Object = "Mimic Spider", Fsm = "Climb" });
         Assert.Empty(BossFightValidator.Problems(fight));
         fight.LateMachines[0].Fsm = "";
@@ -132,7 +132,7 @@ public class BossFightTests
     [Fact]
     public void A_corridor_trigger_needs_a_name_once()
     {
-        var fight = Valid();
+        BossFight fight = Valid();
         fight.Corridor.Add("Gate Closer (1)");
         Assert.Empty(BossFightValidator.Problems(fight));
         fight.Corridor.Add("Gate Closer (1)");
@@ -144,7 +144,7 @@ public class BossFightTests
     [Fact]
     public void A_mimic_needs_its_scene_and_object_once()
     {
-        var fight = Valid();
+        BossFight fight = Valid();
         fight.Mimics.Add(new MimicSpot { Scene = "Deepnest_31", Object = "Mimic Spider Fake1" });
         Assert.Empty(BossFightValidator.Problems(fight));
         fight.Mimics.Add(new MimicSpot { Scene = "Deepnest_31", Object = "Mimic Spider Fake1" });
@@ -156,7 +156,7 @@ public class BossFightTests
     [Fact]
     public void A_lock_needs_its_object_and_event_and_one_until_the_end_needs_an_end_state()
     {
-        var fight = Valid();
+        BossFight fight = Valid();
         fight.Locks.Add(new FightLock { Object = "Grub Bottle", Event = "NAIL HIT", Until = LockUntil.End });
         fight.End = new FightEnd { Kind = FightEndKind.BossesDefeated };
         Assert.Contains(BossFightValidator.Problems(fight), problem => problem.Contains("locked until the end"));
@@ -173,7 +173,7 @@ public class BossFightTests
     [Fact]
     public void A_wait_gate_needs_at_least_one_battle_gate()
     {
-        var fight = Valid(); fight.AreaArrival = true;
+        BossFight fight = Valid(); fight.AreaArrival = true;
         fight.WaitGate = new WaitGateSettings { Exit = "left1", Gates = new List<string>() };
         Assert.Contains(BossFightValidator.Problems(fight), problem => problem.Contains("battle gates"));
         fight.WaitGate.Gates.Add("Battle Gate"); Assert.Empty(BossFightValidator.Problems(fight));
@@ -191,7 +191,7 @@ public class BossFightTests
     [Fact]
     public void A_fight_ended_by_defeat_needs_no_state()
     {
-        var fight = Valid();
+        BossFight fight = Valid();
         fight.End = new FightEnd { Kind = FightEndKind.BossesDefeated };
         Assert.Empty(BossFightValidator.Problems(fight));
     }
@@ -199,7 +199,7 @@ public class BossFightTests
     [Fact]
     public void An_ordinary_encounter_can_wait_without_changing_enemy_damage_or_targets()
     {
-        var fight = Valid();
+        BossFight fight = Valid();
         fight.Bosses.Clear();
         Assert.Empty(BossFightValidator.Problems(fight));
     }
@@ -207,7 +207,7 @@ public class BossFightTests
     [Fact]
     public void An_ordinary_encounter_cannot_end_by_an_empty_list_of_defeats()
     {
-        var fight = Valid();
+        BossFight fight = Valid();
         fight.Bosses.Clear();
         fight.End = new FightEnd { Kind = FightEndKind.BossesDefeated };
         Assert.Contains(BossFightValidator.Problems(fight), problem => problem.Contains("fsmState"));
@@ -216,7 +216,7 @@ public class BossFightTests
     [Fact]
     public void An_ordinary_encounter_cannot_override_enemy_targeting()
     {
-        var fight = Valid();
+        BossFight fight = Valid();
         fight.Bosses.Clear();
         fight.Targets.Add(new BossTarget
         {
@@ -234,7 +234,7 @@ public class BossFightTests
     [InlineData("")]
     public void The_id_must_be_lowercase_words_with_hyphens(string id)
     {
-        var fight = Valid();
+        BossFight fight = Valid();
         fight.Id = id;
         Assert.Contains(BossFightValidator.Problems(fight), p => p.Contains("id"));
     }
@@ -242,7 +242,7 @@ public class BossFightTests
     [Fact]
     public void Every_missing_part_is_reported()
     {
-        var problems = BossFightValidator.Problems(new BossFight());
+        IReadOnlyList<string> problems = BossFightValidator.Problems(new BossFight());
         Assert.Contains(problems, p => p.Contains("scene"));
         Assert.Contains(problems, p => p.Contains("boss object"));
         Assert.Contains(problems, p => p.Contains("start"));
@@ -252,7 +252,7 @@ public class BossFightTests
     [Fact]
     public void An_incomplete_start_is_reported_by_position()
     {
-        var fight = Valid();
+        BossFight fight = Valid();
         fight.Starts.Add(new FightStart { Object = "Gate" });
         Assert.Contains(BossFightValidator.Problems(fight), p => p.StartsWith("start 2"));
     }
@@ -260,7 +260,7 @@ public class BossFightTests
     [Fact]
     public void An_fsm_state_end_needs_its_state()
     {
-        var fight = Valid();
+        BossFight fight = Valid();
         fight.End.State = null;
         Assert.Contains(BossFightValidator.Problems(fight), p => p.Contains("fsmState"));
     }
@@ -282,7 +282,7 @@ public class BossFightTests
     [Fact]
     public void An_incomplete_target_is_rejected()
     {
-        var fight = Valid();
+        BossFight fight = Valid();
         fight.Targets.Add(new BossTarget { Object = "False Knight New" });
         Assert.Contains(BossFightValidator.Problems(fight), problem => problem.StartsWith("target 1"));
     }
@@ -290,7 +290,7 @@ public class BossFightTests
     [Fact]
     public void A_target_fsm_cannot_be_installed_twice()
     {
-        var fight = Valid();
+        BossFight fight = Valid();
         var target = new BossTarget
         {
             Object = "False Knight New",
@@ -376,7 +376,7 @@ public class ShippedBossFilesTests
     [InlineData("waterways-arena")]
     public void Ordinary_encounters_wait_without_enabling_boss_rules(string id)
     {
-        var fight = Load(id + ".json");
+        BossFight fight = Load(id + ".json");
         Assert.Empty(fight.Bosses);
         Assert.Empty(fight.Targets);
         Assert.Equal(FightEndKind.FsmState, fight.End.Kind);
@@ -389,7 +389,7 @@ public class ShippedBossFilesTests
     [InlineData(34.4f, 33f, false)]
     public void Fog_canyon_counts_the_knights_in_its_pit(float x, float y, bool inside)
     {
-        var gate = Load("fog-canyon-arena.json").WaitGate;
+        WaitGateSettings gate = Load("fog-canyon-arena.json").WaitGate;
         Assert.Equal(inside, WaitArea.Contains(17.29f, 52.08f, 46.11f, gate.Height, x, y, gate.Below));
     }
 
@@ -403,7 +403,7 @@ public class ShippedBossFilesTests
     [Fact]
     public void All_files_form_one_catalog()
     {
-        var fights = Directory.GetFiles(Folder, "*.json").Select(path => Load(Path.GetFileName(path)));
+        IEnumerable<BossFight> fights = Directory.GetFiles(Folder, "*.json").Select(path => Load(Path.GetFileName(path)));
         Assert.True(new BossCatalog(fights).All.Count >= 3);
     }
 }

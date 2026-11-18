@@ -23,7 +23,7 @@ public class LanguagePreferenceTests : IDisposable
 
     public void Dispose()
     {
-        foreach (var file in Directory.GetFiles(_root, "*", SearchOption.AllDirectories))
+        foreach (string file in Directory.GetFiles(_root, "*", SearchOption.AllDirectories))
         {
             File.SetAttributes(file, FileAttributes.Normal);
         }
@@ -53,7 +53,7 @@ public class LanguagePreferenceTests : IDisposable
     [Fact]
     public void Read_only_executable_folder_falls_back_to_app_data()
     {
-        var blocked = Path.Combine(_primary, LanguagePreference.FileName);
+        string blocked = Path.Combine(_primary, LanguagePreference.FileName);
         File.WriteAllText(blocked, "{}");
         File.SetAttributes(blocked, FileAttributes.ReadOnly);
 

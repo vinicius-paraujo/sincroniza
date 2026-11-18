@@ -1,5 +1,6 @@
 ﻿using System.Linq;
 using Sincroniza.Debug.Core;
+using UnityEngine;
 
 namespace Sincroniza.Debug.Steps;
 
@@ -49,14 +50,14 @@ public sealed class GoToSceneStep : IStep
             if (!Game.InControl) { _readySince = 0f; return StepResult.Waiting(Game.Describe()); }
             if (_readySince == 0f) _readySince = UnityEngine.Time.unscaledTime;
             if (UnityEngine.Time.unscaledTime - _readySince < 0.25f) return StepResult.Waiting("waiting for stable entry control");
-            var anchor = UnityEngine.GameObject.Find(_anchor)
+            GameObject anchor = UnityEngine.GameObject.Find(_anchor)
                 ?? UnityEngine.Object.FindObjectsOfType<UnityEngine.Transform>(true)
                     .Where(item => item.gameObject.scene.name == _scene || item.gameObject.scene.name == _scene + "_boss")
                     .FirstOrDefault(item => item.name == _anchor)?.gameObject;
             if (anchor == null) return StepResult.Waiting("waiting for scene anchor " + _anchor);
             // A gate at the edge of a room can lead straight out while the next step waits for scene ownership.
-            var hero = HeroController.instance;
-            var area = anchor.GetComponent<UnityEngine.Collider2D>();
+            HeroController hero = HeroController.instance;
+            Collider2D area = anchor.GetComponent<UnityEngine.Collider2D>();
             hero.transform.position = area != null ? area.bounds.center : anchor.transform.position;
             hero.GetComponent<UnityEngine.Rigidbody2D>().velocity = UnityEngine.Vector2.zero;
         }

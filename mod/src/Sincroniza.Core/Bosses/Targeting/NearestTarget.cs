@@ -7,15 +7,15 @@ public static class NearestTarget
     public static int? Choose(double x, double y, IEnumerable<TargetCandidate> players)
     {
         int? nearest = null;
-        var nearestDistance = double.PositiveInfinity;
+        double nearestDistance = double.PositiveInfinity;
 
-        foreach (var player in players)
+        foreach (TargetCandidate player in players)
         {
             if (!player.Alive || !player.Present || player.Spectating) continue;
 
-            var dx = player.X - x;
-            var dy = player.Y - y;
-            var distance = dx * dx + dy * dy;
+            double dx = player.X - x;
+            double dy = player.Y - y;
+            double distance = dx * dx + dy * dy;
             if (double.IsNaN(distance) || double.IsInfinity(distance)) continue;
 
             // Only the scene host chooses; a stable tie avoids depending on collection order.

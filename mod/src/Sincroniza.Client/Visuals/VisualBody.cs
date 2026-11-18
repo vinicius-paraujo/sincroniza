@@ -23,13 +23,13 @@ public sealed class VisualBody : MonoBehaviour
 
     private static void UpdateMaterial(On.tk2dSprite.orig_UpdateMaterial orig, tk2dSprite sprite)
     {
-        var body = sprite.GetComponent<VisualBody>();
+        VisualBody body = sprite.GetComponent<VisualBody>();
         if (body == null || !body.SetMaterial()) orig(sprite);
     }
 
     public static void Apply(GameObject body, VisualSheets sheets, byte selected)
     {
-        var visual = body.GetComponent<VisualBody>() ?? body.AddComponent<VisualBody>();
+        VisualBody visual = body.GetComponent<VisualBody>() ?? body.AddComponent<VisualBody>();
         selected = sheets.Resolve(selected);
         if (visual._sheets == sheets && visual._selected == selected) return;
         visual._sheets = sheets;
@@ -43,7 +43,7 @@ public sealed class VisualBody : MonoBehaviour
     {
         _sprite = GetComponent<tk2dSprite>();
         _renderer = GetComponent<Renderer>();
-        var animator = GetComponent<tk2dSpriteAnimator>();
+        tk2dSpriteAnimator animator = GetComponent<tk2dSpriteAnimator>();
         _knight = animator?.GetClipByName("Idle")?.frames[0].spriteCollection.inst;
         _sprint = animator?.GetClipByName("Sprint")?.frames[0].spriteCollection.inst;
     }
@@ -51,12 +51,12 @@ public sealed class VisualBody : MonoBehaviour
     private bool SetMaterial()
     {
         if (_sprite == null || _renderer == null || _sheets == null) return false;
-        var collection = _sprite.Collection?.inst;
-        var texture = collection == _knight ? _sheets.Texture(_selected, false)
+        tk2dSpriteCollectionData collection = _sprite.Collection?.inst;
+        Texture texture = collection == _knight ? _sheets.Texture(_selected, false)
             : collection == _sprint ? _sheets.Texture(_selected, true) : null;
-        var source = _sprite.GetCurrentSpriteDef()?.materialInst;
+        Material source = _sprite.GetCurrentSpriteDef()?.materialInst;
         if (texture == null || source == null) return false;
-        if (!_materials.TryGetValue(source, out var material))
+        if (!_materials.TryGetValue(source, out Material material))
         {
             material = new Material(source);
             _materials.Add(source, material);
@@ -73,6 +73,6 @@ public sealed class VisualBody : MonoBehaviour
     {
         if (_renderer != null && _materials.ContainsValue(_renderer.sharedMaterial))
             _renderer.sharedMaterial = _sprite?.GetCurrentSpriteDef()?.materialInst;
-        foreach (var material in _materials.Values) Destroy(material);
+        foreach (Material material in _materials.Values) Destroy(material);
     }
 }

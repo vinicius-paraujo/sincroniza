@@ -18,14 +18,14 @@ public sealed class KeepInvincibleStep : IStep
 
     public static void StopAll()
     {
-        foreach (var old in Object.FindObjectsOfType<Keeper>()) Object.Destroy(old.gameObject);
+        foreach (Keeper old in Object.FindObjectsOfType<Keeper>()) Object.Destroy(old.gameObject);
     }
 
     public void Start()
     {
         StopAll();
         if (!_keep) return;
-        var keeper = new GameObject("Sincroniza invincibility keeper").AddComponent<Keeper>();
+        Keeper keeper = new GameObject("Sincroniza invincibility keeper").AddComponent<Keeper>();
         Object.DontDestroyOnLoad(keeper.gameObject);
     }
 

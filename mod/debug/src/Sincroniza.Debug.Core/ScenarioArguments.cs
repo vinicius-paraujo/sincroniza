@@ -18,9 +18,9 @@ public static class ScenarioArguments
     private static bool Find(IReadOnlyList<string> args, string name, out string path)
     {
         path = null;
-        for (var i = 0; i < args.Count; i++)
+        for (int i = 0; i < args.Count; i++)
         {
-            var arg = args[i];
+            string arg = args[i];
             if (arg.StartsWith(name + "=", StringComparison.OrdinalIgnoreCase))
             {
                 path = arg.Substring(name.Length + 1);

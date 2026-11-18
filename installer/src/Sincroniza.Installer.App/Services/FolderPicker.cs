@@ -22,16 +22,16 @@ public static class FolderPicker
             dialog.SetOptions(PickFolders | ForceFileSystem);
             dialog.SetTitle(Localizer.Get("ui.folder.picker"));
             if (!string.IsNullOrEmpty(initialFolder)
-                && SHCreateItemFromParsingName(initialFolder, IntPtr.Zero, typeof(IShellItem).GUID, out var folder) == 0)
+                && SHCreateItemFromParsingName(initialFolder, IntPtr.Zero, typeof(IShellItem).GUID, out IShellItem folder) == 0)
             {
                 dialog.SetFolder(folder);
             }
 
-            var result = dialog.Show(Owner());
+            int result = dialog.Show(Owner());
             if (result == Cancelled) return null;
             Marshal.ThrowExceptionForHR(result);
-            dialog.GetResult(out var item);
-            item.GetDisplayName(FileSystemPath, out var path);
+            dialog.GetResult(out IShellItem item);
+            item.GetDisplayName(FileSystemPath, out string path);
             return path;
         }
         finally
@@ -42,7 +42,7 @@ public static class FolderPicker
 
     private static IntPtr Owner()
     {
-        var window = Application.Current?.MainWindow;
+        Window window = Application.Current?.MainWindow;
         return window == null ? IntPtr.Zero : new WindowInteropHelper(window).Handle;
     }
 

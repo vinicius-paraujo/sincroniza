@@ -22,7 +22,7 @@ public sealed class LogContext : MonoBehaviour
     {
         var host = new GameObject("Sincroniza Log Context");
         DontDestroyOnLoad(host);
-        var context = host.AddComponent<LogContext>();
+        LogContext context = host.AddComponent<LogContext>();
         context._manager = manager;
         context._network = network;
         context._file = file;
@@ -32,9 +32,9 @@ public sealed class LogContext : MonoBehaviour
 
     private void Update()
     {
-        var scene = UnitySceneManager.GetActiveScene().name;
-        var role = !_network.IsConnected ? "offline" : _manager.IsSceneHost ? "host" : "client";
-        var next = scene + " " + role;
+        string scene = UnitySceneManager.GetActiveScene().name;
+        string role = !_network.IsConnected ? "offline" : _manager.IsSceneHost ? "host" : "client";
+        string next = scene + " " + role;
         if (next != _current) _current = next;
     }
 }

@@ -4,6 +4,7 @@ using HutongGames.PlayMaker;
 using HutongGames.PlayMaker.Actions;
 using Modding;
 using Sincroniza.Debug.Core;
+using UnityEngine;
 
 namespace Sincroniza.Debug.Steps;
 
@@ -57,12 +58,12 @@ public sealed class HandoverStressStep : IStep
         }
         if (!_wasGuest && !_always) return;
         PlayerData.instance.SetBool("isInvincible", true);
-        foreach (var body in HandoverSnapshotStep.RunningBodies())
+        foreach (KeyValuePair<string, GameObject> body in HandoverSnapshotStep.RunningBodies())
         {
             if (body.Value == null || !body.Value.activeInHierarchy) continue;
-            foreach (var fsm in body.Value.GetComponents<PlayMakerFSM>())
+            foreach (PlayMakerFSM fsm in body.Value.GetComponents<PlayMakerFSM>())
             {
-                foreach (var action in fsm.FsmStates.SelectMany(state => state.Actions))
+                foreach (FsmStateAction action in fsm.FsmStates.SelectMany(state => state.Actions))
                 {
                     if (!Shortened.Add(action)) continue;
                     if (action is Wait wait) wait.time.Value /= _factor;

@@ -25,7 +25,7 @@ internal sealed class FakeGame : IDisposable
         string executable = "hollow_knight.exe")
     {
         _sandbox = Path.Combine(Path.GetTempPath(), "sincroniza-tests-" + Guid.NewGuid().ToString("N"));
-        var root = Path.Combine(_sandbox, relativeRoot);
+        string root = Path.Combine(_sandbox, relativeRoot);
         Directory.CreateDirectory(Path.Combine(root, dataFolder, "Managed"));
         File.WriteAllText(Path.Combine(root, executable), "");
         Paths = new GamePaths(root);
@@ -51,9 +51,9 @@ internal sealed class FakeGame : IDisposable
 
     public FakeGame WithApiInstalled(int version = ApiVersion)
     {
-        using (var zip = ZipFile.OpenRead(ApiZip))
+        using (ZipArchive zip = ZipFile.OpenRead(ApiZip))
         {
-            foreach (var entry in zip.Entries)
+            foreach (ZipArchiveEntry entry in zip.Entries)
             {
                 entry.ExtractToFile(Path.Combine(Paths.Managed, entry.FullName), true);
             }
@@ -86,10 +86,10 @@ internal sealed class FakeGame : IDisposable
     {
         Directory.CreateDirectory(Paths.Hkmp);
         var package = new HkmpPackage();
-        foreach (var name in HkmpPackage.Files)
+        foreach (string name in HkmpPackage.Files)
         {
-            using (var source = package.Open(name))
-            using (var target = File.Create(Path.Combine(Paths.Hkmp, name)))
+            using (Stream source = package.Open(name))
+            using (FileStream target = File.Create(Path.Combine(Paths.Hkmp, name)))
             {
                 source.CopyTo(target);
             }
@@ -109,10 +109,10 @@ internal sealed class FakeGame : IDisposable
     {
         Directory.CreateDirectory(Paths.Sincroniza);
         var package = new ModPackage();
-        foreach (var name in ModPackage.Files)
+        foreach (string name in ModPackage.Files)
         {
-            using (var source = package.Open(name))
-            using (var target = File.Create(Path.Combine(Paths.Sincroniza, name)))
+            using (Stream source = package.Open(name))
+            using (FileStream target = File.Create(Path.Combine(Paths.Sincroniza, name)))
                 source.CopyTo(target);
         }
 
@@ -121,7 +121,7 @@ internal sealed class FakeGame : IDisposable
 
     public void Dispose()
     {
-        foreach (var file in Directory.GetFiles(_sandbox, "*", SearchOption.AllDirectories))
+        foreach (string file in Directory.GetFiles(_sandbox, "*", SearchOption.AllDirectories))
         {
             File.SetAttributes(file, FileAttributes.Normal);
         }
@@ -135,14 +135,14 @@ internal sealed class FakeGame : IDisposable
     /// </summary>
     private ApiRelease BuildRelease()
     {
-        var staging = Path.Combine(_sandbox, "api-staging");
+        string staging = Path.Combine(_sandbox, "api-staging");
         Directory.CreateDirectory(staging);
         FakeAssemblies.GameAssembly(Path.Combine(staging, "Assembly-CSharp.dll"), GameVersion, ApiVersion);
         File.WriteAllText(Path.Combine(staging, "mscorlib.dll"), "modding api mscorlib");
         File.WriteAllText(Path.Combine(staging, "MMHOOK_Assembly-CSharp.dll"), "hooks");
 
         ZipFile.CreateFromDirectory(staging, ApiZip);
-        var files = Directory.GetFiles(staging).ToDictionary(Path.GetFileName, Hashing.Sha256);
+        Dictionary<string, string> files = Directory.GetFiles(staging).ToDictionary(Path.GetFileName, Hashing.Sha256);
         Directory.Delete(staging, true);
 
         return new ApiRelease(GameVersion, ApiVersion, "https://example.invalid/api.zip", Hashing.Sha256(ApiZip),

@@ -32,14 +32,14 @@ public sealed class SemanticVersion : IEquatable<SemanticVersion>
             return false;
         }
 
-        var parts = text.Split('.');
+        string[] parts = text.Split('.');
         if (parts.Length != 3)
         {
             return false;
         }
 
-        var numbers = new int[3];
-        for (var i = 0; i < 3; i++)
+        int[] numbers = new int[3];
+        for (int i = 0; i < 3; i++)
         {
             if (!int.TryParse(parts[i], NumberStyles.None, CultureInfo.InvariantCulture, out numbers[i]))
             {

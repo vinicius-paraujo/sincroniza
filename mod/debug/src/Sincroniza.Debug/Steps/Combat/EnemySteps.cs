@@ -30,11 +30,11 @@ public sealed class RecordEnemyStep : IStep
     public void Start() { }
     public StepResult Poll()
     {
-        var enemy = EnemyObservation.Find(_name);
+        HealthManager enemy = EnemyObservation.Find(_name);
         if (!Game.InGame || enemy == null || !enemy.gameObject.activeInHierarchy) return StepResult.Waiting("waiting for active enemy");
         EnemyObservation.Health[_name] = enemy.hp;
         EnemyObservation.Positions[_name] = enemy.transform.position;
-        var geo = ReflectionHelper.GetField<HealthManager, int>(enemy, "smallGeoDrops")
+        int geo = ReflectionHelper.GetField<HealthManager, int>(enemy, "smallGeoDrops")
             + 5 * ReflectionHelper.GetField<HealthManager, int>(enemy, "mediumGeoDrops")
             + 25 * ReflectionHelper.GetField<HealthManager, int>(enemy, "largeGeoDrops");
         return StepResult.Succeeded(EnemyObservation.Describe(enemy) + $", Geo {geo}; {HkmpMenu.Find().Synchronization}");
@@ -51,8 +51,8 @@ public sealed class ExpectEnemyStep : IStep
     public void Start() { }
     public StepResult Poll()
     {
-        var enemy = EnemyObservation.Find(_name);
-        var matches = false;
+        HealthManager enemy = EnemyObservation.Find(_name);
+        bool matches = false;
         if (_kind == "dead") matches = enemy == null || enemy.isDead || !enemy.gameObject.activeInHierarchy;
         else if (enemy != null && enemy.gameObject.activeInHierarchy)
         {
@@ -80,9 +80,9 @@ public sealed class NailStrikeStep : IStep, IForcedStep
     public void Start() { }
     public StepResult Poll()
     {
-        var enemy = EnemyObservation.Find(_name);
+        HealthManager enemy = EnemyObservation.Find(_name);
         if (!Game.InGame || enemy == null || !enemy.gameObject.activeInHierarchy) return StepResult.Waiting("waiting for active enemy");
-        var hero = HeroController.instance;
+        HeroController hero = HeroController.instance;
         if (_placed == 0)
         {
             hero.RelinquishControl();
@@ -113,11 +113,11 @@ public sealed class CollectGeoStep : IStep
     public void Start() { }
     public StepResult Poll()
     {
-        var heroBox = HeroController.instance.GetComponentsInChildren<Collider2D>(true).First(collider => collider.CompareTag("HeroBox"));
+        Collider2D heroBox = HeroController.instance.GetComponentsInChildren<Collider2D>(true).First(collider => collider.CompareTag("HeroBox"));
         // Pool-owned pickups can remain in DontDestroyOnLoad while their position belongs to the current room.
-        var coins = Object.FindObjectsOfType<GeoControl>().Where(coin => coin.GetComponent<Renderer>().enabled).ToArray();
-        var value = coins.Sum(coin => coin.sizes[coin.type].value);
-        foreach (var coin in coins) coin.SendMessage("OnTriggerEnter2D", heroBox);
+        GeoControl[] coins = Object.FindObjectsOfType<GeoControl>().Where(coin => coin.GetComponent<Renderer>().enabled).ToArray();
+        int value = coins.Sum(coin => coin.sizes[coin.type].value);
+        foreach (GeoControl coin in coins) coin.SendMessage("OnTriggerEnter2D", heroBox);
         return StepResult.Succeeded($"native pickup: {coins.Length} coins, value {value}");
     }
 }

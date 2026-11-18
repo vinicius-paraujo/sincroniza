@@ -28,7 +28,7 @@ public class WaitGateSidesTests
     [Fact]
     public void A_single_standing_gate_begins_a_span_around_it()
     {
-        var area = WaitArea.SingleGate(30f, 31f, 20f, 26f, 18f);
+        (float Left, float Right, float Bottom) area = WaitArea.SingleGate(30f, 31f, 20f, 26f, 18f);
         Assert.Equal(30.5f - WaitArea.SingleGateHalfWidth, area.Left);
         Assert.Equal(30.5f + WaitArea.SingleGateHalfWidth, area.Right);
         Assert.Equal(20f, area.Bottom);
@@ -51,7 +51,7 @@ public class WaitGateSidesTests
     [Fact]
     public void A_gate_named_with_its_scene_matches_only_the_gate_of_that_scene()
     {
-        var listed = new[] { "Room_boss/Battle Gate", "Plain Gate" };
+        string[] listed = new[] { "Room_boss/Battle Gate", "Plain Gate" };
         Assert.True(WaitArea.Names(listed, "Room_boss", "Battle Gate"));
         Assert.False(WaitArea.Names(listed, "Room", "Battle Gate"));
         Assert.True(WaitArea.Names(listed, "Room", "Plain Gate"));

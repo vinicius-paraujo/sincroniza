@@ -22,7 +22,7 @@ public sealed class SpectatorVisibility
 
     public void Apply()
     {
-        foreach (var player in _manager.Players)
+        foreach (IClientPlayer player in _manager.Players)
         {
             if (!player.IsInLocalScene)
             {
@@ -30,7 +30,7 @@ public sealed class SpectatorVisibility
                 _hidden.Remove(player.Id);
                 continue;
             }
-            var container = player.PlayerContainer;
+            GameObject container = player.PlayerContainer;
             if (container == null) continue;
             // A spectator stops spectating when the fight ends but stays in the arena until its bench
             // respawn loads; it remains hidden until it leaves, or its body would flash before the bench.

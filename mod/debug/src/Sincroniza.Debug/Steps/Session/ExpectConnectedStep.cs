@@ -29,8 +29,8 @@ public sealed class ExpectConnectedStep : IStep
             return StepResult.Waiting($"client {menu.Status}");
         }
 
-        var others = menu.ClientManager.Players.Count;
-        var required = BarrierProbe.Client.RequiredPlayers;
+        int others = menu.ClientManager.Players.Count;
+        int required = BarrierProbe.Client.RequiredPlayers;
         if (required != _others + 1) { _since = Time.unscaledTime; return StepResult.Waiting($"network has {others} other player(s), but Sincroniza N={required}"); }
         if (others != _others) _since = Time.unscaledTime;
         return others == _others && Time.unscaledTime - _since >= Seconds

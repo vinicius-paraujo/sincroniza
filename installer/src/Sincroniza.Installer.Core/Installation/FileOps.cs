@@ -15,12 +15,12 @@ internal static class FileOps
     public static void CopyFolder(string source, string destination)
     {
         Directory.CreateDirectory(destination);
-        foreach (var file in Directory.GetFiles(source))
+        foreach (string file in Directory.GetFiles(source))
         {
             File.Copy(file, Path.Combine(destination, Path.GetFileName(file)), true);
         }
 
-        foreach (var folder in Directory.GetDirectories(source))
+        foreach (string folder in Directory.GetDirectories(source))
         {
             CopyFolder(folder, Path.Combine(destination, Path.GetFileName(folder)));
         }

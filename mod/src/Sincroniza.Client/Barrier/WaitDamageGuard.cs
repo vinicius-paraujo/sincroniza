@@ -1,4 +1,5 @@
 using System;
+using Sincroniza.Core.Bosses;
 using UnityEngine;
 
 namespace Sincroniza.Client.Barrier;
@@ -28,7 +29,7 @@ internal sealed class WaitDamageGuard
         {
             // A knight walked out after giving up is not hurt by enemies, but hazards still send it to safe ground.
             if (_retreating() && hazard <= 1) return;
-            var health = source != null ? source.GetComponentInParent<HealthManager>() : null;
+            HealthManager health = source != null ? source.GetComponentInParent<HealthManager>() : null;
             // Replicas do not run the host's waiting FSM; use encounter readiness for both directions of damage.
             if (health == null || !Blocks(health)) original(hero, source, side, damage, hazard);
         };
@@ -45,7 +46,7 @@ internal sealed class WaitDamageGuard
 
     private bool Blocks(HealthManager health)
     {
-        var fight = _hitStarts.FightFor(health.gameObject);
+        BossFight fight = _hitStarts.FightFor(health.gameObject);
         return _starts.IsHeldBoss(health) || (fight != null && _preparing(fight.Id));
     }
 }

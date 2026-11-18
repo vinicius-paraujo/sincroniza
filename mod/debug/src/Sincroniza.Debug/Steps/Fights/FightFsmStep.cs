@@ -23,7 +23,7 @@ public sealed class FightFsmStep : IStep
     {
         if (!Game.InGame) return StepResult.Waiting(Game.Describe());
         // HKMP keeps an inactive copy of synchronised objects; the active one is the machine that runs.
-        var fsm = Object.FindObjectsOfType<PlayMakerFSM>(true)
+        PlayMakerFSM fsm = Object.FindObjectsOfType<PlayMakerFSM>(true)
             .Where(machine => (machine.gameObject.name == _object || machine.gameObject.name == _object + "(Clone)")
                 && machine.FsmName == _fsm)
             .OrderByDescending(machine => machine.gameObject.activeInHierarchy)

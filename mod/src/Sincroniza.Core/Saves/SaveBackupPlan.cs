@@ -21,7 +21,7 @@ public sealed class SaveBackupPlan
     public static IReadOnlyList<string> FilesOf(int slot)
     {
         // The game names the first slot without a number.
-        var game = slot == 0 ? "user.dat" : $"user{slot}.dat";
+        string game = slot == 0 ? "user.dat" : $"user{slot}.dat";
         return new[] { game, $"user{slot}.modded.json" };
     }
 

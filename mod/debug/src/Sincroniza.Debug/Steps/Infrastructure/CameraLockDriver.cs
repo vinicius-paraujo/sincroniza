@@ -13,7 +13,7 @@ public sealed class CameraLockDriver : MonoBehaviour
 
     public static void Enable()
     {
-        var hero = HeroController.instance.gameObject;
+        GameObject hero = HeroController.instance.gameObject;
         if (hero.GetComponent<CameraLockDriver>() == null)
         {
             hero.AddComponent<CameraLockDriver>();
@@ -22,13 +22,13 @@ public sealed class CameraLockDriver : MonoBehaviour
 
     private void Update()
     {
-        var camera = GameManager.instance.cameraCtrl;
+        CameraController camera = GameManager.instance.cameraCtrl;
         var position = (Vector2)transform.position;
 
-        foreach (var area in FindObjectsOfType<CameraLockArea>())
+        foreach (CameraLockArea area in FindObjectsOfType<CameraLockArea>())
         {
-            var box = area.GetComponent<Collider2D>();
-            var inside = box != null && box.enabled && box.OverlapPoint(position);
+            Collider2D box = area.GetComponent<Collider2D>();
+            bool inside = box != null && box.enabled && box.OverlapPoint(position);
             if (inside && _applied.Add(area))
             {
                 camera.LockToArea(area);
