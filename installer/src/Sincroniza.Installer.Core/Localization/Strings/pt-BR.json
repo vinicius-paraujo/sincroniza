@@ -147,5 +147,22 @@
   "ui.launch.running": "O Hollow Knight já está aberto.",
   "ui.launch.failed": "Não foi possível iniciar o jogo: {0}",
   "ui.window.minimize": "Minimizar",
-  "ui.window.close": "Fechar"
+  "ui.window.close": "Fechar",
+  "skins.pack.too.large": "O arquivo tem um item maior do que uma folha de skin pode ser. Ele não é um Pacote de Skins.",
+  "skins.pack.unexpected": "O arquivo tem um item que o Pacote de Skins nunca contém: {0}. Nada foi instalado.",
+  "skins.pack.incomplete": "A skin {0} precisa de skin.json, Knight.png e Sprint.png. Nada foi instalado.",
+  "skins.pack.empty": "O arquivo não tem nenhuma skin.",
+  "skins.pack.unreadable": "Não foi possível ler o arquivo como zip: {0}",
+  "skins.pack.installed": "Pacote de Skins instalado: {0} skins ({1}).",
+  "ui.skins.title": "Pacote de Skins",
+  "ui.skins.desc": "Skins da comunidade, baixadas à parte do mod. Cada jogador do grupo precisa do mesmo pacote para ver as skins dos outros.",
+  "ui.skins.none": "Não instalado",
+  "ui.skins.count": "{0} skins instaladas",
+  "ui.skins.count.version": "{0} skins instaladas · versão {1}",
+  "ui.skins.choose": "Instalar Pacote de Skins…",
+  "ui.skins.filter": "Pacote de Skins (*.zip)",
+  "ui.skins.unofficial": "Este arquivo não é o Pacote de Skins oficial publicado no GitHub. Ele pode ter sido alterado por outra pessoa, e só quem tiver este mesmo arquivo verá essas skins.\n\nInstalar mesmo assim?",
+  "ui.skins.done": "Pacote de Skins instalado: {0} skins.",
+  "ui.skins.failed": "Não foi possível instalar o Pacote de Skins: {0}",
+  "ui.skins.close.game": "Feche o Hollow Knight antes de instalar o Pacote de Skins."
 }

@@ -147,5 +147,22 @@
   "ui.launch.running": "Hollow Knight is already open.",
   "ui.launch.failed": "The game could not be started: {0}",
   "ui.window.minimize": "Minimize",
-  "ui.window.close": "Close"
+  "ui.window.close": "Close",
+  "skins.pack.too.large": "The archive has a file larger than a skin sheet can be. It isn't a Skin Pack.",
+  "skins.pack.unexpected": "The archive has a file the Skin Pack never contains: {0}. Nothing was installed.",
+  "skins.pack.incomplete": "The skin {0} needs skin.json, Knight.png and Sprint.png. Nothing was installed.",
+  "skins.pack.empty": "The archive has no skins.",
+  "skins.pack.unreadable": "The file could not be read as a zip archive: {0}",
+  "skins.pack.installed": "Skin Pack installed: {0} skins ({1}).",
+  "ui.skins.title": "Skin Pack",
+  "ui.skins.desc": "Community skins, downloaded apart from the mod. Each player in the group needs the same pack to see the others' skins.",
+  "ui.skins.none": "Not installed",
+  "ui.skins.count": "{0} skins installed",
+  "ui.skins.count.version": "{0} skins installed · version {1}",
+  "ui.skins.choose": "Install Skin Pack…",
+  "ui.skins.filter": "Skin Pack (*.zip)",
+  "ui.skins.unofficial": "This file is not the official Skin Pack published on GitHub. It may have been changed by someone else, and only players with this same file will see these skins.\n\nInstall it anyway?",
+  "ui.skins.done": "Skin Pack installed: {0} skins.",
+  "ui.skins.failed": "The Skin Pack could not be installed: {0}",
+  "ui.skins.close.game": "Close Hollow Knight before installing the Skin Pack."
 }
