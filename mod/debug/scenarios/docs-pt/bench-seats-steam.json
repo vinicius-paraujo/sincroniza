@@ -1,0 +1,88 @@
+{
+  "name": "docs-pt-bench-seats-steam",
+  "steps": [
+    {
+      "action": "resetSession",
+      "args": {},
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "waitForMenu",
+      "args": {},
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "setLanguage",
+      "args": {
+        "code": "PT"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "bench-host-seated"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "armNextLoad",
+      "args": {
+        "slot": "4",
+        "scene": "Town",
+        "gate": "bot1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "username": "Bruno"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "cleanCapture"
+    },
+    {
+      "action": "getUp",
+      "args": {},
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "sitOnBench",
+      "args": {
+        "offset": "2.6"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectSeat",
+      "args": {
+        "seat": "1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "bench-guest-seated"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "bench-done"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      },
+      "timeoutSeconds": 60
+    }
+  ]
+}

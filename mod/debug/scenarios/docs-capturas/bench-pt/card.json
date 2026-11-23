@@ -1,0 +1,10 @@
+{
+ "card": "docs-capturas-bench-pt",
+ "cases": [
+  {
+   "id": "bench",
+   "gog": "bench-gog.json",
+   "steam": "bench-steam.json"
+  }
+ ]
+}

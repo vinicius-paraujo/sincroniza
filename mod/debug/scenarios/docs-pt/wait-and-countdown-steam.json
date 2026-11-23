@@ -1,0 +1,139 @@
+{
+  "name": "docs-pt-wait-and-countdown-steam",
+  "steps": [
+    {
+      "action": "resetSession",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForMenu",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "setLanguage",
+      "args": {
+        "code": "PT"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "moss-hosted"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "armNextLoad",
+      "args": {
+        "slot": "4",
+        "scene": "Town",
+        "gate": "bot1"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "username": "Bruno"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "cleanCapture"
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectConnected",
+      "args": {
+        "others": "1"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "moss-joined"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectFightActive",
+      "args": {
+        "fight": "massive-moss-charger",
+        "active": "false"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "moss-clean"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "moss-held"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Fungus1_29",
+        "gate": "right1"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "approachPlayer",
+      "args": {
+        "boss": "Mega Moss Charger"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "3"
+      },
+      "timeoutSeconds": 10
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "03-boss-wakes"
+      },
+      "timeoutSeconds": 10
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "moss-approached"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "handOver",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "setLanguage",
+      "args": {
+        "code": "PT"
+      },
+      "timeoutSeconds": 30
+    }
+  ]
+}

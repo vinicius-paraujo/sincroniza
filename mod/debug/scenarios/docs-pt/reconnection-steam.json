@@ -1,0 +1,112 @@
+{
+  "steps": [
+    {
+      "action": "resetSession",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForMenu",
+      "args": {},
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "setLanguage",
+      "args": {
+        "code": "PT"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "armNextLoad",
+      "args": {
+        "slot": "4",
+        "scene": "Town",
+        "gate": "bot1"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "username": "Bruno"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "cleanCapture"
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Town",
+        "gate": "bot1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectConnected",
+      "args": {
+        "others": "1"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "rc-ready"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "9"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "12-reconnecting"
+      },
+      "timeoutSeconds": 10
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "rc-restored"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.5"
+      },
+      "timeoutSeconds": 10
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "13-connection-restored"
+      },
+      "timeoutSeconds": 10
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "rc-done"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "setLanguage",
+      "args": {
+        "code": "PT"
+      },
+      "timeoutSeconds": 30
+    }
+  ],
+  "name": "docs-pt-reconnection-steam"
+}

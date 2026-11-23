@@ -1,0 +1,86 @@
+{
+  "name": "docs-en-skins-gog",
+  "steps": [
+    {
+      "action": "resetSession",
+      "timeoutSeconds": 90,
+      "args": {
+        "host": "true"
+      }
+    },
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "setLanguage",
+      "timeoutSeconds": 30,
+      "args": {
+        "code": "EN"
+      }
+    },
+    {
+      "action": "loadSave",
+      "timeoutSeconds": 90,
+      "args": {
+        "slot": "4"
+      }
+    },
+    {
+      "action": "cleanCapture"
+    },
+    {
+      "action": "wait",
+      "timeoutSeconds": 60,
+      "args": {
+        "seconds": "4"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "timeoutSeconds": 60,
+      "args": {
+        "kind": "inspect",
+        "visual": "0"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "timeoutSeconds": 60,
+      "args": {
+        "kind": "open",
+        "visual": "0"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "timeoutSeconds": 60,
+      "args": {
+        "kind": "preview",
+        "visual": "1"
+      }
+    },
+    {
+      "action": "wait",
+      "timeoutSeconds": 60,
+      "args": {
+        "seconds": "0.8"
+      }
+    },
+    {
+      "action": "screenshot",
+      "timeoutSeconds": 60,
+      "args": {
+        "name": "06-skins"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "timeoutSeconds": 60,
+      "args": {
+        "kind": "close",
+        "visual": "0"
+      }
+    }
+  ]
+}

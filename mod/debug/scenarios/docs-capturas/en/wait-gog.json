@@ -1,0 +1,138 @@
+{
+  "name": "docs-en-wait-gog",
+  "steps": [
+    {
+      "action": "resetSession",
+      "timeoutSeconds": 90,
+      "args": {
+        "host": "true"
+      }
+    },
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "setLanguage",
+      "timeoutSeconds": 30,
+      "args": {
+        "code": "EN"
+      }
+    },
+    {
+      "action": "armNextLoad",
+      "timeoutSeconds": 30,
+      "args": {
+        "slot": "4",
+        "scene": "Town",
+        "gate": "bot1"
+      }
+    },
+    {
+      "action": "hostServer",
+      "timeoutSeconds": 120,
+      "args": {
+        "slot": "4",
+        "username": "Markineo"
+      }
+    },
+    {
+      "action": "cleanCapture"
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 60,
+      "args": {
+        "name": "wait-host-ready"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 120,
+      "args": {
+        "name": "wait-guest-in"
+      }
+    },
+    {
+      "action": "expectConnected",
+      "timeoutSeconds": 60,
+      "args": {
+        "others": "1"
+      }
+    },
+    {
+      "action": "prepareBossWorld",
+      "timeoutSeconds": 60,
+      "args": {
+        "scenes": "Fungus1_29, Fungus1_29_boss",
+        "server": "true"
+      }
+    },
+    {
+      "action": "goToScene",
+      "timeoutSeconds": 60,
+      "args": {
+        "scene": "Fungus1_29",
+        "gate": "right1"
+      }
+    },
+    {
+      "action": "walk",
+      "timeoutSeconds": 30,
+      "args": {
+        "direction": "left",
+        "seconds": "25"
+      }
+    },
+    {
+      "action": "wait",
+      "timeoutSeconds": 60,
+      "args": {
+        "seconds": "1.5"
+      }
+    },
+    {
+      "action": "screenshot",
+      "timeoutSeconds": 60,
+      "args": {
+        "name": "01-waiting"
+      }
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 60,
+      "args": {
+        "name": "wait-host-waiting"
+      }
+    },
+    {
+      "action": "expectCountdown",
+      "timeoutSeconds": 30,
+      "args": {
+        "number": "2"
+      }
+    },
+    {
+      "action": "screenshot",
+      "timeoutSeconds": 60,
+      "args": {
+        "name": "02-countdown"
+      }
+    },
+    {
+      "action": "expectFightActive",
+      "timeoutSeconds": 60,
+      "args": {
+        "fight": "massive-moss-charger",
+        "active": "true"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 60,
+      "args": {
+        "name": "wait-guest-done"
+      }
+    }
+  ]
+}

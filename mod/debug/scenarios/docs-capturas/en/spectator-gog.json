@@ -1,0 +1,153 @@
+{
+  "name": "docs-en-spectator-gog",
+  "steps": [
+    {
+      "action": "resetSession",
+      "timeoutSeconds": 90,
+      "args": {
+        "host": "true"
+      }
+    },
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "setLanguage",
+      "timeoutSeconds": 30,
+      "args": {
+        "code": "EN"
+      }
+    },
+    {
+      "action": "armNextLoad",
+      "timeoutSeconds": 30,
+      "args": {
+        "slot": "4",
+        "scene": "Town",
+        "gate": "bot1"
+      }
+    },
+    {
+      "action": "hostServer",
+      "timeoutSeconds": 120,
+      "args": {
+        "slot": "4",
+        "username": "Markineo"
+      }
+    },
+    {
+      "action": "cleanCapture"
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 60,
+      "args": {
+        "name": "spectator-host-ready"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 120,
+      "args": {
+        "name": "spectator-guest-in"
+      }
+    },
+    {
+      "action": "prepareBossWorld",
+      "timeoutSeconds": 60,
+      "args": {
+        "scenes": "Crossroads_04",
+        "server": "true"
+      }
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 60,
+      "args": {
+        "name": "spectator-world-ready"
+      }
+    },
+    {
+      "action": "goToScene",
+      "timeoutSeconds": 60,
+      "args": {
+        "scene": "Crossroads_04",
+        "gate": "left1"
+      }
+    },
+    {
+      "action": "walk",
+      "timeoutSeconds": 30,
+      "args": {
+        "direction": "to:Giant Fly",
+        "seconds": "25"
+      }
+    },
+    {
+      "action": "nailSwings",
+      "timeoutSeconds": 30,
+      "args": {
+        "enemy": "Giant Fly",
+        "count": "1"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 90,
+      "args": {
+        "name": "spectator-guest-hit"
+      }
+    },
+    {
+      "action": "expectFightActive",
+      "timeoutSeconds": 30,
+      "args": {
+        "fight": "gruz-mother",
+        "active": "true"
+      }
+    },
+    {
+      "action": "wait",
+      "timeoutSeconds": 60,
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "dieToEnemy",
+      "timeoutSeconds": 60,
+      "args": {
+        "enemy": "Giant Fly"
+      }
+    },
+    {
+      "action": "assertSpectator",
+      "timeoutSeconds": 60,
+      "args": {
+        "expected": "watching"
+      }
+    },
+    {
+      "action": "wait",
+      "timeoutSeconds": 60,
+      "args": {
+        "seconds": "2.5"
+      }
+    },
+    {
+      "action": "screenshot",
+      "timeoutSeconds": 60,
+      "args": {
+        "name": "03-spectating"
+      }
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 60,
+      "args": {
+        "name": "spectator-host-done"
+      }
+    }
+  ]
+}

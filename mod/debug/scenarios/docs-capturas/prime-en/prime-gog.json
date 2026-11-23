@@ -1,0 +1,23 @@
+{
+  "name": "prime-en-gog",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "setLanguage",
+      "timeoutSeconds": 30,
+      "args": {
+        "code": "EN"
+      }
+    },
+    {
+      "action": "wait",
+      "timeoutSeconds": 60,
+      "args": {
+        "seconds": "2"
+      }
+    }
+  ]
+}

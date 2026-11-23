@@ -1,0 +1,58 @@
+{
+  "name": "docs-bench-en-steam",
+  "steps": [
+    {
+      "action": "resetSession",
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "setLanguage",
+      "timeoutSeconds": 30,
+      "args": {
+        "code": "EN"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 180,
+      "args": {
+        "name": "bench-host-ready"
+      }
+    },
+    {
+      "action": "joinServer",
+      "timeoutSeconds": 120,
+      "args": {
+        "username": "Vito"
+      }
+    },
+    {
+      "action": "cleanCapture"
+    },
+    {
+      "action": "expectSeat",
+      "timeoutSeconds": 60,
+      "args": {
+        "seat": "1"
+      }
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 60,
+      "args": {
+        "name": "bench-guest-seated"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 120,
+      "args": {
+        "name": "bench-done"
+      }
+    }
+  ]
+}

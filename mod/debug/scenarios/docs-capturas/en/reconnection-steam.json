@@ -1,0 +1,103 @@
+{
+  "name": "docs-en-reconnection-steam",
+  "steps": [
+    {
+      "action": "resetSession",
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "setLanguage",
+      "timeoutSeconds": 30,
+      "args": {
+        "code": "EN"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 120,
+      "args": {
+        "name": "reconnection-host-ready"
+      }
+    },
+    {
+      "action": "armNextLoad",
+      "timeoutSeconds": 30,
+      "args": {
+        "slot": "4",
+        "scene": "Town",
+        "gate": "bot1"
+      }
+    },
+    {
+      "action": "joinServer",
+      "timeoutSeconds": 120,
+      "args": {
+        "address": "mc.markineo.com.br",
+        "username": "Vito"
+      }
+    },
+    {
+      "action": "cleanCapture"
+    },
+    {
+      "action": "expectConnected",
+      "timeoutSeconds": 60,
+      "args": {
+        "others": "1"
+      }
+    },
+    {
+      "action": "wait",
+      "timeoutSeconds": 60,
+      "args": {
+        "seconds": "3"
+      }
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 60,
+      "args": {
+        "name": "reconnection-docs-rc-ready"
+      }
+    },
+    {
+      "action": "wait",
+      "timeoutSeconds": 60,
+      "args": {
+        "seconds": "8"
+      }
+    },
+    {
+      "action": "screenshot",
+      "timeoutSeconds": 60,
+      "args": {
+        "name": "05-reconnecting"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 120,
+      "args": {
+        "name": "reconnection-docs-rc-restored"
+      }
+    },
+    {
+      "action": "expectConnected",
+      "timeoutSeconds": 90,
+      "args": {
+        "others": "1"
+      }
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 60,
+      "args": {
+        "name": "reconnection-guest-done"
+      }
+    }
+  ]
+}

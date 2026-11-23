@@ -1,0 +1,27 @@
+{
+  "name": "docs-pt-skins-steam",
+  "steps": [
+    {
+      "action": "resetSession",
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "setLanguage",
+      "timeoutSeconds": 30,
+      "args": {
+        "code": "PT"
+      }
+    },
+    {
+      "action": "wait",
+      "timeoutSeconds": 60,
+      "args": {
+        "seconds": "1"
+      }
+    }
+  ]
+}

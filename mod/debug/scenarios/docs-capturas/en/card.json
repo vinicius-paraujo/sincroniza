@@ -1,0 +1,25 @@
+{
+ "card": "docs-capturas-en",
+ "cases": [
+  {
+   "id": "wait",
+   "gog": "wait-gog.json",
+   "steam": "wait-steam.json"
+  },
+  {
+   "id": "spectator",
+   "gog": "spectator-gog.json",
+   "steam": "spectator-steam.json"
+  },
+  {
+   "id": "reconnection",
+   "gog": "reconnection-gog.json",
+   "steam": "reconnection-steam.json"
+  },
+  {
+   "id": "skins",
+   "gog": "skins-gog.json",
+   "steam": "skins-steam.json"
+  }
+ ]
+}

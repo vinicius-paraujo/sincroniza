@@ -1,0 +1,57 @@
+{
+  "name": "docs-pt-reconnection-gog",
+  "steps": [
+    {
+      "action": "resetSession",
+      "timeoutSeconds": 90,
+      "args": {
+        "host": "true"
+      }
+    },
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "setLanguage",
+      "timeoutSeconds": 30,
+      "args": {
+        "code": "PT"
+      }
+    },
+    {
+      "action": "armNextLoad",
+      "timeoutSeconds": 30,
+      "args": {
+        "slot": "4",
+        "scene": "Town",
+        "gate": "bot1"
+      }
+    },
+    {
+      "action": "hostServer",
+      "timeoutSeconds": 120,
+      "args": {
+        "slot": "4",
+        "username": "Markineo"
+      }
+    },
+    {
+      "action": "cleanCapture"
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 60,
+      "args": {
+        "name": "reconnection-host-ready"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 240,
+      "args": {
+        "name": "reconnection-guest-done"
+      }
+    }
+  ]
+}

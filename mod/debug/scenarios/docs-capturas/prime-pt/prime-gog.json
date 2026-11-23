@@ -1,0 +1,23 @@
+{
+  "name": "prime-pt-gog",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "setLanguage",
+      "args": {
+        "code": "PT"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      },
+      "timeoutSeconds": 30
+    }
+  ]
+}

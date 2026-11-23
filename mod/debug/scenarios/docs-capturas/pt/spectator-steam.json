@@ -1,0 +1,99 @@
+{
+  "name": "docs-pt-spectator-steam",
+  "steps": [
+    {
+      "action": "resetSession",
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "setLanguage",
+      "timeoutSeconds": 30,
+      "args": {
+        "code": "PT"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 120,
+      "args": {
+        "name": "spectator-host-ready"
+      }
+    },
+    {
+      "action": "armNextLoad",
+      "timeoutSeconds": 30,
+      "args": {
+        "slot": "4",
+        "scene": "Town",
+        "gate": "bot1"
+      }
+    },
+    {
+      "action": "joinServer",
+      "timeoutSeconds": 120,
+      "args": {
+        "address": "127.0.0.1",
+        "username": "Vito"
+      }
+    },
+    {
+      "action": "cleanCapture"
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 60,
+      "args": {
+        "name": "spectator-guest-in"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 120,
+      "args": {
+        "name": "spectator-world-ready"
+      }
+    },
+    {
+      "action": "goToScene",
+      "timeoutSeconds": 60,
+      "args": {
+        "scene": "Crossroads_04",
+        "gate": "left1"
+      }
+    },
+    {
+      "action": "walk",
+      "timeoutSeconds": 30,
+      "args": {
+        "direction": "to:Giant Fly",
+        "seconds": "25"
+      }
+    },
+    {
+      "action": "nailSwings",
+      "timeoutSeconds": 30,
+      "args": {
+        "enemy": "Giant Fly",
+        "count": "1"
+      }
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 60,
+      "args": {
+        "name": "spectator-guest-hit"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 120,
+      "args": {
+        "name": "spectator-host-done"
+      }
+    }
+  ]
+}

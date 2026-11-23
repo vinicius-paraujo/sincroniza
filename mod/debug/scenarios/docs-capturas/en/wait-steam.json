@@ -1,0 +1,90 @@
+{
+  "name": "docs-en-wait-steam",
+  "steps": [
+    {
+      "action": "resetSession",
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "setLanguage",
+      "timeoutSeconds": 30,
+      "args": {
+        "code": "EN"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 120,
+      "args": {
+        "name": "wait-host-ready"
+      }
+    },
+    {
+      "action": "armNextLoad",
+      "timeoutSeconds": 30,
+      "args": {
+        "slot": "4",
+        "scene": "Town",
+        "gate": "bot1"
+      }
+    },
+    {
+      "action": "joinServer",
+      "timeoutSeconds": 120,
+      "args": {
+        "address": "127.0.0.1",
+        "username": "Vito"
+      }
+    },
+    {
+      "action": "cleanCapture"
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 60,
+      "args": {
+        "name": "wait-guest-in"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 120,
+      "args": {
+        "name": "wait-host-waiting"
+      }
+    },
+    {
+      "action": "goToScene",
+      "timeoutSeconds": 60,
+      "args": {
+        "scene": "Fungus1_29",
+        "gate": "right1"
+      }
+    },
+    {
+      "action": "approachPlayer",
+      "timeoutSeconds": 60,
+      "args": {
+        "boss": "Mega Moss Charger"
+      }
+    },
+    {
+      "action": "wait",
+      "timeoutSeconds": 60,
+      "args": {
+        "seconds": "5"
+      }
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 60,
+      "args": {
+        "name": "wait-guest-done"
+      }
+    }
+  ]
+}

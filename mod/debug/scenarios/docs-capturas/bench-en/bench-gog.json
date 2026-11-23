@@ -1,0 +1,76 @@
+{
+  "name": "docs-bench-en-gog",
+  "steps": [
+    {
+      "action": "resetSession",
+      "timeoutSeconds": 90,
+      "args": {
+        "host": "true"
+      }
+    },
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "setLanguage",
+      "timeoutSeconds": 30,
+      "args": {
+        "code": "EN"
+      }
+    },
+    {
+      "action": "hostServer",
+      "timeoutSeconds": 120,
+      "args": {
+        "slot": "4",
+        "username": "Markineo"
+      }
+    },
+    {
+      "action": "cleanCapture"
+    },
+    {
+      "action": "expectSeat",
+      "timeoutSeconds": 60,
+      "args": {
+        "seat": "0"
+      }
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 60,
+      "args": {
+        "name": "bench-host-ready"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "timeoutSeconds": 180,
+      "args": {
+        "name": "bench-guest-seated"
+      }
+    },
+    {
+      "action": "wait",
+      "timeoutSeconds": 60,
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "screenshot",
+      "timeoutSeconds": 60,
+      "args": {
+        "name": "04-bench"
+      }
+    },
+    {
+      "action": "signal",
+      "timeoutSeconds": 60,
+      "args": {
+        "name": "bench-done"
+      }
+    }
+  ]
+}
