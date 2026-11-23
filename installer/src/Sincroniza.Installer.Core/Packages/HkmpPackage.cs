@@ -21,7 +21,7 @@ public sealed class HkmpPackage
 
     private static readonly IReadOnlyDictionary<string, string> Pinned = new Dictionary<string, string>
     {
-        ["HKMP.dll"] = "02efe15dda851f800bcd365f10e215d6b7561b4a700e877aaba4e8ba6523a921",
+        ["HKMP.dll"] = "80545414976443deaed48e35dbdf6aeb9e92f3b110c5419247ce467c0850939c",
         ["BouncyCastle.Cryptography.dll"] = "3d7ced058d7264036323f8cfd87d3203761b5fe45dfddf1ebce069c1e36b81b8",
     };
 
