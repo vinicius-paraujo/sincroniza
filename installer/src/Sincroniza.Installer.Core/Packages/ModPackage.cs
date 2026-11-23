@@ -52,6 +52,8 @@ public sealed class ModPackage
         int? major = AssemblyConstants.Read(path, type, "Major") as int?;
         int? minor = AssemblyConstants.Read(path, type, "Minor") as int?;
         int? patch = AssemblyConstants.Read(path, type, "Patch") as int?;
-        return major.HasValue && minor.HasValue && patch.HasValue ? $"{major}.{minor}.{patch}" : null;
+        // Builds before the beta have no label; the stage label, when present, follows the patch number.
+        string label = AssemblyConstants.Read(path, type, "Label") as string ?? "";
+        return major.HasValue && minor.HasValue && patch.HasValue ? $"{major}.{minor}.{patch}{label}" : null;
     }
 }

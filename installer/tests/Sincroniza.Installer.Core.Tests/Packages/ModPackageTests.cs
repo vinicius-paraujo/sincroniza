@@ -28,7 +28,8 @@ public sealed class ModPackageTests : IDisposable
         }
 
         Assert.True(package.IsInstalledIn(_folder));
-        Assert.True(Version.TryParse(package.Version, out _));
+        // Major, minor and patch, with the stage label right after the patch, as in 1.0.0b.
+        Assert.Matches(@"^\d+\.\d+\.\d+[a-z]*$", package.Version);
         Assert.Equal(package.Version, ModPackage.ReadVersion(_folder));
     }
 

@@ -51,6 +51,8 @@ public sealed class UpdateLabelTests : IDisposable
                 type.Fields.Single(field => field.Name == "Major").Constant = 0;
                 type.Fields.Single(field => field.Name == "Minor").Constant = 1;
                 type.Fields.Single(field => field.Name == "Patch").Constant = 0;
+                // Builds before the beta have no stage label.
+                type.Fields.Remove(type.Fields.Single(field => field.Name == "Label"));
                 module.Write(path);
             }
             Diagnosis diagnosis = TestServices.For(game).Diagnostician.Diagnose(game.Paths.Root);
@@ -64,6 +66,6 @@ public sealed class UpdateLabelTests : IDisposable
     [Fact]
     public void The_installer_payload_reports_the_requested_release()
     {
-        Assert.Equal("1.0.4", new ModPackage().Version);
+        Assert.Equal("1.0.0b", new ModPackage().Version);
     }
 }

@@ -22,9 +22,27 @@ public class SemanticVersionTests
     [InlineData("1.a.0")]
     [InlineData("-1.0.0")]
     [InlineData(" 1.0.0")]
+    [InlineData("1.0.0B")]
+    [InlineData("1.0.b0")]
+    [InlineData("1.0.0-b")]
     public void Rejects_malformed_versions(string text)
     {
         Assert.False(SemanticVersion.TryParse(text, out _));
+    }
+
+    [Fact]
+    public void Parses_a_stage_label_after_the_patch()
+    {
+        Assert.True(SemanticVersion.TryParse("1.0.0b", out SemanticVersion version));
+        Assert.Equal(new SemanticVersion(1, 0, 0, "b"), version);
+        Assert.Equal("1.0.0b", version.ToString());
+        Assert.NotEqual(new SemanticVersion(1, 0, 0), version);
+    }
+
+    [Fact]
+    public void A_stage_label_keeps_the_version_compatible()
+    {
+        Assert.True(new SemanticVersion(1, 0, 0, "b").IsCompatibleWith(new SemanticVersion(1, 0, 0)));
     }
 
     [Fact]
