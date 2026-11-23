@@ -123,14 +123,6 @@
                 </StackPanel>
               </DockPanel>
               <DockPanel Style="{StaticResource Option}">
-                <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding DisplayPing}"
-                          AutomationProperties.Name="{loc:Tr ui.manage.ping}" VerticalAlignment="Center" />
-                <StackPanel Margin="0,0,24,0">
-                  <TextBlock Text="{loc:Tr ui.manage.ping}" FontWeight="SemiBold" />
-                  <TextBlock Text="{loc:Tr ui.manage.ping.desc}" FontSize="13" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,2,0,0" />
-                </StackPanel>
-              </DockPanel>
-              <DockPanel Style="{StaticResource Option}">
                 <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding IsPvpEnabled}"
                           AutomationProperties.Name="{loc:Tr ui.manage.pvp}" VerticalAlignment="Center" />
                 <StackPanel Margin="0,0,24,0">

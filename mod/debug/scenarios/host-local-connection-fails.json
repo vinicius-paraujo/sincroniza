@@ -1,0 +1,12 @@
+{
+  "name": "host-local-connection-fails",
+  "steps": [
+    { "action": "waitForMenu", "timeoutSeconds": 120 },
+    { "action": "failNextConnection" },
+    { "action": "hostServerFails", "args": { "slot": "4", "username": "Gog", "reason": "LocalConnectionFailed" }, "timeoutSeconds": 60 },
+    { "action": "wait", "args": { "seconds": "2" } },
+    { "action": "screenshot", "args": { "name": "motivo" } },
+    { "action": "hostServer", "args": { "slot": "4", "username": "Gog" }, "timeoutSeconds": 120 },
+    { "action": "expectConnected", "args": { "others": "0" }, "timeoutSeconds": 30 }
+  ]
+}

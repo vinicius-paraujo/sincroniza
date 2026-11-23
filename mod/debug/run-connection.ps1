@@ -1,7 +1,9 @@
 # Two copies stay in the session through a stall, then keep synchronising.
 # -Case stall: both copies talk over 127.0.0.1 and the mod pauses HKMP's sends for 12 s in both directions.
-# -Case tunnel: the second copy joins through the public address and the frpc service in WSL is stopped for
-#   -OutageSeconds, which is the stall players actually hit. The service is left as it was found.
+# -Case expired: only the second copy goes silent, for 40 s, past the drop deadline, while the host keeps talking; the
+#   server ends the session and the second copy must enter again as a new player.
+# -Case tunnel: the second copy joins through the public address and the frpc process that publishes the game port
+#   is stopped for -OutageSeconds, which is the stall players actually hit. frpc is left as it was found.
 # -Case scene-host: the second copy hosts the room when both go silent for 8 s; the room moves to the first and
 #   the second comes back as a client.
 # -Case give-up: like tunnel, but frpc stays off for 140 s; the second copy must give up after two minutes and
@@ -12,23 +14,57 @@
 #   screen before the two minutes are up; the copy must reach the menu.
 # -Case three-players: needs -ThirdGame. The second copy hosts the room and the third is in it too; both go
 #   silent, and the room must move to the first copy, the only one still answering.
-# Usage: ./run-connection.ps1 -GogGame "<GOG executable>" -SteamGame "<Steam executable>" [-Case tunnel]
+# -Case vanish: the runner kills the second copy without notice once it is in the room, while the host keeps
+#   sending to the closed port. The reopened copy must take the place of the silent session at once, and the host must
+#   log no failure of its network loop.
+# -Case vanish-tunnel: like vanish, but the second copy joins and returns through the public address and frpc.
+# The tunnel cases need -FrpcExe and -FrpcConfig: the frpc executable and the configuration whose proxy publishes the
+# game port. The runner reads nothing from that configuration; it only stops and starts the process that runs it.
+# Usage: ./run-connection.ps1 -GogGame "<GOG executable>" -SteamGame "<Steam executable>" [-Case tunnel
+#   -FrpcExe "<frpc.exe>" -FrpcConfig "<frpc.toml>"]
 param(
     [Parameter(Mandatory = $true)] [string] $GogGame,
     [Parameter(Mandatory = $true)] [string] $SteamGame,
     [string] $ThirdGame,
-    [ValidateSet('stall', 'tunnel', 'scene-host', 'give-up', 'leave', 'manual', 'three-players')]
+    [ValidateSet('stall', 'expired', 'tunnel', 'scene-host', 'give-up', 'leave', 'manual', 'three-players', 'vanish', 'vanish-tunnel')]
     [string] $Case = 'stall',
     [int] $OutageSeconds = 0,
-    [int] $TimeoutSeconds = 600
+    [int] $TimeoutSeconds = 600,
+    [string] $FrpcExe,
+    [string] $FrpcConfig
 )
 $ErrorActionPreference = 'Stop'
-$Tunnel = $Case -eq 'tunnel' -or $Case -eq 'give-up' -or $Case -eq 'manual'
+$Tunnel = $Case -eq 'tunnel' -or $Case -eq 'vanish-tunnel' -or $Case -eq 'give-up' -or $Case -eq 'manual'
 if ($OutageSeconds -eq 0) { $OutageSeconds = if ($Case -eq 'give-up') { 140 } elseif ($Case -eq 'manual') { 115 } else { 12 } }
+if ($Tunnel) {
+    if (-not $FrpcExe -or -not $FrpcConfig) { throw "The $Case case needs -FrpcExe and -FrpcConfig." }
+    $FrpcExe = (Resolve-Path -LiteralPath $FrpcExe).Path
+    $FrpcConfig = (Resolve-Path -LiteralPath $FrpcConfig).Path
+}
+
+# The frpc processes that run the given configuration, found by its full path on their command line, so another
+# frpc on the same machine with a configuration of the same name is never touched.
+function Get-Frpc {
+    @(Get-CimInstance Win32_Process -Filter "Name = 'frpc.exe'" | Where-Object {
+        $_.CommandLine -and $_.CommandLine.IndexOf($FrpcConfig, [StringComparison]::OrdinalIgnoreCase) -ge 0
+    })
+}
 
 function Set-Frpc([string] $command) {
-    wsl -u root -e systemctl $command frpc | Out-Null
-    if ($LASTEXITCODE -ne 0) { throw "systemctl $command frpc failed." }
+    $running = Get-Frpc
+    if ($command -eq 'stop') {
+        foreach ($process in $running) { Stop-Process -Id $process.ProcessId -Force }
+        return
+    }
+    if ($running.Count -gt 0) { return }
+    # Started from the configuration's folder, so the relative paths in it, such as the log, resolve as by hand.
+    Start-Process -FilePath $FrpcExe -ArgumentList '-c', "`"$FrpcConfig`"" -WorkingDirectory (Split-Path $FrpcConfig) `
+        -WindowStyle Hidden | Out-Null
+    $deadline = [DateTime]::UtcNow.AddSeconds(10)
+    while ((Get-Frpc).Count -eq 0) {
+        if ([DateTime]::UtcNow -gt $deadline) { throw 'frpc did not start.' }
+        Start-Sleep -Milliseconds 250
+    }
 }
 
 $copies = @(@{ Name = 'gog'; Game = $GogGame }, @{ Name = 'steam'; Game = $SteamGame })
@@ -47,11 +83,12 @@ $processes = @()
 $reports = @()
 $prefix = if ($Case -eq 'stall') { 'connection' } else { "connection-$Case" }
 $frpcWasActive = $false
-$outageDone = -not $Tunnel
+$outageDone = -not $Tunnel -or $Case -eq 'vanish-tunnel'
+$vanishDone = $Case -notlike 'vanish*'
 
 try {
     if ($Tunnel) {
-        $frpcWasActive = (wsl -u root -e systemctl is-active frpc) -eq 'active'
+        $frpcWasActive = (Get-Frpc).Count -gt 0
         Set-Frpc 'start'
     }
     foreach ($copy in $copies) {
@@ -59,7 +96,8 @@ try {
         $scenario = Join-Path $scenarios "$prefix-$($copy.Name).json"
         $report = [IO.Path]::ChangeExtension($scenario, '.report.txt')
         if (Test-Path -LiteralPath $report) { Remove-Item -LiteralPath $report }
-        $reports += $report
+        # The vanishing copy is killed, so only the copy that reopens it writes a report.
+        if (-not ($Case -like 'vanish*' -and $copy.Name -eq 'steam')) { $reports += $report }
         $log = Join-Path $logs "connection-$($copy.Name)-player.log"
         $arguments = "-screen-fullscreen 0 -screen-width 960 -screen-height 540 -logFile `"$log`" --sincroniza-scenario=`"$scenario`""
         $processes += Start-Process -FilePath $gamePath -WorkingDirectory (Split-Path $gamePath) `
@@ -81,6 +119,25 @@ try {
             Set-Content -LiteralPath (Join-Path $signals 'tunnel-restored') -Value "frpc stopped for $OutageSeconds s"
             $outageDone = $true
         }
+        if (-not $vanishDone -and (Test-Path -LiteralPath (Join-Path $signals 'connection-steam-ready'))) {
+            $processes[1].Kill()
+            $processes[1].WaitForExit()
+            Start-Sleep -Seconds 15
+            $gamePath = (Resolve-Path -LiteralPath $SteamGame).Path
+            $scenario = Join-Path $scenarios "connection-$Case-steam-return.json"
+            $report = [IO.Path]::ChangeExtension($scenario, '.report.txt')
+            if (Test-Path -LiteralPath $report) { Remove-Item -LiteralPath $report }
+            $reports += $report
+            $log = Join-Path $logs 'connection-steam-return-player.log'
+            $arguments = "-screen-fullscreen 0 -screen-width 960 -screen-height 540 -logFile `"$log`" --sincroniza-scenario=`"$scenario`""
+            $processes += Start-Process -FilePath $gamePath -WorkingDirectory (Split-Path $gamePath) `
+                -WindowStyle Normal -ArgumentList $arguments -PassThru
+            # The host signalled once, before this copy existed, and a join ignores signals older than its process.
+            # The host is still up, so the signal is raised again for the reopened copy.
+            Start-Sleep -Seconds 2
+            Set-Content -LiteralPath (Join-Path ([IO.Path]::GetTempPath()) 'sincroniza-debug-host-ready') -Value ([DateTime]::UtcNow.ToString('O'))
+            $vanishDone = $true
+        }
         if ([DateTime]::UtcNow -gt $deadline) { throw 'The connection scenarios timed out.' }
         Start-Sleep -Milliseconds 500
     }
@@ -89,6 +146,12 @@ try {
         if (-not (Test-Path -LiteralPath $report)) { throw "Missing report: $report" }
         Get-Content -LiteralPath $report
         if (-not (Select-String -LiteralPath $report -Pattern '^Result: PASSED$' -Quiet)) { throw 'A connection scenario did not pass.' }
+    }
+    if ($Case -like 'vanish*') {
+        # HKMP writes to each copy's own mod log; the Unity log does not have its lines.
+        $hostLog = Join-Path (Split-Path (Resolve-Path -LiteralPath $GogGame).Path) 'ModLog-copy.txt'
+        $loopFailures = Select-String -LiteralPath $hostLog -Pattern 'network loop failed|network loop stopped' -SimpleMatch:$false
+        if ($loopFailures) { $loopFailures | ForEach-Object { $_.Line }; throw 'The host network loop failed.' }
     }
 } finally {
     if ($Tunnel -and -not $frpcWasActive) { Set-Frpc 'stop' }

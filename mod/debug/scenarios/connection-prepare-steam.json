@@ -1,0 +1,11 @@
+{
+  "name": "connection-prepare-steam",
+  "steps": [
+    { "action": "waitForMenu", "timeoutSeconds": 120 },
+    { "action": "joinServer", "args": { "username": "Steam" }, "timeoutSeconds": 240 },
+    { "action": "goToScene", "args": { "scene": "Fungus3_35", "gate": "right1" }, "timeoutSeconds": 60 },
+    { "action": "wait", "args": { "seconds": "5" } },
+    { "action": "signal", "args": { "name": "prepare-steam-ready" } },
+    { "action": "waitForSignal", "args": { "name": "prepare-saved" }, "timeoutSeconds": 60 }
+  ]
+}

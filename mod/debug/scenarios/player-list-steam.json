@@ -1,0 +1,15 @@
+{
+  "name": "player-list-steam",
+  "steps": [
+    { "action": "waitForMenu", "timeoutSeconds": 120 },
+    { "action": "joinServer", "args": { "username": "Steam" }, "timeoutSeconds": 240 },
+    { "action": "goToScene", "args": { "scene": "Crossroads_01", "gate": "left1" }, "timeoutSeconds": 60 },
+    { "action": "signal", "args": { "name": "list-steam-ready" } },
+    { "action": "waitForSignal", "args": { "name": "list-gog-done" }, "timeoutSeconds": 120 },
+    { "action": "holdQuickMap", "args": { "hold": "true" } },
+    { "action": "wait", "args": { "seconds": "2" } },
+    { "action": "screenshot", "args": { "name": "lista-steam" } },
+    { "action": "holdQuickMap", "args": { "hold": "false" } },
+    { "action": "signal", "args": { "name": "list-steam-done" } }
+  ]
+}

@@ -91,7 +91,7 @@ To add a language, add a file to `Strings/`, register it as an embedded resource
 
 | File | Responsibility |
 |---|---|
-| `HkmpOptions.cs` | The three HKMP options the installer manages: `FullSynchronisation`, `DisplayPing` and `ServerSettings.IsPvpEnabled`. |
+| `HkmpOptions.cs` | The two HKMP options the installer manages: `FullSynchronisation` and `ServerSettings.IsPvpEnabled`. |
 | `JsonBooleanEditor.cs` | Changes boolean keys in the JSON text without rewriting the rest, and checks that no other key changed. |
 | `HkmpSettingsFile.cs` | Reads and writes `HkmpMod.GlobalSettings.json`, keeping a copy before writing. It never logs the value of `AuthKey`. |
 

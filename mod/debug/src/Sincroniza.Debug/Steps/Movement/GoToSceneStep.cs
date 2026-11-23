@@ -16,6 +16,7 @@ public sealed class GoToSceneStep : IStep
     private readonly string _anchor;
     private readonly string _from;
     private float _readySince;
+    private string _lastReason;
 
     public GoToSceneStep(string scene, string gate, string anchor = null, string from = null)
     {
@@ -44,7 +45,41 @@ public sealed class GoToSceneStep : IStep
 
     public StepResult Poll()
     {
+        StepResult result = Check();
+        Trace(result);
+        return result;
+    }
+
+    /// <summary>
+    /// Logs each change of the reason the step waits, with the knight's position and control, so that a room
+    /// that is never reached shows where the knight was and what held it.
+    /// </summary>
+    private void Trace(StepResult result)
+    {
+        string reason = $"{result.State} {result.Message}";
+        if (reason == _lastReason) return;
+        _lastReason = reason;
+        HeroController hero = HeroController.instance;
+        string knight = hero == null
+            ? "no knight"
+            : $"knight at {(Vector2)hero.transform.position}, input {hero.acceptingInput}, "
+              + $"transitioning {hero.cState.transitioning}, state {GameManager.instance?.gameState}";
+        Modding.Logger.Log($"[Sincroniza Debug] goToScene {_scene}: {reason}; scene {Game.Scene}; {knight}");
+    }
+
+    private StepResult Check()
+    {
         if (!Game.InGame || Game.Scene != _scene) return StepResult.Waiting(Game.Describe());
+        // A knight taken from a bench never got up, and the bench it left can still finish seating it during the
+        // transition: on arrival the step does what getting up does, clearing the bench and giving control back,
+        // or the quick map and other bench-gated actions stay refused.
+        if (PlayerData.instance.GetBool("atBench"))
+        {
+            HeroController benched = HeroController.instance;
+            if (benched.cState.transitioning) return StepResult.Waiting(Game.Describe());
+            PlayerData.instance.SetBool("atBench", false);
+            if (benched.controlReqlinquished) benched.RegainControl();
+        }
         if (_anchor != null)
         {
             if (!Game.InControl) { _readySince = 0f; return StepResult.Waiting(Game.Describe()); }

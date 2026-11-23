@@ -1,0 +1,52 @@
+{
+  "name": "connection-vanish-gog",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "hostServer",
+      "args": {
+        "slot": "4",
+        "username": "Gog"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Fungus3_35",
+        "gate": "right1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "connection-steam-ready"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "steam-returned"
+      },
+      "timeoutSeconds": 300
+    },
+    {
+      "action": "expectConnected",
+      "args": {
+        "others": "1"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "host-saw-steam"
+      }
+    }
+  ]
+}

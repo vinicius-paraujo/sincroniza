@@ -1,0 +1,16 @@
+{
+  "name": "player-list-gog",
+  "steps": [
+    { "action": "waitForMenu", "timeoutSeconds": 120 },
+    { "action": "hostServer", "args": { "slot": "4", "username": "Gog" }, "timeoutSeconds": 120 },
+    { "action": "goToScene", "args": { "scene": "Crossroads_01", "gate": "left1" }, "timeoutSeconds": 60 },
+    { "action": "waitForSignal", "args": { "name": "list-steam-ready" }, "timeoutSeconds": 240 },
+    { "action": "wait", "args": { "seconds": "5" } },
+    { "action": "holdQuickMap", "args": { "hold": "true" } },
+    { "action": "wait", "args": { "seconds": "2" } },
+    { "action": "screenshot", "args": { "name": "lista-gog" } },
+    { "action": "holdQuickMap", "args": { "hold": "false" } },
+    { "action": "signal", "args": { "name": "list-gog-done" } },
+    { "action": "waitForSignal", "args": { "name": "list-steam-done" }, "timeoutSeconds": 60 }
+  ]
+}

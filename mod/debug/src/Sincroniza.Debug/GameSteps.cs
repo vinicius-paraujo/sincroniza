@@ -32,6 +32,10 @@ public static class GameSteps
         .Add("leaveWorld", _ => new LeaveWorldStep())
         .Add("resetSession", spec => new ResetSessionStep(Flag(spec, "host")))
         .Add("hostServer", spec => new HostServerStep(Int(spec, "slot"), spec.Arg("username"), Flag(spec, "newGame")))
+        .Add("hostServerFails", spec => new HostServerFailsStep(Int(spec, "slot"), spec.Arg("username"), spec.Arg("reason")))
+        .Add("occupyHostPort", _ => new HostPortStep(true))
+        .Add("releaseHostPort", _ => new HostPortStep(false))
+        .Add("failNextConnection", _ => new FailNextConnectionStep())
         .Add("joinServer", spec => new JoinServerStep(Optional(spec, "address"), spec.Arg("username")))
         .Add("handOver", _ => new HandOverStep())
         .Add("armNextLoad", spec => new ArmNextLoadStep(Int(spec, "slot"),
@@ -188,6 +192,7 @@ public static class GameSteps
         .Add("setLanguage", spec => new SetLanguageStep(spec.Arg("code")))
         .Add("cleanCapture", _ => new CleanCaptureStep())
         .Add("screenshot", spec => new ScreenshotStep(outputFolder, spec.Arg("name")))
+        .Add("holdQuickMap", spec => new HoldQuickMapStep(Flag(spec, "hold")))
         .Add("visualMenu", spec => new VisualMenuStep(spec.Arg("kind"), (byte)Int(spec, "visual")))
         .Add("expectVisual", spec => new ExpectVisualStep((byte)Int(spec, "visual"), Optional(spec, "username")))
         .Add("previewMultiplayerMenu", spec => new PreviewMultiplayerMenuStep(spec.Arg("state")))

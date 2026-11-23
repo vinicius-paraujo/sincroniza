@@ -1,0 +1,31 @@
+{
+  "name": "maquete",
+  "allowInvincible": true,
+  "steps": [
+    { "action": "waitForMenu", "timeoutSeconds": 120 },
+    { "action": "hostServer", "args": { "slot": "4", "username": "Gog" }, "timeoutSeconds": 120 },
+    { "action": "goToScene", "args": { "scene": "Crossroads_04", "gate": "left1" }, "timeoutSeconds": 60 },
+    { "action": "setPlayerBool", "args": { "field": "hasMap", "value": "true" } },
+    { "action": "setPlayerBool", "args": { "field": "mapCrossroads", "value": "true" } },
+    { "action": "setPlayerBool", "args": { "field": "hasQuill", "value": "true" } },
+    { "action": "wait", "args": { "seconds": "6" } },
+    { "action": "screenshot", "args": { "name": "com-mapa-jogo" } },
+    { "action": "holdQuickMap", "args": { "hold": "true" } },
+    { "action": "wait", "args": { "seconds": "3" } },
+    { "action": "screenshot", "args": { "name": "com-mapa-mapa" } },
+    { "action": "holdQuickMap", "args": { "hold": "false" } },
+    { "action": "wait", "args": { "seconds": "2" } },
+    { "action": "saveGame", "timeoutSeconds": 30 },
+    { "action": "wait", "args": { "seconds": "10" } },
+    { "action": "setPlayerBool", "args": { "field": "hasMap", "value": "false" } },
+    { "action": "setPlayerBool", "args": { "field": "mapCrossroads", "value": "false" } },
+    { "action": "setPlayerBool", "args": { "field": "hasQuill", "value": "false" } },
+    { "action": "wait", "args": { "seconds": "1" } },
+    { "action": "holdQuickMap", "args": { "hold": "true" } },
+    { "action": "wait", "args": { "seconds": "3" } },
+    { "action": "screenshot", "args": { "name": "sem-mapa-mapa" } },
+    { "action": "holdQuickMap", "args": { "hold": "false" } },
+    { "action": "wait", "args": { "seconds": "2" } },
+    { "action": "saveGame", "timeoutSeconds": 30 }
+  ]
+}

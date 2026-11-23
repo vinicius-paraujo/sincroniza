@@ -32,6 +32,7 @@ public sealed class JoinServerStep : IStep
     {
         GameManager.instance.gameConfig.disableSaveGame = true;
         _menu = HkmpMenu.Find();
+        OwnKey.Use(_username);
         // A file from an earlier run is older than this game; a host that becomes ready during this run is not.
         _started = System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime();
     }

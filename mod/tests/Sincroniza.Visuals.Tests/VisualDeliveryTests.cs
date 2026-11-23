@@ -94,7 +94,15 @@ public sealed class VisualDeliveryTests
         public VisualService Service { get; }
         public Session()
         {
-            _buffer = Activator.CreateInstance(_bufferType, true);
+            // The update manager takes the factory for its send, heartbeat and silence timers and the deadlines of
+            // the connection; the thread-pool factory and the game's deadlines match a real server.
+            Assembly hkmp = typeof(IPacket).Assembly;
+            object timers = hkmp.GetType("Hkmp.Networking.Timing.SystemUpdateTimerFactory", true)
+                .GetField("Instance", BindingFlags.Public | BindingFlags.Static).GetValue(null);
+            object timeouts = hkmp.GetType("Hkmp.Networking.Timing.ConnectionTimeouts", true)
+                .GetProperty("Default", BindingFlags.Public | BindingFlags.Static).GetValue(null);
+            _buffer = Activator.CreateInstance(_bufferType, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic,
+                null, new[] { timers, timeouts }, null);
             IServerManager manager = Proxy<IServerManager>.Create(call =>
             {
                 if (call.MethodName == "TryGetPlayer") return (ushort)call.Args[0] < 10;

@@ -6,26 +6,22 @@ namespace Sincroniza.Installer.Core.Settings;
 public sealed class HkmpOptions
 {
     public const string FullSynchronisationKey = "FullSynchronisation";
-    public const string DisplayPingKey = "DisplayPing";
     public const string ServerSettingsKey = "ServerSettings";
     public const string IsPvpEnabledKey = "IsPvpEnabled";
 
-    public static readonly string[] Keys = { FullSynchronisationKey, DisplayPingKey };
+    public static readonly string[] Keys = { FullSynchronisationKey };
 
     public bool FullSynchronisation { get; set; }
-    public bool DisplayPing { get; set; }
     public bool IsPvpEnabled { get; set; }
 
-    public bool Get(string key) => key == FullSynchronisationKey ? FullSynchronisation : DisplayPing;
+    public bool Get(string key) => FullSynchronisation;
 
     public HkmpOptions Copy() => new HkmpOptions
     {
         FullSynchronisation = FullSynchronisation,
-        DisplayPing = DisplayPing,
         IsPvpEnabled = IsPvpEnabled
     };
 
     public bool SameAs(HkmpOptions other) =>
-        FullSynchronisation == other.FullSynchronisation && DisplayPing == other.DisplayPing &&
-        IsPvpEnabled == other.IsPvpEnabled;
+        FullSynchronisation == other.FullSynchronisation && IsPvpEnabled == other.IsPvpEnabled;
 }

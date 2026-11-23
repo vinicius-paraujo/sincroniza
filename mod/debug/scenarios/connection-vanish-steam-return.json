@@ -1,0 +1,44 @@
+{
+  "name": "connection-vanish-steam-return",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "username": "Steam"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Fungus3_35",
+        "gate": "right1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectConnected",
+      "args": {
+        "others": "1"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "steam-returned"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "host-saw-steam"
+      },
+      "timeoutSeconds": 60
+    }
+  ]
+}

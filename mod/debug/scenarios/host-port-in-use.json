@@ -1,0 +1,13 @@
+{
+  "name": "host-port-in-use",
+  "steps": [
+    { "action": "waitForMenu", "timeoutSeconds": 120 },
+    { "action": "occupyHostPort" },
+    { "action": "hostServerFails", "args": { "slot": "4", "username": "Gog", "reason": "PortInUse" }, "timeoutSeconds": 60 },
+    { "action": "wait", "args": { "seconds": "2" } },
+    { "action": "screenshot", "args": { "name": "motivo" } },
+    { "action": "releaseHostPort" },
+    { "action": "hostServer", "args": { "slot": "4", "username": "Gog" }, "timeoutSeconds": 120 },
+    { "action": "expectConnected", "args": { "others": "0" }, "timeoutSeconds": 30 }
+  ]
+}

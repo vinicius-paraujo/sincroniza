@@ -55,6 +55,27 @@ public sealed class HkmpMenu
 
     public string Status => Property(_netClient, "ConnectionStatus").ToString();
 
+    /// <summary>The port in the menu's port field, which hosting opens.</summary>
+    public int HostPort
+    {
+        get
+        {
+            object input = Field(_connectInterface, "_portInput");
+            string text = (string)input.GetType().GetMethod("GetInput", Instance).Invoke(input, null);
+            return int.TryParse(text, out int port) ? port : throw new ScenarioException($"The port field holds '{text}'.");
+        }
+    }
+
+    /// <summary>The state of HKMP's hosting and why the last hosting ended, as their names.</summary>
+    public static (string State, string LastFailure) Hosting
+    {
+        get
+        {
+            object flow = Field(Field(ModHooks.GetMod("HKMP"), "_gameManager"), "HostingFlow");
+            return (Property(flow, "State").ToString(), Property(flow, "LastFailure").ToString());
+        }
+    }
+
     public bool Connected => (bool)Property(_netClient, "IsConnected");
 
     public string Synchronization

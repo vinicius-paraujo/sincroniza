@@ -33,8 +33,8 @@ public class HkmpSettingsTests : IDisposable
         return new HkmpSettingsFile(path, _log);
     }
 
-    private void Write(HkmpSettingsFile file, bool fullSync, bool ping, bool pvp = false) =>
-        file.Write(new HkmpOptions { FullSynchronisation = fullSync, DisplayPing = ping, IsPvpEnabled = pvp },
+    private void Write(HkmpSettingsFile file, bool fullSync, bool pvp = false) =>
+        file.Write(new HkmpOptions { FullSynchronisation = fullSync, IsPvpEnabled = pvp },
             new Transaction(Path.Combine(_folder, "txn"), _log));
 
     [Fact]
@@ -42,7 +42,7 @@ public class HkmpSettingsTests : IDisposable
     {
         HkmpSettingsFile file = FileWith(Original);
 
-        Write(file, fullSync: true, ping: false);
+        Write(file, fullSync: true);
 
         string updated = File.ReadAllText(file.Path);
         Assert.Contains("\"FullSynchronisation\": true", updated);
@@ -56,7 +56,7 @@ public class HkmpSettingsTests : IDisposable
     {
         HkmpSettingsFile file = FileWith(Original);
 
-        Write(file, fullSync: true, ping: true);
+        Write(file, fullSync: true);
 
         Assert.Equal(Original, File.ReadAllText(file.Path + HkmpSettingsFile.BackupSuffix));
     }
@@ -66,10 +66,9 @@ public class HkmpSettingsTests : IDisposable
     {
         HkmpSettingsFile file = FileWith(null);
 
-        Write(file, fullSync: true, ping: false);
+        Write(file, fullSync: true);
 
         Assert.True(file.Read().FullSynchronisation);
-        Assert.False(file.Read().DisplayPing);
         Assert.False(file.Read().IsPvpEnabled);
     }
 
@@ -79,7 +78,6 @@ public class HkmpSettingsTests : IDisposable
         HkmpOptions options = FileWith("{\"AuthKey\": \"x\"}").Read();
 
         Assert.False(options.FullSynchronisation);
-        Assert.False(options.DisplayPing);
         Assert.False(options.IsPvpEnabled);
     }
 
@@ -89,7 +87,7 @@ public class HkmpSettingsTests : IDisposable
         HkmpSettingsFile file = FileWith(Original);
 
         file.Read();
-        Write(file, fullSync: true, ping: false);
+        Write(file, fullSync: true);
 
         Assert.DoesNotContain("secret-key", _log.Text);
     }
@@ -121,7 +119,7 @@ public class HkmpSettingsTests : IDisposable
         HkmpSettingsFile file = FileWith(json);
         Assert.False(file.Read().IsPvpEnabled);
 
-        Write(file, fullSync: true, ping: false, pvp: true);
+        Write(file, fullSync: true, pvp: true);
 
         Assert.True(file.Read().IsPvpEnabled);
         Assert.Equal(json, File.ReadAllText(file.Path + HkmpSettingsFile.BackupSuffix));
@@ -138,7 +136,7 @@ public class HkmpSettingsTests : IDisposable
             "\n  \"IsPvpEnabled\": false\n}";
         HkmpSettingsFile file = FileWith(json);
 
-        Write(file, fullSync: true, ping: false, pvp: true);
+        Write(file, fullSync: true, pvp: true);
 
         Assert.Equal(json.Replace("\"IsPvpEnabled\" : false", "\"IsPvpEnabled\" : true"), File.ReadAllText(file.Path));
         Assert.DoesNotContain("secret-key", _log.Text);
@@ -153,7 +151,7 @@ public class HkmpSettingsTests : IDisposable
     {
         HkmpSettingsFile file = FileWith(json);
 
-        Assert.Throws<FormatException>(() => Write(file, fullSync: true, ping: false));
+        Assert.Throws<FormatException>(() => Write(file, fullSync: true));
 
         Assert.Equal(json, File.ReadAllText(file.Path));
         Assert.False(File.Exists(file.Path + HkmpSettingsFile.BackupSuffix));
@@ -177,7 +175,7 @@ public class HkmpSettingsTests : IDisposable
     [InlineData(false)]
     public void Copy_keeps_pvp_and_changes_are_detected(bool enabled)
     {
-        var options = new HkmpOptions { FullSynchronisation = true, DisplayPing = true, IsPvpEnabled = enabled };
+        var options = new HkmpOptions { FullSynchronisation = true, IsPvpEnabled = enabled };
         HkmpOptions copy = options.Copy();
         Assert.True(copy.SameAs(options));
 

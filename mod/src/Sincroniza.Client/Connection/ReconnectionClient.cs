@@ -1,28 +1,29 @@
 using Hkmp.Api.Client;
 using Sincroniza.Core.Localization;
 using Sincroniza.Core.Logging;
-using Sincroniza.Core.Session;
 using UnityEngine;
 
 namespace Sincroniza.Client.Connection;
 
 /// <summary>
-/// Keeps a client in the game when the server goes out of reach: pauses everything, shows the reconnection
-/// screen, reconnects on its own and lets the game go on once the server answers. The host's connection to
-/// its own server never travels through a tunnel, so the host never pauses.
+/// Shows a player what happens while HKMP takes a silent server back: the game pauses with the reconnection screen,
+/// goes on once the connection is back and returns to the menu when it is lost for good. When and how to try again
+/// is HKMP's; this class only follows the states of the connection. The host's connection to its own server never
+/// travels a network, so the host never pauses.
 /// </summary>
 public sealed class ReconnectionClient : MonoBehaviour
 {
     private const float FadedAlpha = 0.3f;
+    private const float RestoredSeconds = 1.5f;
 
-    private readonly ReconnectionSession _session = new ReconnectionSession();
     private readonly GamePause _pause = new GamePause();
     private IClientManager _manager;
     private ReconnectionScreen _screen;
     private Localizer _texts;
     private ILog _log;
-    private ReconnectionState _shown = ReconnectionState.Connected;
-    private bool _reloadRoom;
+    private ConnectionState _previous = ConnectionState.Disconnected;
+    private float _since;
+    private float _hideAt = -1f;
 
     public static void Attach(IClientManager manager, Localizer texts, ILog log)
     {
@@ -33,131 +34,82 @@ public sealed class ReconnectionClient : MonoBehaviour
         client._texts = texts;
         client._log = log;
         client._screen = ReconnectionScreen.Create(texts);
-        client.Register();
-    }
-
-    private void Register()
-    {
-        _manager.StayInGameOnTimeout = true;
-        _manager.ConnectionStalledEvent += OnStalled;
-        _manager.ConnectionResumedEvent += OnResumed;
-        _manager.ConnectEvent += () =>
-        {
-            _reloadRoom |= _session.State == ReconnectionState.Reconnecting;
-            _session.Connected(Now);
-        };
-        // HKMP only times out after a stall, so a disconnect while paused is the lost session.
-        _manager.DisconnectEvent += () =>
-        {
-            if (_session.Frozen) _session.Lost(Now);
-        };
+        client._manager.StayInGameOnTimeout = true;
+        client._manager.ConnectionStateChanged += client.OnStateChanged;
     }
 
     private static float Now => Time.unscaledTime;
 
-    private void OnStalled()
+    private void OnStateChanged(ConnectionState state)
+    {
+        ConnectionState previous = _previous;
+        _previous = state;
+
+        if (state == ConnectionState.Resuming && previous == ConnectionState.Connected) Lost();
+        else if (state == ConnectionState.Connected && previous == ConnectionState.Resuming) Restored();
+        else if (state == ConnectionState.Failed && previous == ConnectionState.Resuming) Failed();
+    }
+
+    private void Lost()
     {
         if (_manager.IsHostingServer || HeroController.instance == null) return;
         _log.Warn("The server stopped answering; pausing the game until it is back.");
-        _session.Stall(Now);
+        _since = Now;
+        _hideAt = -1f;
+        _pause.Pause();
+        FadeOthers(FadedAlpha);
     }
 
-    // The server hands a stalled scene host's room to someone else, and HKMP cannot turn a host back into a
-    // client mid-room; coming back through a fresh connection makes this player a client like any newcomer.
-    private void OnResumed()
+    private void Restored()
     {
-        if (_session.Frozen && _manager.IsSceneHost)
-        {
-            _log.Info("The connection came back, but this player hosted the room; reconnecting as a client.");
-            _manager.Disconnect();
-            return;
-        }
+        if (!_pause.Paused) return;
+        _log.Info("The server answered again; the game goes on.");
+        _pause.Resume();
+        FadeOthers(1f);
+        _screen.ShowRestored();
+        _hideAt = Now + RestoredSeconds;
 
-        _session.Resume(Now);
+        // While the player was away the server handed its rooms to others, so the room is entered again as it now is.
+        string entrance = RoomReload.Reload();
+        if (entrance == null) _log.Warn("No entrance found to enter the room again after reconnecting.");
+        else _log.Info($"Entering {entrance} again after reconnecting.");
+    }
+
+    private void Failed()
+    {
+        if (!_pause.Paused) return;
+        _log.Warn("The server did not come back; returning to the menu.");
+        ReturnToMenu();
+        _screen.ShowFailed(_screen.Hide);
     }
 
     private void Update()
     {
-        if (_session.State == ReconnectionState.Connected && _shown == ReconnectionState.Connected) return;
-
-        float now = Now;
-        _session.Tick(now);
-        if (_session.ShouldDropSession(now))
+        if (_pause.Paused)
         {
-            _log.Info("Dropping the stalled session to reconnect.");
-            _manager.Disconnect();
-        }
-
-        if (_session.ShouldAttempt(now))
-        {
-            _log.Info($"Reconnection attempt {_session.Attempt}.");
-            _manager.Reconnect();
-        }
-
-        Present(now);
-    }
-
-    private void Present(float now)
-    {
-        ReconnectionState state = _session.State;
-        if (_session.Frozen)
-        {
-            if (!_pause.Paused)
-            {
-                _pause.Pause();
-                FadeOthers(FadedAlpha);
-            }
-
             _pause.Hold();
-            _screen.ShowReconnecting(Counter(now), Leave);
-        }
-        else if (state != _shown)
-        {
-            if (state == ReconnectionState.Restored)
-            {
-                _log.Info("The server answered again; the game goes on.");
-                _pause.Resume();
-                FadeOthers(1f);
-                _screen.ShowRestored();
-                if (_reloadRoom)
-                {
-                    _reloadRoom = false;
-                    string entrance = RoomReload.Reload();
-                    if (entrance == null) _log.Warn("No entrance found to enter the room again after reconnecting.");
-                    else _log.Info($"Entering {entrance} again after reconnecting.");
-                }
-            }
-            else if (state == ReconnectionState.Failed)
-            {
-                _log.Warn("The server did not come back; returning to the menu.");
-                ReturnToMenu();
-                _screen.ShowFailed(() =>
-                {
-                    _session.Reset();
-                    _screen.Hide();
-                });
-            }
-            else
-            {
-                _screen.Hide();
-            }
+            _screen.ShowReconnecting(Counter(), Leave);
+            return;
         }
 
-        _shown = state;
+        if (_hideAt >= 0f && Now >= _hideAt)
+        {
+            _hideAt = -1f;
+            _screen.Hide();
+        }
     }
 
-    private string Counter(float now)
+    private string Counter()
     {
-        int elapsed = (int)_session.Elapsed(now);
+        int elapsed = (int)(Now - _since);
         string time = $"{elapsed / 60}:{elapsed % 60:00}";
-        return _session.Attempt == 0 ? time : _texts.Get("reconnect.attempt", _session.Attempt, time);
+        int attempts = _manager.ResumeAttempts;
+        return attempts == 0 ? time : _texts.Get("reconnect.attempt", attempts, time);
     }
 
     private void Leave()
     {
         _log.Info("The player left for the menu while reconnecting.");
-        _session.Reset();
-        _reloadRoom = false;
         ReturnToMenu();
         _screen.Hide();
     }
@@ -165,6 +117,7 @@ public sealed class ReconnectionClient : MonoBehaviour
     private void ReturnToMenu()
     {
         _pause.Resume();
+        FadeOthers(1f);
         _manager.Disconnect();
         // The save is not written: what happened while the server was away does not count.
         GameManager.instance.StartCoroutine(GameManager.instance.ReturnToMainMenu(GameManager.ReturnToMainMenuSaveModes.DontSave));

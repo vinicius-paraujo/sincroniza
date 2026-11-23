@@ -21,21 +21,19 @@ public sealed class BarrierService
     private readonly IServerManager _manager;
     private readonly Dictionary<string, string> _scenes = new Dictionary<string, string>();
     private readonly System.Action<float, System.Action> _schedule;
-    // Packet handlers and the countdown timer run on different threads.
-    private readonly object _lock = new object();
     // Each countdown has its own number, so the timer of a cancelled one cannot finish its successor.
     private readonly Dictionary<string, int> _countdowns = new Dictionary<string, int>();
     public event System.Action<string> FightStarted;
 
-    /// <param name="schedule">Runs an action after a delay in seconds; a thread-pool timer by default.</param>
+    /// <param name="schedule">Runs an action on the server thread after a delay in seconds.</param>
     public BarrierService(IServerAddonNetworkSender<PacketId> sender, PlayerCountService playerCount, ILog log,
-        IServerManager manager, System.Action<float, System.Action> schedule = null)
+        IServerManager manager, System.Action<float, System.Action> schedule)
     {
         _sender = sender;
         _playerCount = playerCount;
         _log = log;
         _manager = manager;
-        _schedule = schedule ?? After;
+        _schedule = schedule;
         _room = new WaitingRoom(playerCount.Count);
         _room.Changed += AnnounceStatus;
         _room.CountdownStarted += StartCountdown;
@@ -47,22 +45,12 @@ public sealed class BarrierService
     {
         receiver.RegisterPacketHandler<BarrierUpdatePacket>(PacketId.BarrierUpdate, (playerId, packet) =>
         {
-            lock (_lock) OnUpdate(playerId, packet);
+            OnUpdate(playerId, packet);
         });
-        _playerCount.PlayerLeft += playerId => { lock (_lock) _room.Remove(playerId); };
-        _playerCount.CountChanged += count => { lock (_lock) _room.SetPlayerCount(count); };
+        _playerCount.PlayerLeft += playerId => _room.Remove(playerId);
+        _playerCount.CountChanged += count => _room.SetPlayerCount(count);
         // Leaving a room must withdraw its arrival even when the client has already loaded the next room.
-        _manager.PlayerLeaveSceneEvent += player => { lock (_lock) _room.Remove(player.Id); };
-    }
-
-    private static void After(float seconds, System.Action action)
-    {
-        System.Threading.Timer timer = null;
-        timer = new System.Threading.Timer(_ =>
-        {
-            timer.Dispose();
-            action();
-        }, null, (int)(seconds * 1000f), System.Threading.Timeout.Infinite);
+        _manager.PlayerLeaveSceneEvent += player => _room.Remove(player.Id);
     }
 
     private void OnUpdate(ushort playerId, BarrierUpdatePacket packet)
@@ -117,10 +105,7 @@ public sealed class BarrierService
         int number = _countdowns[fightId] = (_countdowns.TryGetValue(fightId, out int previous) ? previous : 0) + 1;
         _schedule(WaitingRoom.CountdownSeconds, () =>
         {
-            lock (_lock)
-            {
-                if (_countdowns[fightId] == number) _room.Finish(fightId);
-            }
+            if (_countdowns[fightId] == number) _room.Finish(fightId);
         });
     }
 

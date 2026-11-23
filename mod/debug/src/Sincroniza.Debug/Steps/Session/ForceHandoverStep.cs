@@ -152,7 +152,10 @@ internal sealed class HandoverChaos : MonoBehaviour
         Player host = players.FirstOrDefault(player => player.Scene == scene && player.IsHost);
         int others = players.Count(player => player.Scene == scene && !player.IsHost);
         if (host == null || others == 0) return false;
-        _transfer.Invoke(_server, new object[] { host.Id, true });
+        // The server owns the role on its own thread, and a forced change goes the way a stalled host's does.
+        Type reason = _transfer.GetParameters()[1].ParameterType;
+        object silent = Enum.Parse(reason, "Silent");
+        OnServer(() => _transfer.Invoke(_server, new object[] { host.Id, silent }));
         Player to = Players().FirstOrDefault(player => player.Scene == scene && player.IsHost);
         _last = Time.unscaledTime;
         Write("handover", $"\"n\":{_schedule.Done + 1},\"scene\":{Json(scene)},\"from\":{Json(host.Name)},\"to\":{Json(to?.Name)}" +
@@ -165,6 +168,21 @@ internal sealed class HandoverChaos : MonoBehaviour
         public ushort Id;
         public string Name, Scene;
         public bool IsHost;
+    }
+
+    private void OnServer(Action action)
+    {
+        object netServer = Field(_server, "_netServer");
+        object core = netServer.GetType().GetProperty("Core", Instance)?.GetValue(netServer, null)
+                      ?? throw new ScenarioException("HKMP's server has no core.");
+        try
+        {
+            core.GetType().GetMethod("Invoke", Instance).Invoke(core, new object[] { action });
+        }
+        catch (TargetInvocationException e) when (e.InnerException != null)
+        {
+            throw e.InnerException;
+        }
     }
 
     private System.Collections.Generic.List<Player> Players()

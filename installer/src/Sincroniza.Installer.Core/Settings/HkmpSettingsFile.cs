@@ -54,7 +54,6 @@ public sealed class HkmpSettingsFile
         }
 
         options.FullSynchronisation = values.TryGetValue(HkmpOptions.FullSynchronisationKey, out object sync) && sync is true;
-        options.DisplayPing = values.TryGetValue(HkmpOptions.DisplayPingKey, out object ping) && ping is true;
         if (values.TryGetValue(HkmpOptions.ServerSettingsKey, out object server) &&
             server is Dictionary<string, object> settings)
         {
@@ -91,7 +90,6 @@ public sealed class HkmpSettingsFile
 
     private static string Describe(HkmpOptions options) =>
         $"{HkmpOptions.FullSynchronisationKey}={Lower(options.FullSynchronisation)}, " +
-        $"{HkmpOptions.DisplayPingKey}={Lower(options.DisplayPing)}, " +
         $"{HkmpOptions.ServerSettingsKey}.{HkmpOptions.IsPvpEnabledKey}={Lower(options.IsPvpEnabled)}";
 
     private static string Lower(bool value) => value ? "true" : "false";

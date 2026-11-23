@@ -52,12 +52,6 @@ public sealed class ManageViewModel : ObservableObject, ILocalizedScreen
         set { _current.FullSynchronisation = value; Changed(); }
     }
 
-    public bool DisplayPing
-    {
-        get => _current.DisplayPing;
-        set { _current.DisplayPing = value; Changed(); }
-    }
-
     public bool IsPvpEnabled
     {
         get => _current.IsPvpEnabled;

@@ -1,0 +1,12 @@
+{
+  "name": "connection-prepare-gog",
+  "steps": [
+    { "action": "waitForMenu", "timeoutSeconds": 120 },
+    { "action": "hostServer", "args": { "slot": "4", "username": "Gog" }, "timeoutSeconds": 120 },
+    { "action": "goToScene", "args": { "scene": "Fungus3_35", "gate": "right1" }, "timeoutSeconds": 60 },
+    { "action": "waitForSignal", "args": { "name": "prepare-steam-ready" }, "timeoutSeconds": 300 },
+    { "action": "wait", "args": { "seconds": "3" } },
+    { "action": "saveGame", "timeoutSeconds": 30 },
+    { "action": "signal", "args": { "name": "prepare-saved" } }
+  ]
+}

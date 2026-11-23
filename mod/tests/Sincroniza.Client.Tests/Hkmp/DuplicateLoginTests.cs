@@ -26,6 +26,12 @@ public class DuplicateLoginTests
             FieldInfo field = type.GetField(fieldName, Flags);
             field.SetValue(manager, Activator.CreateInstance(field.FieldType, true));
         }
+        // The admission rules moved into a policy that reads the manager's lists, as its constructor sets it up.
+        object rules = Activator.CreateInstance(type.GetNestedType("AdmissionRules", Flags), Flags, null,
+            new[] { manager }, null);
+        type.GetField("_admission", Flags).SetValue(manager,
+            Activator.CreateInstance(assembly.GetType("Hkmp.Game.Server.Sessions.AdmissionPolicy", true), Flags, null,
+                new[] { rules }, null));
         FieldInfo fieldPlayers = type.GetField("_playerData", Flags);
         var players = (IDictionary)Activator.CreateInstance(fieldPlayers.FieldType);
         object existing = Activator.CreateInstance(assembly.GetType("Hkmp.Game.Server.ServerPlayerData", true),

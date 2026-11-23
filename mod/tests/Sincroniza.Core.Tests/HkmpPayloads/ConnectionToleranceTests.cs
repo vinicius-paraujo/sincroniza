@@ -3,23 +3,20 @@ using Xunit;
 
 namespace Sincroniza.Core.Tests.HkmpPayloads;
 
-// Players connect through tunnels that stall for a few seconds; the shipped HKMP must ride those stalls out.
+// Players connect through tunnels that stall for a few seconds; the shipped HKMP must ride those stalls out. Its
+// deadlines live in one table, whose values and relations HKMP's own tests check; here the payload must carry it.
 public class ConnectionToleranceTests
 {
-    private const BindingFlags Constants = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+    private const BindingFlags Instance = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
-    [Fact]
-    public void A_silent_connection_survives_thirty_seconds()
+    [Theory]
+    [InlineData("Silence")]
+    [InlineData("Drop")]
+    [InlineData("ClientHandshake")]
+    [InlineData("GiveUp")]
+    public void The_shipped_hkmp_takes_its_deadlines_from_one_table(string deadline)
     {
-        Assert.Equal(30000, Constant("Hkmp.Networking.UdpUpdateManager`2", "ConnectionTimeout"));
+        System.Type table = HkmpPayload.Assembly.GetType("Hkmp.Networking.Timing.ConnectionTimeouts", true);
+        Assert.NotNull(table.GetProperty(deadline, Instance));
     }
-
-    [Fact]
-    public void The_handshake_waits_fifteen_seconds()
-    {
-        Assert.Equal(15000, Constant("Hkmp.Networking.Client.DtlsClient", "DtlsHandshakeTimeoutMillis"));
-    }
-
-    private static int Constant(string type, string field) =>
-        (int)HkmpPayload.Assembly.GetType(type, true).GetField(field, Constants).GetRawConstantValue();
 }

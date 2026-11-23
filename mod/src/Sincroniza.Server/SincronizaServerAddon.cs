@@ -38,7 +38,9 @@ public sealed class SincronizaServerAddon : ServerAddon
         var playerCount = new PlayerCountService(sender, log);
         playerCount.Register(serverApi.ServerManager);
 
-        var barrier = new BarrierService(sender, playerCount, log, serverApi.ServerManager);
+        // Every handler and event of the server runs on its thread, so the countdown is scheduled there too.
+        var barrier = new BarrierService(sender, playerCount, log, serverApi.ServerManager,
+            (seconds, action) => serverApi.Schedule(System.TimeSpan.FromSeconds(seconds), action));
         barrier.Register(receiver);
 
         var combat = new CombatStateService(sender);
