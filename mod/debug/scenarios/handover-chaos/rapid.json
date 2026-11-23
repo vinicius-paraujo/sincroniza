@@ -1,0 +1,15 @@
+{
+ "card": "HANDOVER-RAPID",
+ "cases": [
+  {
+   "id": "moss-rapid-1",
+   "gog": "moss-rapid-1-gog.json",
+   "steam": "moss-rapid-1-steam.json"
+  },
+  {
+   "id": "moss-rapid-2",
+   "gog": "moss-rapid-2-gog.json",
+   "steam": "moss-rapid-2-steam.json"
+  }
+ ]
+}

@@ -1,0 +1,176 @@
+{
+ "name": "moss-rapid-1-steam",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {}
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "moss-rapid-1-hosted"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "joinServer",
+   "args": {
+    "username": "Steam"
+   },
+   "timeoutSeconds": 90,
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "moss-rapid-1-joined"
+   }
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "massive-moss-charger",
+    "active": "false"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "moss-rapid-1-clean"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "traceDeaths",
+   "args": {}
+  },
+  {
+   "action": "watchHandovers",
+   "args": {
+    "bosses": "Mega Moss Charger",
+    "stopAfter": "20"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "moss-rapid-1-held"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus1_29",
+    "gate": "right1",
+    "anchor": "Mega Moss Charger"
+   },
+   "timeoutSeconds": 90,
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "enterEncounter",
+   "args": {
+    "object": "Wake Range",
+    "fsm": "FSM"
+   },
+   "timeoutSeconds": 30,
+   "phase": "act"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "expectWaitingAt",
+   "args": {
+    "fight": "massive-moss-charger"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "moss-rapid-1-guest-in"
+   }
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "massive-moss-charger",
+    "active": "true"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "keepInvincible",
+   "args": {},
+   "phase": "arrange"
+  },
+  {
+   "action": "aimedNail",
+   "args": {
+    "boss": "Mega Moss Charger"
+   },
+   "timeoutSeconds": 420,
+   "phase": "act"
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "massive-moss-charger",
+    "active": "false"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "keepInvincible",
+   "args": {
+    "value": "false"
+   }
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "handoverVerdict",
+   "args": {
+    "require": "Mossy Control=Emerge, Mossy Control=Charge, Mossy Control=Leap Start"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "moss-rapid-1-done"
+   }
+  }
+ ]
+}

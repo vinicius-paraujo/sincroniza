@@ -20,6 +20,8 @@ namespace Sincroniza.Debug.Steps;
 /// <remarks>
 /// With <c>states</c>, the role moves instead when this copy hosts the room and the named machine has held one of
 /// those states for a few frames, long enough for the state to have reached the other player.
+/// With <c>startAfter</c>, the random changes only begin once the named machine has reached that state, so the
+/// boss is out and fighting before its host starts moving.
 /// </remarks>
 public sealed class ForceHandoverStep : IStep
 {
@@ -27,12 +29,15 @@ public sealed class ForceHandoverStep : IStep
     private readonly HandoverSchedule _schedule;
     private readonly string _object, _fsm;
     private readonly string[] _states;
+    private readonly string _startAfter;
 
-    public ForceHandoverStep(string folder, int seed, double min, double max, int count, string obj, string fsm, string[] states)
+    public ForceHandoverStep(string folder, int seed, double min, double max, int count, string obj, string fsm, string[] states,
+        int burst = 0, double pause = 0, string startAfter = null)
     {
         _folder = folder;
-        _schedule = new HandoverSchedule(seed, min, max, count);
-        _object = obj; _fsm = fsm; _states = states;
+        _schedule = new HandoverSchedule(seed, min, max, count, burst, pause);
+        _object = obj; _fsm = fsm; _states = states; _startAfter = startAfter;
+        if (startAfter != null && (obj == null || fsm == null)) throw new ScenarioException("startAfter needs object and fsm.");
     }
 
     public string Description => _states.Length == 0
@@ -44,7 +49,7 @@ public sealed class ForceHandoverStep : IStep
         HandoverChaos.Stop();
         HandoverChaos chaos = new GameObject("Sincroniza handover chaos").AddComponent<HandoverChaos>();
         UnityEngine.Object.DontDestroyOnLoad(chaos.gameObject);
-        chaos.Begin(_folder, _schedule, _object, _fsm, _states);
+        chaos.Begin(_folder, _schedule, _object, _fsm, _states, _startAfter);
     }
 
     public StepResult Poll() => StepResult.Succeeded($"seed {_schedule.Seed}; writing {Path.Combine(_folder, "handovers.jsonl")}");
@@ -73,17 +78,18 @@ internal sealed class HandoverChaos : MonoBehaviour
     private HandoverSchedule _schedule;
     private string _object, _fsm;
     private string[] _states;
+    private string _startAfter;
     private object _server;
     private MethodInfo _transfer;
     private int _heldFrames;
     private string _heldState;
     private float _last = -100f;
 
-    public void Begin(string folder, HandoverSchedule schedule, string obj, string fsm, string[] states)
+    public void Begin(string folder, HandoverSchedule schedule, string obj, string fsm, string[] states, string startAfter)
     {
         Directory.CreateDirectory(folder);
         _file = Path.Combine(folder, "handovers.jsonl");
-        _schedule = schedule; _object = obj; _fsm = fsm; _states = states ?? new string[0];
+        _schedule = schedule; _object = obj; _fsm = fsm; _states = states ?? new string[0]; _startAfter = startAfter;
         object game = Field(ModHooks.GetMod("HKMP") ?? throw new ScenarioException("HKMP is not loaded."), "_gameManager");
         _server = Field(game, "ServerManager");
         for (Type type = _server.GetType(); type != null && _transfer == null; type = type.BaseType)
@@ -92,7 +98,7 @@ internal sealed class HandoverChaos : MonoBehaviour
         }
         if (_transfer == null) throw new ScenarioException("HKMP's server has no TransferSceneHost.");
         if (Players().Count == 0) throw new ScenarioException("Only the copy that runs the server can move the scene host.");
-        _schedule.Begin(Time.unscaledTime);
+        if (_startAfter == null) _schedule.Begin(Time.unscaledTime);
         s_current = this;
         Write("start", $"\"seed\":{_schedule.Seed},\"mode\":\"{(_states.Length == 0 ? "random" : "state")}\"");
     }
@@ -114,6 +120,12 @@ internal sealed class HandoverChaos : MonoBehaviour
         {
             if (_states.Length == 0)
             {
+                if (!_schedule.Started)
+                {
+                    if (LocalState() != _startAfter) return;
+                    _schedule.Begin(Time.unscaledTime);
+                    Write("armed", $"\"state\":{Json(_startAfter)}");
+                }
                 if (_schedule.Due(Time.unscaledTime) && Move(null)) _schedule.Happened(Time.unscaledTime);
                 return;
             }
@@ -133,6 +145,10 @@ internal sealed class HandoverChaos : MonoBehaviour
             s_current = null;
         }
     }
+
+    /// <summary>The watched machine's state as this copy sees it, whoever runs it.</summary>
+    private string LocalState() => FindObjectsOfType<PlayMakerFSM>().FirstOrDefault(machine =>
+        machine.gameObject.name == _object && machine.FsmName == _fsm && machine.gameObject.activeInHierarchy)?.ActiveStateName;
 
     /// <summary>The watched machine's state when this copy runs it and it is one of the targets; otherwise null.</summary>
     private string HostedState()

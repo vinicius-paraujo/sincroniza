@@ -1,0 +1,231 @@
+{
+ "name": "moss-rapid-2-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "armNextLoad",
+   "args": {
+    "slot": "4",
+    "scene": "Town",
+    "gate": "bot1",
+    "falseFields": "megaMossChargerDefeated, megaMossChargerEncountered",
+    "intFields": "nailDamage=1, health=9, maxHealth=9, maxHealthBase=9",
+    "forget": "Fungus1_29/*, Fungus1_29_boss/*"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "timeoutSeconds": 90,
+   "phase": "arrange"
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "moss-rapid-2-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "moss-rapid-2-joined"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "prepareBossWorld",
+   "args": {
+    "scenes": "Fungus1_29, Fungus1_29_boss",
+    "falseFields": "megaMossChargerDefeated, megaMossChargerEncountered",
+    "intFields": "nailDamage=1, health=9, maxHealth=9, maxHealthBase=9",
+    "server": "true"
+   },
+   "timeoutSeconds": 60,
+   "phase": "arrange"
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "massive-moss-charger",
+    "active": "false"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "moss-rapid-2-clean"
+   }
+  },
+  {
+   "action": "traceDeaths",
+   "args": {}
+  },
+  {
+   "action": "watchHandovers",
+   "args": {
+    "bosses": "Mega Moss Charger",
+    "stopAfter": "20"
+   }
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus1_29",
+    "gate": "right1",
+    "anchor": "Mega Moss Charger"
+   },
+   "timeoutSeconds": 90,
+   "phase": "arrange"
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "enterEncounter",
+   "args": {
+    "object": "Wake Range",
+    "fsm": "FSM"
+   },
+   "timeoutSeconds": 30,
+   "phase": "act"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "expectWaitingAt",
+   "args": {
+    "fight": "massive-moss-charger"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "moss-rapid-2-held"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "moss-rapid-2-guest-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "massive-moss-charger",
+    "active": "true"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "keepInvincible",
+   "args": {},
+   "phase": "arrange"
+  },
+  {
+   "action": "forceHandover",
+   "args": {
+    "seed": "2",
+    "min": "0.2",
+    "max": "0.5",
+    "burst": "5",
+    "pause": "4",
+    "object": "Mega Moss Charger",
+    "fsm": "Mossy Control",
+    "startAfter": "Emerge"
+   }
+  },
+  {
+   "action": "aimedNail",
+   "args": {
+    "boss": "Mega Moss Charger"
+   },
+   "timeoutSeconds": 420,
+   "phase": "act"
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "massive-moss-charger",
+    "active": "false"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "stopHandovers",
+   "args": {}
+  },
+  {
+   "action": "keepInvincible",
+   "args": {
+    "value": "false"
+   }
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "handoverVerdict",
+   "args": {
+    "require": "Mossy Control=Emerge, Mossy Control=Charge, Mossy Control=Leap Start"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "moss-rapid-2-done"
+   },
+   "timeoutSeconds": 60
+  }
+ ]
+}

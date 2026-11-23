@@ -45,13 +45,16 @@ public sealed class HandoverWatchStep : IStep
 
 /// <summary>
 /// Stops the watch and reports what it found. By default findings are recorded, not judged, because the battery
-/// measures how often they happen; with <c>fail</c> a finding fails the case.
+/// measures how often they happen; with <c>fail</c> a finding fails the case. With <c>require</c>, a list of
+/// <c>machine=state</c>, the case fails unless the watched bodies went through each of those states, so a boss
+/// that never left one state cannot pass for one that fought.
 /// </summary>
 public sealed class HandoverVerdictStep : IStep
 {
     private readonly bool _fail;
+    private readonly string[] _require;
 
-    public HandoverVerdictStep(bool fail) { _fail = fail; }
+    public HandoverVerdictStep(bool fail, string[] require) { _fail = fail; _require = require ?? new string[0]; }
 
     public string Description => "summarise the changes of scene host";
     public void Start() { }
@@ -60,6 +63,8 @@ public sealed class HandoverVerdictStep : IStep
     {
         WatchSummary summary = HandoverWatch.Stop();
         if (summary == null) return StepResult.Failed("the handover watch was not running");
+        string[] missing = _require.Where(state => !summary.States.Contains(state)).ToArray();
+        if (missing.Length > 0) return StepResult.Failed($"never reached {string.Join(", ", missing)}; {summary.Text}");
         return _fail && summary.Findings > 0 ? StepResult.Failed(summary.Text) : StepResult.Succeeded(summary.Text);
     }
 }
@@ -68,6 +73,7 @@ internal sealed class WatchSummary
 {
     public int Findings;
     public string Text;
+    public HashSet<string> States = new HashSet<string>();
 }
 
 internal sealed class HandoverWatch : MonoBehaviour
@@ -87,6 +93,7 @@ internal sealed class HandoverWatch : MonoBehaviour
     private readonly Dictionary<string, float> _lastPulse = new Dictionary<string, float>();
     private readonly List<Finding> _findings = new List<Finding>();
     private readonly Dictionary<string, string> _lastStates = new Dictionary<string, string>();
+    private readonly HashSet<string> _seenStates = new HashSet<string>();
     private readonly HashSet<int> _roomHazards = new HashSet<int>();
     private readonly HashSet<string> _liveHazards = new HashSet<string>();
     private readonly HashSet<string> _errors = new HashSet<string>();
@@ -123,7 +130,7 @@ internal sealed class HandoverWatch : MonoBehaviour
         watch.Write("stop", $"\"takes\":{watch._takes},\"losses\":{watch._losses},\"findings\":{findings.Count},\"bosses\":{HandoverChaos.Json(bosses)}");
         Destroy(watch.gameObject);
         s_current = null;
-        return new WatchSummary { Findings = findings.Count, Text = text };
+        return new WatchSummary { Findings = findings.Count, Text = text, States = watch._seenStates };
     }
 
     private void Update()
@@ -224,6 +231,7 @@ internal sealed class HandoverWatch : MonoBehaviour
             if (_lastStates.TryGetValue(machine, out string last) && last == pair.Value) continue;
             _lastStates[machine] = pair.Value;
             // Only the copy that runs a body sees its real states; a replica's machines are switched off.
+            if (original) _seenStates.Add(pair.Key + "=" + pair.Value);
             if (original) Write("state", $"\"entity\":{HandoverChaos.Json(key)},\"fsm\":{HandoverChaos.Json(pair.Key)},\"from\":{HandoverChaos.Json(last)},\"to\":{HandoverChaos.Json(pair.Value)}");
         }
 
@@ -335,7 +343,29 @@ internal sealed class HandoverWatch : MonoBehaviour
             $"\"indicator\":{HandoverChaos.Json(Indicator())}",
             $"\"knights\":{HandoverChaos.Json(Knights())}",
             $"\"ints\":{HandoverChaos.Json(Ints(body))}",
+            $"\"ranges\":{HandoverChaos.Json(Ranges(body))}",
         }));
+    }
+
+    /// <summary>
+    /// The alert ranges a body's machines hold, such as the one a burrowed boss waits on before rising: whether
+    /// each one believes the knight is inside, whether it can notice at all, and whether the knight really overlaps it.
+    /// </summary>
+    private static string Ranges(GameObject body) => string.Join(";", body.GetComponents<PlayMakerFSM>()
+        .SelectMany(fsm => fsm.FsmVariables.ObjectVariables.Where(variable => variable.Value is AlertRange)
+            .Select(variable => fsm.FsmName + "." + variable.Name + "=" + Range((AlertRange)variable.Value))));
+
+    private static string Range(AlertRange range)
+    {
+        if (range == null) return "missing";
+        Collider2D[] colliders = range.GetComponents<Collider2D>();
+        Collider2D hero = HeroController.instance == null ? null : HeroController.instance.GetComponent<Collider2D>();
+        bool overlaps = hero != null && colliders.Any(collider => collider.enabled && collider.IsTouching(hero));
+        bool bounds = hero != null && colliders.Any(collider => collider.bounds.Intersects(hero.bounds));
+        Vector3 at = range.transform.position;
+        return $"inRange {range.IsHeroInRange}, active {range.gameObject.activeInHierarchy}, enabled {string.Join("/", colliders.Select(c => c.enabled ? "1" : "0"))}, " +
+            $"parent {(range.transform.parent == null ? "none" : range.transform.parent.name)}, at {at.x.ToString("0.0", CultureInfo.InvariantCulture)},{at.y.ToString("0.0", CultureInfo.InvariantCulture)}, " +
+            $"touching {overlaps}, bounds {bounds}";
     }
 
     /// <summary>

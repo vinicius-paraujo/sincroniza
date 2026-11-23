@@ -6,6 +6,8 @@ ends, as does GOG, while both knights stay invincible so the fight lasts as long
 
   control-N   the room keeps its first host for the whole fight, to calibrate how long each state lasts
   chaos-N     the server moves the role between the two copies at seeded random instants of 1.5 to 4.5 s
+  rapid-N     bursts of five changes 0.2 to 0.5 s apart, then 4 s of quiet so the boss can finish its moves; they start
+              once the boss has emerged, and the case fails unless the boss went through its attacks
   state-N     the server moves the role when the boss holds one of the given states (directed handovers)
 
 Usage: python build.py [pilot|pilot-rerun|fix-check]   (writes the scenario pairs and <batch>.json for run-card-tests.ps1)
@@ -34,6 +36,9 @@ MOSS = {
     "forget": "Fungus1_29/*, Fungus1_29_boss/*",
     # The pilot's first failure: a change of host in the last frames of a dive left the boss hidden for good.
     "directed": "Submerge 4",
+    # The state after it first rises out of the ground, and the moves a fighting Moss Charger goes through.
+    "emerged": "Emerge",
+    "attacks": "Mossy Control=Emerge, Mossy Control=Charge, Mossy Control=Leap Start",
 }
 
 # Gruz Mother: she wakes when hit, and her body switches hitboxes such as the Hero Damager on and off by state,
@@ -116,6 +121,10 @@ def young(fight):
     return [step("aimedNail", FIGHT_SECONDS, "act", boss=fight["young"], every="true")]
 
 
+def verdict(fight, kind):
+    return step("handoverVerdict", require=fight["attacks"]) if kind == "rapid" else step("handoverVerdict")
+
+
 def case(fight, kind, n, seed=None):
     k = f"{fight['id']}-{kind}-{n}"
     sig = lambda name: f"{k}-{name}"
@@ -140,6 +149,9 @@ def case(fight, kind, n, seed=None):
     ]
     if kind == "chaos":
         gog.append(step("forceHandover", seed=seed, min=1.5, max=4.5))
+    elif kind == "rapid":
+        gog.append(step("forceHandover", seed=seed, min=0.2, max=0.5, burst=5, pause=4, object=fight["boss"], fsm=fight["fsm"],
+                        startAfter=fight["emerged"]))
     elif kind == "state":
         gog.append(step("forceHandover", seed=seed, object=fight["boss"], fsm=fight["fsm"], states=fight["directed"]))
     # Both knights fight, so whichever copy runs the boss has its own knight near enough to draw it out.
@@ -147,7 +159,7 @@ def case(fight, kind, n, seed=None):
         step("aimedNail", FIGHT_SECONDS, "act", boss=fight["boss"]),
     ] + young(fight) + [
         step("expectFightActive", 60, fight=fight["fight"], active="false"),
-        step("stopHandovers"), step("keepInvincible", value="false"), step("wait", seconds=3), step("handoverVerdict"),
+        step("stopHandovers"), step("keepInvincible", value="false"), step("wait", seconds=3), verdict(fight, kind),
         step("waitForSignal", 60, name=sig("done")),
     ]
     steam = [
@@ -167,7 +179,7 @@ def case(fight, kind, n, seed=None):
         step("aimedNail", FIGHT_SECONDS, "act", boss=fight["boss"]),
     ] + young(fight) + [
         step("expectFightActive", 60, fight=fight["fight"], active="false"),
-        step("keepInvincible", value="false"), step("wait", seconds=3), step("handoverVerdict"), step("signal", name=sig("done")),
+        step("keepInvincible", value="false"), step("wait", seconds=3), verdict(fight, kind), step("signal", name=sig("done")),
     ]
     for side, steps in (("gog", gog), ("steam", steam)):
         with open(os.path.join(HERE, f"{k}-{side}.json"), "w", encoding="utf-8") as out:
@@ -196,6 +208,8 @@ def main():
         "hornet-needle-trace": lambda: [case(dict(HORNET, watch="Hornet Boss 1, Needle"), "state", 1, seed=1)],
         "hornet-needle": lambda: [case(HORNET, "chaos", 1, seed=1), case(HORNET, "chaos", 2, seed=2),
                                   case(HORNET, "state", 1, seed=1)],
+        # Several changes of host a second until the fight ends.
+        "rapid": lambda: [case(MOSS, "rapid", 1, seed=1), case(MOSS, "rapid", 2, seed=2)],
         "fix-check": lambda: [case(MOSS, "chaos", 1, seed=1), case(MOSS, "chaos", 2, seed=2), case(MOSS, "state", 1, seed=1),
                               case(MOSS, "control", 1)],
     }

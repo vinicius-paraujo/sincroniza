@@ -19,6 +19,7 @@ public sealed class AimedNailStep : IStep, IForcedStep
     private float _lastAttack;
     private int _attacks;
     private int _misses;
+    private float _floor = float.NaN;
     private int _lastHp = -1;
     private HealthManager _lastTarget;
 
@@ -91,6 +92,7 @@ public sealed class AimedNailStep : IStep, IForcedStep
 
         if (_lastHp >= 0 && boss.hp < _lastHp) _misses = 0;
         _lastHp = boss.hp;
+        if (hero.cState.onGround) _floor = hero.transform.position.y;
         // A boss can swap between several colliders, so any live one makes it reachable.
         Collider2D body = boss.GetComponentsInChildren<Collider2D>().FirstOrDefault(collider => collider.enabled && !collider.isTrigger)
             ?? boss.GetComponentsInChildren<Collider2D>().FirstOrDefault(collider => collider.enabled);
@@ -110,7 +112,10 @@ public sealed class AimedNailStep : IStep, IForcedStep
 
         hero.AffectedByGravity(false);
         float side = hero.transform.position.x <= body.bounds.center.x ? -1f : 1f;
-        var spot = new Vector3(body.bounds.center.x + side * (body.bounds.extents.x + Gap), body.bounds.center.y, hero.transform.position.z);
+        // A boss sinking into the ground keeps its collider on for a while; following its centre down would put the
+        // knight inside the floor, where it falls out of the room, so the knight never goes below the floor it stood on.
+        float height = float.IsNaN(_floor) ? body.bounds.center.y : Mathf.Max(body.bounds.center.y, _floor);
+        var spot = new Vector3(body.bounds.center.x + side * (body.bounds.extents.x + Gap), height, hero.transform.position.z);
         hero.transform.position = spot;
         hero.GetComponent<Rigidbody2D>().velocity = Vector2.zero;
         if (side < 0f) hero.FaceRight(); else hero.FaceLeft();

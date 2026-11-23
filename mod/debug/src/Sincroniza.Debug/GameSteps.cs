@@ -46,7 +46,9 @@ public static class GameSteps
         .Add("expectConnected", spec => new ExpectConnectedStep(Int(spec, "others")))
         .Add("forceHandover", spec => new ForceHandoverStep(outputFolder, Int(spec, "seed"),
             Optional(spec, "min") == null ? 1.5 : Number(spec, "min"), Optional(spec, "max") == null ? 4.5 : Number(spec, "max"),
-            Optional(spec, "count") == null ? 1000 : Int(spec, "count"), Optional(spec, "object"), Optional(spec, "fsm"), List(spec, "states")))
+            Optional(spec, "count") == null ? 1000 : Int(spec, "count"), Optional(spec, "object"), Optional(spec, "fsm"), List(spec, "states"),
+            Optional(spec, "burst") == null ? 0 : Int(spec, "burst"), Optional(spec, "pause") == null ? 0 : Number(spec, "pause"),
+            Optional(spec, "startAfter")))
         .Add("stopHandovers", _ => new StopHandoversStep())
         .Add("silenceConnection", spec => new ConnectionSilenceStep((float)Number(spec, "seconds"), Optional(spec, "host"), Flag(spec, "allowDrop"), Optional(spec, "target")))
         .Add("packetLoss", spec => new PacketLossStep(Number(spec, "percent"), Flag(spec, "server"), Flag(spec, "loopback")))
@@ -210,7 +212,7 @@ public static class GameSteps
         .Add("flightCollection", spec => new FlightCollectionStep(Flag(spec, "value")))
         .Add("flightRecorder", spec => new FlightRecorderStep(spec.Arg("kind"), Optional(spec, "peers") == null ? 2 : Int(spec, "peers"), outputFolder, Optional(spec, "reason")))
         .Add("watchHandovers", spec => new HandoverWatchStep(outputFolder, List(spec, "bosses"), Optional(spec, "stopAfter") == null ? 0f : (float)Number(spec, "stopAfter")))
-        .Add("handoverVerdict", spec => new HandoverVerdictStep(Flag(spec, "fail")))
+        .Add("handoverVerdict", spec => new HandoverVerdictStep(Flag(spec, "fail"), List(spec, "require")))
         .Add("handoverSnapshot", spec => new HandoverSnapshotStep(outputFolder, spec.Arg("case"), spec.Arg("phase"), Flag(spec, "probe")))
         .Add("traceModLog", _ => new TraceModLogStep(outputFolder))
         .Add("traceScenes", _ => new TraceScenesStep(outputFolder))
