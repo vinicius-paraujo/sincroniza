@@ -1,0 +1,9 @@
+{
+ "name": "skins-front-frame",
+ "steps": [
+  { "action": "waitForMenu", "timeoutSeconds": 120 },
+  { "action": "hostServer", "timeoutSeconds": 120, "args": { "slot": "4", "username": "Gog" } },
+  { "action": "getUp", "timeoutSeconds": 60 },
+  { "action": "dumpAtlas", "timeoutSeconds": 60, "args": { "clip": "Turn" } }
+ ]
+}

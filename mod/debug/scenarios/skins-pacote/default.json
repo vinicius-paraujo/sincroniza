@@ -1,0 +1,12 @@
+{
+ "name": "skins-default-preview",
+ "steps": [
+  { "action": "waitForMenu", "timeoutSeconds": 120 },
+  { "action": "hostServer", "timeoutSeconds": 120, "args": { "slot": "4", "username": "Gog" } },
+  { "action": "getUp", "timeoutSeconds": 60 },
+  { "action": "cleanCapture", "timeoutSeconds": 60 },
+  { "action": "visualMenu", "timeoutSeconds": 60, "args": { "kind": "open", "visual": "0" } },
+  { "action": "visualMenu", "timeoutSeconds": 30, "args": { "kind": "preview", "visual": "0" } },
+  { "action": "screenshot", "timeoutSeconds": 30, "args": { "name": "default" } }
+ ]
+}

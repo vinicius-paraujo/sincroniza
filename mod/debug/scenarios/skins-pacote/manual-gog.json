@@ -1,0 +1,9 @@
+{
+ "name": "manual-gog",
+ "steps": [
+  { "action": "waitForMenu", "timeoutSeconds": 120 },
+  { "action": "hostServer", "timeoutSeconds": 120, "args": { "slot": "4", "username": "Gog" } },
+  { "action": "signal", "timeoutSeconds": 10, "args": { "name": "manual-ready" } },
+  { "action": "handOver", "timeoutSeconds": 10 }
+ ]
+}

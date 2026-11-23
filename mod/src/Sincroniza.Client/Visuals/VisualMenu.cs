@@ -2,7 +2,10 @@ using System;
 using System.Linq;
 using GlobalEnums;
 using Sincroniza.Core.Localization;
+using Sincroniza.Client.Localization;
 using Sincroniza.Core.Logging;
+using Sincroniza.Core.Visuals;
+using UnityEngine.EventSystems;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -109,12 +112,17 @@ public sealed class VisualMenu : MonoBehaviour
 
     private void Open()
     {
-        if (_view == null) _view = new VisualMenuView(_client.Sheets, _texts, Browse, Confirm, Back);
+        if (_view == null) _view = new VisualMenuView(_client.Sheets, _texts, Browse, Confirm, ShowSource, Back);
         _view.Refresh(_client.Selected);
         _view.Browse(_client.Selected);
         _view.Highlight(_client.Selected);
+        bool notice = !_client.Settings.CommunityNoticeSeen && _client.Sheets.Available.Any(_client.Sheets.IsCommunity);
+        // The menu selects its default highlight when the transition ends, so the notice must be that highlight.
+        if (notice) _view.Screen.defaultHighlight = _view.Dialog.Primary;
         UIManager.instance.UIGoToDynamicMenu(_view.Screen);
+        if (notice) ShowNotice();
     }
+
     private void Browse(byte visual) => _view.Browse(visual);
     private void Confirm(byte visual)
     {
@@ -122,6 +130,48 @@ public sealed class VisualMenu : MonoBehaviour
         _view.Refresh(_client.Selected);
         _view.Flash();
     }
+
+    private void ShowNotice()
+    {
+        _view.Dialog.Show(_texts.Get("visuals.notice.title"), _texts.Get("visuals.notice.body"), Community.DiscordLabel,
+            _texts.Get("visuals.notice.ok"), Seen,
+            _texts.Get("visuals.notice.discord"), () => { Seen(); Application.OpenURL(Community.DiscordUrl); },
+            Reselect);
+    }
+
+    private void Seen() => _client.Settings.CommunityNoticeSeen = true;
+
+    private void ShowSource(byte visual)
+    {
+        SkinManifest manifest = _client.Sheets.Manifest(visual);
+        if (manifest == null) return;
+        string name = manifest.NameIn(GameLanguage.Current());
+        string body = _texts.Get(manifest.PublishedOnDiscord ? "visuals.sourceDialog.discord" : "visuals.sourceDialog.web", name, manifest.Author);
+        _view.Dialog.Show(_texts.Get("visuals.sourceDialog.title"), body, null,
+            _texts.Get("visuals.sourceDialog.open"), () => Application.OpenURL(manifest.Source),
+            _texts.Get("visuals.back"), null, Reselect);
+    }
+
+    private void Reselect()
+    {
+        _view.Highlight(_view.Browsed);
+        EventSystem.current?.SetSelectedGameObject(_view.RowOf(_view.Browsed).gameObject);
+    }
+
+    private void LateUpdate()
+    {
+        if (_view == null || _view.Dialog.IsOpen || UIManager.instance?.menuState != MainMenuState.DYNAMIC_MENU || !_view.Screen.gameObject.activeInHierarchy) return;
+        // Left and right on a family row pick the variant, from the keyboard or a controller.
+        HeroActions actions = InputHandler.Instance?.inputActions;
+        if (actions != null && EventSystem.current?.currentSelectedGameObject == _view.RowOf(_view.Browsed).gameObject)
+        {
+            if (actions.left.WasPressed) _view.Cycle(-1);
+            else if (actions.right.WasPressed) _view.Cycle(1);
+        }
+        // The menu's own shortcut for the author's source; controllers reach the same button by navigation.
+        if (_view.BrowsingCommunity && Input.GetKeyDown(KeyCode.F)) ShowSource(_view.Browsed);
+    }
+
     private static void Back() => UIManager.instance.UILeaveDynamicMenu(UIManager.instance.pauseMenuScreen, MainMenuState.PAUSE_MENU);
 }
 

@@ -22,8 +22,8 @@ public sealed class SincronizaMod : Mod, IGlobalSettings<VisualSettings>
     public void OnLoadGlobal(VisualSettings settings)
     {
         Visuals.Selected = settings?.Selected ?? 0;
-        if (!Sincroniza.Core.Visuals.VisualCatalog.Contains(Visuals.Selected)) Visuals.Selected = 0;
         Visuals.SkinsEnabled = settings?.SkinsEnabled ?? true;
+        Visuals.CommunityNoticeSeen = settings?.CommunityNoticeSeen ?? false;
     }
     public VisualSettings OnSaveGlobal() => Visuals;
 

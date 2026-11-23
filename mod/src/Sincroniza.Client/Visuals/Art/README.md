@@ -11,6 +11,7 @@ patriot/Knight.png    4096 x 4096
 patriot/Sprint.png     512 x 1024
 bobao/Preview.png     upright frontal portrait
 patriot/Preview.png   upright frontal portrait
+default/Preview.png   upright frontal portrait of the default Knight
 ```
 
 Each sheet must be an eight-bit RGBA PNG. Keep the native atlas layout, including every frame's location and orientation. Do not resize, trim, rotate, mirror or repack the final atlas. The runtime retains the game's UVs, vertices, pivots, animation timing and colliders. Temporary guides, partial studies and source artwork do not belong in this folder. Each bundled look covers 570 distinct poses across the two atlases.
@@ -21,7 +22,7 @@ The pause menu shows available looks with a static frontal preview, a selection 
 
 Other players load the same ID from their own installed build. Images are never sent across the network. A missing or invalid local pair falls back to the default Knight. Scene changes and reconnection preserve the choice; the server sends existing choices to newly connected players. Collections outside Knight and Sprint, such as the Shape of Unn, retain their original textures.
 
-`Preview.png` is a separate high resolution RGBA image of the upright, front-facing character. It retains its aspect ratio and transparency. Preview reconstruction or upscaling happens before the build, never during play. The portraits are 536 x 1008 pixels for Patriot Knight and 632 x 1032 for Silly Knight, whose pose includes the lollipop. The default portrait uses the installed game's frontal frame at runtime; its image is not distributed. Walking animations are not used. Each body owns its skin materials; source materials and collision geometry are unchanged.
+`Preview.png` is a separate high resolution RGBA image of the upright, front-facing character. It retains its aspect ratio and transparency. Preview reconstruction or upscaling happens before the build, never during play. The portraits are 536 x 1008 pixels for Patriot Knight and 632 x 1032 for Silly Knight, whose pose includes the lollipop. The default portrait is the game's first Turn frame enlarged with Real-ESRGAN by `skins/preview.py`, the same process the Skin Pack uses. Walking animations are not used. Each body owns its skin materials; source materials and collision geometry are unchanged.
 
 The development scenarios cover menu navigation, exclusive pause cursors, full body clips, native flash blocks, remote appearance, room reentry, reconnection and returning to the default look. See the development mod's README for the automated workflow.
 
@@ -29,4 +30,4 @@ For a development build, `-p:SincronizaVisualArt="<test art folder>"` selects a 
 
 ## Artwork notice
 
-Artwork in this folder is not covered by the source code's GPL-3.0 license. All rights are reserved by the Sincroniza author. Forks and redistributions of the code must remove or replace the artwork. The game's default sheets are never included.
+Artwork in this folder is not covered by the source code's GPL-3.0 license. All rights are reserved by the Sincroniza author. Forks and redistributions of the code must remove or replace the artwork. The game's default sheets are never included; only the default portrait is.

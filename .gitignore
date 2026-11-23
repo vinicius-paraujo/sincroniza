@@ -24,3 +24,4 @@ mod/debug/logs/cards/
 
 # Session logs, snapshots and captures can hold other players' names and local paths.
 mod/debug/logs/
+skins/dist/

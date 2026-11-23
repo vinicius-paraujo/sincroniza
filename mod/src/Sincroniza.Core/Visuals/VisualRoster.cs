@@ -9,7 +9,6 @@ public sealed class VisualRoster
     public byte Get(ushort player) => _players.TryGetValue(player, out VisualState state) ? state.Visual : VisualCatalog.Default;
     public bool Set(ushort player, byte visual, uint sequence)
     {
-        if (!VisualCatalog.Contains(visual)) return false;
         // Reliable delivery can still be out of order, including a snapshot racing with a new choice.
         if (_players.TryGetValue(player, out VisualState current) && (int)(sequence - current.Sequence) <= 0) return false;
         _players[player] = new VisualState(visual, sequence);

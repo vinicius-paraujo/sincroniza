@@ -8,7 +8,9 @@ public static class VisualCatalog
     public const byte Default = 0;
     public const byte Bobao = 1;
     public const byte Patriot = 2;
-    public static IReadOnlyList<byte> All { get; } = new byte[] { Default, Bobao, Patriot };
-    public static bool Contains(byte id) => id == Default || id == Bobao || id == Patriot;
+    // Skins from the skin pack carry their own fixed ID from here on; a removed skin keeps its ID reserved.
+    public const byte FirstPackId = 3;
+    public static IReadOnlyList<byte> Bundled { get; } = new byte[] { Default, Bobao, Patriot };
+    public static bool IsBundled(byte id) => id <= Patriot;
     public static string Key(byte id) => id == Bobao ? "bobao" : id == Patriot ? "patriot" : "default";
 }

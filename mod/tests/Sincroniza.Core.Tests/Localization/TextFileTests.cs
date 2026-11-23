@@ -56,7 +56,7 @@ public class TextFileTests
     public void Every_visual_has_a_name_and_description(string languageCode)
     {
         Dictionary<string, string> texts = Load(languageCode);
-        foreach (byte id in VisualCatalog.All)
+        foreach (byte id in VisualCatalog.Bundled)
         {
             Assert.True(texts.ContainsKey("visuals." + VisualCatalog.Key(id) + ".name"));
             Assert.True(texts.ContainsKey("visuals." + VisualCatalog.Key(id) + ".description"));

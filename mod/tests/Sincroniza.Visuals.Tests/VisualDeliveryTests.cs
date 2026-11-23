@@ -35,14 +35,13 @@ public sealed class VisualDeliveryTests
     }
 
     [Fact]
-    public void Unknown_senders_invalid_choices_and_stale_requests_do_not_change_another_player()
+    public void Unknown_senders_and_stale_requests_do_not_change_another_player()
     {
         var fixture = new Session();
         fixture.Choose(1, 1, 10);
         fixture.Choose(2, 2, 1);
         fixture.Flush();
         fixture.Choose(99, 2, 1);
-        fixture.Choose(1, 255, 11);
         fixture.Choose(1, 0, 9);
         Assert.Empty(fixture.Flush());
         fixture.Service.SendTo(3);

@@ -51,8 +51,8 @@ public sealed class VisualMenuStep : IStep
             }
             if (ui.menuState != GlobalEnums.MainMenuState.DYNAMIC_MENU || !GameManager.instance.inputHandler.acceptingInput)
                 return StepResult.Waiting("waiting for the skins screen");
-            return client.Sheets.Available.SequenceEqual(new byte[] { 0, 1, 2 })
-                ? StepResult.Succeeded("pause entry and all three skins available")
+            return client.Sheets.Available.Take(3).SequenceEqual(new byte[] { 0, 1, 2 })
+                ? StepResult.Succeeded($"pause entry, the three built-in skins and {client.Sheets.Available.Count - 3} pack skins available")
                 : StepResult.Failed("expected Default, Silly Knight and Patriot Knight");
         }
         if (_action == "close")
@@ -69,6 +69,43 @@ public sealed class VisualMenuStep : IStep
                 ui.TogglePauseGame(); _phase++; return StepResult.Waiting("resuming");
             }
             return !GameManager.instance.isPaused ? StepResult.Succeeded() : StepResult.Waiting("resuming");
+        }
+        if (_action == "dialogPrimary" || _action == "dialogSecondary" || _action == "source")
+        {
+            string name = _action == "source" ? "Source" : _action == "dialogPrimary" ? "Primary" : "Secondary";
+            MenuButton button = ui.UICanvas.GetComponentsInChildren<MenuButton>(true).FirstOrDefault(b => b.name == name && b.gameObject.activeInHierarchy);
+            if (button == null) return StepResult.Waiting($"waiting for the {name} button");
+            // The secondary answer of the source dialog is Back, so no browser opens during a scenario.
+            button.OnSubmit(data);
+            return StepResult.Succeeded($"{name} submitted");
+        }
+        if (_action == "dialogOpen")
+        {
+            Transform dialog = ui.UICanvas.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Dialog");
+            return dialog != null && dialog.gameObject.activeInHierarchy
+                ? StepResult.Succeeded("dialog: " + string.Join(" | ", dialog.GetComponentsInChildren<Text>().Select(t => t.text.Replace("\n", " "))))
+                : StepResult.Waiting("waiting for the dialog");
+        }
+        if (_action == "cycle")
+        {
+            // Steps through a family's variants as left and right would; the number is how many steps forward.
+            VisualMenu menu = Object.FindObjectOfType<VisualMenu>();
+            object view = typeof(VisualMenu).GetField("_view", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.GetValue(menu);
+            if (view == null) return StepResult.Failed("the skins menu is not open");
+            byte before = client.Selected;
+            for (int i = 0; i < _visual; i++)
+                if (!(bool)view.GetType().GetMethod("Cycle").Invoke(view, new object[] { 1 })) return StepResult.Failed("the browsed skin has no variants");
+            string Shown(string name) => ui.UICanvas.GetComponentsInChildren<Text>(true).FirstOrDefault(t => t.name == name && t.gameObject.activeInHierarchy)?.text;
+            return client.Selected != before ? StepResult.Failed("changing the variant applied it")
+                : StepResult.Succeeded($"name: {Shown("Name")} | variant: {Shown("Variant")} | browsed: {view.GetType().GetProperty("Browsed").GetValue(view, null)}");
+        }
+        if (_action == "missingNotice")
+        {
+            var notice = GameObject.Find("Sincroniza Skin Notice");
+            CanvasGroup group = notice?.GetComponent<CanvasGroup>();
+            return group != null && group.alpha > 0.5f
+                ? StepResult.Succeeded("notice: " + string.Join(" | ", notice.GetComponentsInChildren<Text>().Select(t => t.text)))
+                : StepResult.Waiting("waiting for the missing skin notice");
         }
         MenuButton choice = ui.UICanvas.GetComponentsInChildren<MenuButton>(true).FirstOrDefault(b => b.name == "Visual" + _visual);
         if (choice == null || !choice.gameObject.activeInHierarchy) return StepResult.Waiting("waiting for the visual row");

@@ -14,6 +14,17 @@ public static class AtlasHeader
                && png[26] == 0 && png[27] == 0 && png[28] <= 1;
     }
 
+    // tk2d frame UVs are fractions of the sheet, so a sheet scaled down in the native proportion still finds every
+    // frame. Community sheets are often slightly smaller than the game's; a cropped or reshaped sheet is not.
+    public static bool Fits(byte[] png, int nativeWidth, int nativeHeight)
+    {
+        if (png == null || png.Length < 33) return false;
+        int width = Int32(png, 16), height = Int32(png, 20);
+        return (long)width * nativeHeight == (long)height * nativeWidth
+               && width <= nativeWidth && width * 2 >= nativeWidth
+               && Matches(png, width, height);
+    }
+
     private static int Int32(byte[] bytes, int at) =>
         (bytes[at] << 24) | (bytes[at + 1] << 16) | (bytes[at + 2] << 8) | bytes[at + 3];
 }

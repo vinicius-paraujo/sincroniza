@@ -1,0 +1,17 @@
+{
+  "name": "skins-pacote-continuity-gog",
+  "steps": [
+    { "action": "waitForMenu", "timeoutSeconds": 120 },
+    { "action": "hostServer", "args": { "slot": "4", "username": "Gog" }, "timeoutSeconds": 120 },
+    { "action": "getUp", "timeoutSeconds": 60 },
+    { "action": "cleanCapture" },
+    { "action": "visualContinuity", "args": { "verify": "true" }, "timeoutSeconds": 120 },
+    { "action": "visualNetwork", "args": { "kind": "choose", "visual": "1" }, "timeoutSeconds": 60 },
+    { "action": "walk", "args": { "direction": "right", "seconds": "0.6" }, "timeoutSeconds": 30 },
+    { "action": "screenshot", "args": { "name": "among-run" }, "timeoutSeconds": 60 },
+    { "action": "visualNetwork", "args": { "kind": "choose", "visual": "2" }, "timeoutSeconds": 60 },
+    { "action": "walk", "args": { "direction": "left", "seconds": "0.6" }, "timeoutSeconds": 30 },
+    { "action": "screenshot", "args": { "name": "clown-run" }, "timeoutSeconds": 60 },
+    { "action": "visualNetwork", "args": { "kind": "choose", "visual": "0" }, "timeoutSeconds": 60 }
+  ]
+}

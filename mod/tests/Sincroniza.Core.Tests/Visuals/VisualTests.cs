@@ -14,12 +14,25 @@ public class VisualTests
         Assert.True(AtlasHeader.Matches(Header(width, height), width, height));
     }
 
-    [Fact]
-    public void Resized_or_swapped_sheets_cannot_be_used_with_native_uvs()
+    [Theory]
+    [InlineData(4096, 4096, 4096, 4096)]
+    [InlineData(4088, 4088, 4096, 4096)]
+    [InlineData(2048, 2048, 4096, 4096)]
+    [InlineData(256, 512, 512, 1024)]
+    public void Sheets_scaled_down_in_the_native_proportion_fit(int width, int height, int nativeWidth, int nativeHeight)
     {
-        Assert.False(AtlasHeader.Matches(Header(2048, 2048), 4096, 4096));
-        Assert.False(AtlasHeader.Matches(Header(512, 1024), 4096, 4096));
-        Assert.False(AtlasHeader.Matches(Header(1024, 512), 512, 1024));
+        Assert.True(AtlasHeader.Fits(Header(width, height), nativeWidth, nativeHeight));
+    }
+
+    [Theory]
+    [InlineData(4096, 4088, 4096, 4096)]
+    [InlineData(8192, 8192, 4096, 4096)]
+    [InlineData(2040, 2040, 4096, 4096)]
+    [InlineData(512, 1024, 4096, 4096)]
+    [InlineData(1024, 512, 512, 1024)]
+    public void Reshaped_oversized_or_tiny_sheets_do_not_fit(int width, int height, int nativeWidth, int nativeHeight)
+    {
+        Assert.False(AtlasHeader.Fits(Header(width, height), nativeWidth, nativeHeight));
     }
 
     [Theory]
@@ -57,12 +70,13 @@ public class VisualTests
     }
 
     [Fact]
-    public void An_unknown_network_choice_does_not_replace_the_previous_visual()
+    public void A_skin_pack_choice_is_kept_even_where_the_pack_is_missing()
     {
+        // The server never has the pack; each game decides whether it can draw the skin.
         var roster = new VisualRoster();
         roster.Set(1, VisualCatalog.Bobao, 1);
-        Assert.False(roster.Set(1, 255, 2));
-        Assert.Equal(VisualCatalog.Bobao, roster.Get(1));
+        Assert.True(roster.Set(1, 255, 2));
+        Assert.Equal((byte)255, roster.Get(1));
     }
 
     [Fact]

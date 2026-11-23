@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using Hkmp.Api.Client;
 using Hkmp.Api.Client.Networking;
 using Sincroniza.Core.Localization;
@@ -16,7 +18,11 @@ public sealed class VisualClient : MonoBehaviour
     private IClientAddonNetworkSender<PacketId> _sender;
     private VisualSettings _settings;
     private uint _sequence;
+    private readonly MissingSkinNotice _missing = new MissingSkinNotice();
+    private Localizer _texts;
+    private VisualToast _toast;
     public VisualSheets Sheets { get; private set; }
+    public VisualSettings Settings => _settings;
     public byte Selected => Sheets.Resolve(_settings.Selected);
 
     /// <returns>The client, or null when another skin mod owns the knight's look.</returns>
@@ -38,10 +44,12 @@ public sealed class VisualClient : MonoBehaviour
         client._network = api.NetClient;
         client._sender = sender;
         client._settings = settings;
+        client._texts = texts;
         client.Sheets = new VisualSheets(log);
+        client.Sheets.Worn = client.Worn;
         VisualBody.Register();
         receiver.RegisterPacketHandler<VisualStatePacket>(PacketId.VisualState, client.Receive);
-        api.ClientManager.ConnectEvent += () => { client._remote.Clear(); client.Send(); };
+        api.ClientManager.ConnectEvent += () => { client._remote.Clear(); client._missing.Reset(); client.Send(); };
         api.ClientManager.DisconnectEvent += client._remote.Clear;
         api.ClientManager.PlayerDisconnectEvent += player => { if (player != null) client._remote.Remove(player.Id); };
         // HKMP publishes this event after assigning the pooled body and its animation library.
@@ -52,16 +60,28 @@ public sealed class VisualClient : MonoBehaviour
 
     public void Choose(byte visual)
     {
-        if (!VisualCatalog.Contains(visual) || Sheets.Resolve(visual) != visual) return;
+        if (Sheets.Resolve(visual) != visual) return;
         _settings.Selected = visual;
         ApplyLocal();
         Send();
     }
 
+    private ICollection<byte> Worn()
+    {
+        var worn = new HashSet<byte>(_remote.Players.Values.Select(state => state.Visual)) { Selected };
+        return worn;
+    }
+
     private void Receive(VisualStatePacket packet)
     {
-        if (_remote.Set(packet.Player, packet.Visual, packet.Sequence)
-            && _manager.TryGetPlayer(packet.Player, out IClientPlayer player)) Bind(player);
+        if (!_remote.Set(packet.Player, packet.Visual, packet.Sequence) || !_manager.TryGetPlayer(packet.Player, out IClientPlayer player)) return;
+        Bind(player);
+        // This game draws that player as the default knight; say why once, instead of leaving it unexplained.
+        if (_missing.ShouldShow(packet.Visual, Sheets.Has(packet.Visual)))
+        {
+            if (_toast == null) _toast = VisualToast.Create();
+            _toast.Show(_texts.Get("visuals.missing.title"), _texts.Get("visuals.missing.body", player.Username));
+        }
     }
 
     private void Bind(IClientPlayer player)

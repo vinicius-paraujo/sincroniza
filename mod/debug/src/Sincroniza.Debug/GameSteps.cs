@@ -205,7 +205,9 @@ public static class GameSteps
         .Add("visualContinuity", spec => new VisualContinuityStep(outputFolder, Flag(spec, "verify")))
         .Add("visualNetwork", spec => new VisualNetworkStep(outputFolder, spec.Arg("kind"),
             (byte)(Optional(spec, "visual") == null ? 0 : Int(spec, "visual"))))
-        .Add("listAudioClips", spec => new ListAudioClipsStep(spec.Arg("contains")));
+        .Add("listAudioClips", spec => new ListAudioClipsStep(spec.Arg("contains")))
+        .Add("spriteFrame", spec => new SpriteFrameStep(spec.Arg("clip"), Int(spec, "frame")))
+        .Add("dumpAtlas", spec => new DumpAtlasStep(outputFolder, spec.Arg("clip")));
 
     private static StepCatalog AddTracingSteps(this StepCatalog catalog, string outputFolder) => catalog
         .Add("describeObject", spec => new DescribeObjectStep(spec.Arg("object")))

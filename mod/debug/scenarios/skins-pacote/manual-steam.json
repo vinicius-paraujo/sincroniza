@@ -1,0 +1,9 @@
+{
+ "name": "manual-steam",
+ "steps": [
+  { "action": "waitForMenu", "timeoutSeconds": 120 },
+  { "action": "waitForSignal", "timeoutSeconds": 300, "args": { "name": "manual-ready" } },
+  { "action": "joinServer", "timeoutSeconds": 120, "args": { "username": "Steam" } },
+  { "action": "handOver", "timeoutSeconds": 10 }
+ ]
+}

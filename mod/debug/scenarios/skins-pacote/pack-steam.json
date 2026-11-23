@@ -1,0 +1,83 @@
+{
+ "name": "skins-pack-steam",
+ "steps": [
+  {
+   "action": "waitForMenu",
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "waitForSignal",
+   "timeoutSeconds": 180,
+   "args": {
+    "name": "sp-ready"
+   }
+  },
+  {
+   "action": "joinServer",
+   "timeoutSeconds": 120,
+   "args": {
+    "username": "Steam"
+   }
+  },
+  {
+   "action": "goToScene",
+   "timeoutSeconds": 60,
+   "args": {
+    "scene": "Town",
+    "gate": "left1"
+   }
+  },
+  {
+   "action": "visualMenu",
+   "timeoutSeconds": 30,
+   "args": {
+    "kind": "missingNotice",
+    "visual": "0"
+   }
+  },
+  {
+   "action": "screenshot",
+   "timeoutSeconds": 60,
+   "args": {
+    "name": "05-steam-notice"
+   }
+  },
+  {
+   "action": "visualMenu",
+   "timeoutSeconds": 60,
+   "args": {
+    "kind": "open",
+    "visual": "0"
+   }
+  },
+  {
+   "action": "wait",
+   "timeoutSeconds": 60,
+   "args": {
+    "seconds": "0.8"
+   }
+  },
+  {
+   "action": "screenshot",
+   "timeoutSeconds": 60,
+   "args": {
+    "name": "07-steam-menu-empty"
+   }
+  },
+  {
+   "action": "visualMenu",
+   "timeoutSeconds": 60,
+   "args": {
+    "kind": "close",
+    "visual": "0"
+   }
+  },
+  {
+   "action": "signal",
+   "timeoutSeconds": 60,
+   "args": {
+    "name": "sp-done"
+   }
+  }
+ ]
+}

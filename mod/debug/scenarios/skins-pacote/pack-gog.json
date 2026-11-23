@@ -1,0 +1,212 @@
+{
+ "name": "skins-pack-gog",
+ "steps": [
+  {
+   "action": "waitForMenu",
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "hostServer",
+   "timeoutSeconds": 120,
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   }
+  },
+  {
+   "action": "getUp",
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "cleanCapture",
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "visualMenu",
+   "timeoutSeconds": 60,
+   "args": {
+    "kind": "open",
+    "visual": "0"
+   }
+  },
+  {
+   "action": "visualMenu",
+   "timeoutSeconds": 60,
+   "args": {
+    "kind": "dialogOpen",
+    "visual": "0"
+   }
+  },
+  {
+   "action": "wait",
+   "timeoutSeconds": 60,
+   "args": {
+    "seconds": "0.6"
+   }
+  },
+  {
+   "action": "screenshot",
+   "timeoutSeconds": 60,
+   "args": {
+    "name": "01-notice"
+   }
+  },
+  {
+   "action": "visualMenu",
+   "timeoutSeconds": 60,
+   "args": {
+    "kind": "dialogPrimary",
+    "visual": "0"
+   }
+  },
+  {
+   "action": "wait",
+   "timeoutSeconds": 60,
+   "args": {
+    "seconds": "0.5"
+   }
+  },
+  {
+   "action": "visualMenu",
+   "timeoutSeconds": 60,
+   "args": {
+    "kind": "preview",
+    "visual": "14"
+   }
+  },
+  {
+   "action": "wait",
+   "timeoutSeconds": 60,
+   "args": {
+    "seconds": "0.8"
+   }
+  },
+  {
+   "action": "screenshot",
+   "timeoutSeconds": 60,
+   "args": {
+    "name": "02-menu-clown"
+   }
+  },
+  {
+   "action": "visualMenu",
+   "timeoutSeconds": 60,
+   "args": {
+    "kind": "source",
+    "visual": "0"
+   }
+  },
+  {
+   "action": "visualMenu",
+   "timeoutSeconds": 60,
+   "args": {
+    "kind": "dialogOpen",
+    "visual": "0"
+   }
+  },
+  {
+   "action": "wait",
+   "timeoutSeconds": 60,
+   "args": {
+    "seconds": "0.6"
+   }
+  },
+  {
+   "action": "screenshot",
+   "timeoutSeconds": 60,
+   "args": {
+    "name": "03-source"
+   }
+  },
+  {
+   "action": "visualMenu",
+   "timeoutSeconds": 60,
+   "args": {
+    "kind": "dialogSecondary",
+    "visual": "0"
+   }
+  },
+  {
+   "action": "visualMenu",
+   "timeoutSeconds": 60,
+   "args": {
+    "kind": "preview",
+    "visual": "3"
+   }
+  },
+  {
+   "action": "wait",
+   "timeoutSeconds": 60,
+   "args": {
+    "seconds": "0.8"
+   }
+  },
+  {
+   "action": "screenshot",
+   "timeoutSeconds": 60,
+   "args": {
+    "name": "04-menu-among"
+   }
+  },
+  {
+   "action": "visualMenu",
+   "timeoutSeconds": 60,
+   "args": {
+    "kind": "apply",
+    "visual": "14"
+   }
+  },
+  {
+   "action": "visualMenu",
+   "timeoutSeconds": 60,
+   "args": {
+    "kind": "close",
+    "visual": "0"
+   }
+  },
+  {
+   "action": "expectVisual",
+   "timeoutSeconds": 60,
+   "args": {
+    "visual": "14"
+   }
+  },
+  {
+   "action": "goToScene",
+   "timeoutSeconds": 60,
+   "args": {
+    "scene": "Town",
+    "gate": "left1"
+   }
+  },
+  {
+   "action": "signal",
+   "timeoutSeconds": 60,
+   "args": {
+    "name": "sp-ready"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "timeoutSeconds": 180,
+   "args": {
+    "name": "sp-done"
+   }
+  },
+  {
+   "action": "screenshot",
+   "timeoutSeconds": 60,
+   "args": {
+    "name": "06-gog-world"
+   }
+  },
+  {
+   "action": "visualNetwork",
+   "timeoutSeconds": 60,
+   "args": {
+    "kind": "choose",
+    "visual": "0"
+   }
+  }
+ ]
+}
