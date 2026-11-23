@@ -5781,6 +5781,9 @@
             Initializes each machine when needed and restores its snapshot, without entering any state yet.
             </summary>
         </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.MoveToInitialPlace">
+            <summary>Moves the original to where the room placed it, and returns where it was.</summary>
+        </member>
         <member name="M:Hkmp.Game.Client.Entity.Entity.ReenterMachines">
             <summary>
             Enters every machine of the entity in its snapshot state again, once all of them hold their snapshot.
