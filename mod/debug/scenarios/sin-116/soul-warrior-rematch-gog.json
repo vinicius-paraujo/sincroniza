@@ -1,0 +1,164 @@
+{
+ "name": "s116-soul-warrior-rematch-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s116-soul-warrior-rematch-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s116-soul-warrior-rematch-joined"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "prepareBossWorld",
+   "args": {
+    "scenes": "Ruins1_31b",
+    "falseFields": "",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+    "server": "true"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s116-soul-warrior-rematch-prepared"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s116-soul-warrior-rematch-steam-prepared"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Ruins1_31b",
+    "gate": "right2"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "keepInvincible",
+   "args": {}
+  },
+  {
+   "action": "walkReversePath",
+   "args": {
+    "fight": "soul-warrior-rematch"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "expectWaitingAt",
+   "args": {
+    "fight": "soul-warrior-rematch"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s116-soul-warrior-rematch-waiting"
+   }
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "soul-warrior-rematch",
+    "active": "true"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "expectInFightArea",
+   "args": {
+    "fight": "soul-warrior-rematch"
+   }
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "soul-warrior-rematch",
+    "active": "false"
+   },
+   "timeoutSeconds": 1800
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "soul-warrior-rematch",
+    "active": "false"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectBattleGates",
+   "args": {
+    "closed": "false",
+    "objects": "Battle Gate (1), Battle Gate"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectNoDeath",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s116-soul-warrior-rematch-ended"
+   }
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Town",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  }
+ ]
+}

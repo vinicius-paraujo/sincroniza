@@ -1,0 +1,15 @@
+{
+ "door": "right1",
+ "falseFields": [
+  "flukeMotherDefeated",
+  "flukeMotherEncountered",
+  "killedFlukeMother"
+ ],
+ "start": {
+  "kind": "hit",
+  "boss": "Fluke Mother",
+  "fsm": "Fluke Mother",
+  "readyState": "Idle|Play Idle"
+ },
+ "within": 16
+}

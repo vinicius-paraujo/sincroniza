@@ -187,6 +187,45 @@ def case(fight, kind, n, seed=None):
     return {"id": k, "gog": f"{k}-gog.json", "steam": f"{k}-steam.json"}
 
 
+# Mawlek Turret: its initialization pre-spawns a shot from the global pool, which a new host cannot repeat without
+# data; the turrets must keep firing at the knights while the room changes hands.
+TURRET = {"id": "turret", "scene": "Abyss_20", "gate": "top1", "anchor": "Mawlek Turret (1)",
+          "fires": "Mawlek Turret=Fire Left|Mawlek Turret=Fire Right"}
+
+
+def turret_case(n, seed):
+    k = f"turret-rapid-{n}"
+    sig = lambda name: f"{k}-{name}"
+    go = step("goToScene", 90, "arrange", scene=TURRET["scene"], gate=TURRET["gate"], anchor=TURRET["anchor"])
+    gog = [
+        step("resetSession", host="true"), step("waitForMenu"), step("wait", seconds=3),
+        step("armNextLoad", phase="arrange", slot=4, scene="Town", gate="bot1"),
+        step("hostServer", 90, "arrange", slot=4, username="Gog"), step("getUp", phase="arrange"), step("wait", seconds=1),
+        step("signal", name=sig("hosted")), step("waitForSignal", 180, name=sig("joined")), step("expectConnected", others=1),
+        step("watchHandovers", bosses=TURRET["anchor"]),
+        go, step("expectSceneHost", 90, value="true"), step("keepInvincible", phase="arrange"),
+        step("signal", name=sig("in")), step("waitForSignal", 180, name=sig("guest-in")),
+        step("forceHandover", seed=seed, min=0.2, max=0.5, burst=5, pause=4),
+        step("wait", 90, "act", seconds=60),
+        step("stopHandovers"), step("keepInvincible", value="false"), step("wait", seconds=2),
+        step("handoverVerdict", require=TURRET["fires"]), step("waitForSignal", 60, name=sig("done")),
+    ]
+    steam = [
+        step("resetSession"), step("waitForMenu"), step("waitForSignal", 90, name=sig("hosted")),
+        step("joinServer", 90, "arrange", username="Steam"), step("wait", seconds=1),
+        step("expectConnected", others=1), step("signal", name=sig("joined")),
+        step("watchHandovers", bosses=TURRET["anchor"]), step("waitForSignal", 180, name=sig("in")),
+        go, step("keepInvincible", phase="arrange"), step("wait", seconds=2), step("signal", name=sig("guest-in")),
+        step("wait", 90, "act", seconds=62),
+        step("keepInvincible", value="false"), step("wait", seconds=2),
+        step("handoverVerdict", require=TURRET["fires"]), step("signal", name=sig("done")),
+    ]
+    for side, steps in (("gog", gog), ("steam", steam)):
+        with open(os.path.join(HERE, f"{k}-{side}.json"), "w", encoding="utf-8") as out:
+            json.dump({"name": f"{k}-{side}", "allowInvincible": True, "steps": steps}, out, indent=1)
+    return {"id": k, "gog": f"{k}-gog.json", "steam": f"{k}-steam.json"}
+
+
 def main():
     batch = sys.argv[1] if len(sys.argv) > 1 else "pilot"
     batches = {
@@ -209,6 +248,8 @@ def main():
         "hornet-needle": lambda: [case(HORNET, "chaos", 1, seed=1), case(HORNET, "chaos", 2, seed=2),
                                   case(HORNET, "state", 1, seed=1)],
         # Several changes of host a second until the fight ends.
+        # Mawlek Turrets keep firing through the same bursts of changes of host.
+        "turret": lambda: [turret_case(1, 1)],
         "rapid": lambda: [case(MOSS, "rapid", 1, seed=1), case(MOSS, "rapid", 2, seed=2)],
         "fix-check": lambda: [case(MOSS, "chaos", 1, seed=1), case(MOSS, "chaos", 2, seed=2), case(MOSS, "state", 1, seed=1),
                               case(MOSS, "control", 1)],

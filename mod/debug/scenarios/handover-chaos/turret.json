@@ -1,0 +1,10 @@
+{
+ "card": "HANDOVER-TURRET",
+ "cases": [
+  {
+   "id": "turret-rapid-1",
+   "gog": "turret-rapid-1-gog.json",
+   "steam": "turret-rapid-1-steam.json"
+  }
+ ]
+}

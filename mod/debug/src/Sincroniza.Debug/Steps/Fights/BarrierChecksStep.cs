@@ -138,6 +138,8 @@ namespace Sincroniza.Debug.Steps
             Vector2 velocity = machine.GetComponent<Rigidbody2D>()?.velocity ?? Vector2.zero;
             bool invincible = PlayerData.instance.GetBool("isInvincible");
             bool matches = _kind == "waiting" ? waiting == _fight && !hero.acceptingInput && invincible && (!sceneHost || held)
+                // Behind Sincroniza's gates the waiting knight gets its movement back; the gates keep it inside.
+                : _kind == "gated" ? waiting == _fight && invincible && (!sceneHost || held)
                 // A cancelled start is rearmed to its native source state; stillness is what proves it did not wake.
                 : _kind == "cancelled" ? waiting == null && hero.acceptingInput
                 : waiting == null && !held && hero.acceptingInput;

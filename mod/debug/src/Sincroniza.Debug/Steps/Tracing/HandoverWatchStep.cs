@@ -46,8 +46,8 @@ public sealed class HandoverWatchStep : IStep
 /// <summary>
 /// Stops the watch and reports what it found. By default findings are recorded, not judged, because the battery
 /// measures how often they happen; with <c>fail</c> a finding fails the case. With <c>require</c>, a list of
-/// <c>machine=state</c>, the case fails unless the watched bodies went through each of those states, so a boss
-/// that never left one state cannot pass for one that fought.
+/// <c>machine=state</c>, each entry possibly several alternatives separated by a bar, the case fails unless the
+/// watched bodies went through each entry, so a boss that never left one state cannot pass for one that fought.
 /// </summary>
 public sealed class HandoverVerdictStep : IStep
 {
@@ -63,7 +63,8 @@ public sealed class HandoverVerdictStep : IStep
     {
         WatchSummary summary = HandoverWatch.Stop();
         if (summary == null) return StepResult.Failed("the handover watch was not running");
-        string[] missing = _require.Where(state => !summary.States.Contains(state)).ToArray();
+        // Alternatives are separated by a bar: a turret fires to whichever side the knight stands on.
+        string[] missing = _require.Where(any => !any.Split('|').Any(state => summary.States.Contains(state.Trim()))).ToArray();
         if (missing.Length > 0) return StepResult.Failed($"never reached {string.Join(", ", missing)}; {summary.Text}");
         return _fail && summary.Findings > 0 ? StepResult.Failed(summary.Text) : StepResult.Succeeded(summary.Text);
     }

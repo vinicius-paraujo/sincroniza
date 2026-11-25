@@ -1,0 +1,13 @@
+{
+ "door": "right1",
+ "falseFields": [
+  "giantBuzzerDefeated",
+  "zoteRescuedBuzzer"
+ ],
+ "start": {
+  "kind": "hit",
+  "boss": "Giant Buzzer",
+  "fsm": "Big Buzzer",
+  "readyState": "Hanging"
+ }
+}

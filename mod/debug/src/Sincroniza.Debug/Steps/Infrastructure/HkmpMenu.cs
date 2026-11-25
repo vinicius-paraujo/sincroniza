@@ -116,6 +116,15 @@ public sealed class HkmpMenu
         Call("OnConnectButtonPressed");
     }
 
+    /// <summary>What HKMP does when the player quits to the menu: hosting is left, then the client disconnects.</summary>
+    public void Leave()
+    {
+        object flow = Field(ModHooks.GetMod("HKMP"), "_gameManager").GetType().GetField("HostingFlow", Instance)
+            .GetValue(Field(ModHooks.GetMod("HKMP"), "_gameManager"));
+        flow.GetType().GetMethod("Leave", Instance).Invoke(flow, null);
+        ClientManager.Disconnect();
+    }
+
     public void StopHostedServer()
     {
         object manager = Field(Field(ModHooks.GetMod("HKMP"), "_gameManager"), "ServerManager");

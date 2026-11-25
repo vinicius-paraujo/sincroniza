@@ -1,4 +1,3 @@
-using System.IO;
 using InControl;
 using Sincroniza.Debug.Core;
 
@@ -11,7 +10,7 @@ namespace Sincroniza.Debug.Steps;
 /// </summary>
 public sealed class HoldQuickMapStep : IStep
 {
-    private static readonly HeldBinding s_binding = new();
+    private static readonly ScenarioBinding s_binding = new();
 
     private readonly bool _hold;
 
@@ -33,21 +32,4 @@ public sealed class HoldQuickMapStep : IStep
         InputHandler.Instance.inputActions.quickMap.IsPressed == _hold
             ? StepResult.Succeeded()
             : StepResult.Waiting("the quick map action has not changed yet");
-
-    private sealed class HeldBinding : BindingSource
-    {
-        public override string Name => "Scenario";
-        public override string DeviceName => "Scenario";
-        public override InputDeviceClass DeviceClass => InputDeviceClass.Keyboard;
-        public override InputDeviceStyle DeviceStyle => InputDeviceStyle.Unknown;
-        public override BindingSourceType BindingSourceType => BindingSourceType.KeyBindingSource;
-
-        public override float GetValue(InputDevice inputDevice) => 1f;
-        public override bool GetState(InputDevice inputDevice) => true;
-        public override bool Equals(BindingSource other) => ReferenceEquals(this, other);
-        public override bool Equals(object other) => ReferenceEquals(this, other);
-        public override int GetHashCode() => 0;
-        public override void Save(BinaryWriter writer) { }
-        public override void Load(BinaryReader reader, ushort dataFormatVersion) { }
-    }
 }

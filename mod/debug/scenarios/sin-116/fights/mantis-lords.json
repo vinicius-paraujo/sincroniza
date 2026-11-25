@@ -1,0 +1,12 @@
+{
+ "door": "top1",
+ "falseFields": [
+  "defeatedMantisLords",
+  "killedMantisLord"
+ ],
+ "start": {
+  "kind": "challenge",
+  "object": "Challenge Prompt",
+  "fsm": "Challenge Start"
+ }
+}

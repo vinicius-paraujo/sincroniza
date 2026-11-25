@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Globalization;
 using System.Linq;
 using Sincroniza.Debug.Core;
@@ -71,13 +71,20 @@ public static class GameSteps
         .Add("goToScene", spec => new GoToSceneStep(spec.Arg("scene"), spec.Arg("gate"), Optional(spec, "anchor"), Optional(spec, "from")))
         .Add("moveHeroTo", spec => new MoveHeroToStep(spec.Arg("target"), float.Parse(Optional(spec, "offsetX") ?? "0", CultureInfo.InvariantCulture)))
         .Add("freeKnight", _ => new FreeKnightStep())
-        .Add("goTo", spec => new GoToStep(spec.Arg("route"), Optional(spec, "minY") == null ? (float?)null : (float)Number(spec, "minY")))
+        .Add("placeNear", spec => new PlaceNearStep(spec.Arg("object")))
+        .Add("placeInWait", spec => new PlaceInWaitStep(spec.Arg("fight")))
+        .Add("walkIn", spec => new WalkInStep(spec.Arg("fight")))
+        .Add("goTo", spec => new GoToStep(spec.Arg("route"), Optional(spec, "minY") == null ? (float?)null : (float)Number(spec, "minY"), Optional(spec, "untilWait")))
         .Add("breakPhysics", spec => new BreakPhysicsStep(spec.Arg("kind")))
         .Add("placeInCameraLock", _ => new PlaceInCameraLockStep());
 
     private static StepCatalog AddFightSteps(this StepCatalog catalog, string outputFolder) => catalog
         .Add("expectCountdown", spec => new ExpectCountdownStep(spec.Arg("number")))
         .Add("releasedDamage", spec => new ReleasedDamageStep(spec.Arg("boss")))
+        .Add("surveyFight", spec => new SurveyFightStep(outputFolder, spec.Arg("fight"), Optional(spec, "trigger")))
+        .Add("placeAt", spec => new PlaceAtStep((float)Number(spec, "x"), (float)Number(spec, "y")))
+        .Add("expectInFightArea", spec => new ExpectInFightAreaStep(spec.Arg("fight"), Optional(spec, "near"),
+            float.Parse(Optional(spec, "within") ?? "0", CultureInfo.InvariantCulture)))
         .Add("surveyArena", spec => new SurveyArenaStep(outputFolder, Optional(spec, "triggers")))
         .Add("setWayOut", spec => new SetWayOutStep(spec.Arg("fight"), spec.Arg("side"), spec.Arg("file")))
         .Add("setWaitArea", spec => new SetWaitAreaStep(spec.Arg("fight"), (float)Number(spec, "height"), (float)Number(spec, "raise"), (float)Number(spec, "left"), (float)Number(spec, "right")))
@@ -97,6 +104,8 @@ public static class GameSteps
         .Add("hitBoss", spec => new HitBossStep(spec.Arg("boss"), Flag(spec, "held"), spec.Arg("fsm"), spec.Arg("readyState")))
         .Add("challengeBoss", spec => new ChallengeBossStep(Flag(spec, "reject")))
         .Add("dreamNailBoss", spec => new DreamNailBossStep(spec.Arg("object")))
+        .Add("walkReversePath", spec => new WalkReversePathStep(spec.Arg("fight"), Optional(spec, "until") == "area"))
+        .Add("advanceDialogue", spec => new AdvanceDialogueStep(spec.Arg("object"), spec.Arg("fsm"), spec.Arg("end")))
         .Add("expectFightActive", spec => new ExpectFightActiveStep(spec.Arg("fight"), Flag(spec, "active")))
         .Add("prepareBossWorld", spec => new PrepareBossWorldStep(List(spec, "scenes"), List(spec, "falseFields"), Numbers(spec, "intFields"), Flag(spec, "server")))
         .Add("expectFightWait", spec => new ExpectFightWaitStep(outputFolder, spec.Arg("fight"), spec.Arg("boss"), spec.Arg("fsm"), spec.Arg("kind"), Flag(spec, "moves"), Optional(spec, "restState")))
@@ -128,6 +137,7 @@ public static class GameSteps
             new UnityEngine.Vector2((float)Number(spec, "toX"), (float)Number(spec, "toY")), Optional(spec, "wake") ?? "ALERT"))
         .Add("expectNoEnemies", spec => new ExpectNoEnemiesStep(float.Parse(Optional(spec, "seconds") ?? "0", CultureInfo.InvariantCulture), Flag(spec, "record")))
         .Add("die", _ => new DieStep())
+        .Add("expectNoDeath", _ => new ExpectNoDeathStep())
         .Add("keepInvincible", spec => new KeepInvincibleStep(!string.Equals(Optional(spec, "value"), "false", StringComparison.OrdinalIgnoreCase)))
         .Add("killEnemies", spec => new KillEnemiesStep(spec.Arg("prefix"), (float)Number(spec, "seconds"), spec.Arg("controller"), spec.Arg("watched"), Flag(spec, "onlyFighting")))
         .Add("dieToEnemy", spec => new DieToEnemyStep(spec.Arg("enemy")))
@@ -135,7 +145,7 @@ public static class GameSteps
         .Add("fatalSpike", spec => new FatalSpikeStep(spec.Arg("target")))
         .Add("expectGeoDisplay", spec => new ExpectGeoDisplayStep(Int(spec, "value")))
         .Add("defeatBoss", spec => new DefeatBossStep(spec.Arg("boss")))
-        .Add("strikeUntilEnd", spec => new StrikeUntilEndStep(spec.Arg("bodies")))
+        .Add("strikeUntilEnd", spec => new StrikeUntilEndStep(spec.Arg("bodies"), Optional(spec, "fsm"), Optional(spec, "resumeAfter"), Optional(spec, "forSeconds") == null ? 0f : (float)Number(spec, "forSeconds")))
         .Add("nailFight", spec => new NailFightStep(spec.Arg("boss")))
         .Add("aimedNail", spec => new AimedNailStep(spec.Arg("boss"), Optional(spec, "every") == "true"));
 
@@ -223,6 +233,7 @@ public static class GameSteps
         .Add("traceEvents", spec => new TraceEventsStep(outputFolder, Optional(spec, "names")))
         .Add("handoverStress", spec => new HandoverStressStep((float)Number(spec, "factor"), Optional(spec, "always") == "true"))
         .Add("traceBody", spec => new TraceBodyStep(outputFolder, Optional(spec, "name"), (float)Number(spec, "seconds"), Optional(spec, "phase")))
+        .Add("fsmVariables", spec => new FsmVariablesStep(spec.Arg("object"), spec.Arg("fsm")))
         .Add("observeFsm", spec => new ObserveFsmStep(spec.Arg("object"), spec.Arg("fsm")))
         .Add("traceBoss", spec => new TraceBossStep(outputFolder, spec.Arg("boss"), spec.Arg("fsm"), float.Parse(spec.Arg("seconds"), CultureInfo.InvariantCulture)));
 

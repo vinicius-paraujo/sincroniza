@@ -19,12 +19,16 @@ public sealed class GoToStep : IStep, IDisposable
 
     private readonly float[] _route;
     private readonly float? _minY;
+    private readonly string _untilWait;
     private VirtualPad _pad;
     private int _next;
     private float _progressAt, _closest;
 
-    public GoToStep(string route, float? minY)
+    /// <param name="untilWait">The fight whose wait ends the walk as soon as it holds the knight, which protects it on
+    /// arrival; a route into an arena ends there rather than at its last point.</param>
+    public GoToStep(string route, float? minY, string untilWait = null)
     {
+        _untilWait = untilWait;
         _route = route.Split(',').Select(x => float.Parse(x, CultureInfo.InvariantCulture)).ToArray();
         _minY = minY;
     }
@@ -49,6 +53,11 @@ public sealed class GoToStep : IStep, IDisposable
     public StepResult Poll()
     {
         HeroController hero = HeroController.instance;
+        // Only the fight's own wait counts: the knight is also invincible while it crosses a door.
+        if (_untilWait != null && hero != null && BarrierProbe.Client?.WaitingAt == _untilWait)
+        {
+            return StepResult.Succeeded($"held by the wait at {hero.transform.position}");
+        }
         if (hero == null || !Game.InControl) return StepResult.Waiting(Game.Describe());
         var position = (Vector2)hero.transform.position;
         if (Mathf.Abs(Offset(hero)) <= Reach && hero.cState.onGround)

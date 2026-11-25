@@ -314,6 +314,7 @@ public sealed class RetreatRecorderKey : MonoBehaviour
         _live = live;
         PlayerData.instance.SetBool("isInvincible", live ? _wasInvincible : true);
         _travelledTo = null;
+        _travelAsked = true;
         _note = "";
     }
 
@@ -594,6 +595,7 @@ public sealed class RetreatRecorderKey : MonoBehaviour
         {
             StopPreview();
             _travelledTo = null;
+            _travelAsked = true;
         }
         if (_live)
         {
@@ -700,7 +702,7 @@ public sealed class RetreatRecorderKey : MonoBehaviour
         _untold = null;
         _leaving = null;
         _askedFor = null;
-        // Following waits where it stands for the leading copy; leading or alone, the current arena is entered.
+        // Following waits where it stands for the leading copy; leading or alone, the arena is entered on request.
         _travelledTo = Following && !_collection.Done ? $"{_collection.Index}|{_collection.Current.FightId}" : null;
         _note = "";
         if (Following) Panel(false, hero);
@@ -762,17 +764,22 @@ public sealed class RetreatRecorderKey : MonoBehaviour
     private System.Collections.Generic.List<RetreatPoint> Kept(RetreatItem item, RetreatSide side) =>
         item.Sides.Contains(side) ? _collection.KeptFor(item, side) : null;
 
-    // Brings the knight to the current arena once per way out, through its door, with the room and the
-    // boss as a player first meets them. Going back to the previous way out brings it there again.
+    // Set by the developer's own request to enter the current arena. Opening the panel or picking another fight
+    // never moves the knight; only a request does.
+    private bool _travelAsked;
+
+    // Brings the knight to the current arena when the developer asks, through its door, with the room and the
+    // boss as a player first meets them. A following copy goes where the leading one went.
     private void Travel()
     {
         RetreatItem item = _collection?.Current;
         if (item == null || item.Door.Length == 0) return;
         string key = $"{_collection.Index}|{item.FightId}";
-        if (_travelledTo == key) return;
+        if (_travelledTo == key || !Following && !_travelAsked) return;
         if (!Steps.Game.InControl || GameManager.instance.IsInSceneTransition) return;
         if (!FollowerOut(key, item)) return;
         _travelledTo = key;
+        _travelAsked = false;
         Defeat defeat = DefeatOf(item);
         var cleared = item.FalseFields.Concat(defeat.Bools).Distinct().ToList();
         var zeroed = defeat.Ints.ToDictionary(name => name, name => 0);

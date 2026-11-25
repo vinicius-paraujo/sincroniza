@@ -1,0 +1,12 @@
+{
+ "door": "left1",
+ "falseFields": [
+  "giantFlyDefeated"
+ ],
+ "start": {
+  "kind": "hit",
+  "boss": "Giant Fly",
+  "fsm": "Big Fly Control",
+  "readyState": "Sleep"
+ }
+}

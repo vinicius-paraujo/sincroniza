@@ -2,6 +2,11 @@ using Sincroniza.Debug.Core;
 
 namespace Sincroniza.Debug.Steps;
 
+/// <summary>
+/// Leaves the session as quitting to the menu does: HKMP is told the player leaves before the game returns to the
+/// menu, so hosting and the connection end through their own paths. Stopping the server from outside instead leaves
+/// hosting waiting for a stop it already missed, and the next host request is ignored.
+/// </summary>
 public sealed class ResetSessionStep : IStep
 {
     private readonly bool _host;
@@ -14,9 +19,8 @@ public sealed class ResetSessionStep : IStep
         if (GameManager.instance == null || UIManager.instance == null) return StepResult.Waiting("waiting for game managers");
         if (!_started)
         {
-            var menu = HkmpMenu.Find();
-            menu.ClientManager.Disconnect();
-            if (_host) { HostReadySignal.Clear(); menu.StopHostedServer(); }
+            if (_host) HostReadySignal.Clear();
+            HkmpMenu.Find().Leave();
             if (!Game.AtMainMenu) GameManager.instance.StartCoroutine(
                 GameManager.instance.ReturnToMainMenu(GameManager.ReturnToMainMenuSaveModes.DontSave));
             _started = true;

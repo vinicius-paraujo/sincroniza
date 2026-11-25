@@ -67,7 +67,10 @@ public sealed class ExpectBattleGatesStep : IStep
     public StepResult Poll()
     {
         // Named gates may live in the boss part of the room and be named with their scene, as the fights name them.
-        Collider2D[] gates = Object.FindObjectsOfType<PlayMakerFSM>().Where(machine => machine.FsmName == "BG Control")
+        // On a copy that is not the room's host, HKMP runs the gates as entities with their machines turned off, so
+        // turned-off machines are looked at too; the collider alone says whether a gate is closed.
+        Collider2D[] gates = Object.FindObjectsOfType<PlayMakerFSM>(true)
+            .Where(machine => machine.FsmName == "BG Control" && machine.gameObject.scene.IsValid())
             .Where(machine => _objects.Length == 0
                 ? machine.gameObject.scene.name == Game.Scene
                 : (machine.gameObject.scene.name == Game.Scene || machine.gameObject.scene.name == Game.Scene + "_boss")
