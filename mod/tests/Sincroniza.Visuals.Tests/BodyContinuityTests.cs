@@ -121,6 +121,31 @@ public sealed class BodyContinuityTests
         Assert.Same(source, renderer.sharedMaterial);
     }
 
+    [Fact]
+    public void A_body_reports_the_skin_its_renderer_shows_and_loses_it_when_the_renderer_changes()
+    {
+        GameObject body = Body();
+        var visual = VisualBody.Of(body);
+        visual.Show(_sheets, 1);
+        Assert.True(visual.Shows(_sheets, 1));
+        Assert.False(visual.Shows(_sheets, 2));
+        body.GetComponent<Renderer>().sharedMaterial = body.GetComponent<tk2dSprite>().GetCurrentSpriteDef().materialInst;
+        Assert.False(visual.Shows(_sheets, 1));
+        visual.Show(_sheets, 1);
+        Assert.True(visual.Shows(_sheets, 1));
+    }
+
+    [Fact]
+    public void A_frame_of_another_collection_is_reported_and_never_counts_as_the_skin()
+    {
+        GameObject body = Body();
+        var visual = VisualBody.Of(body);
+        visual.Show(_sheets, 1);
+        body.GetComponent<tk2dSprite>().SetFrame(Collection());
+        Assert.True(visual.InOtherCollection);
+        Assert.False(visual.Shows(_sheets, 1));
+    }
+
     private static tk2dSpriteCollectionData Collection() => new tk2dSpriteCollectionData
     {
         Definition = new tk2dSpriteDefinition { materialInst = new Material { mainTexture = new Texture() } }

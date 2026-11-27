@@ -54,6 +54,8 @@ public static class PacketFactory
                 return new VisualChoicePacket();
             case PacketId.VisualState:
                 return new PacketDataCollection<VisualStatePacket>();
+            case PacketId.VisualStateRequest:
+                return new PacketDataCollection<VisualStateRequestPacket>();
             case PacketId.FightRoster:
                 return new FightRosterPacket();
             case PacketId.FlightReport: return new FlightReportPacket();

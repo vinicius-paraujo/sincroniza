@@ -29,7 +29,7 @@ public static class GameSteps
         .Add("waitForMenu", _ => new WaitForMenuStep())
         .Add("loadSave", spec => new LoadSaveStep(Int(spec, "slot")))
         .Add("wait", spec => new WaitStep(Number(spec, "seconds"), clock))
-        .Add("leaveWorld", _ => new LeaveWorldStep())
+        .Add("leaveWorld", spec => new LeaveWorldStep(Flag(spec, "stopHosting")))
         .Add("resetSession", spec => new ResetSessionStep(Flag(spec, "host")))
         .Add("hostServer", spec => new HostServerStep(Int(spec, "slot"), spec.Arg("username"), Flag(spec, "newGame")))
         .Add("hostServerFails", spec => new HostServerFailsStep(Int(spec, "slot"), spec.Arg("username"), spec.Arg("reason")))

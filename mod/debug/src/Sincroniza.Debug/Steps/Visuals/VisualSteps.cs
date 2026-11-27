@@ -19,7 +19,7 @@ public sealed class VisualMenuStep : IStep
     public StepResult Poll()
     {
         UIManager ui = UIManager.instance;
-        VisualClient client = Object.FindObjectOfType<VisualClient>();
+        VisualDriver client = Object.FindObjectOfType<VisualDriver>();
         if (_action == "inspect")
         {
             MenuScreen screen = ui?.pauseMenuScreen;
@@ -89,8 +89,7 @@ public sealed class VisualMenuStep : IStep
         if (_action == "cycle")
         {
             // Steps through a family's variants as left and right would; the number is how many steps forward.
-            VisualMenu menu = Object.FindObjectOfType<VisualMenu>();
-            object view = typeof(VisualMenu).GetField("_view", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.GetValue(menu);
+            object view = client.OpenMenuView;
             if (view == null) return StepResult.Failed("the skins menu is not open");
             byte before = client.Selected;
             for (int i = 0; i < _visual; i++)
@@ -134,7 +133,7 @@ public sealed class ExpectVisualStep : IStep
     public void Start() { }
     public StepResult Poll()
     {
-        VisualClient client = Object.FindObjectOfType<VisualClient>();
+        VisualDriver client = Object.FindObjectOfType<VisualDriver>();
         GameObject body = _username == null ? HeroController.instance?.gameObject
             : HkmpMenu.Find().ClientManager.Players.FirstOrDefault(p => p.Username == _username && p.IsInLocalScene)?.PlayerObject;
         if (client == null || body == null) return StepResult.Waiting("waiting for the player body");

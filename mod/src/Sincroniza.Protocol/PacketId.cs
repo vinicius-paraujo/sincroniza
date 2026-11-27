@@ -39,4 +39,5 @@ public enum PacketId
     CorridorPass = 30,
     CorridorState = 31,
     BossDeath = 32,
+    VisualStateRequest = 33,
 }

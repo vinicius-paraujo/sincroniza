@@ -8,6 +8,10 @@
     <Reference Include="HKMP"><HintPath>$(HkmpDir)\HKMP.dll</HintPath><Private>true</Private></Reference>
     <!-- Exercise production material selection with deterministic engine doubles, without starting Unity. -->
     <Compile Include="..\..\src\Sincroniza.Client\Visuals\VisualBody.cs" Link="Production\VisualBody.cs" />
+    <Compile Include="..\..\src\Sincroniza.Client\Visuals\LiveObject.cs" Link="Production\LiveObject.cs" />
+    <!-- Failure handling is plain C#, so its rebuild and logging rules run without the game. -->
+    <Compile Include="..\..\src\Sincroniza.Client\Visuals\FrameBoundary.cs" Link="Production\FrameBoundary.cs" />
+    <Compile Include="..\..\src\Sincroniza.Client\Visuals\VisualTrace.cs" Link="Production\VisualTrace.cs" />
     <!-- Menu geometry has no Unity dependency, so bounds can be checked before launching the game. -->
     <Compile Include="..\..\src\Sincroniza.Client\Visuals\VisualMenuLayout.cs" Link="Production\VisualMenuLayout.cs" />
   </ItemGroup>

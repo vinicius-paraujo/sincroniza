@@ -1,0 +1,22 @@
+{
+  "name": "visuals-rehost-steam",
+  "steps": [
+    { "action": "waitForMenu", "timeoutSeconds": 120 },
+    { "action": "joinServer", "args": { "username": "Steam" }, "timeoutSeconds": 180 },
+    { "action": "signal", "args": { "name": "vr-steam-joined-1" } },
+    { "action": "waitForSignal", "args": { "name": "vr-gog-chose" }, "timeoutSeconds": 120 },
+    { "action": "expectVisual", "args": { "visual": "1", "username": "Gog" }, "timeoutSeconds": 60 },
+    { "action": "visualNetwork", "args": { "kind": "choose", "visual": "2" } },
+    { "action": "signal", "args": { "name": "vr-steam-chose" } },
+    { "action": "waitForSignal", "args": { "name": "vr-gog-saw-1" }, "timeoutSeconds": 120 },
+    { "action": "leaveWorld", "timeoutSeconds": 60 },
+    { "action": "signal", "args": { "name": "vr-steam-left" } },
+    { "action": "waitForSignal", "args": { "name": "vr-gog-hosted-2" }, "timeoutSeconds": 240 },
+    { "action": "joinServer", "args": { "username": "Steam" }, "timeoutSeconds": 180 },
+    { "action": "signal", "args": { "name": "vr-steam-joined-2" } },
+    { "action": "expectVisual", "args": { "visual": "1", "username": "Gog" }, "timeoutSeconds": 60 },
+    { "action": "expectVisual", "args": { "visual": "2" }, "timeoutSeconds": 30 },
+    { "action": "waitForSignal", "args": { "name": "vr-gog-saw-2" }, "timeoutSeconds": 120 },
+    { "action": "signal", "args": { "name": "vr-steam-done" } }
+  ]
+}

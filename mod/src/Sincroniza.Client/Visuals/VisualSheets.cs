@@ -50,6 +50,9 @@ public sealed class VisualSheets
     public bool Has(byte id) => id == VisualCatalog.Default || _sheets.ContainsKey(id) || _folders.ContainsKey(id);
     public byte Resolve(byte id) => Has(id) ? id : VisualCatalog.Default;
 
+    /// <summary>Whether the skin is installed but its sheets could not be decoded.</summary>
+    public bool IsBroken(byte id) => _broken.Contains(id);
+
     /// <summary>The skins someone in the room wears; their sheets are never unloaded.</summary>
     public Func<ICollection<byte>> Worn { get; set; } = () => new byte[0];
 
@@ -70,11 +73,13 @@ public sealed class VisualSheets
             _residency.Forget(id);
             return;
         }
+        _log.Info($"Skin {id} sheets loaded.");
         foreach (byte idle in _residency.Evict(Worn()))
         {
             if (!_sheets.TryGetValue(idle, out Texture2D[] sheets)) continue;
             _sheets.Remove(idle);
             foreach (Texture2D sheet in sheets) UnityEngine.Object.Destroy(sheet);
+            _log.Info($"Skin {idle} sheets unloaded; nobody wears it.");
         }
     }
     public Texture Preview(byte id) => _previews.TryGetValue(id, out Texture2D preview) ? preview : null;

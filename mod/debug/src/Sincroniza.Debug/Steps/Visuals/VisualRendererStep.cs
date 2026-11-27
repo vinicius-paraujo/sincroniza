@@ -24,7 +24,7 @@ public sealed class VisualRendererStep : IStep
         if (_probe == null)
         {
             HeroController hero = HeroController.instance;
-            VisualClient client = Object.FindObjectOfType<VisualClient>();
+            VisualDriver client = Object.FindObjectOfType<VisualDriver>();
             if (hero == null || client == null) return StepResult.Waiting("waiting for the player and visuals client");
             _probe = hero.gameObject.AddComponent<VisualRendererProbe>();
             _probe.Begin(client, _folder);
@@ -41,7 +41,7 @@ public sealed class VisualRendererProbe : MonoBehaviour
     private static readonly FieldInfo NativeBlock = typeof(SpriteFlash).GetField("block", BindingFlags.Instance | BindingFlags.NonPublic);
     private MaterialPropertyBlock _actual;
     private readonly List<string> _rows = new List<string> { "frame,case,visual,sprint,textureMatches,effectMatches,flashAmount,expectedFlashAmount,colorMatches" };
-    private VisualClient _client;
+    private VisualDriver _client;
     private Renderer _renderer;
     private tk2dBaseSprite _sprite;
     private tk2dSpriteAnimator _animator;
@@ -52,7 +52,7 @@ public sealed class VisualRendererProbe : MonoBehaviour
     public StepResult Result { get; private set; }
     public string Current { get; private set; }
 
-    public void Begin(VisualClient client, string folder)
+    public void Begin(VisualDriver client, string folder)
     {
         _client = client;
         _folder = folder;

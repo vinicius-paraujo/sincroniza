@@ -65,6 +65,37 @@ public sealed class VisualDeliveryTests
     }
 
     [Fact]
+    public void A_request_for_a_player_with_a_choice_is_answered_with_that_choice()
+    {
+        var fixture = new Session();
+        fixture.Choose(1, 5, 3);
+        fixture.Flush();
+        fixture.Request(2, 1);
+        VisualStatePacket state = Assert.Single(fixture.Flush());
+        Assert.Equal((ushort)1, state.Player);
+        Assert.Equal((byte)5, state.Visual);
+        Assert.Equal(3u, state.Sequence);
+    }
+
+    [Fact]
+    public void A_request_for_a_connected_player_without_a_choice_is_answered_with_the_game_knight_at_sequence_zero()
+    {
+        var fixture = new Session();
+        fixture.Request(2, 1);
+        VisualStatePacket state = Assert.Single(fixture.Flush());
+        Assert.Equal(VisualCatalog.Default, state.Visual);
+        Assert.Equal(0u, state.Sequence);
+    }
+
+    [Fact]
+    public void A_request_for_a_player_who_is_not_connected_is_not_answered()
+    {
+        var fixture = new Session();
+        fixture.Request(2, 50);
+        Assert.Empty(fixture.Flush());
+    }
+
+    [Fact]
     public void Visual_state_factory_reads_a_complete_hkmp_collection_from_bytes()
     {
         var outgoing = new PacketDataCollection<VisualStatePacket>();
@@ -88,7 +119,7 @@ public sealed class VisualDeliveryTests
     {
         private readonly Type _bufferType = typeof(IPacket).Assembly.GetType("Hkmp.Networking.Server.ServerUpdateManager", true);
         private object _buffer;
-        private Delegate _choice;
+        private readonly Dictionary<PacketId, Delegate> _handlers = new Dictionary<PacketId, Delegate>();
         private Action<IServerPlayer> _leave;
         public VisualService Service { get; }
         public Session()
@@ -108,7 +139,11 @@ public sealed class VisualDeliveryTests
                 if (call.MethodName == "add_PlayerDisconnectEvent") _leave += (Action<IServerPlayer>)call.Args[0];
                 return null;
             });
-            IServerAddonNetworkReceiver<PacketId> receiver = Proxy<IServerAddonNetworkReceiver<PacketId>>.Create(call => { _choice = (Delegate)call.Args[1]; return null; });
+            IServerAddonNetworkReceiver<PacketId> receiver = Proxy<IServerAddonNetworkReceiver<PacketId>>.Create(call =>
+            {
+                _handlers[(PacketId)call.Args[0]] = (Delegate)call.Args[1];
+                return null;
+            });
             IServerAddonNetworkSender<PacketId> sender = Proxy<IServerAddonNetworkSender<PacketId>>.Create(call =>
             {
                 var packet = (IPacketData)call.Args[1];
@@ -123,7 +158,11 @@ public sealed class VisualDeliveryTests
             Service.Register(manager, receiver);
         }
         public void Choose(ushort player, byte visual, uint sequence) =>
-            _choice.DynamicInvoke(player, new VisualChoicePacket { Visual = visual, Sequence = sequence });
+            _handlers[PacketId.VisualChoice].DynamicInvoke(player, new VisualChoicePacket { Visual = visual, Sequence = sequence });
+        public void Request(ushort asker, ushort player)
+        {
+            _handlers[PacketId.VisualStateRequest].DynamicInvoke(asker, new VisualStateRequestPacket { Player = player });
+        }
         public void Leave(ushort player) => _leave(Proxy<IServerPlayer>.Create(call => call.MethodName == "get_Id" ? (object)player : null));
         public VisualStatePacket[] Flush()
         {

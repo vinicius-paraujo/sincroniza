@@ -19,3 +19,11 @@ public sealed class VisualStatePacket : ReliablePacket
     public override void WriteData(IPacket packet) { packet.Write(Player); packet.Write(Visual); packet.Write(Sequence); }
     public override void ReadData(IPacket packet) { Player = packet.ReadUShort(); Visual = packet.ReadByte(); Sequence = packet.ReadUInt(); }
 }
+
+// Asks the server for one player's choice; several players can be asked in the same tick, hence a collection.
+public sealed class VisualStateRequestPacket : ReliablePacket
+{
+    public ushort Player { get; set; }
+    public override void WriteData(IPacket packet) { packet.Write(Player); }
+    public override void ReadData(IPacket packet) { Player = packet.ReadUShort(); }
+}

@@ -6,35 +6,62 @@ using Sincroniza.Protocol;
 
 namespace Sincroniza.Server.Visuals;
 
+/// <summary>
+/// Keeps the last skin choice of every connected player and passes it on. The server accepts any skin number; each
+/// copy decides whether it can draw it.
+/// </summary>
 public sealed class VisualService
 {
     private readonly VisualRoster _roster = new VisualRoster();
-    private readonly VisualRoster _reported = new VisualRoster();
-    private uint _sequence;
     private readonly IServerAddonNetworkSender<PacketId> _sender;
+    private IServerManager _manager;
+
     public VisualService(IServerAddonNetworkSender<PacketId> sender) => _sender = sender;
 
     public void Register(IServerManager manager, IServerAddonNetworkReceiver<PacketId> receiver)
     {
-        receiver.RegisterPacketHandler<VisualChoicePacket>(PacketId.VisualChoice, (id, packet) =>
-        {
-            // Only the connection's own appearance can be changed; there is no player ID in the request.
-            if (!manager.TryGetPlayer(id, out _) || !_reported.Set(id, packet.Visual, packet.Sequence)) return;
-            _roster.Set(id, packet.Visual, ++_sequence);
-            _sender.BroadcastCollectionData(PacketId.VisualState, Packet(id, _roster.Players[id]));
-        });
-        manager.PlayerDisconnectEvent += player => { _roster.Remove(player.Id); _reported.Remove(player.Id); };
+        _manager = manager;
+        receiver.RegisterPacketHandler<VisualChoicePacket>(PacketId.VisualChoice, OnChoice);
+        // HKMP hands each instance of a collection to the handler on its own.
+        receiver.RegisterPacketHandler<VisualStateRequestPacket>(PacketId.VisualStateRequest, OnRequest);
+        manager.PlayerDisconnectEvent += player => OnPlayerLeft(player.Id);
     }
 
     /// <summary>The look a player chose, or the game's own knight when none was announced.</summary>
     public byte VisualOf(ushort player) => _roster.Get(player);
 
+    /// <summary>
+    /// Records a player's own choice and sends it to everyone. The request carries no player ID, so a connection can
+    /// only change its own appearance; the client's sequence drops a choice older than the one recorded.
+    /// </summary>
+    public void OnChoice(ushort player, VisualChoicePacket choice)
+    {
+        if (!_manager.TryGetPlayer(player, out _) || !_roster.Set(player, choice.Visual, choice.Sequence)) return;
+        _sender.BroadcastCollectionData(PacketId.VisualState, Packet(player, _roster.Players[player]));
+    }
+
+    /// <summary>
+    /// Answers a copy that does not know a connected player's choice. A player with nothing recorded is answered with
+    /// the game's knight at sequence zero, which any real choice later replaces.
+    /// </summary>
+    public void OnRequest(ushort asker, VisualStateRequestPacket request)
+    {
+        if (!_manager.TryGetPlayer(request.Player, out _)) return;
+        VisualState state = _roster.Players.TryGetValue(request.Player, out VisualState known) ? known : new VisualState(VisualCatalog.Default, 0);
+        _sender.SendCollectionData(PacketId.VisualState, Packet(request.Player, state), asker);
+    }
+
+    /// <summary>Sends every recorded choice to a player who just joined.</summary>
     public void SendTo(ushort player)
     {
         foreach (KeyValuePair<ushort, VisualState> choice in _roster.Players)
+        {
             // Several players share this packet ID in one tick; single-data sends overwrite each other.
             _sender.SendCollectionData(PacketId.VisualState, Packet(choice.Key, choice.Value), player);
+        }
     }
+
+    public void OnPlayerLeft(ushort player) => _roster.Remove(player);
 
     private static VisualStatePacket Packet(ushort player, VisualState state) => new VisualStatePacket
     {

@@ -34,7 +34,7 @@ public sealed class VisualContinuityProbe : MonoBehaviour
     {
         Directory.CreateDirectory(folder);
         HeroController hero = HeroController.instance;
-        VisualClient client = Object.FindObjectOfType<VisualClient>();
+        VisualDriver client = Object.FindObjectOfType<VisualDriver>();
         tk2dSpriteAnimator animator = GetComponent<tk2dSpriteAnimator>();
         tk2dBaseSprite sprite = GetComponent<tk2dBaseSprite>();
         Renderer renderer = GetComponent<Renderer>();

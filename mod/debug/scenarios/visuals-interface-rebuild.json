@@ -1,0 +1,17 @@
+{
+  "name": "visuals-interface-rebuild",
+  "steps": [
+    { "action": "waitForMenu", "timeoutSeconds": 120 },
+    { "action": "loadSave", "args": { "slot": "4" }, "timeoutSeconds": 90 },
+    { "action": "wait", "args": { "seconds": "4" } },
+    { "action": "visualMenu", "args": { "kind": "open", "visual": "0" }, "timeoutSeconds": 15 },
+    { "action": "visualMenu", "args": { "kind": "close", "visual": "0" }, "timeoutSeconds": 15 },
+    { "action": "leaveWorld", "timeoutSeconds": 60 },
+    { "action": "wait", "args": { "seconds": "3" } },
+    { "action": "loadSave", "args": { "slot": "4" }, "timeoutSeconds": 90 },
+    { "action": "wait", "args": { "seconds": "4" } },
+    { "action": "visualMenu", "args": { "kind": "open", "visual": "0" }, "timeoutSeconds": 15 },
+    { "action": "screenshot", "args": { "name": "reopened" } },
+    { "action": "visualMenu", "args": { "kind": "close", "visual": "0" }, "timeoutSeconds": 15 }
+  ]
+}

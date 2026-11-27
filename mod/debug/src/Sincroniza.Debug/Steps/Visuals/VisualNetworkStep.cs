@@ -23,7 +23,7 @@ public sealed class VisualNetworkStep : IStep
     public void Start() { }
     public StepResult Poll()
     {
-        VisualClient client = Object.FindObjectOfType<VisualClient>();
+        VisualDriver client = Object.FindObjectOfType<VisualDriver>();
         if (client == null) return StepResult.Waiting("waiting for the visual client");
         if (_kind == "choose") { client.Choose(_visual); return StepResult.Succeeded(); }
         if (_kind == "trace")
@@ -88,8 +88,7 @@ public sealed class VisualNetworkProbe : MonoBehaviour
 
 public sealed class VisualNetworkTrace : MonoBehaviour
 {
-    private static readonly FieldInfo RemoteRoster = typeof(VisualClient).GetField("_remote", BindingFlags.Instance | BindingFlags.NonPublic);
-    private VisualClient _client;
+    private VisualDriver _client;
     private StreamWriter _writer;
     private string _folder;
     private readonly HashSet<string> _captured = new HashSet<string>();
@@ -99,7 +98,7 @@ public sealed class VisualNetworkTrace : MonoBehaviour
     public int Entries { get; private set; }
     public int DashSamples { get; private set; }
     public int SprintSamples { get; private set; }
-    public void Begin(string folder, VisualClient client)
+    public void Begin(string folder, VisualDriver client)
     {
         QualitySettings.vSyncCount = 0;
         QualitySettings.antiAliasing = 0;
@@ -131,9 +130,7 @@ public sealed class VisualNetworkTrace : MonoBehaviour
     {
         GameObject body = player.PlayerObject;
         if (body == null || !body.activeInHierarchy || _writer == null) return;
-        var roster = (VisualRoster)RemoteRoster.GetValue(_client);
-        bool known = roster.Players.ContainsKey(player.Id);
-        byte choice = roster.Get(player.Id);
+        bool known = _client.TryGetRemoteVisual(player.Id, out byte choice);
         tk2dBaseSprite sprite = body.GetComponent<tk2dBaseSprite>();
         tk2dSpriteAnimator animator = body.GetComponent<tk2dSpriteAnimator>();
         Renderer renderer = body.GetComponent<Renderer>();
