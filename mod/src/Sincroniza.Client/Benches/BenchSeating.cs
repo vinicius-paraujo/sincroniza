@@ -23,7 +23,13 @@ public sealed class BenchSeating : MonoBehaviour
     private ILog _log;
     private bool _seated;
 
-    public static void Attach(SeatRequester seats, ILog log)
+    /// <summary>
+    /// Whether the knight sat down because the player pressed up at the bench. A knight that appears already sitting,
+    /// after a death, a loaded save or joining the session, was placed there by the game and did not rest.
+    /// </summary>
+    public bool SatDown { get; private set; }
+
+    public static BenchSeating Attach(SeatRequester seats, ILog log)
     {
         var host = new GameObject("Sincroniza Bench Seating");
         DontDestroyOnLoad(host);
@@ -33,14 +39,17 @@ public sealed class BenchSeating : MonoBehaviour
         UnityEngine.SceneManagement.SceneManager.sceneLoaded += (scene, _) =>
         {
             seating._seated = false;
+            seating.SatDown = false;
             seating.InstallIn(scene);
         };
         ModHooks.SetPlayerBoolHook += seating.BenchChanged;
+        return seating;
     }
 
     // The game clears atBench when the knight gets up, which frees the seat.
     private bool BenchChanged(string name, bool value)
     {
+        if (name == nameof(PlayerData.atBench) && !value) SatDown = false;
         if (name == nameof(PlayerData.atBench) && !value && _seated)
         {
             _seated = false;
@@ -91,6 +100,7 @@ public sealed class BenchSeating : MonoBehaviour
         // The game moves the knight to the bench's centre plus this vector, so the seat is added to it.
         adjust.Value = original + new Vector3(offset, 0f, 0f);
         _seated = true;
+        SatDown = true;
         hold.Release();
     }
 
@@ -107,6 +117,7 @@ public sealed class BenchSeating : MonoBehaviour
         hero.transform.position = new Vector3(fsm.transform.position.x + original.x + offset, position.y, position.z);
         adjust.Value = original + new Vector3(offset, 0f, 0f);
         _seated = true;
+        SatDown = false;
         hold.Release();
     }
 

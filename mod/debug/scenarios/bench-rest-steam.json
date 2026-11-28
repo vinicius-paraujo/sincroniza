@@ -1,73 +1,94 @@
-{
-  "name": "bench-rest-steam",
-  "steps": [
-    {
-      "action": "waitForMenu",
-      "timeoutSeconds": 120
-    },
-    {
-      "action": "joinServer",
-      "args": {
-        "address": "127.0.0.1",
-        "username": "Steam"
-      },
-      "timeoutSeconds": 240
-    },
-    {
-      "action": "wait",
-      "args": {
-        "seconds": "6"
-      }
-    },
-    {
-      "action": "setSceneState",
-      "args": {
-        "scene": "Crossroads_01",
-        "id": "Zombie Runner",
-        "value": "true"
-      }
-    },
-    {
-      "action": "expectSceneState",
-      "args": {
-        "scene": "Crossroads_01",
-        "id": "Zombie Runner",
-        "value": "true"
-      }
-    },
-    {
-      "action": "signal",
-      "args": {
-        "name": "steam-marked"
-      }
-    },
-    {
-      "action": "waitForSignal",
-      "args": {
-        "name": "rested"
-      },
-      "timeoutSeconds": 60
-    },
-    {
-      "action": "expectSceneState",
-      "args": {
-        "scene": "Crossroads_01",
-        "id": "Zombie Runner",
-        "value": "false"
-      },
-      "timeoutSeconds": 20
-    },
-    {
-      "action": "signal",
-      "args": {
-        "name": "steam-checked"
-      }
-    },
-    {
-      "action": "wait",
-      "args": {
-        "seconds": "1"
-      }
-    }
-  ]
+﻿{
+    "name":  "bench-rest-steam",
+    "steps":  [
+                  {
+                      "timeoutSeconds":  120,
+                      "action":  "waitForMenu"
+                  },
+                  {
+                      "args":  {
+                                   "username":  "Steam",
+                                   "address":  "127.0.0.1"
+                               },
+                      "timeoutSeconds":  240,
+                      "action":  "joinServer"
+                  },
+                  {
+                      "args":  {
+                                   "seconds":  "6"
+                               },
+                      "action":  "wait"
+                  },
+                  {
+                      "args":  {
+                                   "scene":  "Crossroads_01",
+                                   "id":  "Zombie Runner",
+                                   "value":  "true"
+                               },
+                      "action":  "setSceneState"
+                  },
+                  {
+                      "args":  {
+                                   "scene":  "Crossroads_01",
+                                   "id":  "Zombie Runner",
+                                   "value":  "true"
+                               },
+                      "action":  "expectSceneState"
+                  },
+                  {
+                      "args":  {
+                                   "name":  "steam-marked"
+                               },
+                      "action":  "signal"
+                  },
+                  {
+                      "args":  {
+                                   "name":  "died"
+                               },
+                      "timeoutSeconds":  90,
+                      "action":  "waitForSignal"
+                  },
+                  {
+                      "args":  {
+                                   "scene":  "Crossroads_01",
+                                   "id":  "Zombie Runner",
+                                   "value":  "true"
+                               },
+                      "action":  "expectSceneState"
+                  },
+                  {
+                      "args":  {
+                                   "name":  "steam-kept"
+                               },
+                      "action":  "signal"
+                  },
+                  {
+                      "args":  {
+                                   "name":  "rested"
+                               },
+                      "timeoutSeconds":  90,
+                      "action":  "waitForSignal"
+                  },
+                  {
+                      "args":  {
+                                   "scene":  "Crossroads_01",
+                                   "id":  "Zombie Runner",
+                                   "value":  "false"
+                               },
+                      "timeoutSeconds":  20,
+                      "action":  "expectSceneState"
+                  },
+                  {
+                      "args":  {
+                                   "name":  "steam-checked"
+                               },
+                      "action":  "signal"
+                  },
+                  {
+                      "args":  {
+                                   "seconds":  "1"
+                               },
+                      "action":  "wait"
+                  }
+              ]
 }

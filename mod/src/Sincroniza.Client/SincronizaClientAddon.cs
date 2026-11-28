@@ -64,11 +64,11 @@ public sealed class SincronizaClientAddon : ClientAddon
 
         new SaveBackupService(log).Register();
         SharedInventoryRefresh.Attach(log);
-        new BenchRestSync(sender, clientApi.NetClient, log).Register(receiver);
         Helper.HelperDirector.Attach(clientApi.NetClient, sender, receiver, log);
         var seats = new SeatRequester(sender, clientApi.NetClient);
         seats.Register(receiver);
-        BenchSeating.Attach(seats, log);
+        var seating = BenchSeating.Attach(seats, log);
+        new BenchRestSync(sender, clientApi.NetClient, log, () => seating.SatDown).Register(receiver);
         var wallet = new WalletClient(sender, clientApi.NetClient, log);
         wallet.Register(clientApi.ClientManager, receiver);
         new WalletPayments(wallet, log).Register();

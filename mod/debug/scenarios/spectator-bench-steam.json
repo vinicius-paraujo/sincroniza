@@ -1,0 +1,193 @@
+﻿{
+    "name":  "spectator-bench-steam",
+    "steps":  [
+                  {
+                      "action":  "traceBenchSeats",
+                      "args":  {
+                                   "ignoreInput":  "true"
+                               },
+                      "timeoutSeconds":  30
+                  },
+                  {
+                      "action":  "waitForMenu",
+                      "args":  {
+
+                               },
+                      "timeoutSeconds":  90
+                  },
+                  {
+                      "action":  "armNextLoad",
+                      "args":  {
+                                   "slot":  "4",
+                                   "scene":  "Town",
+                                   "gate":  "bot1",
+                                   "falseFields":  "killedMawlek, falseKnightDefeated, killedFalseKnight, giantFlyDefeated, zoteRescuedBuzzer",
+                                   "intFields":  "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9, xeroDefeated=0",
+                                   "forget":  "Crossroads_04/*, Crossroads_09/*, Crossroads_10/*, Crossroads_10_boss/*, Fungus1_20_v02/*, RestingGrounds_02/*, RestingGrounds_02_boss/*"
+                               },
+                      "timeoutSeconds":  30
+                  },
+                  {
+                      "action":  "joinServer",
+                      "args":  {
+                                   "username":  "Steam"
+                               },
+                      "timeoutSeconds":  90
+                  },
+                  {
+                      "action":  "getUp",
+                      "timeoutSeconds":  30
+                  },
+                  {
+                      "action":  "wait",
+                      "args":  {
+                                   "seconds":  "2"
+                               },
+                      "timeoutSeconds":  30
+                  },
+                  {
+                      "action":  "expectConnected",
+                      "args":  {
+                                   "others":  "1"
+                               },
+                      "timeoutSeconds":  30
+                  },
+                  {
+                      "action":  "prepareBossWorld",
+                      "args":  {
+                                   "falseFields":  "killedMawlek, falseKnightDefeated, killedFalseKnight, giantFlyDefeated, zoteRescuedBuzzer",
+                                   "intFields":  "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9, xeroDefeated=0",
+                                   "scenes":  "Crossroads_04, Crossroads_09, Crossroads_10, Crossroads_10_boss, Fungus1_20_v02, RestingGrounds_02, RestingGrounds_02_boss",
+                                   "server":  "false"
+                               },
+                      "timeoutSeconds":  30
+                  },
+                  {
+                      "action":  "signal",
+                      "args":  {
+                                   "name":  "battery-ready"
+                               },
+                      "timeoutSeconds":  30
+                  },
+                  {
+                      "action":  "goToScene",
+                      "args":  {
+                                   "scene":  "Town",
+                                   "gate":  "bot1"
+                               },
+                      "timeoutSeconds":  90
+                  },
+                  {
+                      "action":  "signal",
+                      "args":  {
+                                   "name":  "gruz-away"
+                               },
+                      "timeoutSeconds":  30
+                  },
+                  {
+                      "action":  "waitForSignal",
+                      "args":  {
+                                   "name":  "gruz-held"
+                               },
+                      "timeoutSeconds":  90
+                  },
+                  {
+                      "action":  "goToScene",
+                      "args":  {
+                                   "scene":  "Crossroads_04",
+                                   "gate":  "left1"
+                               },
+                      "timeoutSeconds":  90
+                  },
+                  {
+                      "action":  "hitBoss",
+                      "args":  {
+                                   "readyState":  "Sleep",
+                                   "boss":  "Giant Fly",
+                                   "fsm":  "Big Fly Control"
+                               },
+                      "timeoutSeconds":  30
+                  },
+                  {
+                      "action":  "expectFightWait",
+                      "args":  {
+                                   "kind":  "running",
+                                   "moves":  "true",
+                                   "fight":  "gruz-mother",
+                                   "boss":  "Giant Fly",
+                                   "fsm":  "Big Fly Control"
+                               },
+                      "timeoutSeconds":  30
+                  },
+                  {
+                      "action":  "assertSpectator",
+                      "args":  {
+                                   "expected":  "activeFight"
+                               },
+                      "timeoutSeconds":  40
+                  },
+                  {
+                      "action":  "signal",
+                      "args":  {
+                                   "name":  "steam-active"
+                               },
+                      "timeoutSeconds":  40
+                  },
+                  {
+                      "action":  "waitForSignal",
+                      "args":  {
+                                   "name":  "gog-watching"
+                               },
+                      "timeoutSeconds":  90
+                  },
+                  {
+                      "action":  "assertSpectator",
+                      "args":  {
+                                   "expected":  "remoteHidden"
+                               },
+                      "timeoutSeconds":  40
+                  },
+                  {
+                      "action":  "wait",
+                      "args":  {
+                                   "seconds":  "2"
+                               },
+                      "timeoutSeconds":  40
+                  },
+                  {
+                      "action":  "die",
+                      "args":  {
+
+                               },
+                      "timeoutSeconds":  40
+                  },
+                  {
+                      "action":  "assertSpectator",
+                      "args":  {
+                                   "expected":  "bench"
+                               },
+                      "timeoutSeconds":  120
+                  },
+                  {
+                      "action":  "waitForSignal",
+                      "args":  {
+                                   "name":  "gog-bench"
+                               },
+                      "timeoutSeconds":  90
+                  },
+                  {
+                      "action":  "signal",
+                      "args":  {
+                                   "name":  "steam-done"
+                               },
+                      "timeoutSeconds":  40
+                  },
+                  {
+                      "action":  "wait",
+                      "args":  {
+                                   "seconds":  "2"
+                               },
+                      "timeoutSeconds":  40
+                  }
+              ]
+}

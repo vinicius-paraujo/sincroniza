@@ -1,63 +1,89 @@
-{
-  "name": "bench-rest-gog",
-  "steps": [
-    {
-      "action": "waitForMenu",
-      "timeoutSeconds": 120
-    },
-    {
-      "action": "hostServer",
-      "args": {
-        "username": "Gog",
-        "slot": "4"
-      },
-      "timeoutSeconds": 120
-    },
-    {
-      "action": "waitForSignal",
-      "args": {
-        "name": "steam-marked"
-      },
-      "timeoutSeconds": 240
-    },
-    {
-      "action": "setSceneState",
-      "args": {
-        "scene": "Crossroads_01",
-        "id": "Zombie Runner",
-        "value": "true"
-      }
-    },
-    {
-      "action": "rest"
-    },
-    {
-      "action": "expectSceneState",
-      "args": {
-        "scene": "Crossroads_01",
-        "id": "Zombie Runner",
-        "value": "false"
-      },
-      "timeoutSeconds": 10
-    },
-    {
-      "action": "signal",
-      "args": {
-        "name": "rested"
-      }
-    },
-    {
-      "action": "waitForSignal",
-      "args": {
-        "name": "steam-checked"
-      },
-      "timeoutSeconds": 60
-    },
-    {
-      "action": "wait",
-      "args": {
-        "seconds": "1"
-      }
-    }
-  ]
+﻿{
+    "name":  "bench-rest-gog",
+    "steps":  [
+                  {
+                      "timeoutSeconds":  120,
+                      "action":  "waitForMenu"
+                  },
+                  {
+                      "args":  {
+                                   "slot":  "4",
+                                   "username":  "Gog"
+                               },
+                      "timeoutSeconds":  120,
+                      "action":  "hostServer"
+                  },
+                  {
+                      "args":  {
+                                   "name":  "steam-marked"
+                               },
+                      "timeoutSeconds":  240,
+                      "action":  "waitForSignal"
+                  },
+                  {
+                      "timeoutSeconds":  30,
+                      "action":  "die"
+                  },
+                  {
+                      "args":  {
+                                   "seconds":  "10"
+                               },
+                      "action":  "wait"
+                  },
+                  {
+                      "args":  {
+                                   "name":  "died"
+                               },
+                      "action":  "signal"
+                  },
+                  {
+                      "args":  {
+                                   "name":  "steam-kept"
+                               },
+                      "timeoutSeconds":  60,
+                      "action":  "waitForSignal"
+                  },
+                  {
+                      "timeoutSeconds":  30,
+                      "action":  "getUp"
+                  },
+                  {
+                      "args":  {
+                                   "seconds":  "2"
+                               },
+                      "action":  "wait"
+                  },
+                  {
+                      "args":  {
+                                   "offset":  "2.6"
+                               },
+                      "timeoutSeconds":  20,
+                      "action":  "sitOnBench"
+                  },
+                  {
+                      "args":  {
+                                   "seconds":  "3"
+                               },
+                      "action":  "wait"
+                  },
+                  {
+                      "args":  {
+                                   "name":  "rested"
+                               },
+                      "action":  "signal"
+                  },
+                  {
+                      "args":  {
+                                   "name":  "steam-checked"
+                               },
+                      "timeoutSeconds":  60,
+                      "action":  "waitForSignal"
+                  },
+                  {
+                      "args":  {
+                                   "seconds":  "1"
+                               },
+                      "action":  "wait"
+                  }
+              ]
 }

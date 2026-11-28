@@ -1,3 +1,4 @@
+using System;
 using Hkmp.Api.Client.Networking;
 using Sincroniza.Core.Logging;
 using Sincroniza.Protocol;
@@ -11,12 +12,14 @@ public sealed class BenchRestSync
     private readonly IClientAddonNetworkSender<PacketId> _sender;
     private readonly INetClient _network;
     private readonly ILog _log;
+    private readonly Func<bool> _satDown;
 
-    public BenchRestSync(IClientAddonNetworkSender<PacketId> sender, INetClient network, ILog log)
+    public BenchRestSync(IClientAddonNetworkSender<PacketId> sender, INetClient network, ILog log, Func<bool> satDown)
     {
         _sender = sender;
         _network = network;
         _log = log;
+        _satDown = satDown;
     }
 
     public void Register(IClientAddonNetworkReceiver<PacketId> receiver)
@@ -24,7 +27,11 @@ public sealed class BenchRestSync
         On.GameManager.ResetSemiPersistentItems += (original, game) =>
         {
             original(game);
-            if (_network.IsConnected) _sender.SendSingleData(PacketId.BenchRest, new BenchRestPacket());
+            // The game also resets on death and when it places the knight on a bench already sitting, after a respawn,
+            // a loaded save or joining; only a rest the player chose is shared.
+            if (!_network.IsConnected || !_satDown()) return;
+            _sender.SendSingleData(PacketId.BenchRest, new BenchRestPacket());
+            _log.Info("Rested at a bench; announced to the other players.");
         };
         receiver.RegisterPacketHandler<BenchRestPacket>(PacketId.BenchRest, _ =>
         {
