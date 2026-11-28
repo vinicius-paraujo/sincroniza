@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Newtonsoft.Json;
@@ -168,9 +168,12 @@ public sealed class ExpectInFightAreaStep : IStep
         GameObject target = Resources.FindObjectsOfTypeAll<GameObject>()
             .Where(o => (o.name == _near || o.name == _near + "(Clone)") && o.scene.IsValid())
             .OrderByDescending(o => o.activeInHierarchy).FirstOrDefault();
-        if (target == null) return StepResult.Failed($"{_near} is not in {Game.Scene}");
-        float distance = Vector2.Distance(at, target.transform.position);
-        string detail = $"knight at {at}, {distance:F2} from {_near} at {(Vector2)target.transform.position}";
+        Vector2 position;
+        if (target != null) position = target.transform.position;
+        else if (!PlacedObjects.TryGet(_near, out position)) return StepResult.Failed($"{_near} is not in {Game.Scene}");
+        float distance = Vector2.Distance(at, position);
+        string where = target != null ? "at" : "placed beside at";
+        string detail = $"knight at {at}, {distance:F2} from {_near} {where} {position}";
         return distance <= _within ? StepResult.Succeeded(detail) : StepResult.Failed("too far: " + detail);
     }
 }

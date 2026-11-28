@@ -232,6 +232,7 @@ public static class GameSteps
         .Add("traceDeaths", _ => new TraceDeathsStep(outputFolder))
         .Add("traceActive", _ => new TraceActiveStep(outputFolder))
         .Add("traceEvents", spec => new TraceEventsStep(outputFolder, Optional(spec, "names")))
+        .Add("traceCamera", _ => new TraceCameraStep(outputFolder))
         .Add("handoverStress", spec => new HandoverStressStep((float)Number(spec, "factor"), Optional(spec, "always") == "true"))
         .Add("traceBody", spec => new TraceBodyStep(outputFolder, Optional(spec, "name"), (float)Number(spec, "seconds"), Optional(spec, "phase")))
         .Add("fsmVariables", spec => new FsmVariablesStep(spec.Arg("object"), spec.Arg("fsm")))

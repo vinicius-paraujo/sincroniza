@@ -48,7 +48,7 @@
    "action": "prepareBossWorld",
    "args": {
     "scenes": "Deepnest_East_Hornet, Deepnest_East_Hornet_boss",
-    "falseFields": "hornetOutskirtsDefeated",
+    "falseFields": "hornetOutskirtsDefeated, encounteredHornet",
     "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
     "server": "true"
    },
@@ -105,6 +105,15 @@
    }
   },
   {
+   "action": "advanceDialogue",
+   "args": {
+    "object": "Hornet Outskirts Battle Encounter",
+    "fsm": "Encounter",
+    "end": "Start Fight"
+   },
+   "timeoutSeconds": 120
+  },
+  {
    "action": "expectFightActive",
    "args": {
     "fight": "hornet-2",
@@ -117,15 +126,6 @@
    "args": {
     "fight": "hornet-2"
    }
-  },
-  {
-   "action": "advanceDialogue",
-   "args": {
-    "object": "Hornet Outskirts Battle Encounter",
-    "fsm": "Encounter",
-    "end": "Start Fight"
-   },
-   "timeoutSeconds": 120
   },
   {
    "action": "expectFightActive",

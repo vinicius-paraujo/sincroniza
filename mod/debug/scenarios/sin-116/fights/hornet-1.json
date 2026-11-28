@@ -11,5 +11,13 @@
   "object": "Hornet Infected Knight Encounter",
   "fsm": "Encounter",
   "end": "Start Fight"
- }
+ },
+ "intFields": "hornetGreenpath=0",
+ "falseFields": [
+  "hasDash",
+  "canDash"
+ ],
+ "openGates": [
+  "Battle Gate A"
+ ]
 }

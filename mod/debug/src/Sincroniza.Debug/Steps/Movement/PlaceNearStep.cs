@@ -1,4 +1,4 @@
-using System.Linq;
+﻿using System.Linq;
 using Sincroniza.Debug.Core;
 using UnityEngine;
 
@@ -35,6 +35,7 @@ public sealed class PlaceNearStep : IStep
             RaycastHit2D floor = Physics2D.Raycast(from + Vector2.up * 2f, Vector2.down, 60f, LayerMask.GetMask("Terrain"));
             if (floor.collider == null) return StepResult.Failed($"no floor under {_object} at x {from.x:F1}");
             _placed = true;
+            PlacedObjects.Remember(_object, target.transform.position);
             hero.transform.position = new Vector3(from.x, floor.point.y + 1.5f, hero.transform.position.z);
             Rigidbody2D body = hero.GetComponent<Rigidbody2D>();
             if (body != null) body.velocity = Vector2.zero;

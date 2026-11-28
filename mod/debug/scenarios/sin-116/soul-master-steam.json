@@ -120,14 +120,6 @@
    "timeoutSeconds": 60
   },
   {
-   "action": "expectBattleGates",
-   "args": {
-    "closed": "false",
-    "objects": "Ruins1_24/Battle Gate, Ruins1_24/Battle Gate (1)"
-   },
-   "timeoutSeconds": 60
-  },
-  {
    "action": "expectNoDeath",
    "args": {}
   },

@@ -11,5 +11,8 @@
   "object": "Hornet Outskirts Battle Encounter",
   "fsm": "Encounter",
   "end": "Start Fight"
- }
+ },
+ "falseFields": [
+  "encounteredHornet"
+ ]
 }

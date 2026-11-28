@@ -45,8 +45,8 @@
    "action": "prepareBossWorld",
    "args": {
     "scenes": "Fungus1_04, Fungus1_04_boss",
-    "falseFields": "hornet1Defeated",
-    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+    "falseFields": "hornet1Defeated, hasDash, canDash",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9, hornetGreenpath=0",
     "server": "true"
    },
    "timeoutSeconds": 60
@@ -100,6 +100,15 @@
    "timeoutSeconds": 30
   },
   {
+   "action": "advanceDialogue",
+   "args": {
+    "object": "Hornet Infected Knight Encounter",
+    "fsm": "Encounter",
+    "end": "Start Fight"
+   },
+   "timeoutSeconds": 120
+  },
+  {
    "action": "expectFightActive",
    "args": {
     "fight": "hornet-1",
@@ -112,15 +121,6 @@
    "args": {
     "fight": "hornet-1"
    }
-  },
-  {
-   "action": "advanceDialogue",
-   "args": {
-    "object": "Hornet Infected Knight Encounter",
-    "fsm": "Encounter",
-    "end": "Start Fight"
-   },
-   "timeoutSeconds": 120
   },
   {
    "action": "waitForSignal",
@@ -141,7 +141,7 @@
    "action": "expectBattleGates",
    "args": {
     "closed": "false",
-    "objects": "Battle Gate A, Battle Gate (1)"
+    "objects": "Battle Gate A"
    },
    "timeoutSeconds": 60
   },

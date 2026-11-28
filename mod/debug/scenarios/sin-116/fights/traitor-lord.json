@@ -6,5 +6,8 @@
  "second": {
   "x": 36.54,
   "y": 28.69
- }
+ },
+ "openGates": [
+  "Battle Gate (2)"
+ ]
 }

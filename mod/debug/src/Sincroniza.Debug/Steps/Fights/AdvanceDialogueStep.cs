@@ -18,6 +18,7 @@ public sealed class AdvanceDialogueStep : IStep, IDisposable
 
     private readonly string _object, _fsm, _end;
     private int _pages;
+    private string _seen;
     private bool _pressed;
     private float _changedAt;
 
@@ -33,14 +34,13 @@ public sealed class AdvanceDialogueStep : IStep, IDisposable
     {
         if (!Game.InGame) return StepResult.Waiting(Game.Describe());
         PlayMakerFSM encounter = BarrierProbe.Machine(_object, _fsm);
-        if (encounter == null || !encounter.gameObject.activeInHierarchy) return StepResult.Waiting("waiting for the encounter");
+        // The encounter switches itself off as the fight starts, which can happen between two polls: once its
+        // dialogue was seen, its disappearance means it went on to the end.
+        if (encounter == null || !encounter.gameObject.activeInHierarchy)
+            return _seen == null ? StepResult.Waiting("waiting for the encounter") : Ended("switched off");
         string state = encounter.ActiveStateName;
-        if (state == _end)
-        {
-            Release();
-            return _pages > 0 ? StepResult.Succeeded($"{_pages} presses through the dialogue; encounter at {state}")
-                : StepResult.Failed($"encounter reached {state} without showing any dialogue");
-        }
+        if (state == _end) return Ended("at " + state);
+        if (state.StartsWith("Dialogue", StringComparison.Ordinal)) _seen = state;
         if (!state.StartsWith("Dialogue", StringComparison.Ordinal))
         {
             Release();
@@ -49,6 +49,13 @@ public sealed class AdvanceDialogueStep : IStep, IDisposable
         if (HeroController.instance.acceptingInput) return StepResult.Failed("the knight has control while the dialogue is shown");
         Tap();
         return StepResult.Waiting($"dialogue at {state}, {_pages} presses");
+    }
+
+    private StepResult Ended(string how)
+    {
+        Release();
+        return _seen != null ? StepResult.Succeeded($"{_pages} presses through the dialogue; encounter {how}")
+            : StepResult.Failed($"encounter {how} without showing any dialogue");
     }
 
     /// <summary>A press then a release, so each page sees a fresh button press as it would from a player.</summary>

@@ -223,16 +223,21 @@ def case(data, own):
         return object_case(data, own)
     fight, gate = data['id'], data['waitGate']
     sig = lambda name: f's116-{fight}-{name}'
-    prepare = step('prepareBossWorld', {'scenes': ', '.join(data['scenes']), 'falseFields': ', '.join(gate.get('falseFields', [])),
-                                        'intFields': INTS, 'server': 'true'}, timeoutSeconds=60)
+    prepare = step('prepareBossWorld', {'scenes': ', '.join(data['scenes']), 'falseFields': ', '.join(gate.get('falseFields', []) + own.get('falseFields', [])),
+                                        'intFields': ', '.join(x for x in (INTS, own.get('intFields')) if x), 'server': 'true'}, timeoutSeconds=60)
     enter = [step('goToScene', door(data), timeoutSeconds=90),
              step('keepInvincible')]
-    released = [step('expectFightActive', {'fight': fight, 'active': 'true'}, timeoutSeconds=180),
-                step('expectInFightArea', {'fight': fight})]
-    # An encounter that talks before fighting shows its text on every copy, and each copy reads it to the end.
-    if own.get('dialogue'):
-        released.append(step('advanceDialogue', own['dialogue'], timeoutSeconds=120))
-    gates = gate.get('gates') or []
+    # A fight under investigation can trace the camera and the events of the objects its file names.
+    if own.get('trace'):
+        enter += [step('traceCamera'), step('traceEvents', {'names': ', '.join(own['trace'])})]
+    # An encounter that talks before fighting shows its text on every copy, and each copy reads it to the end
+    # before the fight counts as active.
+    released = [step('advanceDialogue', own['dialogue'], timeoutSeconds=120)] if own.get('dialogue') else []
+    released += [step('expectFightActive', {'fight': fight, 'active': 'true'}, timeoutSeconds=180),
+                 step('expectInFightArea', {'fight': fight})]
+    # Some gates that bound the waiting area stay shut after the fight in the game itself, such as a floor that
+    # starts closed; the fight's file then names the ones its end opens.
+    gates = own.get('openGates', gate.get('gates') or [])
     ended = [step('expectFightActive', {'fight': fight, 'active': 'false'}, timeoutSeconds=60)]
     # A room closed by battle gates opens them at the end; a room without them has nothing to open.
     if gates:

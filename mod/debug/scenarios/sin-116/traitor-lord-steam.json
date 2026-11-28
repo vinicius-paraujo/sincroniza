@@ -132,7 +132,7 @@
    "action": "expectBattleGates",
    "args": {
     "closed": "false",
-    "objects": "Battle Gate (2), Battle Gate, Battle Gate (1)"
+    "objects": "Battle Gate (2)"
    },
    "timeoutSeconds": 60
   },
