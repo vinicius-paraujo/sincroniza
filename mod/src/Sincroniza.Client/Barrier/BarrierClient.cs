@@ -185,9 +185,15 @@ public sealed class BarrierClient
         if (leavePressed)
         {
             string fightId = _session.WaitingAt;
-            Apply(_session.LeaveRequested(), fightId);
-            if (fightId != null && Gate(fightId) != null) Retreat(fightId);
-            if (fightId != null) GaveUp?.Invoke(fightId);
+            BarrierDecision decision = _session.LeaveRequested();
+            Apply(decision, fightId);
+            // Once the countdown runs the leave is refused and the fight starts with this knight; carrying it out or
+            // reporting a give-up then would walk it into the closing gates or send everyone back to the start.
+            if (decision == BarrierDecision.Leave)
+            {
+                if (Gate(fightId) != null) Retreat(fightId);
+                GaveUp?.Invoke(fightId);
+            }
         }
 
         HeroController hero = HeroController.instance;

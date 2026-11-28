@@ -114,6 +114,32 @@ public sealed class LeaveEncounterWaitStep : IStep
     }
 }
 
+public sealed class DashDuringCountdownStep : IStep
+{
+    private BarrierClient _client;
+    private float _pressed = -1f;
+    private string _start;
+    public string Description => "press the barrier's dash input once the countdown runs; the knight must stay";
+    public void Start() => _client = ReflectionHelper.GetField<BarrierInput, BarrierClient>(Object.FindObjectOfType<BarrierInput>(), "_client");
+
+    public StepResult Poll()
+    {
+        Sincroniza.Core.Barrier.BarrierSession session = ReflectionHelper.GetField<BarrierClient, Sincroniza.Core.Barrier.BarrierSession>(_client, "_session");
+        string detail = $"knight {HeroController.instance.transform.position}, walk target {typeof(HeroWalk).GetField("_target", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)?.GetValue(null) ?? "none"}, waiting at {session.WaitingAt ?? "none"}, counting {session.IsCounting}";
+        if (_pressed < 0f)
+        {
+            if (!session.IsCounting) return StepResult.Waiting("waiting for the countdown; " + detail);
+            _start = detail;
+            _client.Tick(true);
+            _pressed = Time.unscaledTime;
+        }
+        if (session.HasLeft(session.WaitingAt ?? "")) return StepResult.Failed("the leave was carried out; " + detail);
+        // A retreat would take the knight's control and walk it back within the countdown's three seconds.
+        if (HeroLock.Locked) return StepResult.Failed("the knight is being walked back; " + detail);
+        return Time.unscaledTime - _pressed > 4f ? StepResult.Succeeded($"stayed; at press: {_start}; now: {detail}") : StepResult.Waiting("watching; " + detail);
+    }
+}
+
 public sealed class DefeatEncounterStep : IStep
 {
     private readonly string _name;

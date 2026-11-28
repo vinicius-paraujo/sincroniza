@@ -95,6 +95,7 @@ public static class GameSteps
         .Add("expectEncounter", spec => new ExpectEncounterStep(spec.Arg("object"), spec.Arg("fsm"), spec.Arg("state")))
         .Add("expectBattleGates", spec => new ExpectBattleGatesStep(Flag(spec, "closed"), List(spec, "objects")))
         .Add("leaveEncounterWait", _ => new LeaveEncounterWaitStep())
+        .Add("dashDuringCountdown", _ => new DashDuringCountdownStep())
         .Add("defeatEncounter", spec => new DefeatEncounterStep(spec.Arg("object"), spec.Arg("fsm"), spec.Arg("end"), Optional(spec, "everyEnemy") == "true"))
         .Add("indicatorShow", spec => new DriveIndicatorStep("Show", Int(spec, "waiting"), Int(spec, "required")))
         .Add("indicatorStart", _ => new DriveIndicatorStep("FightStarting"))
