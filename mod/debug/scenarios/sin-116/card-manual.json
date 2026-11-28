@@ -1,0 +1,35 @@
+{
+ "card": "SIN-116",
+ "cases": [
+  {
+   "id": "massive-moss-charger",
+   "purpose": "Start, wait, fight and end under one host.",
+   "gog": "massive-moss-charger-manual-gog.json",
+   "steam": "massive-moss-charger-manual-steam.json"
+  },
+  {
+   "id": "shaman-trial",
+   "purpose": "Start, wait, fight and end under one host.",
+   "gog": "shaman-trial-manual-gog.json",
+   "steam": "shaman-trial-manual-steam.json"
+  },
+  {
+   "id": "soul-sanctum-twister",
+   "purpose": "Start, wait, fight and end under one host.",
+   "gog": "soul-sanctum-twister-manual-gog.json",
+   "steam": "soul-sanctum-twister-manual-steam.json"
+  },
+  {
+   "id": "soul-warrior",
+   "purpose": "Start, wait, fight and end under one host.",
+   "gog": "soul-warrior-manual-gog.json",
+   "steam": "soul-warrior-manual-steam.json"
+  },
+  {
+   "id": "uumuu",
+   "purpose": "Start, wait, fight and end under one host.",
+   "gog": "uumuu-manual-gog.json",
+   "steam": "uumuu-manual-steam.json"
+  }
+ ]
+}

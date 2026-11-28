@@ -1,0 +1,125 @@
+{
+ "name": "s116-fog-canyon-arena-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s116-fog-canyon-arena-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s116-fog-canyon-arena-joined"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "prepareBossWorld",
+   "args": {
+    "scenes": "Fungus3_05",
+    "falseFields": "",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+    "server": "true"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s116-fog-canyon-arena-prepared"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s116-fog-canyon-arena-steam-prepared"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus3_05",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "keepInvincible",
+   "args": {}
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "fog-canyon-arena",
+    "active": "true"
+   },
+   "timeoutSeconds": 1800
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "fog-canyon-arena",
+    "active": "false"
+   },
+   "timeoutSeconds": 1800
+  },
+  {
+   "action": "expectBattleGates",
+   "args": {
+    "closed": "false",
+    "objects": "Battle Gate Bone, Battle Gate Bone (1)"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectNoDeath",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s116-fog-canyon-arena-ended"
+   }
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Town",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  }
+ ]
+}

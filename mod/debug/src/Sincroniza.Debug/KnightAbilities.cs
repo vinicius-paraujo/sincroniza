@@ -75,6 +75,9 @@ public sealed class KnightAbilities
 
     private Dictionary<string, Choice> _choices => _saved.Choices;
 
+    // Passing through walls belongs to this copy only and lasts until turned off or the game closes.
+    private readonly NoClip _noClip = new NoClip();
+
     public KnightAbilities(string folder)
     {
         _file = Path.Combine(folder, "abilities.json");
@@ -145,6 +148,7 @@ public sealed class KnightAbilities
             _changed = false;
             Load();
         }
+        _noClip.Update();
         PlayerData data = PlayerData.instance;
         if (data == null) return;
         bool changed = false;
@@ -227,6 +231,13 @@ public sealed class KnightAbilities
         if (GUILayout.Button("As in the save", _saved.NailDamage == null ? chosen : button, GUILayout.Width(110)) && _saved.NailDamage != null) NailAsSaved();
         if (GUILayout.Button("-", button, GUILayout.Width(40))) ChangeNail(-1);
         if (GUILayout.Button("+", button, GUILayout.Width(40))) ChangeNail(1);
+        GUILayout.FlexibleSpace();
+        GUILayout.EndHorizontal();
+        GUILayout.Space(4);
+        GUILayout.BeginHorizontal();
+        GUILayout.Label("Through walls", label, GUILayout.Width(120));
+        GUILayout.Label("this copy; move with the directions, dash for speed", dim);
+        if (GUILayout.Button(_noClip.On ? "On" : "Off", _noClip.On ? chosen : button, GUILayout.Width(110))) _noClip.Toggle();
         GUILayout.FlexibleSpace();
         GUILayout.EndHorizontal();
         GUILayout.EndVertical();

@@ -307,22 +307,47 @@ def object_case(data, own):
     return gog, steam
 
 
-def generate(only):
-    if not check(only):
+def manual_case(data, own):
+    """A fight the player plays by hand: each copy is prepared and taken to the room, and the case only follows
+    the fight from its start to its end, then moves on to the next."""
+    fight = data['id']
+    sig = lambda name: f's116-{fight}-{name}'
+    gate = data.get('waitGate') or {}
+    falses = gate.get('falseFields', []) + own.get('falseFields', [])
+    prepare = step('prepareBossWorld', {'scenes': ', '.join(data['scenes']), 'falseFields': ', '.join(falses),
+                                        'intFields': ', '.join(x for x in (INTS, own.get('intFields')) if x), 'server': 'true'}, timeoutSeconds=60)
+    where = {'scene': data['scenes'][0], 'gate': own['door']} if 'start' in own else door(data)
+    enter = [step('goToScene', where, timeoutSeconds=90), step('keepInvincible')]
+    fought = [step('expectFightActive', {'fight': fight, 'active': 'true'}, timeoutSeconds=FIGHT_SECONDS),
+              step('expectFightActive', {'fight': fight, 'active': 'false'}, timeoutSeconds=FIGHT_SECONDS)]
+    gates = [] if 'start' in own else own.get('openGates', gate.get('gates') or [])
+    ended = [step('expectBattleGates', {'closed': 'false', 'objects': ', '.join(gates)}, timeoutSeconds=60)] if gates else []
+    ended.append(step('expectNoDeath'))
+    home = [step('goToScene', {'scene': 'Town', 'gate': 'left1'}, timeoutSeconds=90)]
+    gog = connection(fight, 'gog') + [step('getUp', timeoutSeconds=60), prepare, step('signal', {'name': sig('prepared')}),
+        step('waitForSignal', {'name': sig('steam-prepared')}, timeoutSeconds=240)] + enter + fought + ended +         [step('signal', {'name': sig('ended')})] + home
+    steam = connection(fight, 'steam') + [step('getUp', timeoutSeconds=60), prepare, step('signal', {'name': sig('steam-prepared')}),
+        step('waitForSignal', {'name': sig('prepared')}, timeoutSeconds=240)] + enter + fought + ended +         [step('waitForSignal', {'name': sig('ended')}, timeoutSeconds=FIGHT_SECONDS)] + home
+    return gog, steam
+
+
+def generate(only, manual=False):
+    if not manual and not check(only):
         sys.exit('fights/ does not match the rooms; nothing written')
     cases = []
     for data in fights():
         if only and data['id'] not in only:
             continue
         own = declared(data)
-        gog, steam = case(data, own)
+        gog, steam = (manual_case if manual else case)(data, own)
+        kind = 'manual-' if manual else ''
         for side, steps in (('gog', gog), ('steam', steam)):
-            (HERE / f'{data["id"]}-{side}.json').write_text(json.dumps({'name': f's116-{data["id"]}-{side}',
+            (HERE / f'{data["id"]}-{kind}{side}.json').write_text(json.dumps({'name': f's116-{data["id"]}-{side}',
                 # Sincroniza's own wait and the battery keep the knight invincible on purpose.
                 'allowInvincible': True, 'steps': steps}, indent=1), encoding='utf-8')
         cases.append({'id': data['id'], 'purpose': 'Start, wait, fight and end under one host.',
-                      'gog': f'{data["id"]}-gog.json', 'steam': f'{data["id"]}-steam.json'})
-    name = 'card.json' if not only else 'card-rerun.json'
+                      'gog': f'{data["id"]}-{kind}gog.json', 'steam': f'{data["id"]}-{kind}steam.json'})
+    name = 'card-manual.json' if manual else 'card.json' if not only else 'card-rerun.json'
     (HERE / name).write_text(json.dumps({'card': 'SIN-116', 'cases': cases}, indent=1), encoding='utf-8')
     print(f'{name}: {len(cases)} fights')
 
@@ -335,5 +360,7 @@ if __name__ == '__main__':
         points()
     elif args[:1] == ['check']:
         sys.exit(0 if check() else 1)
+    elif args[:1] == ['manual']:
+        generate(set(args[1:]), manual=True)
     else:
         generate(set(args))
