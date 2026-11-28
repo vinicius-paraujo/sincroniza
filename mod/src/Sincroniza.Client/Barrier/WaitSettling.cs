@@ -108,7 +108,10 @@ internal sealed class WaitSettling
         _inward = false;
         HeroWalk.Stop();
         HeroLock.Unlock();
-        if (Fight != null && Gated(Fight)) _gate.Solid(true);
+        // A walk in can end without reaching the area, such as when the way in is not a straight walk. The gates
+        // only keep in a knight that stands inside; one left outside must still be able to come in.
+        HeroController hero = HeroController.instance;
+        if (Fight != null && Gated(Fight) && hero != null && _arrived(Fight, hero.transform.position)) _gate.Solid(true);
     }
 
     private static bool Clear(Rect span, float x) => x >= span.x + ClearOfGate && x <= span.x + span.width - ClearOfGate;
