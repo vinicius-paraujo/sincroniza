@@ -1,17 +1,4 @@
 {
- "first": {
-  "x": 28.33,
-  "y": 44.25
- },
- "second": {
-  "x": 25.33,
-  "y": 44.17
- },
- "dialogue": {
-  "object": "Hornet Outskirts Battle Encounter",
-  "fsm": "Encounter",
-  "end": "Start Fight"
- },
  "falseFields": [
   "encounteredHornet"
  ]

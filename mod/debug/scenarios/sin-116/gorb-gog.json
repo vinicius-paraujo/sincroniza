@@ -80,6 +80,16 @@
    "args": {}
   },
   {
+   "action": "regressionDialogue",
+   "args": {}
+  },
+  {
+   "action": "traceEvents",
+   "args": {
+    "names": "Ghost Warrior Slug"
+   }
+  },
+  {
    "action": "placeNear",
    "args": {
     "object": "Ghost Warrior NPC"
@@ -128,20 +138,13 @@
    }
   },
   {
-   "action": "expectFightActive",
+   "action": "regressionFight",
    "args": {
     "fight": "gorb",
-    "active": "false"
+    "limit": "900",
+    "bosses": "Ghost Warrior Slug"
    },
-   "timeoutSeconds": 1800
-  },
-  {
-   "action": "expectFightActive",
-   "args": {
-    "fight": "gorb",
-    "active": "false"
-   },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 960
   },
   {
    "action": "expectNoDeath",

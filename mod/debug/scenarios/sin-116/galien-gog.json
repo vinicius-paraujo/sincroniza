@@ -80,6 +80,16 @@
    "args": {}
   },
   {
+   "action": "regressionDialogue",
+   "args": {}
+  },
+  {
+   "action": "traceEvents",
+   "args": {
+    "names": "Ghost Warrior Galien"
+   }
+  },
+  {
    "action": "placeNear",
    "args": {
     "object": "Ghost Warrior NPC"
@@ -128,20 +138,13 @@
    }
   },
   {
-   "action": "expectFightActive",
+   "action": "regressionFight",
    "args": {
     "fight": "galien",
-    "active": "false"
+    "limit": "900",
+    "bosses": "Ghost Warrior Galien"
    },
-   "timeoutSeconds": 1800
-  },
-  {
-   "action": "expectFightActive",
-   "args": {
-    "fight": "galien",
-    "active": "false"
-   },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 960
   },
   {
    "action": "expectNoDeath",

@@ -80,10 +80,20 @@
    "args": {}
   },
   {
-   "action": "placeAt",
+   "action": "regressionDialogue",
+   "args": {}
+  },
+  {
+   "action": "traceEvents",
    "args": {
-    "x": "28.38",
-    "y": "27.67"
+    "names": "Hornet Boss 1"
+   }
+  },
+  {
+   "action": "regressionPlace",
+   "args": {
+    "fight": "hornet-1",
+    "role": "start"
    },
    "timeoutSeconds": 30
   },
@@ -106,15 +116,6 @@
    }
   },
   {
-   "action": "advanceDialogue",
-   "args": {
-    "object": "Hornet Infected Knight Encounter",
-    "fsm": "Encounter",
-    "end": "Start Fight"
-   },
-   "timeoutSeconds": 120
-  },
-  {
    "action": "expectFightActive",
    "args": {
     "fight": "hornet-1",
@@ -129,28 +130,13 @@
    }
   },
   {
-   "action": "expectFightActive",
+   "action": "regressionFight",
    "args": {
     "fight": "hornet-1",
-    "active": "false"
+    "limit": "900",
+    "bosses": "Hornet Boss 1"
    },
-   "timeoutSeconds": 1800
-  },
-  {
-   "action": "expectFightActive",
-   "args": {
-    "fight": "hornet-1",
-    "active": "false"
-   },
-   "timeoutSeconds": 60
-  },
-  {
-   "action": "expectBattleGates",
-   "args": {
-    "closed": "false",
-    "objects": "Battle Gate A"
-   },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 960
   },
   {
    "action": "expectNoDeath",

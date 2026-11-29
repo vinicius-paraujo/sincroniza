@@ -84,11 +84,22 @@
    "args": {}
   },
   {
-   "action": "walkReversePath",
+   "action": "regressionDialogue",
+   "args": {}
+  },
+  {
+   "action": "traceEvents",
    "args": {
-    "fight": "brooding-mawlek"
+    "names": "Mawlek Body, Battle Scene"
+   }
+  },
+  {
+   "action": "regressionPlace",
+   "args": {
+    "fight": "brooding-mawlek",
+    "role": "area"
    },
-   "timeoutSeconds": 120
+   "timeoutSeconds": 30
   },
   {
    "action": "expectFightActive",
@@ -105,19 +116,13 @@
    }
   },
   {
-   "action": "waitForSignal",
-   "args": {
-    "name": "s116-brooding-mawlek-ended"
-   },
-   "timeoutSeconds": 1860
-  },
-  {
-   "action": "expectFightActive",
+   "action": "regressionFight",
    "args": {
     "fight": "brooding-mawlek",
-    "active": "false"
+    "limit": "900",
+    "bosses": "Mawlek Body"
    },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 960
   },
   {
    "action": "expectBattleGates",
@@ -132,10 +137,17 @@
    "args": {}
   },
   {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s116-brooding-mawlek-ended"
+   },
+   "timeoutSeconds": 120
+  },
+  {
    "action": "goToScene",
    "args": {
     "scene": "Town",
-    "gate": "bot1"
+    "gate": "left1"
    },
    "timeoutSeconds": 90
   }

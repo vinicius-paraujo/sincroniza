@@ -80,6 +80,16 @@
    "args": {}
   },
   {
+   "action": "regressionDialogue",
+   "args": {}
+  },
+  {
+   "action": "traceEvents",
+   "args": {
+    "names": "Ghost Warrior No Eyes"
+   }
+  },
+  {
    "action": "placeNear",
    "args": {
     "object": "Ghost Warrior NPC"
@@ -128,20 +138,13 @@
    }
   },
   {
-   "action": "expectFightActive",
+   "action": "regressionFight",
    "args": {
     "fight": "no-eyes",
-    "active": "false"
+    "limit": "900",
+    "bosses": "Ghost Warrior No Eyes"
    },
-   "timeoutSeconds": 1800
-  },
-  {
-   "action": "expectFightActive",
-   "args": {
-    "fight": "no-eyes",
-    "active": "false"
-   },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 960
   },
   {
    "action": "expectNoDeath",

@@ -13,6 +13,8 @@ namespace Sincroniza.Debug;
 public sealed class ScenarioSession : MonoBehaviour
 {
     public static bool KeepOpen { get; set; }
+    /// <summary>True in a game opened to run scenarios, whose save belongs to the scenarios and not to manual choices.</summary>
+    public static bool Testing { get; private set; }
     private ScenarioRunner _runner;
     private string _reportPath, _name, _folder, _ticket, _output;
     private int _stepCount, _reported;
@@ -27,6 +29,7 @@ public sealed class ScenarioSession : MonoBehaviour
         DontDestroyOnLoad(host);
         ScenarioSession session = host.AddComponent<ScenarioSession>();
         session._log = log;
+        Testing = true;
         ConfigureRendering();
         return session;
     }
@@ -63,6 +66,7 @@ public sealed class ScenarioSession : MonoBehaviour
             Steps.HandoverWatch.Stop();
             Steps.HandoverChaos.Stop();
             Steps.KeepInvincibleStep.StopAll();
+            Steps.RegressionDialogueStep.StopAll();
             IReadOnlyList<ScheduledStep> steps = GameSteps.Catalog(Clock, _output).Build(spec);
             _stepCount = steps.Count;
             _runner = new ScenarioRunner(steps, Clock, new HeroGuard(spec.AllowInvincible).Violation, () => Steps.HandoverWatch.AbortReason);

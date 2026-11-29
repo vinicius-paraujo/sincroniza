@@ -80,10 +80,20 @@
    "args": {}
   },
   {
-   "action": "placeAt",
+   "action": "regressionDialogue",
+   "args": {}
+  },
+  {
+   "action": "traceEvents",
    "args": {
-    "x": "93.55",
-    "y": "29.69"
+    "names": "Battle Scene"
+   }
+  },
+  {
+   "action": "regressionPlace",
+   "args": {
+    "fight": "shaman-trial",
+    "role": "start"
    },
    "timeoutSeconds": 30
   },
@@ -120,20 +130,13 @@
    }
   },
   {
-   "action": "expectFightActive",
+   "action": "regressionFight",
    "args": {
     "fight": "shaman-trial",
-    "active": "false"
+    "limit": "900",
+    "bosses": ""
    },
-   "timeoutSeconds": 1800
-  },
-  {
-   "action": "expectFightActive",
-   "args": {
-    "fight": "shaman-trial",
-    "active": "false"
-   },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 960
   },
   {
    "action": "expectNoDeath",

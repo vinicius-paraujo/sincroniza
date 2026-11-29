@@ -1,16 +1,19 @@
 """Generates the SIN-116 battery: every beta fight started, waited for, fought and ended under one host.
 
 The battery follows one rule set, kept in the testing document:
+  - the battery is the card's own and takes no step, case or scenario from another battery;
   - both knights are invincible from entering the room to the end of the fight;
-  - each knight is put on a point declared in the fight's file under fights/, never on one worked out in play;
-  - a person fights on the host copy, and the guest stays still inside the arena;
-  - every case checks the wait, the release, the area, deaths, the end and the open room on both copies.
+  - each knight is teleported to where the game starts the fight, read from the room's own colliders;
+  - the fight is fought with native nail swings at the save's normal damage, only at enemies a player could reach,
+    and ends on the game's own path;
+  - every case records the states of the fight's bosses and of its end machine on both copies;
+  - every case checks the wait, the release, the area, deaths, the end, the open room and the record.
+
+A fight's file under fights/ only declares what the fight needs beyond the common, such as the save fields that
+open its encounter; it never declares a point.
 
 Usage:
-  py gen116.py survey [fight...]  writes survey.json, a one-copy scenario that measures every fight's room into survey.output/
-  py gen116.py points     chooses the points from survey.output/ into fights/, keeping each file's exceptions
-  py gen116.py check      checks every file in fights/ against its room and stops on the first mismatch
-  py gen116.py [fight...] checks, then writes the cases and card.json
+  py -I gen116.py [fight...]  writes the cases and card.json, or card-rerun.json for the fights named
 """
 import json
 import sys
@@ -18,18 +21,14 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 DATA = HERE.parent.parent.parent / 'src' / 'Sincroniza.Client' / 'Bosses' / 'Data'
-ROOMS = HERE / 'survey.output'
 FIGHTS = HERE / 'fights'
-# Out of this card: Nosk and Broken Vessel until their own cards close, and the Deepnest arena for now.
+# Out of this card: Nosk until SIN-104 closes, and the Deepnest arena for now.
 LEFT_OUT = {'nosk', 'broken-vessel', 'deepnest-arena'}
-# A fight without a waiting area is started at an object; how close a released knight must be to it.
+# A fight without a waiting area is started at an entity; how close a released knight must be to it.
 REACH = {'hit': 10.0, 'dreamNail': 6.0, 'challenge': 6.0}
-# How far apart the two knights start, so the guest's arrival is a walk and not a placement inside the host.
-APART = 3.0
-# Edges of the area are where gates close; a point there could end up on the wrong side.
-EDGE = 1.0
-# The fight itself is played by a person on the host copy; this is how long the case waits for it to end.
-FIGHT_SECONDS = 1800
+# The longest a fight fought at normal damage may take before it counts as not ending.
+FIGHT_LIMIT = 900
+# The normal nail and health of a save at this point of the game.
 INTS = 'nailDamage=5, health=9, maxHealth=9, maxHealthBase=9'
 
 
@@ -39,170 +38,27 @@ def step(action, args=None, **extra):
     return s
 
 
-def has_area(data):
-    return bool((data.get('waitGate') or {}).get('door'))
-
-
-def fights():
-    """Every beta fight: those with a waiting area, and those whose file under fights/ declares an object start."""
-    for path in sorted(DATA.glob('*.json')):
-        data = json.load(open(path, encoding='utf-8'))
-        if data['id'] not in LEFT_OUT and (has_area(data) or 'start' in (load(FIGHTS / f'{data["id"]}.json') or {})):
-            yield data
-
-
-def area_fights():
-    return (data for data in fights() if has_area(data))
-
-
-def declared(data):
-    """The fight's file, with the way in decided: walked back along the exit path where it can be, unless the file says no."""
-    own = load(FIGHTS / f'{data["id"]}.json') or {}
-    if 'start' not in own:
-        own['walksBack'] = own.get('walksBack', walks_back(data))
-    return own
-
-
-def door(data):
-    """Where a knight enters the fight's room. A boss part that only loads for a knight coming from a given door is
-    loaded as if the knight came from it."""
-    gate = data['waitGate']
-    return {'scene': data['scenes'][0], 'gate': gate['door'], **({'from': gate['from']} if gate.get('from') else {})}
-
-
-def walks_back(data):
-    """True when the recorded exit path can be walked backwards: one way out, made only of walking and jumps."""
-    path = (data.get('waitGate') or {}).get('path') or []
-    return bool(path) and not any(p.get('dash') or p.get('doubleJump') or p.get('wallJump') for p in path)
-
-
 def load(path):
     return json.load(open(path, encoding='utf-8')) if path.exists() else None
 
 
-# Survey -----------------------------------------------------------------------------------------------------------
-
-def survey(only=()):
-    steps = [step('resetSession'), step('waitForMenu'), step('loadSave', {'slot': 4}, timeoutSeconds=120), step('getUp', timeoutSeconds=60)]
-    for data in area_fights():
-        if only and data['id'] not in only:
-            continue
-        gate, own = data['waitGate'], load(FIGHTS / f'{data["id"]}.json') or {}
-        # A start woken by a trigger the fight's data does not name, and a room slow to show its area, are declared
-        # in the fight's file.
-        found = {'fight': data['id'], **({'trigger': own['trigger']} if own.get('trigger') else {})}
-        steps += [
-            step('prepareBossWorld', {'scenes': ', '.join(data['scenes']), 'falseFields': ', '.join(gate.get('falseFields', [])),
-                                      'intFields': INTS, 'server': 'false'}, timeoutSeconds=60),
-            step('goToScene', door(data), timeoutSeconds=90),
-            step('wait', {'seconds': 2}),
-        ]
-        # The arena of some rooms only loads once the knight reaches it, so the survey walks in as a player would.
-        if walks_back(data):
-            steps.append(step('walkReversePath', {'fight': data['id'], 'until': 'area'}, timeoutSeconds=120))
-        steps.append(step('surveyFight', found, timeoutSeconds=30))
-    (HERE / 'survey.json').write_text(json.dumps({'name': 's116-survey', 'allowInvincible': True, 'steps': steps}, indent=1), encoding='utf-8')
-    print(f'survey.json: {len(steps)} steps')
+def fights():
+    """Every beta fight: those with a waiting area, and those whose file declares a start at an entity."""
+    for path in sorted(DATA.glob('*.json')):
+        data = json.load(open(path, encoding='utf-8'))
+        own = load(FIGHTS / f'{data["id"]}.json') or {}
+        if data['id'] not in LEFT_OUT and ((data.get('waitGate') or {}).get('door') or 'start' in own):
+            yield data, own
 
 
-# Points -----------------------------------------------------------------------------------------------------------
+def traced(data):
+    """The names whose state machines are recorded: the fight's bosses and the object that ends it."""
+    names = list(data.get('bosses', []))
+    end = (data.get('end') or {}).get('object')
+    if end and end not in names:
+        names.append(end)
+    return ', '.join(names)
 
-def inside(area, p, edge=0.0):
-    return area['left'] + edge <= p['x'] <= area['right'] - edge and area['bottom'] <= p['y'] <= area['top']
-
-
-def in_trigger(t, p):
-    # The knight stands with its centre above the trigger's floor, so the trigger is reached from its bottom up.
-    return t['left'] <= p['x'] <= t['right'] and t['bottom'] - 1.0 <= p['y'] <= t['top']
-
-
-def choose(room):
-    area = room['area']
-    floors = [f for f in room['floors'] if inside(area, f, EDGE)]
-    starts = [f for f in floors if any(in_trigger(t, f) for t in room['triggers'])] if room['triggers'] else floors
-    if not starts:
-        return None, 'no floor inside the start trigger and the area'
-    centre = room['triggers'][0] if room['triggers'] else area
-    cx, cy = (centre['left'] + centre['right']) / 2, (centre['bottom'] + centre['top']) / 2
-    first = min(starts, key=lambda f: (f['x'] - cx) ** 2 + (f['y'] - cy) ** 2)
-    # The guest starts on the host's floor where it can, at a walking distance from it.
-    rest = [f for f in floors if abs(f['x'] - first['x']) >= APART]
-    if not rest:
-        return None, 'no second floor spot in the area'
-    second = min(rest, key=lambda f: 3 * abs(f['y'] - first['y']) + abs(abs(f['x'] - first['x']) - APART))
-    return {'first': rnd(first), 'second': rnd(second)}, None
-
-
-def rnd(p):
-    return {'x': round(p['x'], 2), 'y': round(p['y'], 2)}
-
-
-def points():
-    FIGHTS.mkdir(exist_ok=True)
-    for data in area_fights():
-        room = load(ROOMS / f'room-{data["id"]}.json')
-        if room is None:
-            print(f'{data["id"]}: no survey')
-            continue
-        chosen, why = choose(room)
-        if chosen is None:
-            print(f'{data["id"]}: {why}')
-            continue
-        path = FIGHTS / f'{data["id"]}.json'
-        own = load(path) or {}
-        own.update(chosen)
-        path.write_text(json.dumps(own, indent=1), encoding='utf-8')
-        print(f'{data["id"]}: first {chosen["first"]}, second {chosen["second"]}')
-
-
-# Check ------------------------------------------------------------------------------------------------------------
-
-def start_problems(declared):
-    start = declared.get('start') or {}
-    out = [] if declared.get('door') else ['no entry door']
-    if start.get('kind') not in REACH:
-        out.append(f'unknown start kind {start.get("kind")}')
-    needed = {'hit': ('boss', 'fsm', 'readyState'), 'dreamNail': ('object',), 'challenge': ('object', 'fsm')}.get(start.get('kind'), ())
-    out += [f'start has no {key}' for key in needed if not start.get(key)]
-    return out
-
-
-def problems(fight, declared, room):
-    if 'start' in declared:
-        return start_problems(declared)
-    if declared.get('walksBack'):
-        return []
-    if room is None:
-        return ['no survey of the room']
-    out, area, floors = [], room['area'], room['floors']
-    for who in ('first', 'second'):
-        p = declared.get(who)
-        if p is None:
-            out.append(f'no {who} point')
-            continue
-        if not inside(area, p):
-            out.append(f'{who} point outside the area')
-        if not any(abs(f['x'] - p['x']) <= 0.3 and abs(f['y'] - p['y']) <= 0.3 for f in floors):
-            out.append(f'{who} point has no floor below it')
-    p = declared.get('first')
-    if p and room['triggers'] and not any(in_trigger(t, p) for t in room['triggers']):
-        out.append('first point outside the start trigger')
-    return out
-
-
-def check(only=()):
-    bad = 0
-    for data in fights():
-        if only and data['id'] not in only:
-            continue
-        found = problems(data['id'], declared(data), load(ROOMS / f'room-{data["id"]}.json'))
-        for p in found:
-            print(f'{data["id"]}: {p}')
-        bad += bool(found)
-    return bad == 0
-
-
-# Cases ------------------------------------------------------------------------------------------------------------
 
 def connection(fight, side):
     if side == 'gog':
@@ -218,61 +74,31 @@ def connection(fight, side):
             step('expectConnected', {'others': 1})]
 
 
-def case(data, own):
+def prepare(data, own):
+    gate = data.get('waitGate') or {}
+    steps = [step('prepareBossWorld', {'scenes': ', '.join(data['scenes']),
+                                       'falseFields': ', '.join(gate.get('falseFields', []) + own.get('falseFields', [])),
+                                       'intFields': ', '.join(x for x in (INTS, own.get('intFields')) if x), 'server': 'true'},
+                  timeoutSeconds=60)]
+    steps += [step('setPlayerBool', {'field': field, 'value': 'true'}) for field in own.get('trueFields', [])]
+    return steps
+
+
+def enter(data, own):
+    gate = data.get('waitGate') or {}
     if 'start' in own:
-        return object_case(data, own)
-    fight, gate = data['id'], data['waitGate']
-    sig = lambda name: f's116-{fight}-{name}'
-    prepare = step('prepareBossWorld', {'scenes': ', '.join(data['scenes']), 'falseFields': ', '.join(gate.get('falseFields', []) + own.get('falseFields', [])),
-                                        'intFields': ', '.join(x for x in (INTS, own.get('intFields')) if x), 'server': 'true'}, timeoutSeconds=60)
-    enter = [step('goToScene', door(data), timeoutSeconds=90),
-             step('keepInvincible')]
-    # A fight under investigation can trace the camera and the events of the objects its file names.
-    if own.get('trace'):
-        enter += [step('traceCamera'), step('traceEvents', {'names': ', '.join(own['trace'])})]
-    # An encounter that talks before fighting shows its text on every copy, and each copy reads it to the end
-    # before the fight counts as active.
-    released = [step('advanceDialogue', own['dialogue'], timeoutSeconds=120)] if own.get('dialogue') else []
-    released += [step('expectFightActive', {'fight': fight, 'active': 'true'}, timeoutSeconds=180),
-                 step('expectInFightArea', {'fight': fight})]
-    # Some gates that bound the waiting area stay shut after the fight in the game itself, such as a floor that
-    # starts closed; the fight's file then names the ones its end opens.
-    gates = own.get('openGates', gate.get('gates') or [])
-    ended = [step('expectFightActive', {'fight': fight, 'active': 'false'}, timeoutSeconds=60)]
-    # A room closed by battle gates opens them at the end; a room without them has nothing to open.
-    if gates:
-        ended.append(step('expectBattleGates', {'closed': 'false', 'objects': ', '.join(gates)}, timeoutSeconds=60))
-    ended.append(step('expectNoDeath'))
-    home = [step('goToScene', {'scene': 'Town', 'gate': 'left1'}, timeoutSeconds=90)]
-
-    gog = connection(fight, 'gog') + [step('getUp', timeoutSeconds=60), prepare,
-        step('signal', {'name': sig('prepared')}), step('waitForSignal', {'name': sig('steam-prepared')}, timeoutSeconds=240)] + enter + \
-        arrive(fight, own, 'first') + [
-        step('wait', {'seconds': 1}),
-        step('expectWaitingAt', {'fight': fight}),
-        step('signal', {'name': sig('waiting')})] + released + [
-        step('expectFightActive', {'fight': fight, 'active': 'false'}, timeoutSeconds=FIGHT_SECONDS)] + ended + [step('signal', {'name': sig('ended')})] + home
-    steam = connection(fight, 'steam') + [step('getUp', timeoutSeconds=60), prepare,
-        step('signal', {'name': sig('steam-prepared')}), step('waitForSignal', {'name': sig('prepared')}, timeoutSeconds=240),
-        step('waitForSignal', {'name': sig('waiting')}, timeoutSeconds=360)] + enter + arrive(fight, own, 'second') + released + [
-        step('waitForSignal', {'name': sig('ended')}, timeoutSeconds=FIGHT_SECONDS + 60)] + ended + home
-    return gog, steam
-
-
-def arrive(fight, own, who):
-    """How a knight reaches the wait: walked in from the door along the exit path backwards, or put on a declared point."""
-    if own.get('walksBack'):
-        return [step('walkReversePath', {'fight': fight}, timeoutSeconds=120)]
-    placed = [step('placeAt', own[who], timeoutSeconds=30)]
-    # The guest walks from its point to the host until the wait counts it, as a player arriving does.
-    return placed if who == 'first' else placed + [step('walk', {'direction': 'player', 'seconds': 20}, timeoutSeconds=30)]
+        where = {'scene': data['scenes'][0], 'gate': own['door']}
+    else:
+        where = {'scene': data['scenes'][0], 'gate': gate['door'], **({'from': gate['from']} if gate.get('from') else {})}
+    # Text the game shows, before or after a fight, is read as a player reads it, on every copy.
+    return [step('goToScene', where, timeoutSeconds=90), step('keepInvincible'), step('regressionDialogue'),
+            step('traceEvents', {'names': traced(data)})]
 
 
 def start_action(start):
-    """The native action a player takes to start the fight, which also counts that player as arrived."""
+    """The native action a player takes at the entity that starts the fight, which also counts that player as arrived."""
     kind = start['kind']
     if kind == 'hit':
-        # Put straight beside the boss and struck, as a player reaching it would.
         return [step('hitBoss', {'boss': start['boss'], 'fsm': start['fsm'], 'readyState': start['readyState']}, timeoutSeconds=60)]
     if kind == 'dreamNail':
         return [step('placeNear', {'object': start['object']}, timeoutSeconds=60),
@@ -282,85 +108,62 @@ def start_action(start):
             step('challengeBoss', {'reject': 'false'}, timeoutSeconds=60)]
 
 
-def object_case(data, own):
-    """A fight without a waiting area: each player arrives by taking the native start action at its object."""
-    fight, start = data['id'], own['start']
-    sig = lambda name: f's116-{fight}-{name}'
-    prepare = step('prepareBossWorld', {'scenes': ', '.join(data['scenes']), 'falseFields': ', '.join(own.get('falseFields', [])),
-                                        'intFields': ', '.join(x for x in (INTS, own.get('intFields')) if x), 'server': 'true'}, timeoutSeconds=60)
-    enter = [step('goToScene', {'scene': data['scenes'][0], 'gate': own['door']}, timeoutSeconds=90), step('keepInvincible')]
-    near = start.get('boss') or start['object']
-    released = [step('expectFightActive', {'fight': fight, 'active': 'true'}, timeoutSeconds=180),
-                step('expectInFightArea', {'fight': fight, 'near': near, 'within': own.get('within', REACH[start['kind']])})]
-    ended = [step('expectFightActive', {'fight': fight, 'active': 'false'}, timeoutSeconds=60), step('expectNoDeath')]
-    home = [step('goToScene', {'scene': 'Town', 'gate': 'left1'}, timeoutSeconds=90)]
-    gog = connection(fight, 'gog') + [step('getUp', timeoutSeconds=60), prepare,
-        step('signal', {'name': sig('prepared')}), step('waitForSignal', {'name': sig('steam-prepared')}, timeoutSeconds=240)] + enter +         start_action(start) + [
-        step('wait', {'seconds': 1}),
-        step('expectWaitingAt', {'fight': fight}),
-        step('signal', {'name': sig('waiting')})] + released + [
-        step('expectFightActive', {'fight': fight, 'active': 'false'}, timeoutSeconds=FIGHT_SECONDS)] + ended + [step('signal', {'name': sig('ended')})] + home
-    steam = connection(fight, 'steam') + [step('getUp', timeoutSeconds=60), prepare,
-        step('signal', {'name': sig('steam-prepared')}), step('waitForSignal', {'name': sig('prepared')}, timeoutSeconds=240),
-        step('waitForSignal', {'name': sig('waiting')}, timeoutSeconds=360)] + enter + start_action(start) + released + [
-        step('waitForSignal', {'name': sig('ended')}, timeoutSeconds=FIGHT_SECONDS + 60)] + ended + home
-    return gog, steam
+def arrive(fight, own, first):
+    """How each knight reaches the start: the native action at the entity, or a teleport to the trigger or the area."""
+    if 'start' in own:
+        return start_action(own['start'])
+    args = {'fight': fight, 'role': 'start' if first else 'area', **({'trigger': own['trigger']} if own.get('trigger') else {})}
+    return [step('regressionPlace', args, timeoutSeconds=30)]
 
 
-def manual_case(data, own):
-    """A fight the player plays by hand: each copy is prepared and taken to the room, and the case only follows
-    the fight from its start to its end, then moves on to the next."""
+def case(data, own):
     fight = data['id']
     sig = lambda name: f's116-{fight}-{name}'
     gate = data.get('waitGate') or {}
-    falses = gate.get('falseFields', []) + own.get('falseFields', [])
-    prepare = step('prepareBossWorld', {'scenes': ', '.join(data['scenes']), 'falseFields': ', '.join(falses),
-                                        'intFields': ', '.join(x for x in (INTS, own.get('intFields')) if x), 'server': 'true'}, timeoutSeconds=60)
-    where = {'scene': data['scenes'][0], 'gate': own['door']} if 'start' in own else door(data)
-    enter = [step('goToScene', where, timeoutSeconds=90), step('keepInvincible')]
-    fought = [step('expectFightActive', {'fight': fight, 'active': 'true'}, timeoutSeconds=FIGHT_SECONDS),
-              step('expectFightActive', {'fight': fight, 'active': 'false'}, timeoutSeconds=FIGHT_SECONDS)]
-    gates = [] if 'start' in own else own.get('openGates', gate.get('gates') or [])
+    if 'start' in own:
+        near = own['start'].get('boss') or own['start']['object']
+        area = step('expectInFightArea', {'fight': fight, 'near': near, 'within': own.get('within', REACH[own['start']['kind']])})
+        gates = []
+    else:
+        area = step('expectInFightArea', {'fight': fight})
+        gates = own.get('openGates', gate.get('gates') or [])
+    released = [step('expectFightActive', {'fight': fight, 'active': 'true'}, timeoutSeconds=180), area,
+                 step('regressionFight', {'fight': fight, 'limit': FIGHT_LIMIT, 'bosses': ', '.join(data.get('bosses', []))}, timeoutSeconds=FIGHT_LIMIT + 60)]
     ended = [step('expectBattleGates', {'closed': 'false', 'objects': ', '.join(gates)}, timeoutSeconds=60)] if gates else []
     ended.append(step('expectNoDeath'))
     home = [step('goToScene', {'scene': 'Town', 'gate': 'left1'}, timeoutSeconds=90)]
-    gog = connection(fight, 'gog') + [step('getUp', timeoutSeconds=60), prepare, step('signal', {'name': sig('prepared')}),
-        step('waitForSignal', {'name': sig('steam-prepared')}, timeoutSeconds=240)] + enter + fought + ended +         [step('signal', {'name': sig('ended')})] + home
-    steam = connection(fight, 'steam') + [step('getUp', timeoutSeconds=60), prepare, step('signal', {'name': sig('steam-prepared')}),
-        step('waitForSignal', {'name': sig('prepared')}, timeoutSeconds=240)] + enter + fought + ended +         [step('waitForSignal', {'name': sig('ended')}, timeoutSeconds=FIGHT_SECONDS)] + home
+
+    gog = connection(fight, 'gog') + [step('getUp', timeoutSeconds=60)] + prepare(data, own) + [
+        step('signal', {'name': sig('prepared')}), step('waitForSignal', {'name': sig('steam-prepared')}, timeoutSeconds=240)] + \
+        enter(data, own) + arrive(fight, own, True) + [
+        step('wait', {'seconds': 1}),
+        step('expectWaitingAt', {'fight': fight}),
+        step('signal', {'name': sig('waiting')})] + released + ended + [step('signal', {'name': sig('ended')})] + home
+    steam = connection(fight, 'steam') + [step('getUp', timeoutSeconds=60)] + prepare(data, own) + [
+        step('signal', {'name': sig('steam-prepared')}), step('waitForSignal', {'name': sig('prepared')}, timeoutSeconds=240),
+        step('waitForSignal', {'name': sig('waiting')}, timeoutSeconds=360)] + enter(data, own) + arrive(fight, own, False) + \
+        released + ended + [step('waitForSignal', {'name': sig('ended')}, timeoutSeconds=120)] + home
     return gog, steam
 
 
-def generate(only, manual=False):
-    if not manual and not check(only):
-        sys.exit('fights/ does not match the rooms; nothing written')
+def generate(only):
+    for old in HERE.glob('*.json'):
+        old.unlink()
     cases = []
-    for data in fights():
+    for data, own in fights():
         if only and data['id'] not in only:
             continue
-        own = declared(data)
-        gog, steam = (manual_case if manual else case)(data, own)
-        kind = 'manual-' if manual else ''
+        gog, steam = case(data, own)
         for side, steps in (('gog', gog), ('steam', steam)):
-            (HERE / f'{data["id"]}-{kind}{side}.json').write_text(json.dumps({'name': f's116-{data["id"]}-{side}',
+            (HERE / f'{data["id"]}-{side}.json').write_text(json.dumps({'name': f's116-{data["id"]}-{side}',
                 # Sincroniza's own wait and the battery keep the knight invincible on purpose.
                 'allowInvincible': True, 'steps': steps}, indent=1), encoding='utf-8')
-        cases.append({'id': data['id'], 'purpose': 'Start, wait, fight and end under one host.',
-                      'gog': f'{data["id"]}-{kind}gog.json', 'steam': f'{data["id"]}-{kind}steam.json'})
-    name = 'card-manual.json' if manual else 'card.json' if not only else 'card-rerun.json'
+        cases.append({'id': data['id'], 'purpose': 'Start, wait, fight and end under one host, recording the boss states.',
+                      'gog': f'{data["id"]}-gog.json', 'steam': f'{data["id"]}-steam.json'})
+    name = 'card-rerun.json' if only else 'card.json'
     (HERE / name).write_text(json.dumps({'card': 'SIN-116', 'cases': cases}, indent=1), encoding='utf-8')
     print(f'{name}: {len(cases)} fights')
 
 
 if __name__ == '__main__':
-    args = sys.argv[1:]
-    if args[:1] == ['survey']:
-        survey(set(args[1:]))
-    elif args[:1] == ['points']:
-        points()
-    elif args[:1] == ['check']:
-        sys.exit(0 if check() else 1)
-    elif args[:1] == ['manual']:
-        generate(set(args[1:]), manual=True)
-    else:
-        generate(set(args))
+    generate(set(sys.argv[1:]))

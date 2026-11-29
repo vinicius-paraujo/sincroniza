@@ -84,18 +84,20 @@
    "args": {}
   },
   {
-   "action": "placeAt",
-   "args": {
-    "x": "90.55",
-    "y": "29.69"
-   },
-   "timeoutSeconds": 30
+   "action": "regressionDialogue",
+   "args": {}
   },
   {
-   "action": "walk",
+   "action": "traceEvents",
    "args": {
-    "direction": "player",
-    "seconds": "20"
+    "names": "Battle Scene"
+   }
+  },
+  {
+   "action": "regressionPlace",
+   "args": {
+    "fight": "shaman-trial",
+    "role": "area"
    },
    "timeoutSeconds": 30
   },
@@ -114,23 +116,24 @@
    }
   },
   {
-   "action": "waitForSignal",
-   "args": {
-    "name": "s116-shaman-trial-ended"
-   },
-   "timeoutSeconds": 1860
-  },
-  {
-   "action": "expectFightActive",
+   "action": "regressionFight",
    "args": {
     "fight": "shaman-trial",
-    "active": "false"
+    "limit": "900",
+    "bosses": ""
    },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 960
   },
   {
    "action": "expectNoDeath",
    "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s116-shaman-trial-ended"
+   },
+   "timeoutSeconds": 120
   },
   {
    "action": "goToScene",

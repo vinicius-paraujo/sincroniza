@@ -84,11 +84,22 @@
    "args": {}
   },
   {
-   "action": "walkReversePath",
+   "action": "regressionDialogue",
+   "args": {}
+  },
+  {
+   "action": "traceEvents",
    "args": {
-    "fight": "soul-warrior-rematch"
+    "names": "Mage Knight, Battle Scene v2"
+   }
+  },
+  {
+   "action": "regressionPlace",
+   "args": {
+    "fight": "soul-warrior-rematch",
+    "role": "area"
    },
-   "timeoutSeconds": 120
+   "timeoutSeconds": 30
   },
   {
    "action": "expectFightActive",
@@ -105,19 +116,13 @@
    }
   },
   {
-   "action": "waitForSignal",
-   "args": {
-    "name": "s116-soul-warrior-rematch-ended"
-   },
-   "timeoutSeconds": 1860
-  },
-  {
-   "action": "expectFightActive",
+   "action": "regressionFight",
    "args": {
     "fight": "soul-warrior-rematch",
-    "active": "false"
+    "limit": "900",
+    "bosses": "Mage Knight"
    },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 960
   },
   {
    "action": "expectBattleGates",
@@ -130,6 +135,13 @@
   {
    "action": "expectNoDeath",
    "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s116-soul-warrior-rematch-ended"
+   },
+   "timeoutSeconds": 120
   },
   {
    "action": "goToScene",

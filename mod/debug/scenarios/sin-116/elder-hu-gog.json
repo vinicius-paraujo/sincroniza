@@ -80,6 +80,16 @@
    "args": {}
   },
   {
+   "action": "regressionDialogue",
+   "args": {}
+  },
+  {
+   "action": "traceEvents",
+   "args": {
+    "names": "Ghost Warrior Hu"
+   }
+  },
+  {
    "action": "placeNear",
    "args": {
     "object": "Ghost Warrior NPC"
@@ -128,20 +138,13 @@
    }
   },
   {
-   "action": "expectFightActive",
+   "action": "regressionFight",
    "args": {
     "fight": "elder-hu",
-    "active": "false"
+    "limit": "900",
+    "bosses": "Ghost Warrior Hu"
    },
-   "timeoutSeconds": 1800
-  },
-  {
-   "action": "expectFightActive",
-   "args": {
-    "fight": "elder-hu",
-    "active": "false"
-   },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 960
   },
   {
    "action": "expectNoDeath",

@@ -80,11 +80,22 @@
    "args": {}
   },
   {
-   "action": "walkReversePath",
+   "action": "regressionDialogue",
+   "args": {}
+  },
+  {
+   "action": "traceEvents",
    "args": {
-    "fight": "dung-defender"
+    "names": "Dung Defender, Battle Scene"
+   }
+  },
+  {
+   "action": "regressionPlace",
+   "args": {
+    "fight": "dung-defender",
+    "role": "start"
    },
-   "timeoutSeconds": 120
+   "timeoutSeconds": 30
   },
   {
    "action": "wait",
@@ -119,20 +130,13 @@
    }
   },
   {
-   "action": "expectFightActive",
+   "action": "regressionFight",
    "args": {
     "fight": "dung-defender",
-    "active": "false"
+    "limit": "900",
+    "bosses": "Dung Defender"
    },
-   "timeoutSeconds": 1800
-  },
-  {
-   "action": "expectFightActive",
-   "args": {
-    "fight": "dung-defender",
-    "active": "false"
-   },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 960
   },
   {
    "action": "expectNoDeath",

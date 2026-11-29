@@ -150,7 +150,9 @@ public sealed class KnightAbilities
         }
         _noClip.Update();
         PlayerData data = PlayerData.instance;
-        if (data == null) return;
+        // The choices are made for playing by hand; a scenario sets the save it needs, such as the normal nail
+        // damage a fight is measured with, and a forced choice would replace it every frame.
+        if (data == null || ScenarioSession.Testing) return;
         bool changed = false;
         foreach (Ability ability in Known)
         {

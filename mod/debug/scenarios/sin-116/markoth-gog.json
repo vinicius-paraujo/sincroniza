@@ -80,6 +80,16 @@
    "args": {}
   },
   {
+   "action": "regressionDialogue",
+   "args": {}
+  },
+  {
+   "action": "traceEvents",
+   "args": {
+    "names": "Ghost Warrior Markoth"
+   }
+  },
+  {
    "action": "placeNear",
    "args": {
     "object": "Ghost Warrior NPC"
@@ -128,20 +138,13 @@
    }
   },
   {
-   "action": "expectFightActive",
+   "action": "regressionFight",
    "args": {
     "fight": "markoth",
-    "active": "false"
+    "limit": "900",
+    "bosses": "Ghost Warrior Markoth"
    },
-   "timeoutSeconds": 1800
-  },
-  {
-   "action": "expectFightActive",
-   "args": {
-    "fight": "markoth",
-    "active": "false"
-   },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 960
   },
   {
    "action": "expectNoDeath",

@@ -80,6 +80,16 @@
    "args": {}
   },
   {
+   "action": "regressionDialogue",
+   "args": {}
+  },
+  {
+   "action": "traceEvents",
+   "args": {
+    "names": "Mantis Lord, Mantis Lord S1, Mantis Lord S2, Mantis Battle"
+   }
+  },
+  {
    "action": "placeNear",
    "args": {
     "object": "Challenge Prompt"
@@ -137,20 +147,13 @@
    }
   },
   {
-   "action": "expectFightActive",
+   "action": "regressionFight",
    "args": {
     "fight": "mantis-lords",
-    "active": "false"
+    "limit": "900",
+    "bosses": "Mantis Lord, Mantis Lord S1, Mantis Lord S2"
    },
-   "timeoutSeconds": 1800
-  },
-  {
-   "action": "expectFightActive",
-   "args": {
-    "fight": "mantis-lords",
-    "active": "false"
-   },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 960
   },
   {
    "action": "expectNoDeath",

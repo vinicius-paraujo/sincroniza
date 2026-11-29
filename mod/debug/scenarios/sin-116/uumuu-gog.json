@@ -80,10 +80,20 @@
    "args": {}
   },
   {
-   "action": "placeAt",
+   "action": "regressionDialogue",
+   "args": {}
+  },
+  {
+   "action": "traceEvents",
    "args": {
-    "x": "49.72",
-    "y": "107.69"
+    "names": "Mega Jellyfish, Battle Scene"
+   }
+  },
+  {
+   "action": "regressionPlace",
+   "args": {
+    "fight": "uumuu",
+    "role": "start"
    },
    "timeoutSeconds": 30
   },
@@ -120,20 +130,13 @@
    }
   },
   {
-   "action": "expectFightActive",
+   "action": "regressionFight",
    "args": {
     "fight": "uumuu",
-    "active": "false"
+    "limit": "900",
+    "bosses": "Mega Jellyfish"
    },
-   "timeoutSeconds": 1800
-  },
-  {
-   "action": "expectFightActive",
-   "args": {
-    "fight": "uumuu",
-    "active": "false"
-   },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 960
   },
   {
    "action": "expectBattleGates",

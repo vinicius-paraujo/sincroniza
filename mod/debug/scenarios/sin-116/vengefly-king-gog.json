@@ -80,6 +80,16 @@
    "args": {}
   },
   {
+   "action": "regressionDialogue",
+   "args": {}
+  },
+  {
+   "action": "traceEvents",
+   "args": {
+    "names": "Giant Buzzer"
+   }
+  },
+  {
    "action": "hitBoss",
    "args": {
     "boss": "Giant Buzzer",
@@ -123,20 +133,13 @@
    }
   },
   {
-   "action": "expectFightActive",
+   "action": "regressionFight",
    "args": {
     "fight": "vengefly-king",
-    "active": "false"
+    "limit": "900",
+    "bosses": "Giant Buzzer"
    },
-   "timeoutSeconds": 1800
-  },
-  {
-   "action": "expectFightActive",
-   "args": {
-    "fight": "vengefly-king",
-    "active": "false"
-   },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 960
   },
   {
    "action": "expectNoDeath",

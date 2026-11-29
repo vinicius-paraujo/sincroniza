@@ -80,10 +80,20 @@
    "args": {}
   },
   {
-   "action": "placeAt",
+   "action": "regressionDialogue",
+   "args": {}
+  },
+  {
+   "action": "traceEvents",
    "args": {
-    "x": "39.54",
-    "y": "28.69"
+    "names": "Mantis Traitor Lord, Battle Scene"
+   }
+  },
+  {
+   "action": "regressionPlace",
+   "args": {
+    "fight": "traitor-lord",
+    "role": "start"
    },
    "timeoutSeconds": 30
   },
@@ -120,20 +130,13 @@
    }
   },
   {
-   "action": "expectFightActive",
+   "action": "regressionFight",
    "args": {
     "fight": "traitor-lord",
-    "active": "false"
+    "limit": "900",
+    "bosses": "Mantis Traitor Lord"
    },
-   "timeoutSeconds": 1800
-  },
-  {
-   "action": "expectFightActive",
-   "args": {
-    "fight": "traitor-lord",
-    "active": "false"
-   },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 960
   },
   {
    "action": "expectBattleGates",

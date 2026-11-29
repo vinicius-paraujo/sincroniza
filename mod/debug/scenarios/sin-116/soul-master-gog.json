@@ -80,11 +80,23 @@
    "args": {}
   },
   {
-   "action": "walkReversePath",
+   "action": "regressionDialogue",
+   "args": {}
+  },
+  {
+   "action": "traceEvents",
    "args": {
-    "fight": "soul-master"
+    "names": "Mage Lord, Mage Lord Phase2"
+   }
+  },
+  {
+   "action": "regressionPlace",
+   "args": {
+    "fight": "soul-master",
+    "role": "start",
+    "trigger": "Start Range"
    },
-   "timeoutSeconds": 120
+   "timeoutSeconds": 30
   },
   {
    "action": "wait",
@@ -119,20 +131,13 @@
    }
   },
   {
-   "action": "expectFightActive",
+   "action": "regressionFight",
    "args": {
     "fight": "soul-master",
-    "active": "false"
+    "limit": "900",
+    "bosses": "Mage Lord, Mage Lord Phase2"
    },
-   "timeoutSeconds": 1800
-  },
-  {
-   "action": "expectFightActive",
-   "args": {
-    "fight": "soul-master",
-    "active": "false"
-   },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 960
   },
   {
    "action": "expectNoDeath",

@@ -84,6 +84,16 @@
    "args": {}
   },
   {
+   "action": "regressionDialogue",
+   "args": {}
+  },
+  {
+   "action": "traceEvents",
+   "args": {
+    "names": "Fluke Mother"
+   }
+  },
+  {
    "action": "hitBoss",
    "args": {
     "boss": "Fluke Mother",
@@ -109,23 +119,24 @@
    }
   },
   {
-   "action": "waitForSignal",
-   "args": {
-    "name": "s116-flukemarm-ended"
-   },
-   "timeoutSeconds": 1860
-  },
-  {
-   "action": "expectFightActive",
+   "action": "regressionFight",
    "args": {
     "fight": "flukemarm",
-    "active": "false"
+    "limit": "900",
+    "bosses": "Fluke Mother"
    },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 960
   },
   {
    "action": "expectNoDeath",
    "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s116-flukemarm-ended"
+   },
+   "timeoutSeconds": 120
   },
   {
    "action": "goToScene",

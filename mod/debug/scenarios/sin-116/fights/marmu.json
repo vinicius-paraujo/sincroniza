@@ -1,8 +1,11 @@
 {
- "door": "right1",
+ "door": "top1",
  "intFields": "mumCaterpillarDefeated=0",
  "start": {
   "kind": "dreamNail",
   "object": "Ghost Warrior NPC"
- }
+ },
+ "trueFields": [
+  "hasDreamNail"
+ ]
 }

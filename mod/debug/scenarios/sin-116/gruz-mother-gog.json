@@ -80,6 +80,16 @@
    "args": {}
   },
   {
+   "action": "regressionDialogue",
+   "args": {}
+  },
+  {
+   "action": "traceEvents",
+   "args": {
+    "names": "Giant Fly, Battle Scene"
+   }
+  },
+  {
    "action": "hitBoss",
    "args": {
     "boss": "Giant Fly",
@@ -123,20 +133,13 @@
    }
   },
   {
-   "action": "expectFightActive",
+   "action": "regressionFight",
    "args": {
     "fight": "gruz-mother",
-    "active": "false"
+    "limit": "900",
+    "bosses": "Giant Fly"
    },
-   "timeoutSeconds": 1800
-  },
-  {
-   "action": "expectFightActive",
-   "args": {
-    "fight": "gruz-mother",
-    "active": "false"
-   },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 960
   },
   {
    "action": "expectNoDeath",

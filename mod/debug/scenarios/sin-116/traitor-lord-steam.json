@@ -84,18 +84,20 @@
    "args": {}
   },
   {
-   "action": "placeAt",
-   "args": {
-    "x": "36.54",
-    "y": "28.69"
-   },
-   "timeoutSeconds": 30
+   "action": "regressionDialogue",
+   "args": {}
   },
   {
-   "action": "walk",
+   "action": "traceEvents",
    "args": {
-    "direction": "player",
-    "seconds": "20"
+    "names": "Mantis Traitor Lord, Battle Scene"
+   }
+  },
+  {
+   "action": "regressionPlace",
+   "args": {
+    "fight": "traitor-lord",
+    "role": "area"
    },
    "timeoutSeconds": 30
   },
@@ -114,19 +116,13 @@
    }
   },
   {
-   "action": "waitForSignal",
-   "args": {
-    "name": "s116-traitor-lord-ended"
-   },
-   "timeoutSeconds": 1860
-  },
-  {
-   "action": "expectFightActive",
+   "action": "regressionFight",
    "args": {
     "fight": "traitor-lord",
-    "active": "false"
+    "limit": "900",
+    "bosses": "Mantis Traitor Lord"
    },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 960
   },
   {
    "action": "expectBattleGates",
@@ -139,6 +135,13 @@
   {
    "action": "expectNoDeath",
    "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s116-traitor-lord-ended"
+   },
+   "timeoutSeconds": 120
   },
   {
    "action": "goToScene",

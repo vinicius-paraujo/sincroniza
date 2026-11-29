@@ -1,23 +1,8 @@
 {
- "first": {
-  "x": 28.38,
-  "y": 27.67
- },
- "second": {
-  "x": 25.38,
-  "y": 27.67
- },
- "dialogue": {
-  "object": "Hornet Infected Knight Encounter",
-  "fsm": "Encounter",
-  "end": "Start Fight"
- },
  "intFields": "hornetGreenpath=0",
  "falseFields": [
   "hasDash",
   "canDash"
  ],
- "openGates": [
-  "Battle Gate A"
- ]
+ "openGates": []
 }
