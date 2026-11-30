@@ -1,0 +1,60 @@
+{
+ "card": "SIN-117",
+ "cases": [
+  {
+   "id": "queens-gardens-arena-s1",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 1.",
+   "gog": "queens-gardens-arena-s1-gog.json",
+   "steam": "queens-gardens-arena-s1-steam.json"
+  }
+  ,
+  {
+   "id": "queens-gardens-arena-s2",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 2.",
+   "gog": "queens-gardens-arena-s2-gog.json",
+   "steam": "queens-gardens-arena-s2-steam.json"
+  }
+  ,
+  {
+   "id": "waterways-arena-s1",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 1.",
+   "gog": "waterways-arena-s1-gog.json",
+   "steam": "waterways-arena-s1-steam.json"
+  }
+  ,
+  {
+   "id": "waterways-arena-s2",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 2.",
+   "gog": "waterways-arena-s2-gog.json",
+   "steam": "waterways-arena-s2-steam.json"
+  }
+  ,
+  {
+   "id": "shaman-trial-s1",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 1.",
+   "gog": "shaman-trial-s1-gog.json",
+   "steam": "shaman-trial-s1-steam.json"
+  }
+  ,
+  {
+   "id": "shaman-trial-s2",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 2.",
+   "gog": "shaman-trial-s2-gog.json",
+   "steam": "shaman-trial-s2-steam.json"
+  }
+  ,
+  {
+   "id": "city-house-encounter-s1",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 1.",
+   "gog": "city-house-encounter-s1-gog.json",
+   "steam": "city-house-encounter-s1-steam.json"
+  }
+  ,
+  {
+   "id": "city-house-encounter-s2",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 2.",
+   "gog": "city-house-encounter-s2-gog.json",
+   "steam": "city-house-encounter-s2-steam.json"
+  }
+ ]
+}

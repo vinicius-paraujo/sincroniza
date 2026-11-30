@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Sincroniza.Client.Barrier;
+using Sincroniza.Client.Bosses;
 using Sincroniza.Client.Spectating;
 using Sincroniza.Protocol;
 using Sincroniza.Debug.Core;
@@ -29,6 +31,8 @@ public sealed class RegressionFightStep : IStep, IForcedStep
     private readonly Dictionary<HealthManager, float> _resting = new Dictionary<HealthManager, float>();
     private readonly HashSet<string> _struck = new HashSet<string>();
     private HealthManager _target;
+    // Where the knight may stand while fighting: between the arena's gates, or the room for a fight without them.
+    private Rect _ground;
     private bool _hosted;
     private string _lastRefusals = "";
     private int _lastHp, _misses, _swings, _hits;
@@ -50,6 +54,21 @@ public sealed class RegressionFightStep : IStep, IForcedStep
         // The slash hitbox comes from the hero's animation, which needs control back after the teleport.
         hero.RegainControl();
         hero.StartAnimationControl();
+        _ground = Ground(_fight);
+    }
+
+    // A player is shut in between the arena's gates; standing beyond them, the knight would be placed out of the
+    // room's view, where the camera shows only black, and its swings would land on the gates.
+    private const float GateMargin = 1.5f;
+
+    private static Rect Ground(string fight)
+    {
+        var room = new Rect(0f, 0f, GameManager.instance.sceneWidth, GameManager.instance.sceneHeight);
+        Sincroniza.Core.Bosses.BossFight data = EmbeddedBossLoader.Load(new RetreatRecorderKey.ModLog()).All.FirstOrDefault(f => f.Id == fight);
+        Rect? area = data?.WaitGate == null ? null : WaitGate.Area(data.WaitGate);
+        if (area == null) return room;
+        Rect a = area.Value;
+        return new Rect(a.xMin + GateMargin, a.yMin, a.width - 2f * GateMargin, a.height);
     }
 
     public StepResult Poll()
@@ -151,20 +170,20 @@ public sealed class RegressionFightStep : IStep, IForcedStep
         && point.x <= GameManager.instance.sceneWidth && point.y <= GameManager.instance.sceneHeight;
 
     /// <summary>Why a player could not reach the enemy now, or null when it can.</summary>
-    private static string Refusal(HealthManager enemy)
+    private string Refusal(HealthManager enemy)
     {
         Collider2D body = Body(enemy);
         if (body == null) return "no live collider";
         if (!InsideRoom(body.bounds.center)) return $"outside the room at {(Vector2)body.bounds.center}";
-        return Spot(enemy) == null ? "walls on every side it could be struck from" : null;
+        return Spot(enemy) == null ? "no spot inside the fight's ground, free of walls, to strike it from" : null;
     }
 
     /// <summary>
     /// A spot a player could swing from: beside the enemy, nearer side first, or under it for an upward swing,
-    /// free of the room's walls and with no wall between it and the enemy. Null when there is none or the enemy
+    /// inside the fight's ground, free of the room's walls and with no wall between it and the enemy. Null when there is none or the enemy
     /// cannot be struck.
     /// </summary>
-    private static Vector3? Spot(HealthManager enemy)
+    private Vector3? Spot(HealthManager enemy)
     {
         Collider2D body = Body(enemy);
         if (body == null || !InsideRoom(body.bounds.center)) return null;
@@ -181,6 +200,7 @@ public sealed class RegressionFightStep : IStep, IForcedStep
         };
         foreach (Vector2 spot in spots)
         {
+            if (!_ground.Contains(spot)) continue;
             if (Physics2D.OverlapBox(spot, size, 0f, terrain) != null) continue;
             if (Physics2D.Linecast(spot, bounds.center, terrain).collider != null) continue;
             return new Vector3(spot.x, spot.y, hero.transform.position.z);

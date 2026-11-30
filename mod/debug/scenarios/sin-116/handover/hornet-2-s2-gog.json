@@ -1,0 +1,175 @@
+{
+ "name": "s116-hornet-2-s2-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s116-hornet-2-s2-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s116-hornet-2-s2-joined"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "prepareBossWorld",
+   "args": {
+    "scenes": "Deepnest_East_Hornet, Deepnest_East_Hornet_boss",
+    "falseFields": "hornetOutskirtsDefeated, encounteredHornet",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+    "server": "true"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s116-hornet-2-s2-prepared"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s116-hornet-2-s2-steam-prepared"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Deepnest_East_Hornet",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "keepInvincible",
+   "args": {}
+  },
+  {
+   "action": "regressionDialogue",
+   "args": {}
+  },
+  {
+   "action": "traceEvents",
+   "args": {
+    "names": "Hornet Boss 2"
+   }
+  },
+  {
+   "action": "regressionPlace",
+   "args": {
+    "fight": "hornet-2",
+    "role": "start"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "expectWaitingAt",
+   "args": {
+    "fight": "hornet-2"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s116-hornet-2-s2-waiting"
+   }
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "hornet-2",
+    "active": "true"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "expectInFightArea",
+   "args": {
+    "fight": "hornet-2"
+   }
+  },
+  {
+   "action": "regressionHandover",
+   "args": {
+    "fight": "hornet-2",
+    "seed": "2"
+   }
+  },
+  {
+   "action": "regressionFight",
+   "args": {
+    "fight": "hornet-2",
+    "limit": "900",
+    "bosses": "Hornet Boss 2"
+   },
+   "timeoutSeconds": 960
+  },
+  {
+   "action": "expectBattleGates",
+   "args": {
+    "closed": "false",
+    "objects": "Battle Gate Outskirts (1), Battle Gate Outskirts"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectNoDeath",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s116-hornet-2-s2-ended"
+   }
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Town",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  }
+ ]
+}

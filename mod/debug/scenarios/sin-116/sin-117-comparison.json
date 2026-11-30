@@ -1,0 +1,34 @@
+{
+ "false-knight-s1": {
+  "battery": "SIN-117-20261128-223007",
+  "result": "PASS",
+  "seconds": 138.3,
+  "reference": 89.0,
+  "slow": false,
+  "handovers": 126,
+  "bothHosted": true,
+  "missing": {
+   "False Knight New / FalseyControl": [
+    "To Phase 2"
+   ]
+  }
+ },
+ "false-knight-s2": {
+  "battery": "SIN-117-20261128-223007",
+  "result": "PASS",
+  "seconds": 137.5,
+  "reference": 89.0,
+  "slow": false,
+  "handovers": 125,
+  "bothHosted": true,
+  "missing": {
+   "False Knight New / FalseyControl": [
+    "JA Fall",
+    "JA Hit",
+    "JA Slam",
+    "JA Recoil",
+    "To Phase 3"
+   ]
+  }
+ }
+}

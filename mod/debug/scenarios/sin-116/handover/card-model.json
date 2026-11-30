@@ -1,0 +1,17 @@
+{
+ "card": "SIN-117",
+ "cases": [
+  {
+   "id": "crossroads-charm-arena-s1",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 1.",
+   "gog": "crossroads-charm-arena-s1-gog.json",
+   "steam": "crossroads-charm-arena-s1-steam.json"
+  },
+  {
+   "id": "crossroads-charm-arena-s2",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 2.",
+   "gog": "crossroads-charm-arena-s2-gog.json",
+   "steam": "crossroads-charm-arena-s2-steam.json"
+  }
+ ]
+}

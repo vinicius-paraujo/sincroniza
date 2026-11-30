@@ -1,0 +1,155 @@
+{
+ "name": "s116-city-sentry-arena-s2-steam",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {}
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s116-city-sentry-arena-s2-hosted"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "joinServer",
+   "args": {
+    "username": "Steam"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s116-city-sentry-arena-s2-joined"
+   }
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "prepareBossWorld",
+   "args": {
+    "scenes": "Ruins1_05",
+    "falseFields": "",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+    "server": "true"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s116-city-sentry-arena-s2-steam-prepared"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s116-city-sentry-arena-s2-prepared"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s116-city-sentry-arena-s2-waiting"
+   },
+   "timeoutSeconds": 360
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Ruins1_05",
+    "gate": "right1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "keepInvincible",
+   "args": {}
+  },
+  {
+   "action": "regressionDialogue",
+   "args": {}
+  },
+  {
+   "action": "traceEvents",
+   "args": {
+    "names": "Battle Scene v2"
+   }
+  },
+  {
+   "action": "regressionPlace",
+   "args": {
+    "fight": "city-sentry-arena",
+    "role": "area"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "city-sentry-arena",
+    "active": "true"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "expectInFightArea",
+   "args": {
+    "fight": "city-sentry-arena"
+   }
+  },
+  {
+   "action": "regressionFight",
+   "args": {
+    "fight": "city-sentry-arena",
+    "limit": "900",
+    "bosses": ""
+   },
+   "timeoutSeconds": 960
+  },
+  {
+   "action": "expectBattleGates",
+   "args": {
+    "closed": "false",
+    "objects": "Battle Gate Ruins (1), Battle Gate Ruins"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectNoDeath",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s116-city-sentry-arena-s2-ended"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Town",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  }
+ ]
+}

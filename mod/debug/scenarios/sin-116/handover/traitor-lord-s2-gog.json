@@ -1,0 +1,175 @@
+{
+ "name": "s116-traitor-lord-s2-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s116-traitor-lord-s2-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s116-traitor-lord-s2-joined"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "prepareBossWorld",
+   "args": {
+    "scenes": "Fungus3_23, Fungus3_23_boss",
+    "falseFields": "killedTraitorLord",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+    "server": "true"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s116-traitor-lord-s2-prepared"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s116-traitor-lord-s2-steam-prepared"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus3_23",
+    "gate": "right1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "keepInvincible",
+   "args": {}
+  },
+  {
+   "action": "regressionDialogue",
+   "args": {}
+  },
+  {
+   "action": "traceEvents",
+   "args": {
+    "names": "Mantis Traitor Lord, Battle Scene"
+   }
+  },
+  {
+   "action": "regressionPlace",
+   "args": {
+    "fight": "traitor-lord",
+    "role": "start"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "expectWaitingAt",
+   "args": {
+    "fight": "traitor-lord"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s116-traitor-lord-s2-waiting"
+   }
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "traitor-lord",
+    "active": "true"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "expectInFightArea",
+   "args": {
+    "fight": "traitor-lord"
+   }
+  },
+  {
+   "action": "regressionHandover",
+   "args": {
+    "fight": "traitor-lord",
+    "seed": "2"
+   }
+  },
+  {
+   "action": "regressionFight",
+   "args": {
+    "fight": "traitor-lord",
+    "limit": "900",
+    "bosses": "Mantis Traitor Lord"
+   },
+   "timeoutSeconds": 960
+  },
+  {
+   "action": "expectBattleGates",
+   "args": {
+    "closed": "false",
+    "objects": "Battle Gate (2)"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectNoDeath",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s116-traitor-lord-s2-ended"
+   }
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Town",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  }
+ ]
+}

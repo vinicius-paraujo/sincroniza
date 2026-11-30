@@ -1,0 +1,175 @@
+{
+ "name": "s116-galien-s1-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s116-galien-s1-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s116-galien-s1-joined"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "prepareBossWorld",
+   "args": {
+    "scenes": "Deepnest_40",
+    "falseFields": "",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9, galienDefeated=0",
+    "server": "true"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s116-galien-s1-prepared"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "s116-galien-s1-steam-prepared"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Deepnest_40",
+    "gate": "right1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "keepInvincible",
+   "args": {}
+  },
+  {
+   "action": "regressionDialogue",
+   "args": {}
+  },
+  {
+   "action": "traceEvents",
+   "args": {
+    "names": "Ghost Warrior Galien"
+   }
+  },
+  {
+   "action": "placeNear",
+   "args": {
+    "object": "Ghost Warrior NPC"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "dreamNailBoss",
+   "args": {
+    "object": "Ghost Warrior NPC"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "expectWaitingAt",
+   "args": {
+    "fight": "galien"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s116-galien-s1-waiting"
+   }
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "galien",
+    "active": "true"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "expectInFightArea",
+   "args": {
+    "fight": "galien",
+    "near": "Ghost Warrior NPC",
+    "within": "6.0"
+   }
+  },
+  {
+   "action": "regressionHandover",
+   "args": {
+    "fight": "galien",
+    "seed": "1"
+   }
+  },
+  {
+   "action": "regressionFight",
+   "args": {
+    "fight": "galien",
+    "limit": "900",
+    "bosses": "Ghost Warrior Galien"
+   },
+   "timeoutSeconds": 960
+  },
+  {
+   "action": "expectNoDeath",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "s116-galien-s1-ended"
+   }
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Town",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  }
+ ]
+}

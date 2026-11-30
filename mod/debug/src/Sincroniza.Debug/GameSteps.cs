@@ -237,6 +237,7 @@ public static class GameSteps
         .Add("traceBody", spec => new TraceBodyStep(outputFolder, Optional(spec, "name"), (float)Number(spec, "seconds"), Optional(spec, "phase")))
         .Add("fsmVariables", spec => new FsmVariablesStep(spec.Arg("object"), spec.Arg("fsm")))
         .Add("observeFsm", spec => new ObserveFsmStep(spec.Arg("object"), spec.Arg("fsm")))
+        .Add("regressionHandover", spec => new RegressionHandoverStep(spec.Arg("fight"), outputFolder, Int(spec, "seed")))
         .Add("regressionDialogue", _ => new RegressionDialogueStep(outputFolder))
         .Add("regressionPlace", spec => new RegressionPlaceStep(spec.Arg("fight"), spec.Arg("role"), Optional(spec, "trigger")))
         .Add("regressionFight", spec => new RegressionFightStep(spec.Arg("fight"), outputFolder, (float)Number(spec, "limit"), List(spec, "bosses")))

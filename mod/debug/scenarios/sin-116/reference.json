@@ -1,0 +1,876 @@
+{
+ "brooding-mawlek": {
+  "seconds": 64.2,
+  "required": {
+   "Mawlek Body / Mawlek Control": [
+    "Wake",
+    "Wake Jump",
+    "Wake In Air",
+    "Wake Land",
+    "Wake Roar",
+    "R 2",
+    "Super Spit",
+    "Shoot",
+    "Super Jump",
+    "R 3",
+    "Jump",
+    "In Air",
+    "Land",
+    "R 4",
+    "Jump 2",
+    "In Air 2",
+    "Land 2"
+   ]
+  }
+ },
+ "city-house-encounter": {
+  "seconds": 35.3,
+  "required": {
+   "Battle Scene / Control": [
+    "Activate",
+    "Open"
+   ]
+  }
+ },
+ "city-sentry-arena": {
+  "seconds": 14.4,
+  "required": {}
+ },
+ "collector": {
+  "seconds": 180.0,
+  "required": {
+   "Jar Collector / Phase Control": [
+    "Phase 2"
+   ],
+   "Jar Collector / Control": [
+    "Start Fall",
+    "Roar Antic",
+    "Roar",
+    "Roar Recover",
+    "Jump Antic",
+    "Stun Start",
+    "Stun Air",
+    "Stun",
+    "Stun Hit",
+    "Stun Recover",
+    "Hop Start Antic",
+    "Hop Start",
+    "Hop",
+    "Hop Land",
+    "Enemy Count",
+    "Jump",
+    "Roof",
+    "Spawn",
+    "Phase 1",
+    "Roller",
+    "Spawn Recover",
+    "Slam",
+    "Lunge Antic",
+    "Lunge Launch",
+    "Lunge Air",
+    "Lunge Swipe",
+    "Lunge Recover",
+    "Hop Wall",
+    "Spitter",
+    "Buzzer",
+    "Death Start"
+   ],
+   "Jar Collector / Damage Control": [
+    "Dec"
+   ],
+   "Jar Collector / Death": [
+    "Death Start",
+    "Death Air",
+    "Death Wound",
+    "Death Hit",
+    "Death Antic",
+    "Fall"
+   ]
+  }
+ },
+ "crossroads-aspid-arena": {
+  "seconds": 12.0,
+  "required": {}
+ },
+ "crossroads-charm-arena": {
+  "seconds": 39.4,
+  "required": {
+   "Battle Scene / Battle Control": [
+    "Blob Open"
+   ]
+  }
+ },
+ "dung-defender": {
+  "seconds": 163.9,
+  "required": {
+   "Dung Defender / Dung Defender": [
+    "Rage HP",
+    "Wake",
+    "Underground",
+    "Erupt Tunneling",
+    "Erupt Antic",
+    "Erupt Fall",
+    "Erupt Land",
+    "Stun Set",
+    "Stun Launch",
+    "Stun In Air",
+    "Stun Land",
+    "Stun Recover",
+    "Dolph Dives",
+    "Dolph Antic",
+    "Diving",
+    "Dolphin Recover",
+    "TD Set",
+    "Throw Antic 1",
+    "Throw Antic 2",
+    "Throw Antic 3",
+    "Throw 1",
+    "Throw 2",
+    "Dive In 1",
+    "Dive In 2",
+    "Erupt Out",
+    "DT Set",
+    "RJ Set",
+    "RJ Speed Adjust",
+    "Roll Speed",
+    "RJ Antic",
+    "Timer",
+    "Rage Roar"
+   ]
+  }
+ },
+ "elder-hu": {
+  "seconds": 53.7,
+  "required": {
+   "Ghost Warrior Hu / Attacking": [
+    "Antic",
+    "Place Rings",
+    "2 1",
+    "Ring Antic",
+    "Attack",
+    "Recover",
+    "2 6",
+    "Mega Warp Out",
+    "M 1",
+    "M 2",
+    "M 3",
+    "M 4",
+    "M 5",
+    "M 6",
+    "M 7",
+    "M 8",
+    "M 9",
+    "Warp In",
+    "1 2",
+    "1 4",
+    "2 5"
+   ],
+   "Ghost Warrior Hu / Movement": [
+    "Warp",
+    "Attacking"
+   ]
+  }
+ },
+ "false-knight": {
+  "seconds": 89.0,
+  "required": {
+   "False Knight New / FalseyControl": [
+    "Start Fall",
+    "Jump Antic",
+    "Jump",
+    "Rise",
+    "Fall",
+    "JA Antic",
+    "JA Jump",
+    "JA Rise",
+    "JA Fall",
+    "JA Hit",
+    "JA Slam",
+    "JA Recoil",
+    "Stun Start",
+    "Stun In Air",
+    "Stun Land",
+    "Roll End",
+    "Open Uuup",
+    "Opened",
+    "Hit",
+    "Recover",
+    "Rage Jump Antic",
+    "Jump 2",
+    "Rise 2",
+    "Fall 2",
+    "R Attack Antic",
+    "Rage Begin",
+    "Rage",
+    "Rage Slam",
+    "Rage End",
+    "JA Fall 2",
+    "Death Land",
+    "Death Open",
+    "Opened 2",
+    "Hit 2",
+    "Death Anim Start",
+    "Open Map Shop and Journal",
+    "Boss Death Sting",
+    "Death Head Land"
+   ]
+  }
+ },
+ "flukemarm": {
+  "seconds": 56.6,
+  "required": {
+   "Fluke Mother / Fluke Mother": [
+    "Roar Start",
+    "Rage",
+    "Spawn 2",
+    "Spawn",
+    "Dead"
+   ]
+  }
+ },
+ "fog-canyon-arena": {
+  "seconds": 21.4,
+  "required": {}
+ },
+ "fungal-ogre-arena": {
+  "seconds": 28.7,
+  "required": {
+   "Battle Scene v2 / Battle Control": [
+    "Drop Item"
+   ]
+  }
+ },
+ "galien": {
+  "seconds": 41.0,
+  "required": {}
+ },
+ "gorb": {
+  "seconds": 36.2,
+  "required": {
+   "Ghost Warrior Slug / Movement": [
+    "Attacking",
+    "Warp",
+    "Warp Out"
+   ],
+   "Ghost Warrior Slug / Attacking": [
+    "Damaged",
+    "Antic",
+    "Attack",
+    "Recover",
+    "Attack Stop",
+    "Double",
+    "Anim",
+    "Triple"
+   ]
+  }
+ },
+ "greenpath-moss-knight": {
+  "seconds": 14.0,
+  "required": {}
+ },
+ "gruz-mother": {
+  "seconds": 35.0,
+  "required": {
+   "Giant Fly / Big Fly Control": [
+    "Wake Sound",
+    "Wake",
+    "Buzz",
+    "Launch Up",
+    "Flying",
+    "Slam Up",
+    "Launch Down",
+    "Slam Down"
+   ]
+  }
+ },
+ "hive-knight": {
+  "seconds": 156.3,
+  "required": {
+   "Hive Knight / Control": [
+    "Wake",
+    "Fall",
+    "Intro Land",
+    "Intro",
+    "Intro End",
+    "Activate",
+    "Phase 1",
+    "TeleOut 1",
+    "TeleOut 2",
+    "TeleIn 1",
+    "TeleIn 2",
+    "Slash 1",
+    "Slash 2",
+    "Slash Recover",
+    "Start Fall",
+    "In Air",
+    "Land",
+    "Phase 2",
+    "Glob Antic 1",
+    "Glob Antic 2",
+    "Glob Strike",
+    "Glob Recover",
+    "Stun Start",
+    "Stun Air",
+    "Stun Land",
+    "Stun Recover",
+    "Dash Antic",
+    "Dash",
+    "Dash Recover",
+    "Dash End",
+    "Jump Antic",
+    "Jump",
+    "Phase 3",
+    "Bee Roar Antic",
+    "Roar",
+    "Roar Recover"
+   ]
+  }
+ },
+ "hornet-1": {
+  "seconds": 44.2,
+  "required": {
+   "Hornet Boss 1 / Control": [
+    "Wake",
+    "Dmg Response",
+    "Evade Antic",
+    "Stun Start",
+    "Stun Air",
+    "Stun Land",
+    "Stun Recover",
+    "Jump Antic",
+    "Jump",
+    "In Air",
+    "Land",
+    "Escalation",
+    "Run Antic",
+    "Run",
+    "Evade",
+    "Evade Land"
+   ]
+  }
+ },
+ "hornet-2": {
+  "seconds": 162.1,
+  "required": {
+   "Hornet Boss 2 / Control": [
+    "Wake",
+    "Escalation",
+    "Run",
+    "Dmg Response",
+    "Jump Antic",
+    "Jump",
+    "In Air",
+    "Land",
+    "Sphere Antic A",
+    "Sphere A",
+    "Stun Start",
+    "Stun Air",
+    "Stun Land",
+    "Stun Recover",
+    "Ev Or Counter",
+    "Evade Antic",
+    "GDash Antic",
+    "G Dash",
+    "GDash Recover1",
+    "GDash Recover2",
+    "Throw Antic",
+    "Throw",
+    "Thrown",
+    "Throw Recover",
+    "Counter Antic",
+    "Counter Stance",
+    "CA Antic",
+    "CA 1",
+    "CA 2",
+    "CA Recover",
+    "Evade",
+    "Evade Land",
+    "After Evade",
+    "ADash Antic",
+    "Fire",
+    "A Dash",
+    "Land Y",
+    "Hard Land",
+    "Barb Antic",
+    "Barb Throw",
+    "Barb Recover"
+   ]
+  }
+ },
+ "kings-station-arena": {
+  "seconds": 41.6,
+  "required": {}
+ },
+ "mantis-lords": {
+  "seconds": 123.1,
+  "required": {
+   "Mantis Lord / Mantis Lord": [
+    "Arrive",
+    "Throw Antic",
+    "Throw",
+    "Throw CD",
+    "Wall Leave 1",
+    "Wall Leave 2",
+    "Dash Arrive",
+    "Dash Antic",
+    "Dash Attack",
+    "Dash Recover",
+    "Dash Hit Off",
+    "Dash Leave",
+    "Dstab Arrive",
+    "Dstab Attack",
+    "Dstab Land",
+    "Dstab Leave"
+   ],
+   "Mantis Lord S1 / Mantis Lord": [
+    "Arrive",
+    "Throw Antic",
+    "Throw",
+    "Throw CD",
+    "Wall Leave 1",
+    "Wall Leave 2",
+    "Dstab Arrive",
+    "Dstab Attack",
+    "Dstab Land",
+    "Dstab Leave",
+    "Dash Arrive",
+    "Dash Antic",
+    "Dash Attack",
+    "Dash Recover",
+    "Dash Hit Off",
+    "Dash Leave"
+   ]
+  }
+ },
+ "markoth": {
+  "seconds": 41.0,
+  "required": {
+   "Ghost Warrior Markoth / Movement": [
+    "Attacking"
+   ],
+   "Ghost Warrior Markoth / Shield Attack": [
+    "Send Attack",
+    "Rage Anim"
+   ],
+   "Ghost Warrior Markoth / Attacking": [
+    "Nail",
+    "Attack Stop"
+   ]
+  }
+ },
+ "marmu": {
+  "seconds": 32.6,
+  "required": {
+   "Ghost Warrior Marmu / Control": [
+    "Antic",
+    "Fire",
+    "Chase",
+    "Redo 2",
+    "Warp Out 2",
+    "Warp 2",
+    "Unroll",
+    "Redo",
+    "Warp Out",
+    "Warp"
+   ]
+  }
+ },
+ "massive-moss-charger": {
+  "seconds": 42.3,
+  "required": {
+   "Mega Moss Charger / Mossy Control": [
+    "Roar",
+    "Submerge 1",
+    "Submerge 2",
+    "Submerge 3",
+    "Submerge 4",
+    "Submerge CD",
+    "Hidden",
+    "Leap Start",
+    "Leap Launch",
+    "In Air",
+    "Land",
+    "Emerge",
+    "Charge"
+   ]
+  }
+ },
+ "no-eyes": {
+  "seconds": 41.5,
+  "required": {
+   "Ghost Warrior No Eyes / Movement": [
+    "Warp In"
+   ],
+   "Ghost Warrior No Eyes / Damage Response": [
+    "Send"
+   ],
+   "Ghost Warrior No Eyes / Escalation": [
+    "Escalate",
+    "Escalate 2"
+   ]
+  }
+ },
+ "queens-gardens-arena": {
+  "seconds": 128.7,
+  "required": {}
+ },
+ "shaman-trial": {
+  "seconds": 14.2,
+  "required": {}
+ },
+ "soul-master": {
+  "seconds": 256.9,
+  "required": {
+   "Mage Lord / Mage Lord": [
+    "Roar",
+    "Stun Start 1",
+    "Stun Start 2",
+    "Stunned",
+    "Stun Hit",
+    "Teleport",
+    "Tele Line",
+    "After Tele",
+    "Tele Shoot",
+    "Shot Antic",
+    "Shot",
+    "Tele Quake",
+    "TeleportQ",
+    "Tele Line Q",
+    "Quake Antic",
+    "Quake Down",
+    "Quake Land",
+    "Quake Waves",
+    "Reactivate",
+    "Tele Charge",
+    "Tele Bot Y"
+   ],
+   "Mage Lord Phase2 / Mage Lord 2": [
+    "Tele Quake",
+    "TeleportQ",
+    "Tele Line Q",
+    "Quake Antic",
+    "Quake Down",
+    "Quake Land",
+    "Reactivate",
+    "Fake Down",
+    "Orb Summon",
+    "Spawn Fireball"
+   ]
+  }
+ },
+ "soul-sanctum-twister": {
+  "seconds": 8.4,
+  "required": {
+   "Battle Scene / Battle Control": [
+    "Started",
+    "Enemy Killed",
+    "Open"
+   ]
+  }
+ },
+ "soul-warrior": {
+  "seconds": 31.9,
+  "required": {
+   "Mage Knight / Mage Knight": [
+    "Wake",
+    "Up Tele",
+    "Stomp Antic",
+    "Stomp Air",
+    "Stomp Slash",
+    "Stomp Recover",
+    "Evade Antic",
+    "Televade",
+    "Stop",
+    "Side Tele",
+    "After Side Tele",
+    "Slash Antic",
+    "Dash",
+    "Slash",
+    "Slash Recover",
+    "Shoot Antic",
+    "Shoot",
+    "Shoot CD",
+    "Move Decision",
+    "Tele Antic"
+   ]
+  }
+ },
+ "soul-warrior-rematch": {
+  "seconds": 51.8,
+  "required": {
+   "Mage Knight / Mage Knight": [
+    "Wake",
+    "Up Tele",
+    "Stomp Antic",
+    "Stomp Air",
+    "Stomp Slash",
+    "Stomp Recover",
+    "Evade Antic",
+    "Televade",
+    "Stop",
+    "Side Tele",
+    "After Side Tele",
+    "Shoot Antic",
+    "Shoot",
+    "Shoot CD",
+    "Move Decision",
+    "Tele Antic",
+    "Slash Antic",
+    "Dash",
+    "Slash",
+    "Slash Recover",
+    "Evade",
+    "Evade Recover"
+   ]
+  }
+ },
+ "traitor-lord": {
+  "seconds": 172.5,
+  "required": {
+   "Mantis Traitor Lord / Mantis": [
+    "Emerge Dust",
+    "Fall",
+    "Intro Land",
+    "Roar",
+    "Roar Recover",
+    "Jump Antic",
+    "Jump",
+    "DSlash Antic",
+    "DSlash",
+    "Land",
+    "Attack Antic",
+    "Attack 1",
+    "Attack Swipe",
+    "Attack Recover",
+    "Feint",
+    "Feint 2",
+    "Slam Antic",
+    "Slamming",
+    "Waves",
+    "Slam End"
+   ]
+  }
+ },
+ "uumuu": {
+  "seconds": 325.1,
+  "required": {
+   "Mega Jellyfish / Mega Jellyfish": [
+    "Attack Antic",
+    "Zapping",
+    "Gen",
+    "Attack Recover",
+    "Multizap",
+    "Slash Antic",
+    "Slash",
+    "Wounded",
+    "Recover Antic",
+    "Recover",
+    "Quirrel Roam"
+   ]
+  }
+ },
+ "vengefly-king": {
+  "seconds": 9.6,
+  "required": {
+   "Giant Buzzer / Big Buzzer": [
+    "Intro Fly",
+    "Intro Roar Antic",
+    "Intro Roar",
+    "Lurk"
+   ]
+  }
+ },
+ "watcher-knights": {
+  "seconds": 353.6,
+  "required": {
+   "Black Knight 4 / Black Knight": [
+    "Roar Start",
+    "Roar",
+    "Start Run",
+    "Run To",
+    "Slash Antic",
+    "Slash1",
+    "Slash1 Recover",
+    "Slash2",
+    "Slash2 Recover",
+    "Recover",
+    "Charge Start",
+    "Charge Antic",
+    "Charge",
+    "Hit Wall",
+    "Charge End",
+    "Charge Recover",
+    "Jump Start",
+    "Jump Antic",
+    "Antic Air",
+    "Jump Launch",
+    "Jump Air",
+    "Bounce",
+    "Bounce Air",
+    "Land",
+    "Roll Start",
+    "Roll",
+    "Roll End"
+   ],
+   "Black Knight 2 / Black Knight": [
+    "Roar Start",
+    "Roar",
+    "Start Run",
+    "Run To",
+    "Slash Antic",
+    "Slash1",
+    "Slash1 Recover",
+    "Slash2",
+    "Slash2 Recover",
+    "Recover",
+    "Roll Start",
+    "Roll",
+    "Roll End",
+    "Charge Start",
+    "Charge Antic",
+    "Charge",
+    "Hit Wall",
+    "Charge End",
+    "Charge Recover",
+    "Jump Start",
+    "Jump Antic",
+    "Antic Air",
+    "Jump Launch",
+    "Jump Air",
+    "Bounce",
+    "Bounce Air",
+    "Land"
+   ],
+   "Black Knight 3 / Black Knight": [
+    "Roar Start",
+    "Roar",
+    "Jump Start",
+    "Jump Antic",
+    "Antic Air",
+    "Jump Launch",
+    "Jump Air",
+    "Bounce",
+    "Bounce Air",
+    "Land",
+    "Charge Recover",
+    "Start Run",
+    "Run To",
+    "Slash Antic",
+    "Slash1",
+    "Slash1 Recover",
+    "Slash2",
+    "Slash2 Recover",
+    "Recover",
+    "Roll Start",
+    "Roll",
+    "Roll End",
+    "Charge Start",
+    "Charge Antic",
+    "Charge",
+    "Hit Wall",
+    "Charge End"
+   ],
+   "Black Knight 5 / Black Knight": [
+    "Roar Start",
+    "Roar",
+    "Charge Start",
+    "Charge Antic",
+    "Charge",
+    "Charge End",
+    "Charge Recover",
+    "Start Run",
+    "Run To",
+    "Jump Start",
+    "Jump Antic",
+    "Antic Air",
+    "Jump Launch",
+    "Jump Air",
+    "Bounce",
+    "Bounce Air",
+    "Land",
+    "Slash Antic",
+    "Slash1",
+    "Slash1 Recover",
+    "Slash2",
+    "Slash2 Recover",
+    "Recover",
+    "Hit Wall",
+    "Roll Start",
+    "Roll",
+    "Roll End"
+   ],
+   "Black Knight 1 / Black Knight": [
+    "Roar Start",
+    "Roar",
+    "Jump Start",
+    "Jump Antic",
+    "Antic Air",
+    "Jump Launch",
+    "Jump Air",
+    "Bounce",
+    "Bounce Air",
+    "Land",
+    "Charge Recover",
+    "Run To",
+    "Slash Antic",
+    "Slash1",
+    "Slash1 Recover",
+    "Slash2",
+    "Slash2 Recover",
+    "Recover",
+    "Charge Start",
+    "Charge Antic",
+    "Charge",
+    "Hit Wall",
+    "Charge End",
+    "Roll Start",
+    "Roll",
+    "Roll End"
+   ],
+   "Black Knight 6 / Black Knight": [
+    "Roar Start",
+    "Roar",
+    "Run To",
+    "Slash Antic",
+    "Slash1",
+    "Slash1 Recover",
+    "Slash2",
+    "Slash2 Recover",
+    "Recover",
+    "Charge Start",
+    "Charge Antic",
+    "Charge",
+    "Hit Wall",
+    "Charge End",
+    "Charge Recover",
+    "Start Run",
+    "Jump Start",
+    "Jump Antic",
+    "Antic Air",
+    "Jump Launch",
+    "Jump Air",
+    "Bounce",
+    "Bounce Air",
+    "Land"
+   ]
+  }
+ },
+ "waterways-arena": {
+  "seconds": 28.6,
+  "required": {}
+ },
+ "xero": {
+  "seconds": 32.7,
+  "required": {
+   "Ghost Warrior Xero / Movement": [
+    "Attacking"
+   ],
+   "Ghost Warrior Xero / Attacking": [
+    "Antic",
+    "Attack 2",
+    "Recover",
+    "Antic Rage"
+   ]
+  }
+ }
+}

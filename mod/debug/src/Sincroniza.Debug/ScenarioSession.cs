@@ -67,6 +67,7 @@ public sealed class ScenarioSession : MonoBehaviour
             Steps.HandoverChaos.Stop();
             Steps.KeepInvincibleStep.StopAll();
             Steps.RegressionDialogueStep.StopAll();
+            Steps.RegressionHandoverStep.StopAll();
             IReadOnlyList<ScheduledStep> steps = GameSteps.Catalog(Clock, _output).Build(spec);
             _stepCount = steps.Count;
             _runner = new ScenarioRunner(steps, Clock, new HeroGuard(spec.AllowInvincible).Violation, () => Steps.HandoverWatch.AbortReason);
