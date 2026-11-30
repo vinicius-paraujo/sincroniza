@@ -93,7 +93,8 @@
    "action": "regressionPlace",
    "args": {
     "fight": "waterways-arena",
-    "role": "start"
+    "role": "start",
+    "shiftX": "-8"
    },
    "timeoutSeconds": 30
   },

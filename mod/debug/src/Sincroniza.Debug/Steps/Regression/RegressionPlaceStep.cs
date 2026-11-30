@@ -19,13 +19,20 @@ public sealed class RegressionPlaceStep : IStep
     private readonly string _fight;
     private readonly bool _first;
     private readonly string _trigger;
+    private readonly float _shiftX;
+    private const float TriggerMargin = 0.6f;
     private bool _placed;
     private float _since;
 
     /// <param name="fight">The fight's id in the mod's fight data.</param>
     /// <param name="role">"start" for the start's trigger, "area" for the waiting area.</param>
     /// <param name="trigger">A start trigger the fight data does not name, declared in the fight's file.</param>
-    public RegressionPlaceStep(string fight, string role, string trigger = null) { _fight = fight; _first = role == "start"; _trigger = trigger; }
+    /// <param name="shiftX">How far to the side of that spot the knight stands, for a fight whose enemies appear right
+    /// beside it and would move away from a knight that close, as a sentry stepping out through a closing gate.</param>
+    public RegressionPlaceStep(string fight, string role, string trigger = null, float shiftX = 0f)
+    {
+        _fight = fight; _first = role == "start"; _trigger = trigger; _shiftX = shiftX;
+    }
 
     public string Description => $"teleport the knight, as the {(_first ? "first" : "second")} player, to the start of {_fight}";
 
@@ -43,7 +50,10 @@ public sealed class RegressionPlaceStep : IStep
             Bounds? trigger = Trigger(data, _trigger, area.Value);
             Vector2 centre = trigger?.center ?? area.Value.center;
             float reach = trigger?.extents.y + 2f ?? area.Value.height / 2f;
-            Vector2? spot = Free(centre.x, centre.y, reach, hero);
+            // The knight stays inside the start's trigger, which is what holds it waiting.
+            float x = trigger == null ? centre.x + _shiftX
+                : Mathf.Clamp(centre.x + _shiftX, trigger.Value.min.x + TriggerMargin, trigger.Value.max.x - TriggerMargin);
+            Vector2? spot = Free(x, centre.y, reach, hero);
             if (spot == null) return StepResult.Failed($"no free spot in the column at {centre}");
             hero.transform.position = new Vector3(spot.Value.x, spot.Value.y, hero.transform.position.z);
             hero.GetComponent<Rigidbody2D>().velocity = Vector2.zero;
