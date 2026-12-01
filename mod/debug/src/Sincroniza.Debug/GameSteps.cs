@@ -121,7 +121,7 @@ public static class GameSteps
     private static StepCatalog AddCombatSteps(this StepCatalog catalog, string outputFolder) => catalog
         .Add("recordEnemy", spec => new RecordEnemyStep(spec.Arg("enemy")))
         .Add("expectEnemy", spec => new ExpectEnemyStep(spec.Arg("enemy"), spec.Arg("kind"), Optional(spec, "value") == null ? 0 : Int(spec, "value")))
-        .Add("nailStrike", spec => new NailStrikeStep(spec.Arg("enemy")))
+        .Add("nailStrike", spec => new NailStrikeStep(spec.Arg("enemy"), Optional(spec, "ready")))
         .Add("strikeDamage", spec => new StrikeDamageStep(spec.Arg("enemy"), Int(spec, "damage")))
         .Add("recordDamage", spec => new RecordDamageStep(spec.Arg("enemy")))
         .Add("expectDamageShare", spec => new ExpectDamageShareStep(Int(spec, "players"), List(spec, "kinds"), outputFolder, List(spec, "refused")))
@@ -226,6 +226,13 @@ public static class GameSteps
         .Add("flightRecorder", spec => new FlightRecorderStep(spec.Arg("kind"), Optional(spec, "peers") == null ? 2 : Int(spec, "peers"), outputFolder, Optional(spec, "reason")))
         .Add("watchHandovers", spec => new HandoverWatchStep(outputFolder, List(spec, "bosses"), Optional(spec, "stopAfter") == null ? 0f : (float)Number(spec, "stopAfter")))
         .Add("handoverVerdict", spec => new HandoverVerdictStep(Flag(spec, "fail"), List(spec, "require")))
+        .Add("timeBodyState", spec => new TimeBodyStateStep(List(spec, "objects")))
+        .Add("measureFrames", spec => new MeasureFramesStep((float)Number(spec, "seconds")))
+        .Add("surveyEnemies", spec => new SurveyEnemiesStep(List(spec, "kinds"), List(spec, "parts"), (float)Number(spec, "seconds"),
+            SignalPath(outputFolder, spec.Arg("name")), Optional(spec, "reference")))
+        .Add("compareEnemies", spec => new CompareEnemiesStep(SignalPath(outputFolder, spec.Arg("mine")),
+            SignalPath(outputFolder, spec.Arg("theirs")), Optional(spec, "reference"), List(spec, "parts"), List(spec, "logicParts"),
+            List(spec, "require"), (float)Number(spec, "tolerance")))
         .Add("handoverSnapshot", spec => new HandoverSnapshotStep(outputFolder, spec.Arg("case"), spec.Arg("phase"), Flag(spec, "probe")))
         .Add("traceModLog", _ => new TraceModLogStep(outputFolder))
         .Add("traceScenes", _ => new TraceScenesStep(outputFolder))

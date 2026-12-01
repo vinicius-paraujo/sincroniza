@@ -1,0 +1,147 @@
+{
+ "name": "gulka-rapid-2-steam",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {}
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "gulka-rapid-2-hosted"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "joinServer",
+   "args": {
+    "username": "Steam"
+   },
+   "timeoutSeconds": 90,
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "gulka-rapid-2-joined"
+   }
+  },
+  {
+   "action": "watchHandovers",
+   "args": {
+    "bosses": "Plant Turret Right"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "gulka-rapid-2-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus1_12",
+    "gate": "right1"
+   },
+   "timeoutSeconds": 90,
+   "phase": "arrange"
+  },
+  {
+   "action": "keepInvincible",
+   "args": {},
+   "phase": "arrange"
+  },
+  {
+   "action": "moveHeroTo",
+   "args": {
+    "target": "Plant Turret Right",
+    "offsetX": "7"
+   },
+   "timeoutSeconds": 30,
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "gulka-rapid-2-guest-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "gulka-rapid-2-stopped"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "surveyEnemies",
+   "args": {
+    "kinds": "Plant Turret, Plant Turret Right",
+    "parts": "Cover, Under",
+    "seconds": "20",
+    "name": "gulka-rapid-2-steam"
+   },
+   "timeoutSeconds": 50
+  },
+  {
+   "action": "compareEnemies",
+   "args": {
+    "mine": "gulka-rapid-2-steam",
+    "theirs": "gulka-rapid-2-gog",
+    "parts": "Cover, Under",
+    "logicParts": "",
+    "require": "Plant Turret=Fire",
+    "tolerance": "1",
+    "reference": "C:\\Users\\Marcos\\Documents\\Trabalho\\sincroniza\\sincroniza-main\\mod\\debug\\scenarios\\sin-118\\reference\\gulka.json"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "20"
+   }
+  },
+  {
+   "action": "keepInvincible",
+   "args": {
+    "value": "false"
+   }
+  },
+  {
+   "action": "handoverVerdict",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "gulka-rapid-2-done"
+   }
+  }
+ ]
+}

@@ -131,6 +131,23 @@ public sealed class ScenarioSession : MonoBehaviour
         if (File.Exists(path)) File.Delete(path);
         File.Move(temp, path);
     }
+    // Unity calls this only for a quit asked of the game itself (its window closed, Alt+F4, the menu); a crash or a
+    // process killed from outside never reaches it, so the card runner tells them apart by this file.
+    private void OnApplicationQuit()
+    {
+        if (_folder == null) return;
+        var exit = new
+        {
+            Cause = "CLOSED",
+            Ticket = _ticket,
+            Scenario = _name,
+            Running = _runner != null,
+            StepsRun = _runner?.Records.Count ?? 0,
+            StepCount = _stepCount,
+            ClosedUtc = DateTime.UtcNow,
+        };
+        File.WriteAllText(Path.Combine(_folder, "exit.json"), JsonConvert.SerializeObject(exit, Formatting.Indented));
+    }
     // Action results and anything short of success keep a picture of what the game showed at that moment.
     private void Capture(StepRecord record, int index)
     {

@@ -1,0 +1,10 @@
+{
+ "card": "SIN-118-FRAMES",
+ "cases": [
+  {
+   "id": "frames-1",
+   "gog": "frames-1-gog.json",
+   "steam": "frames-1-steam.json"
+  }
+ ]
+}

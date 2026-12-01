@@ -1,0 +1,98 @@
+{
+ "name": "frames-1-steam",
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {}
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "frames-1-hosted"
+   },
+   "timeoutSeconds": 400
+  },
+  {
+   "action": "joinServer",
+   "args": {
+    "username": "Steam"
+   },
+   "timeoutSeconds": 90,
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "frames-1-joined"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "frames-1-Crossroads_03"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Crossroads_03",
+    "gate": "left2"
+   },
+   "timeoutSeconds": 90,
+   "phase": "arrange"
+  },
+  {
+   "action": "measureFrames",
+   "args": {
+    "seconds": "15"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "frames-1-Crossroads_03-done"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "frames-1-Fungus2_11"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus2_11",
+    "gate": "top1"
+   },
+   "timeoutSeconds": 90,
+   "phase": "arrange"
+  },
+  {
+   "action": "measureFrames",
+   "args": {
+    "seconds": "15"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "frames-1-Fungus2_11-done"
+   }
+  }
+ ]
+}

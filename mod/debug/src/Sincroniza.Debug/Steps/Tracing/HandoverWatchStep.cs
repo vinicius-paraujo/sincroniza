@@ -439,7 +439,7 @@ internal sealed class HandoverWatch : MonoBehaviour
     }
 
     /// <summary>The state of each of the original's machines as the host last published it.</summary>
-    private static string SnapshotStates(object entity)
+    internal static string SnapshotStates(object entity)
     {
         Type type = entity.GetType();
         object fsms = Field(type, "_fsms").GetValue(entity);
@@ -510,7 +510,7 @@ internal sealed class HandoverWatch : MonoBehaviour
         id.ToString(CultureInfo.InvariantCulture) + " " + entity.GetType().GetProperty("Type").GetValue(entity, null);
 
     /// <summary>The body this copy shows for the entity: the original when it runs it, otherwise the replica.</summary>
-    private static GameObject Running(object entity, out bool original)
+    internal static GameObject Running(object entity, out bool original)
     {
         Type type = entity.GetType();
         object pair = type.GetProperty("Object").GetValue(entity, null);
@@ -518,7 +518,7 @@ internal sealed class HandoverWatch : MonoBehaviour
         return (GameObject)pair.GetType().GetProperty(original ? "Host" : "Client").GetValue(pair, null);
     }
 
-    private static IDictionary Entities(object manager)
+    internal static IDictionary Entities(object manager)
     {
         object entityManager = Field(manager.GetType(), "_entityManager").GetValue(manager);
         return (IDictionary)Field(entityManager.GetType(), "_entities").GetValue(entityManager);

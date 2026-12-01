@@ -72,16 +72,24 @@ public sealed class ExpectEnemyStep : IStep
 
 public sealed class NailStrikeStep : IStep, IForcedStep
 {
-    private readonly string _name;
+    private readonly string _name, _ready;
     private float _placed;
     private bool _struck;
-    public NailStrikeStep(string name) { _name = name; }
-    public string Description => $"strike {_name} with the native nail attack";
+    /// <param name="ready">States, as machine=state separated by "|", of which the enemy must be in one before the
+    /// knight is placed, for an enemy that can only be struck in some, such as a Moss Charger out of the ground.</param>
+    public NailStrikeStep(string name, string ready = null)
+    {
+        _name = name;
+        _ready = ready;
+    }
+    public string Description => $"strike {_name} with the native nail attack" + (_ready == null ? "" : $" once in {_ready}");
     public void Start() { }
     public StepResult Poll()
     {
         HealthManager enemy = EnemyObservation.Find(_name);
         if (!Game.InGame || enemy == null || !enemy.gameObject.activeInHierarchy) return StepResult.Waiting("waiting for active enemy");
+        if (_placed == 0 && _ready != null && !Ready(enemy.gameObject))
+            return StepResult.Waiting($"waiting for {_ready}");
         HeroController hero = HeroController.instance;
         if (_placed == 0)
         {
@@ -105,6 +113,10 @@ public sealed class NailStrikeStep : IStep, IForcedStep
         return _struck && Time.unscaledTime - _placed > 2f
             ? StepResult.Succeeded(EnemyObservation.Describe(enemy)) : StepResult.Waiting("waiting for the replicated nail strike");
     }
+
+    private bool Ready(GameObject enemy) => enemy.GetComponents<PlayMakerFSM>()
+        .Select(fsm => fsm.FsmName + "=" + fsm.ActiveStateName)
+        .Any(state => _ready.Split('|').Contains(state));
 }
 
 public sealed class CollectGeoStep : IStep

@@ -1,0 +1,13 @@
+{
+ "name": "frames-offline-steam",
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {}
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  }
+ ]
+}

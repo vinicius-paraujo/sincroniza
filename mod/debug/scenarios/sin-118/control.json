@@ -1,0 +1,50 @@
+{
+ "card": "SIN-118-CONTROL",
+ "cases": [
+  {
+   "id": "turret-control-1",
+   "gog": "turret-control-1-gog.json",
+   "steam": "turret-control-1-steam.json"
+  },
+  {
+   "id": "gulka-control-1",
+   "gog": "gulka-control-1-gog.json",
+   "steam": "gulka-control-1-steam.json"
+  },
+  {
+   "id": "balloon-control-1",
+   "gog": "balloon-control-1-gog.json",
+   "steam": "balloon-control-1-steam.json"
+  },
+  {
+   "id": "moss-control-1",
+   "gog": "moss-control-1-gog.json",
+   "steam": "moss-control-1-steam.json"
+  },
+  {
+   "id": "mage-control-1",
+   "gog": "mage-control-1-gog.json",
+   "steam": "mage-control-1-steam.json"
+  },
+  {
+   "id": "tiktik-control-1",
+   "gog": "tiktik-control-1-gog.json",
+   "steam": "tiktik-control-1-steam.json"
+  },
+  {
+   "id": "ambloom-control-1",
+   "gog": "ambloom-control-1-gog.json",
+   "steam": "ambloom-control-1-steam.json"
+  },
+  {
+   "id": "creeper-control-1",
+   "gog": "creeper-control-1-gog.json",
+   "steam": "creeper-control-1-steam.json"
+  },
+  {
+   "id": "garpede-control-1",
+   "gog": "garpede-control-1-gog.json",
+   "steam": "garpede-control-1-steam.json"
+  }
+ ]
+}

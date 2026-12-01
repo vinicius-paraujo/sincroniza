@@ -1,0 +1,118 @@
+{
+ "name": "moss-manual-1-steam",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {}
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "moss-manual-1-hosted"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "joinServer",
+   "args": {
+    "username": "Steam"
+   },
+   "timeoutSeconds": 90,
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "moss-manual-1-joined"
+   }
+  },
+  {
+   "action": "watchHandovers",
+   "args": {
+    "bosses": "Moss Charger (1)"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "moss-manual-1-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus1_10",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90,
+   "phase": "arrange"
+  },
+  {
+   "action": "keepInvincible",
+   "args": {},
+   "phase": "arrange"
+  },
+  {
+   "action": "moveHeroTo",
+   "args": {
+    "target": "Moss Charger (1)",
+    "offsetX": "-3"
+   },
+   "timeoutSeconds": 30,
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "moss-manual-1-guest-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "moss-manual-1-stopped"
+   },
+   "timeoutSeconds": 720
+  },
+  {
+   "action": "keepInvincible",
+   "args": {
+    "value": "false"
+   }
+  },
+  {
+   "action": "handoverVerdict",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "moss-manual-1-done"
+   }
+  }
+ ]
+}
