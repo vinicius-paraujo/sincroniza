@@ -27,7 +27,7 @@ If you're interested in the mod, see the **[documentation](https://sincroniza.ma
 
 Boss fights and enemy arenas don't start until everyone taking part is there. If you arrive first, your knight waits at the entrance and can't take damage. When the last player walks in, a three-second countdown starts, and everyone gets control back at the same moment.
 
-The fight is balanced for the size of the group. Every hit the boss takes is divided by a factor that grows more slowly than the group: about 1.7 with two players and 2.4 with four, so each player still lands fewer hits than alone. Before each attack, the boss picks the closest living player in the room. If someone disconnects, the balance updates to the players who are left.
+The fight is balanced for the size of the group. Every hit the boss takes is divided by a factor that grows more slowly than the group: about 1.7 with two players and 2.4 with four, so each player still lands fewer hits than alone. Before each attack, the boss picks the closest living player in the room. If someone disconnects, the fight keeps the balance it started with.
 
 <p align="center"><img src="assets/readme/waiting.gif" alt="A player waiting at a boss arena until the second player arrives, followed by the countdown" width="640"></p>
 
