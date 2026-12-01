@@ -22,6 +22,10 @@ $processes = @{}
 $results = [System.Collections.Generic.List[object]]::new()
 $completed = $false
 $manual = $false
+# Stays RUNNING in the checklist if this runner is itself stopped from outside, so a battery cut short by the
+# runner's own end reads differently from one whose game was closed.
+$runnerState = 'RUNNING'
+$stoppedBy = $null
 
 function Read-Status($side) {
     $path = Join-Path $run "$side\status.json"
@@ -55,9 +59,27 @@ function Get-CaseDeadlineSeconds($scenarios) {
     }
     return $longest + $marginSeconds
 }
+# Why a copy ended before the runner closed it:
+# CLOSED  - the game was asked to quit (its window, Alt+F4 or the menu); the debug session leaves exit.json.
+# CRASHED - Unity's crash handler wrote to the log, or the process ended with a Windows exception code
+#           (0xC0000000 to 0xCFFFFFFF, such as 0xC0000005 for an access violation; a kill from outside gives -1).
+# KILLED  - anything else: the process was ended from outside, such as the Task Manager's Details tab.
+function Get-ExitCause($side) {
+    $process = $processes[$side]
+    $code = $process.ExitCode
+    if (Test-Path -LiteralPath (Join-Path $run "$side\exit.json")) { return [pscustomobject]@{ Cause = 'CLOSED'; Detail = "$side was closed in the game (window, Alt+F4 or menu)" } }
+    $log = Join-Path $run "$side.log"
+    $crashed = (Test-Path -LiteralPath $log) -and (Select-String -LiteralPath $log -Pattern 'Crash!!!' -SimpleMatch -Quiet)
+    $exception = $null -ne $code -and ($code -band 0xF0000000) -eq 0xC0000000
+    if ($crashed -or $exception) { return [pscustomobject]@{ Cause = 'CRASHED'; Detail = "$side crashed (exit code $code)" } }
+    return [pscustomobject]@{ Cause = 'KILLED'; Detail = "$side was ended from outside the game (exit code $code)" }
+}
+function Find-ExitedSide {
+    foreach ($side in $sides) { if ($processes[$side].HasExited) { return $side } }
+}
 function Save-Checklist {
     $results | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $run 'results.json') -Encoding UTF8
-    $lines = @("# $($spec.card)", '', '| Case | GOG | Steam | Third | Result |', '|---|---|---|---|---|')
+    $lines = @("# $($spec.card)", '', "Runner: $runnerState", '', '| Case | GOG | Steam | Third | Result |', '|---|---|---|---|---|')
     foreach ($entry in $results) { $lines += "| $($entry.Case) | $($entry.Gog) | $($entry.Steam) | $($entry.Third) | $($entry.Result) |" }
     $lines | Set-Content -LiteralPath (Join-Path $run 'checklist.md') -Encoding UTF8
 }
@@ -74,13 +96,18 @@ try {
         $window = if ($Borderless) { ' -popupwindow' } else { '' }
         $processes[$side] = Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe) -WindowStyle Normal `
             -ArgumentList "-screen-fullscreen 0 -screen-width $Width -screen-height $Height$window -logFile `"$log`" --sincroniza-session=`"$folder`"" -PassThru
+        # Without an open handle Windows PowerShell reports no exit code once the process is gone.
+        $null = $processes[$side].Handle
     }
     $deadline = (Get-Date).AddSeconds(240)
     while (@($sides | Where-Object { (Read-Status $_).State -ne 'READY' }).Count -gt 0) {
+        $exited = Find-ExitedSide
+        if ($exited) { $stoppedBy = Get-ExitCause $exited; $stoppedBy | Add-Member Ticket $null; break }
         if ((Get-Date) -gt $deadline) { throw 'The debug sessions did not become ready.' }
         Start-Sleep -Seconds 1
     }
     foreach ($case in $spec.cases) {
+        if ($stoppedBy) { break }
         $ticket = $case.id
         Write-Output "Running $ticket in the existing processes."
         $scenarios = @{}
@@ -94,13 +121,15 @@ try {
             foreach ($side in $sides) {
                 $status = Read-Status $side
                 if ($status.Ticket -eq $ticket) { $states[$side] = $status.State }
-                if ($processes[$side].HasExited) { throw "$side exited during $ticket." }
             }
+            $exited = Find-ExitedSide
+            if ($exited) { $stoppedBy = Get-ExitCause $exited; $stoppedBy | Add-Member Ticket $ticket; break }
             if (@($sides | Where-Object { $states[$_] -in @('FAILED', 'INCONCLUSIVE', 'INVALID', 'CANCELLED') }).Count -gt 0) { break }
             if (@($sides | Where-Object { $states[$_] -ne 'PASSED' }).Count -eq 0) { break }
             Start-Sleep -Seconds 1
         } while ((Get-Date) -lt $deadline)
         foreach ($side in $sides) {
+            if ($processes[$side].HasExited) { $states[$side] = (Get-ExitCause $side).Cause; continue }
             if ($states[$side] -notin @('PASSED', 'FAILED', 'INCONCLUSIVE', 'INVALID', 'CANCELLED')) {
                 Request-Case $side "$ticket-cancel" $null $true
                 $states[$side] = 'CANCELLED'
@@ -114,16 +143,23 @@ try {
         $failed = @($sides | Where-Object { $states[$_] -in @('FAILED', 'INVALID') }).Count -gt 0
         $inconclusive = @($sides | Where-Object { $states[$_] -eq 'INCONCLUSIVE' }).Count -gt 0
         $passed = @($sides | Where-Object { $states[$_] -ne 'PASSED' }).Count -eq 0
-        $results.Add([pscustomobject]@{ Case = $ticket; Gog = $states.gog; Steam = $states.steam; Third = $states.third; Result = $(if ($manual) { 'MANUAL' } elseif ($passed) { 'PASS' } elseif ($inconclusive -and -not $failed) { 'INCONCLUSIVE' } else { 'FAIL' }) })
+        # A copy that ended says nothing about the case it was running; its cause names the result instead.
+        $results.Add([pscustomobject]@{ Case = $ticket; Gog = $states.gog; Steam = $states.steam; Third = $states.third; Result = $(if ($stoppedBy) { $stoppedBy.Cause } elseif ($manual) { 'MANUAL' } elseif ($passed) { 'PASS' } elseif ($inconclusive -and -not $failed) { 'INCONCLUSIVE' } else { 'FAIL' }) })
         Save-Checklist
         Write-Output "$ticket : $($results[-1].Result)"
-        if ($manual) { break }
+        if ($manual -or $stoppedBy) { break }
         # Cancellation is consumed by Update before another case resets the session and reloads the save.
         Start-Sleep -Seconds 2
     }
+    $notRun = if ($stoppedBy) { 'NOT RUN' } else { 'MANUAL' }
     foreach ($case in $spec.cases) {
-        if ($case.id -notin $results.Case) { $results.Add([pscustomobject]@{ Case = $case.id; Gog = 'NOT RUN'; Steam = 'NOT RUN'; Result = 'MANUAL' }) }
+        if ($case.id -notin $results.Case) { $results.Add([pscustomobject]@{ Case = $case.id; Gog = 'NOT RUN'; Steam = 'NOT RUN'; Result = $notRun }) }
     }
+    if ($stoppedBy) {
+        $during = if ($stoppedBy.Ticket) { "during $($stoppedBy.Ticket)" } else { 'before the first case' }
+        $runnerState = "STOPPED - $($stoppedBy.Detail) $during"
+        Write-Output $runnerState
+    } else { $runnerState = 'FINISHED' }
     Save-Checklist
     $completed = $true
     Write-Output "Checklist: $(Join-Path $run 'checklist.md')"
@@ -133,6 +169,7 @@ try {
         while (@($processes.Values | Where-Object { -not $_.HasExited }).Count -gt 0) { Start-Sleep -Seconds 2 }
     }
 } catch {
+    $runnerState = "ERROR - $($_.Exception.Message)"
     foreach ($case in $spec.cases) {
         if ($case.id -notin $results.Case) {
             $results.Add([pscustomobject]@{ Case = $case.id; Gog = 'NOT RUN'; Steam = 'NOT RUN'; Result = 'BLOCKED' })
