@@ -9,12 +9,12 @@ namespace Sincroniza.Core.Logging;
 /// <summary>
 /// Writes diagnostics to a file of its own per game session, inside the copy's installation. Every copy on a
 /// machine shares the Modding API log, so a separate file keeps each player's record apart. Only the last
-/// sessions are kept, and each file has a size limit, so the folder never grows without bound.
+/// sessions are kept, so the folder never grows without bound. A session is written whole: a host change is
+/// only understood from every line around it.
 /// </summary>
 public sealed class FileLog : ILog
 {
     public const int KeptSessions = 10;
-    public const long MaxBytes = 5L * 1024 * 1024;
     private const string Extension = ".log";
     private const string StampFormat = "yyyy-MM-dd_HHmmss";
 
@@ -24,17 +24,13 @@ public sealed class FileLog : ILog
     private readonly string _folder;
     private readonly string _stamp;
     private readonly Func<DateTime> _clock;
-    private readonly long _maxBytes;
     private readonly object _gate = new object();
     private string _path;
-    private long _written;
-    private bool _capped;
 
-    private FileLog(string folder, Func<DateTime> clock, long maxBytes)
+    private FileLog(string folder, Func<DateTime> clock)
     {
         _folder = folder;
         _clock = clock;
-        _maxBytes = maxBytes;
         _stamp = clock().ToString(StampFormat, CultureInfo.InvariantCulture);
         Directory.CreateDirectory(folder);
         _path = Path.Combine(folder, _stamp + Extension);
@@ -58,13 +54,12 @@ public sealed class FileLog : ILog
     {
         lock (Shared)
         {
-            return s_session ?? (s_session = new FileLog(folder, clock ?? (() => DateTime.Now), MaxBytes));
+            return s_session ?? (s_session = new FileLog(folder, clock ?? (() => DateTime.Now)));
         }
     }
 
     /// <summary>A log independent of the process session, for tests.</summary>
-    public static FileLog Create(string folder, Func<DateTime> clock, long maxBytes = MaxBytes) =>
-        new FileLog(folder, clock, maxBytes);
+    public static FileLog Create(string folder, Func<DateTime> clock) => new FileLog(folder, clock);
 
     /// <summary>
     /// Adds the player's name to the file name once it is known, so the files of one machine are told apart.
@@ -89,12 +84,12 @@ public sealed class FileLog : ILog
         }
     }
 
-    public void Debug(string message) => Write("DEBUG", message, important: false);
-    public void Info(string message) => Write("INFO", message, important: false);
-    public void Warn(string message) => Write("WARN", message, important: true);
-    public void Error(string message) => Write("ERROR", message, important: true);
+    public void Debug(string message) => Write("DEBUG", message);
+    public void Info(string message) => Write("INFO", message);
+    public void Warn(string message) => Write("WARN", message);
+    public void Error(string message) => Write("ERROR", message);
 
-    private void Write(string level, string message, bool important)
+    private void Write(string level, string message)
     {
         string context;
         try
@@ -111,19 +106,9 @@ public sealed class FileLog : ILog
 
         lock (_gate)
         {
-            // Past the limit only warnings and errors are kept: they are rare and the reason to open the file.
-            if (_written + line.Length > _maxBytes && !important)
-            {
-                if (_capped) return;
-                _capped = true;
-                line = string.Format(CultureInfo.InvariantCulture, "{0:HH:mm:ss.fff} WARN  - Size limit reached; only warnings and errors from now on.{1}",
-                    _clock(), Environment.NewLine);
-            }
-
             try
             {
                 File.AppendAllText(_path, line, Encoding.UTF8);
-                _written += line.Length;
             }
             catch (IOException)
             {

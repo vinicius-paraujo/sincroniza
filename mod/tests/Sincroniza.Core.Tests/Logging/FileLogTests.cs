@@ -16,7 +16,7 @@ public class FileLogTests : IDisposable
         if (Directory.Exists(_folder)) Directory.Delete(_folder, true);
     }
 
-    private FileLog Log(DateTime? at = null, long maxBytes = FileLog.MaxBytes) => FileLog.Create(_folder, () => at ?? Start, maxBytes);
+    private FileLog Log(DateTime? at = null) => FileLog.Create(_folder, () => at ?? Start);
 
     [Fact]
     public void Each_session_gets_a_file_named_after_its_start()
@@ -67,14 +67,11 @@ public class FileLogTests : IDisposable
     }
 
     [Fact]
-    public void Past_the_size_limit_only_warnings_and_errors_are_written()
+    public void A_long_session_keeps_every_line()
     {
-        FileLog log = Log(maxBytes: 200);
-        for (int i = 0; i < 20; i++) log.Info("routine message number " + i);
-        log.Error("the reason to open the file");
-        string[] lines = File.ReadAllLines(log.CurrentPath);
-        Assert.Single(lines, line => line.Contains("Size limit reached"));
-        Assert.EndsWith("the reason to open the file", lines.Last());
-        Assert.True(lines.Length < 10);
+        FileLog log = Log();
+        string detail = new string('x', 4096);
+        for (int i = 0; i < 2000; i++) log.Info(detail);
+        Assert.Equal(2000, File.ReadAllLines(log.CurrentPath).Length);
     }
 }
