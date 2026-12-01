@@ -150,9 +150,13 @@ public sealed class KnightAbilities
         }
         _noClip.Update();
         PlayerData data = PlayerData.instance;
-        // The choices are made for playing by hand; a scenario sets the save it needs, such as the normal nail
-        // damage a fight is measured with, and a forced choice would replace it every frame.
-        if (data == null || ScenarioSession.Testing) return;
+        if (data == null) return;
+        // A nail damage chosen in the panel holds in scenarios too: a fresh save's nail is too weak to end the
+        // longer fights in the time a scenario gives them. Going back to the save's damage leaves it to the scenario.
+        if (_saved.NailDamage is int nail && data.GetInt(NailField) != nail) SetNail(data, nail);
+        // The abilities are chosen for playing by hand; a scenario sets the save it needs, and a forced choice
+        // would replace it every frame.
+        if (ScenarioSession.Testing) return;
         bool changed = false;
         foreach (Ability ability in Known)
         {
@@ -165,7 +169,6 @@ public sealed class KnightAbilities
             Modding.Logger.Log($"[Sincroniza Debug] {ability.Name} turned {(wanted ? "on" : "off")}.");
         }
         if (changed) SyncSpellFlag(data);
-        if (_saved.NailDamage is int nail && data.GetInt(NailField) != nail) SetNail(data, nail);
     }
 
     // The nail's attacks read their damage when told it changed, as the game tells them after an upgrade.
