@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Reflection;
@@ -14,6 +16,8 @@ namespace Sincroniza.Debug.Steps;
 /// sends, and the host's server drops what the other players send, so the link between them loses packets both
 /// ways. The host's own client talks to its server over loopback, which does not lose packets in a real
 /// session, so neither side of that link is touched.
+/// A later step on the same connection changes the rate instead of adding a second filter, so a scenario can raise
+/// the loss, or stop it with zero, and then watch the copies catch up.
 /// </summary>
 public sealed class PacketLossStep : IStep
 {
@@ -41,15 +45,37 @@ public sealed class PacketLossStep : IStep
         object game = Field(ModHooks.GetMod("HKMP") ?? throw new ScenarioException("HKMP is not loaded."), "_gameManager");
         object dtlsClient = Field(game.GetType().GetField("NetClient", Instance)?.GetValue(game)
                                ?? throw new ScenarioException("HKMP has no NetClient."), "_dtlsClient");
-        PacketLossCounter counter = new GameObject("Debug Packet Loss").AddComponent<PacketLossCounter>();
-        UnityEngine.Object.DontDestroyOnLoad(counter.gameObject);
+        PacketLossCounter counter = UnityEngine.Object.FindObjectOfType<PacketLossCounter>();
+        if (counter == null)
+        {
+            counter = new GameObject("Debug Packet Loss").AddComponent<PacketLossCounter>();
+            UnityEngine.Object.DontDestroyOnLoad(counter.gameObject);
+        }
 
-        if (!_server || _loopback) new LossyEvent(_rate, counter, null).Wrap(dtlsClient, "DataReceivedEvent");
+        RoundRecorder.Note("packet-loss", $"{_rate:P0} {(_server ? "server" : "client")}");
+        if (!_server || _loopback) Filter(dtlsClient, null, counter);
         if (!_server) return;
 
         int loopback = ((IPEndPoint)((Socket)Field(dtlsClient, "_socket")).LocalEndPoint).Port;
         object dtlsServer = Field(Field(Field(game, "ServerManager"), "_netServer"), "_dtlsServer");
-        new LossyEvent(_rate, counter, loopback).Wrap(dtlsServer, "DataReceivedEvent");
+        Filter(dtlsServer, loopback, counter);
+    }
+
+    // The filters already standing between an event and its handlers, by the object that owns the event.
+    private static readonly List<LossyEvent> Filters = new List<LossyEvent>();
+
+    private void Filter(object owner, int? loopback, PacketLossCounter counter)
+    {
+        LossyEvent filter = Filters.FirstOrDefault(existing => ReferenceEquals(existing.Owner, owner));
+        if (filter != null)
+        {
+            filter.Rate = _rate;
+            return;
+        }
+
+        filter = new LossyEvent(_rate, counter, loopback);
+        filter.Wrap(owner, "DataReceivedEvent");
+        Filters.Add(filter);
     }
 
     public StepResult Poll() => StepResult.Succeeded($"dropping {_rate:P0} of incoming packets");
@@ -72,21 +98,32 @@ public sealed class PacketLossStep : IStep
     /// </summary>
     private sealed class LossyEvent
     {
-        private readonly double _rate;
         private readonly PacketLossCounter _counter;
         private readonly int? _loopback;
         private readonly System.Random _random = new System.Random();
         private Delegate _original;
 
+        // Read by the receive threads and changed by later steps; a stale read only drops one packet more or less.
+        private volatile float _rateValue;
+
+        public double Rate
+        {
+            get => _rateValue;
+            set => _rateValue = (float)value;
+        }
+
+        public object Owner { get; private set; }
+
         public LossyEvent(double rate, PacketLossCounter counter, int? loopback)
         {
-            _rate = rate;
+            Rate = rate;
             _counter = counter;
             _loopback = loopback;
         }
 
         public void Wrap(object owner, string name)
         {
+            Owner = owner;
             FieldInfo field = owner.GetType().GetField(name, Instance) ?? throw new ScenarioException($"HKMP has no event {name}.");
             _original = (Delegate)field.GetValue(owner) ?? throw new ScenarioException($"HKMP's {name} has no handler.");
             string method = _loopback == null ? nameof(OnClientData) : nameof(OnServerData);
@@ -110,7 +147,7 @@ public sealed class PacketLossStep : IStep
         {
             bool drop;
             // Receive loops run on their own threads and share one generator per event.
-            lock (_random) drop = _random.NextDouble() < _rate;
+            lock (_random) drop = _random.NextDouble() < Rate;
             _counter.Count(drop);
             return drop;
         }

@@ -1,0 +1,257 @@
+{
+ "name": "loss-10-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "waitForMenu",
+   "args": {},
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "armNextLoad",
+   "args": {
+    "slot": "4",
+    "scene": "Town",
+    "gate": "bot1",
+    "falseFields": "megaMossChargerDefeated,megaMossChargerEncountered",
+    "intFields": "nailDamage=21,health=9,maxHealth=9,maxHealthBase=9",
+    "forget": "Fungus1_29/*"
+   },
+   "timeoutSeconds": 30,
+   "phase": "arrange"
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "timeoutSeconds": 90,
+   "phase": "arrange"
+  },
+  {
+   "action": "recordRound",
+   "args": {
+    "copy": "gog",
+    "boss": "Mega Moss Charger",
+    "fsm": "Mossy Control"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "timeoutSeconds": 30,
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "loss-10-hosted"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "loss-10-steam-joined"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "loss-10-third-joined"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "2"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "packetLoss",
+   "args": {
+    "percent": "10",
+    "server": "true"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "prepareBossWorld",
+   "args": {
+    "scenes": "Fungus1_29",
+    "falseFields": "megaMossChargerDefeated,megaMossChargerEncountered",
+    "intFields": "nailDamage=21,health=9,maxHealth=9,maxHealthBase=9",
+    "server": "true"
+   },
+   "timeoutSeconds": 60,
+   "phase": "arrange"
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "massive-moss-charger",
+    "active": "false"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "loss-10-clean"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus1_29",
+    "gate": "right1"
+   },
+   "timeoutSeconds": 90,
+   "phase": "arrange"
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "keepInvincible",
+   "args": {},
+   "timeoutSeconds": 10,
+   "phase": "arrange"
+  },
+  {
+   "action": "walk",
+   "args": {
+    "direction": "left",
+    "seconds": "20"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectFightWait",
+   "args": {
+    "kind": "gated",
+    "fight": "massive-moss-charger",
+    "boss": "Mega Moss Charger",
+    "fsm": "Mossy Control"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "loss-10-held"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectCountdown",
+   "args": {
+    "number": "2"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "massive-moss-charger",
+    "active": "true"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "40"
+   },
+   "timeoutSeconds": 60,
+   "phase": "act"
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "loss-10-stop-loss"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "packetLoss",
+   "args": {
+    "percent": "0",
+    "server": "true"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "10"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "nailFight",
+   "args": {
+    "boss": "Mega Moss Charger"
+   },
+   "timeoutSeconds": 600
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "massive-moss-charger",
+    "active": "false"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "loss-10-won"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "5"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "handOver",
+   "args": {},
+   "timeoutSeconds": 90
+  }
+ ]
+}

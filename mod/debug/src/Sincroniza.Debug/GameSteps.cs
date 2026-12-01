@@ -156,7 +156,7 @@ public static class GameSteps
         .Add("driveCameraLocks", _ => new DriveCameraLocksStep())
         .Add("assertShade", spec => new AssertShadeStep(spec.Arg("expected")))
         .Add("recoverShade", _ => new RecoverShadeStep())
-        .Add("watchedPlayer", spec => new WatchedPlayerStep(spec.Arg("username"), Direction(Optional(spec, "switch"))))
+        .Add("watchedPlayer", spec => new WatchedPlayerStep(spec.Arg("username"), Direction(Optional(spec, "switch")), Optional(spec, "switch") == "seek"))
         .Add("combatStatus", spec => new CombatStatusStep(spec.Arg("status")))
         .Add("assertSpectator", spec => new AssertSpectatorStep(spec.Arg("expected")));
 
@@ -249,6 +249,7 @@ public static class GameSteps
         .Add("regressionPlace", spec => new RegressionPlaceStep(spec.Arg("fight"), spec.Arg("role"), Optional(spec, "trigger"),
             Optional(spec, "shiftX") == null ? 0f : (float)Number(spec, "shiftX")))
         .Add("regressionFight", spec => new RegressionFightStep(spec.Arg("fight"), outputFolder, (float)Number(spec, "limit"), List(spec, "bosses"), List(spec, "pickups")))
+        .Add("recordRound", spec => new RecordRoundStep(outputFolder, spec.Arg("copy"), spec.Arg("boss"), spec.Arg("fsm")))
         .Add("traceBoss", spec => new TraceBossStep(outputFolder, spec.Arg("boss"), spec.Arg("fsm"), float.Parse(spec.Arg("seconds"), CultureInfo.InvariantCulture)));
 
     private static string SignalPath(string outputFolder, string name) =>

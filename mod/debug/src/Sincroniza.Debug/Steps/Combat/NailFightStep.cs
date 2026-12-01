@@ -19,6 +19,11 @@ public sealed class NailFightStep : IStep, IDisposable
     private VirtualPad _pad;
     private float _lastAttack;
     private int _attacks;
+    // The body this fight started on. Some bosses switch themselves off when they die, and looking the boss up by
+    // name again would then find another object of the same name, such as the scene's own frozen copy.
+    private HealthManager _target;
+    private bool _found;
+    private int _startHp;
 
     public NailFightStep(string boss) { _boss = boss; }
 
@@ -32,9 +37,22 @@ public sealed class NailFightStep : IStep, IDisposable
         _pad = new VirtualPad(Direction);
     }
 
+    private HealthManager Target()
+    {
+        // Once found, the body is never looked up again: a destroyed body compares equal to null in Unity.
+        if (!_found)
+        {
+            _target = BarrierProbe.LiveBoss(_boss);
+            _found = _target != null;
+            if (_found) _startHp = _target.hp;
+        }
+
+        return _target;
+    }
+
     private float Offset(HeroController knight)
     {
-        HealthManager boss = BarrierProbe.LiveBoss(_boss);
+        HealthManager boss = Target();
         return boss == null ? 0f : boss.transform.position.x - knight.transform.position.x;
     }
 
@@ -42,12 +60,15 @@ public sealed class NailFightStep : IStep, IDisposable
 
     public StepResult Poll()
     {
-        HealthManager boss = BarrierProbe.LiveBoss(_boss);
+        bool started = _found;
+        HealthManager boss = Target();
         HeroController hero = HeroController.instance;
         // A fight also ends when every player dies, and that proves nothing about defeating the boss.
         if (hero.cState.dead) return StepResult.Failed($"the knight died after {_attacks} swings");
-        if (boss == null) return StepResult.Failed($"{_boss} left the room alive after {_attacks} swings");
-        if (boss.isDead) return _attacks > 0 ? StepResult.Succeeded($"defeated after {_attacks} swings")
+        if (boss == null) return started && _attacks > 0 ? StepResult.Succeeded($"defeated after {_attacks} swings; the body is gone")
+            : StepResult.Failed($"{_boss} left the room alive after {_attacks} swings");
+        bool switchedOff = !boss.gameObject.activeInHierarchy && boss.hp < _startHp;
+        if (boss.isDead || switchedOff) return _attacks > 0 ? StepResult.Succeeded($"defeated after {_attacks} swings")
             : StepResult.Failed($"{_boss} died without a swing");
         _pad.Update(hero);
         float height = boss.transform.position.y - hero.transform.position.y;
