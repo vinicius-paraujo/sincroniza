@@ -1,34 +1,780 @@
 {
- "false-knight-s1": {
-  "battery": "SIN-117-20261128-223007",
+ "brooding-mawlek-s1": {
+  "battery": "SIN-117-20261130-234740",
   "result": "PASS",
-  "seconds": 138.3,
-  "reference": 89.0,
+  "seconds": 72.2,
+  "reference": 64.2,
   "slow": false,
-  "handovers": 126,
+  "handovers": 65,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "brooding-mawlek-s2": {
+  "battery": "SIN-117-20261130-234740",
+  "result": "PASS",
+  "seconds": 69.1,
+  "reference": 64.2,
+  "slow": false,
+  "handovers": 65,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "city-house-encounter-s1": {
+  "battery": "SIN-117-20261130-161302",
+  "result": "PASS",
+  "seconds": 36.8,
+  "reference": 35.3,
+  "slow": false,
+  "handovers": 35,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "city-house-encounter-s2": {
+  "battery": "SIN-117-20261130-161302",
+  "result": "PASS",
+  "seconds": 39.6,
+  "reference": 35.3,
+  "slow": false,
+  "handovers": 36,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "city-sentry-arena-s1": {
+  "battery": "SIN-117-20261130-161302",
+  "result": "PASS",
+  "seconds": 16.7,
+  "reference": 14.4,
+  "slow": false,
+  "handovers": 15,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "city-sentry-arena-s2": {
+  "battery": "SIN-117-20261130-161302",
+  "result": "PASS",
+  "seconds": 14.4,
+  "reference": 14.4,
+  "slow": false,
+  "handovers": 15,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "collector-s1": {
+  "battery": "SIN-117-20261130-161302",
+  "result": "PASS",
+  "seconds": 178.2,
+  "reference": 180.0,
+  "slow": false,
+  "handovers": 164,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "collector-s2": {
+  "battery": "SIN-117-20261130-161302",
+  "result": "PASS",
+  "seconds": 190.3,
+  "reference": 180.0,
+  "slow": false,
+  "handovers": 174,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "crossroads-aspid-arena-s1": {
+  "battery": "SIN-117-20261130-161302",
+  "result": "PASS",
+  "seconds": 13.1,
+  "reference": 12.0,
+  "slow": false,
+  "handovers": 13,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "crossroads-aspid-arena-s2": {
+  "battery": "SIN-117-20261130-161302",
+  "result": "PASS",
+  "seconds": 11.5,
+  "reference": 12.0,
+  "slow": false,
+  "handovers": 10,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "crossroads-charm-arena-s1": {
+  "battery": "SIN-117-20261130-161302",
+  "result": "PASS",
+  "seconds": 44.8,
+  "reference": 39.4,
+  "slow": false,
+  "handovers": 40,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "crossroads-charm-arena-s2": {
+  "battery": "SIN-117-20261130-161302",
+  "result": "PASS",
+  "seconds": 41.4,
+  "reference": 39.4,
+  "slow": false,
+  "handovers": 37,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "dung-defender-s1": {
+  "battery": "SIN-117-20261130-161302",
+  "result": "PASS",
+  "seconds": 191.9,
+  "reference": 163.9,
+  "slow": false,
+  "handovers": 175,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "dung-defender-s2": {
+  "battery": "SIN-117-20261130-161302",
+  "result": "PASS",
+  "seconds": 187.4,
+  "reference": 163.9,
+  "slow": false,
+  "handovers": 170,
   "bothHosted": true,
   "missing": {
-   "False Knight New / FalseyControl": [
-    "To Phase 2"
+   "Dung Defender / Dung Defender": [
+    "Roll Speed",
+    "RJ Antic"
    ]
   }
  },
- "false-knight-s2": {
-  "battery": "SIN-117-20261128-223007",
+ "elder-hu-s1": {
+  "battery": "SIN-117-20261130-161302",
   "result": "PASS",
-  "seconds": 137.5,
+  "seconds": 56.8,
+  "reference": 53.7,
+  "slow": false,
+  "handovers": 51,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "elder-hu-s2": {
+  "battery": "SIN-117-20261130-161302",
+  "result": "PASS",
+  "seconds": 56.3,
+  "reference": 53.7,
+  "slow": false,
+  "handovers": 52,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "false-knight-s1": {
+  "battery": "SIN-117-20261201-082500",
+  "result": "PASS",
+  "seconds": 122.5,
   "reference": 89.0,
+  "slow": false,
+  "handovers": 111,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "false-knight-s2": {
+  "battery": "SIN-117-20261130-161302",
+  "result": "PASS",
+  "seconds": 160.0,
+  "reference": 89.0,
+  "slow": false,
+  "handovers": 145,
+  "bothHosted": true,
+  "missing": {
+   "False Knight New / FalseyControl": [
+    "JA Slam",
+    "JA Recoil"
+   ]
+  }
+ },
+ "flukemarm-s1": {
+  "battery": "SIN-117-20261130-161302",
+  "result": "PASS",
+  "seconds": 61.7,
+  "reference": 56.6,
+  "slow": false,
+  "handovers": 55,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "flukemarm-s2": {
+  "battery": "SIN-117-20261130-161302",
+  "result": "PASS",
+  "seconds": 59.3,
+  "reference": 56.6,
+  "slow": false,
+  "handovers": 55,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "fog-canyon-arena-s1": {
+  "battery": "SIN-117-20261130-161302",
+  "result": "PASS",
+  "seconds": 21.8,
+  "reference": 21.4,
+  "slow": false,
+  "handovers": 20,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "fog-canyon-arena-s2": {
+  "battery": "SIN-117-20261130-161302",
+  "result": "PASS",
+  "seconds": 19.3,
+  "reference": 21.4,
+  "slow": false,
+  "handovers": 20,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "fungal-ogre-arena-s1": {
+  "battery": "SIN-117-20261130-161302",
+  "result": "PASS",
+  "seconds": 28.8,
+  "reference": 28.7,
+  "slow": false,
+  "handovers": 25,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "fungal-ogre-arena-s2": {
+  "battery": "SIN-117-20261130-161302",
+  "result": "PASS",
+  "seconds": 28.3,
+  "reference": 28.7,
+  "slow": false,
+  "handovers": 26,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "galien-s1": {
+  "battery": "SIN-117-20261130-161302",
+  "result": "PASS",
+  "seconds": 42.0,
+  "reference": 41.0,
+  "slow": false,
+  "handovers": 40,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "galien-s2": {
+  "battery": "SIN-117-20261130-161302",
+  "result": "PASS",
+  "seconds": 37.5,
+  "reference": 41.0,
+  "slow": false,
+  "handovers": 35,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "gorb-s1": {
+  "battery": "SIN-117-20261130-161302",
+  "result": "PASS",
+  "seconds": 43.0,
+  "reference": 36.2,
+  "slow": false,
+  "handovers": 40,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "gorb-s2": {
+  "battery": "SIN-117-20261130-161302",
+  "result": "PASS",
+  "seconds": 41.1,
+  "reference": 36.2,
+  "slow": false,
+  "handovers": 35,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "greenpath-moss-knight-s1": {
+  "battery": "SIN-117-20261130-161302",
+  "result": "PASS",
+  "seconds": 12.7,
+  "reference": 14.0,
+  "slow": false,
+  "handovers": 12,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "greenpath-moss-knight-s2": {
+  "battery": "SIN-117-20261130-161302",
+  "result": "PASS",
+  "seconds": 14.5,
+  "reference": 14.0,
+  "slow": false,
+  "handovers": 15,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "gruz-mother-s1": {
+  "battery": "SIN-117-20261130-161302",
+  "result": "PASS",
+  "seconds": 36.0,
+  "reference": 35.0,
+  "slow": false,
+  "handovers": 35,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "gruz-mother-s2": {
+  "battery": "SIN-117-20261130-161302",
+  "result": "PASS",
+  "seconds": 36.1,
+  "reference": 35.0,
+  "slow": false,
+  "handovers": 35,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "hive-knight-s1": {
+  "battery": "SIN-117-20261130-161302",
+  "result": "PASS",
+  "seconds": 168.0,
+  "reference": 156.3,
+  "slow": false,
+  "handovers": 155,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "hive-knight-s2": {
+  "battery": "SIN-117-20261130-161302",
+  "result": "PASS",
+  "seconds": 164.2,
+  "reference": 156.3,
+  "slow": false,
+  "handovers": 150,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "hornet-1-s1": {
+  "battery": "SIN-117-20261130-161302",
+  "result": "PASS",
+  "seconds": 51.1,
+  "reference": 44.2,
+  "slow": false,
+  "handovers": 45,
+  "bothHosted": true,
+  "missing": {
+   "Hornet Boss 1 / Control": [
+    "Wake",
+    "Dmg Response"
+   ]
+  }
+ },
+ "hornet-1-s2": {
+  "battery": "SIN-117-20261130-161302",
+  "result": "PASS",
+  "seconds": 38.5,
+  "reference": 44.2,
+  "slow": false,
+  "handovers": 35,
+  "bothHosted": true,
+  "missing": {
+   "Hornet Boss 1 / Control": [
+    "Wake"
+   ]
+  }
+ },
+ "hornet-2-s1": {
+  "battery": "SIN-117-20261130-181420",
+  "result": "PASS",
+  "seconds": 147.1,
+  "reference": 162.1,
+  "slow": false,
+  "handovers": 135,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "hornet-2-s2": {
+  "battery": "SIN-117-20261130-181420",
+  "result": "PASS",
+  "seconds": 153.9,
+  "reference": 162.1,
+  "slow": false,
+  "handovers": 140,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "kings-station-arena-s1": {
+  "battery": "SIN-117-20261130-161302",
+  "result": "PASS",
+  "seconds": 38.5,
+  "reference": 41.6,
+  "slow": false,
+  "handovers": 35,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "kings-station-arena-s2": {
+  "battery": "SIN-117-20261130-161302",
+  "result": "PASS",
+  "seconds": 36.4,
+  "reference": 41.6,
+  "slow": false,
+  "handovers": 35,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "mantis-lords-s1": {
+  "battery": "SIN-117-20261201-084906",
+  "result": "PASS",
+  "seconds": 139.5,
+  "reference": 123.1,
   "slow": false,
   "handovers": 125,
   "bothHosted": true,
   "missing": {
-   "False Knight New / FalseyControl": [
-    "JA Fall",
-    "JA Hit",
-    "JA Slam",
-    "JA Recoil",
-    "To Phase 3"
+   "Mantis Lord / Mantis Lord": [
+    "Dash Arrive",
+    "Dash Antic",
+    "Dash Attack",
+    "Dash Recover",
+    "Dash Hit Off",
+    "Dash Leave"
    ]
   }
+ },
+ "mantis-lords-s2": {
+  "battery": "SIN-117-20261130-185347",
+  "result": "PASS",
+  "seconds": 137.5,
+  "reference": 123.1,
+  "slow": false,
+  "handovers": 125,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "markoth-s1": {
+  "battery": "SIN-117-20261130-200704",
+  "result": "PASS",
+  "seconds": 38.8,
+  "reference": 41.0,
+  "slow": false,
+  "handovers": 35,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "markoth-s2": {
+  "battery": "SIN-117-20261130-200704",
+  "result": "PASS",
+  "seconds": 38.5,
+  "reference": 41.0,
+  "slow": false,
+  "handovers": 35,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "marmu-s1": {
+  "battery": "SIN-117-20261130-185347",
+  "result": "PASS",
+  "seconds": 37.6,
+  "reference": 32.6,
+  "slow": false,
+  "handovers": 35,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "marmu-s2": {
+  "battery": "SIN-117-20261130-161302",
+  "result": "PASS",
+  "seconds": 36.6,
+  "reference": 32.6,
+  "slow": false,
+  "handovers": 35,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "massive-moss-charger-s1": {
+  "battery": "SIN-117-20261130-161302",
+  "result": "PASS",
+  "seconds": 25.5,
+  "reference": 42.3,
+  "slow": false,
+  "handovers": 25,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "massive-moss-charger-s2": {
+  "battery": "SIN-117-20261130-161302",
+  "result": "PASS",
+  "seconds": 23.7,
+  "reference": 42.3,
+  "slow": false,
+  "handovers": 23,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "no-eyes-s1": {
+  "battery": "SIN-117-20261130-161302",
+  "result": "PASS",
+  "seconds": 32.7,
+  "reference": 41.5,
+  "slow": false,
+  "handovers": 30,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "no-eyes-s2": {
+  "battery": "SIN-117-20261130-161302",
+  "result": "PASS",
+  "seconds": 36.7,
+  "reference": 41.5,
+  "slow": false,
+  "handovers": 35,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "queens-gardens-arena-s1": {
+  "battery": "SIN-117-20261130-234257",
+  "result": "PASS",
+  "seconds": 90.7,
+  "reference": 128.7,
+  "slow": false,
+  "handovers": 82,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "queens-gardens-arena-s2": {
+  "battery": "SIN-117-20261130-234257",
+  "result": "PASS",
+  "seconds": 88.9,
+  "reference": 128.7,
+  "slow": false,
+  "handovers": 80,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "shaman-trial-s1": {
+  "battery": "SIN-117-20261130-190946",
+  "result": "PASS",
+  "seconds": 17.7,
+  "reference": 14.2,
+  "slow": false,
+  "handovers": 16,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "shaman-trial-s2": {
+  "battery": "SIN-117-20261130-190946",
+  "result": "PASS",
+  "seconds": 16.5,
+  "reference": 14.2,
+  "slow": false,
+  "handovers": 15,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "soul-master-s1": {
+  "battery": "SIN-117-20261201-084906",
+  "result": "PASS",
+  "seconds": 120.8,
+  "reference": 256.9,
+  "slow": false,
+  "handovers": 110,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "soul-master-s2": {
+  "battery": "SIN-117-20261130-230648",
+  "result": "PASS",
+  "seconds": 145.9,
+  "reference": 256.9,
+  "slow": false,
+  "handovers": 135,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "soul-sanctum-twister-s1": {
+  "battery": "SIN-117-20261130-190946",
+  "result": "PASS",
+  "seconds": 14.7,
+  "reference": 8.4,
+  "slow": false,
+  "handovers": 15,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "soul-sanctum-twister-s2": {
+  "battery": "SIN-117-20261130-190946",
+  "result": "PASS",
+  "seconds": 26.0,
+  "reference": 8.4,
+  "slow": true,
+  "handovers": 25,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "soul-warrior-rematch-s1": {
+  "battery": "SIN-117-20261130-190946",
+  "result": "PASS",
+  "seconds": 75.7,
+  "reference": 51.8,
+  "slow": false,
+  "handovers": 70,
+  "bothHosted": true,
+  "missing": {
+   "Mage Knight / Mage Knight": [
+    "Evade",
+    "Evade Recover"
+   ]
+  }
+ },
+ "soul-warrior-rematch-s2": {
+  "battery": "SIN-117-20261130-190946",
+  "result": "PASS",
+  "seconds": 58.2,
+  "reference": 51.8,
+  "slow": false,
+  "handovers": 55,
+  "bothHosted": true,
+  "missing": {
+   "Mage Knight / Mage Knight": [
+    "Evade",
+    "Evade Recover"
+   ]
+  }
+ },
+ "soul-warrior-s1": {
+  "battery": "SIN-117-20261130-190946",
+  "result": "PASS",
+  "seconds": 35.4,
+  "reference": 31.9,
+  "slow": false,
+  "handovers": 34,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "soul-warrior-s2": {
+  "battery": "SIN-117-20261130-190946",
+  "result": "PASS",
+  "seconds": 35.6,
+  "reference": 31.9,
+  "slow": false,
+  "handovers": 35,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "traitor-lord-s1": {
+  "battery": "SIN-117-20261130-190946",
+  "result": "PASS",
+  "seconds": 169.7,
+  "reference": 172.5,
+  "slow": false,
+  "handovers": 155,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "traitor-lord-s2": {
+  "battery": "SIN-117-20261130-190946",
+  "result": "PASS",
+  "seconds": 169.5,
+  "reference": 172.5,
+  "slow": false,
+  "handovers": 155,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "uumuu-s1": {
+  "battery": "SIN-117-20261130-224433",
+  "result": "PASS",
+  "seconds": 601.5,
+  "reference": 325.1,
+  "slow": false,
+  "handovers": 539,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "uumuu-s2": {
+  "battery": "SIN-117-20261130-224433",
+  "result": "PASS",
+  "seconds": 224.3,
+  "reference": 325.1,
+  "slow": false,
+  "handovers": 200,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "vengefly-king-s1": {
+  "battery": "SIN-117-20261130-190946",
+  "result": "PASS",
+  "seconds": 8.4,
+  "reference": 9.6,
+  "slow": false,
+  "handovers": 10,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "vengefly-king-s2": {
+  "battery": "SIN-117-20261130-190946",
+  "result": "PASS",
+  "seconds": 10.8,
+  "reference": 9.6,
+  "slow": false,
+  "handovers": 10,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "watcher-knights-s1": {
+  "battery": "SIN-117-20261201-080151",
+  "result": "PASS",
+  "seconds": 385.7,
+  "reference": 353.6,
+  "slow": false,
+  "handovers": 350,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "watcher-knights-s2": {
+  "battery": "SIN-117-20261201-080151",
+  "result": "PASS",
+  "seconds": 340.3,
+  "reference": 353.6,
+  "slow": false,
+  "handovers": 307,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "waterways-arena-s1": {
+  "battery": "SIN-117-20261130-190946",
+  "result": "PASS",
+  "seconds": 26.7,
+  "reference": 28.6,
+  "slow": false,
+  "handovers": 25,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "waterways-arena-s2": {
+  "battery": "SIN-117-20261130-190946",
+  "result": "PASS",
+  "seconds": 24.0,
+  "reference": 28.6,
+  "slow": false,
+  "handovers": 24,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "xero-s1": {
+  "battery": "SIN-117-20261130-190946",
+  "result": "PASS",
+  "seconds": 35.1,
+  "reference": 32.7,
+  "slow": false,
+  "handovers": 30,
+  "bothHosted": true,
+  "missing": {}
+ },
+ "xero-s2": {
+  "battery": "SIN-117-20261130-190946",
+  "result": "PASS",
+  "seconds": 33.7,
+  "reference": 32.7,
+  "slow": false,
+  "handovers": 30,
+  "bothHosted": true,
+  "missing": {}
  }
 }

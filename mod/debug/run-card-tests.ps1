@@ -4,7 +4,6 @@
     [Parameter(Mandatory = $true)] [string] $SteamGame,
     [string] $ThirdGame,
     [switch] $KeepAll,
-    [int] $CaseTimeoutSeconds = 240,
     # Small windows keep two copies light; captures for sharing use 1920x1080 without a border.
     [int] $Width = 640,
     [int] $Height = 360,
@@ -40,6 +39,22 @@ function Request-Case($side, $ticket, $scenario, $cancel = $false) {
         catch { if ($try -ge 20) { throw }; Start-Sleep -Milliseconds 250 }
     }
 }
+# The session enforces each step's own timeout; this deadline only catches a session that stops answering,
+# so it is the longest side's total step budget plus a margin for the case reset and the report.
+function Get-CaseDeadlineSeconds($scenarios) {
+    $defaultStepSeconds = 30
+    $marginSeconds = 60
+    $longest = 0
+    foreach ($scenario in $scenarios) {
+        $steps = (Get-Content -LiteralPath $scenario -Raw -Encoding UTF8 | ConvertFrom-Json).steps
+        $total = 0
+        foreach ($step in $steps) {
+            $total += $(if ($null -ne $step.timeoutSeconds) { [double]$step.timeoutSeconds } else { $defaultStepSeconds })
+        }
+        $longest = [Math]::Max($longest, $total)
+    }
+    return $longest + $marginSeconds
+}
 function Save-Checklist {
     $results | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $run 'results.json') -Encoding UTF8
     $lines = @("# $($spec.card)", '', '| Case | GOG | Steam | Third | Result |', '|---|---|---|---|---|')
@@ -68,11 +83,12 @@ try {
     foreach ($case in $spec.cases) {
         $ticket = $case.id
         Write-Output "Running $ticket in the existing processes."
+        $scenarios = @{}
         foreach ($side in $sides) {
-            $scenario = (Resolve-Path -LiteralPath (Join-Path $base $case.$side)).Path
-            Request-Case $side $ticket $scenario
+            $scenarios[$side] = (Resolve-Path -LiteralPath (Join-Path $base $case.$side)).Path
+            Request-Case $side $ticket $scenarios[$side]
         }
-        $deadline = (Get-Date).AddSeconds($CaseTimeoutSeconds)
+        $deadline = (Get-Date).AddSeconds((Get-CaseDeadlineSeconds $scenarios.Values))
         $states = @{}
         do {
             foreach ($side in $sides) {

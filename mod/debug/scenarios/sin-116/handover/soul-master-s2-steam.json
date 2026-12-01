@@ -121,7 +121,8 @@
    "args": {
     "fight": "soul-master",
     "limit": "900",
-    "bosses": "Mage Lord, Mage Lord Phase2"
+    "bosses": "Mage Lord, Mage Lord Phase2",
+    "pickups": "Quake Fake"
    },
    "timeoutSeconds": 960
   },

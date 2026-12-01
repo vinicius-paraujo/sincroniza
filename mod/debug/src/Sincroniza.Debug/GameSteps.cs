@@ -241,7 +241,7 @@ public static class GameSteps
         .Add("regressionDialogue", _ => new RegressionDialogueStep(outputFolder))
         .Add("regressionPlace", spec => new RegressionPlaceStep(spec.Arg("fight"), spec.Arg("role"), Optional(spec, "trigger"),
             Optional(spec, "shiftX") == null ? 0f : (float)Number(spec, "shiftX")))
-        .Add("regressionFight", spec => new RegressionFightStep(spec.Arg("fight"), outputFolder, (float)Number(spec, "limit"), List(spec, "bosses")))
+        .Add("regressionFight", spec => new RegressionFightStep(spec.Arg("fight"), outputFolder, (float)Number(spec, "limit"), List(spec, "bosses"), List(spec, "pickups")))
         .Add("traceBoss", spec => new TraceBossStep(outputFolder, spec.Arg("boss"), spec.Arg("fsm"), float.Parse(spec.Arg("seconds"), CultureInfo.InvariantCulture)));
 
     private static string SignalPath(string outputFolder, string name) =>

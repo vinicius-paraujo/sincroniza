@@ -1,4 +1,5 @@
 {
  "trigger": "Start Range",
- "openGates": []
+ "openGates": [],
+ "pickups": ["Quake Fake"]
 }

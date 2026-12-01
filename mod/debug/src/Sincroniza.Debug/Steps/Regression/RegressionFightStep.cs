@@ -30,6 +30,7 @@ public sealed class RegressionFightStep : IStep, IForcedStep
     private readonly float _limit;
     private readonly Dictionary<HealthManager, float> _resting = new Dictionary<HealthManager, float>();
     private readonly HashSet<string> _struck = new HashSet<string>();
+    private readonly FightPickups _pickups;
     private HealthManager _target;
     // Where the knight may stand while fighting: between the arena's gates, or the room for a fight without them.
     private Rect _ground;
@@ -40,9 +41,11 @@ public sealed class RegressionFightStep : IStep, IForcedStep
 
     /// <param name="bosses">The fight's bosses. While one is alive only they are struck, so the room's common
     /// enemies never lead the knight away; the others are struck once no boss is left, such as young an arena counts.</param>
-    public RegressionFightStep(string fight, string folder, float limit, string[] bosses)
+    /// <param name="pickups">Objects the fight waits for the knight to take, touched while nothing can be struck.</param>
+    public RegressionFightStep(string fight, string folder, float limit, string[] bosses, string[] pickups)
     {
         _fight = fight; _folder = folder; _limit = limit; _bosses = bosses ?? new string[0];
+        _pickups = new FightPickups(pickups);
     }
 
     public string Description => $"fight {_fight} to its end with native nail swings at reachable enemies";
@@ -59,6 +62,8 @@ public sealed class RegressionFightStep : IStep, IForcedStep
 
     // A player is shut in between the arena's gates; standing beyond them, the knight would be placed out of the
     // room's view, where the camera shows only black, and its swings would land on the gates.
+    // The gates bound the knight only sideways: a boss can break the arena's floor and fall below the gates,
+    // where a player follows it to strike it again, so the whole height of the room stays open.
     private const float GateMargin = 1.5f;
 
     private static Rect Ground(string fight)
@@ -68,7 +73,7 @@ public sealed class RegressionFightStep : IStep, IForcedStep
         Rect? area = data?.WaitGate == null ? null : WaitGate.Area(data.WaitGate);
         if (area == null) return room;
         Rect a = area.Value;
-        return new Rect(a.xMin + GateMargin, a.yMin, a.width - 2f * GateMargin, a.height);
+        return new Rect(a.xMin + GateMargin, room.yMin, a.width - 2f * GateMargin, room.height);
     }
 
     public StepResult Poll()
@@ -101,8 +106,10 @@ public sealed class RegressionFightStep : IStep, IForcedStep
         }
         if (_target == null)
         {
-            // Nothing a player could hit now, such as a boss between phases: the knight waits on the floor.
+            // Nothing a player could hit now, such as a boss between phases: the knight takes what the fight
+            // waits for, or else waits on the floor.
             hero.AffectedByGravity(true);
+            _pickups.TouchNext(hero);
             return;
         }
         if (_target.hp < _lastHp) { _misses = 0; _hits++; _struck.Add(_target.name); }
@@ -172,6 +179,10 @@ public sealed class RegressionFightStep : IStep, IForcedStep
     /// <summary>Why a player could not reach the enemy now, or null when it can.</summary>
     private string Refusal(HealthManager enemy)
     {
+        // The game turns an enemy's own collider off while it cannot be hit, such as a zombie still buried; its
+        // children keep their range triggers on, which would otherwise pass for a body to strike.
+        Collider2D own = enemy.GetComponent<Collider2D>();
+        if (own != null && !own.enabled) return "its own collider is off";
         Collider2D body = Body(enemy);
         if (body == null) return "no live collider";
         if (!InsideRoom(body.bounds.center)) return $"outside the room at {(Vector2)body.bounds.center}";

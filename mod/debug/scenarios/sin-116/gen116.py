@@ -134,7 +134,11 @@ def case(data, own, seed=None):
     released = [step('expectFightActive', {'fight': fight, 'active': 'true'}, timeoutSeconds=180), area]
     # The copy that runs the server moves the host; the fight goes on on whichever copy hosts at the moment.
     moved = [step('regressionHandover', {'fight': fight, 'seed': seed})] if seed is not None else []
-    fought = [step('regressionFight', {'fight': fight, 'limit': FIGHT_LIMIT, 'bosses': ', '.join(data.get('bosses', []))}, timeoutSeconds=FIGHT_LIMIT + 60)]
+    fight_args = {'fight': fight, 'limit': FIGHT_LIMIT, 'bosses': ', '.join(data.get('bosses', []))}
+    # Items the fight waits for the knight to take between phases, such as Soul Master's false spell.
+    if own.get('pickups'):
+        fight_args['pickups'] = ', '.join(own['pickups'])
+    fought = [step('regressionFight', fight_args, timeoutSeconds=FIGHT_LIMIT + 60)]
     ended = [step('expectBattleGates', {'closed': 'false', 'objects': ', '.join(gates)}, timeoutSeconds=60)] if gates else []
     ended.append(step('expectNoDeath'))
     home = [step('goToScene', {'scene': 'Town', 'gate': 'left1'}, timeoutSeconds=90)]
