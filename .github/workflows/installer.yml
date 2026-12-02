@@ -115,9 +115,16 @@ jobs:
             installer/dist/SHA256SUMS.txt
           if-no-files-found: error
 
+      # The notes of each version are written by hand in installer/release-notes; a version with a stage label, as
+      # 1.0.0b, is published as a pre-release.
       - name: Publish the release
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh
-        run: gh release create $env:GITHUB_REF_NAME installer/dist/Sincroniza.zip installer/dist/SHA256SUMS.txt --title $env:GITHUB_REF_NAME --generate-notes --verify-tag
+        run: |
+          $notes = "installer/release-notes/$env:GITHUB_REF_NAME.md"
+          if (-not (Test-Path $notes)) { throw "Write the release notes in $notes before tagging." }
+          $version = $env:GITHUB_REF_NAME.Substring(1)
+          $stage = if ($version -match '^\d+\.\d+\.\d+$') { @() } else { @('--prerelease') }
+          gh release create $env:GITHUB_REF_NAME installer/dist/Sincroniza.zip installer/dist/SHA256SUMS.txt --title "Sincroniza $version" --notes-file $notes --verify-tag @stage
