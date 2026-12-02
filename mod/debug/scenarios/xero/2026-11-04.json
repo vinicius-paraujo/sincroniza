@@ -1,0 +1,11 @@
+{
+ "card": "xero",
+ "cases": [
+  {
+   "id": "s76-xero",
+   "purpose": "Dream nail start, wait, host death, spectator and end.",
+   "gog": "s76-xero-gog.json",
+   "steam": "s76-xero-steam.json"
+  }
+ ]
+}

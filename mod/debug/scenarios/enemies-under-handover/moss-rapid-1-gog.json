@@ -1,0 +1,188 @@
+{
+ "name": "moss-rapid-1-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "armNextLoad",
+   "args": {
+    "slot": "4",
+    "scene": "Town",
+    "gate": "bot1",
+    "intFields": "hornetGreenpath=4"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "timeoutSeconds": 90,
+   "phase": "arrange"
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "moss-rapid-1-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "moss-rapid-1-joined"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "watchHandovers",
+   "args": {
+    "bosses": "Moss Charger (1)"
+   }
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus1_10",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90,
+   "phase": "arrange"
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "keepInvincible",
+   "args": {},
+   "phase": "arrange"
+  },
+  {
+   "action": "moveHeroTo",
+   "args": {
+    "target": "Moss Charger (1)",
+    "offsetX": "-3"
+   },
+   "timeoutSeconds": 30,
+   "phase": "arrange"
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "moss-rapid-1-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "moss-rapid-1-guest-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "forceHandover",
+   "args": {
+    "seed": "1",
+    "min": "0.2",
+    "max": "0.5",
+    "burst": "5",
+    "pause": "4"
+   }
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "60"
+   },
+   "timeoutSeconds": 90,
+   "phase": "act"
+  },
+  {
+   "action": "stopHandovers",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "moss-rapid-1-stopped"
+   }
+  },
+  {
+   "action": "surveyEnemies",
+   "args": {
+    "kinds": "Moss Charger",
+    "parts": "Range Grass, Attack Range",
+    "seconds": "20",
+    "name": "moss-rapid-1-gog"
+   },
+   "timeoutSeconds": 50
+  },
+  {
+   "action": "compareEnemies",
+   "args": {
+    "mine": "moss-rapid-1-gog",
+    "theirs": "moss-rapid-1-steam",
+    "parts": "Range Grass",
+    "logicParts": "Attack Range",
+    "require": "Mossy Control=Emerge, Mossy Control=Charge, Mossy Control=Submerge",
+    "tolerance": "1",
+    "reference": "C:\\Users\\Marcos\\Documents\\Trabalho\\sincroniza\\sincroniza-main\\mod\\debug\\scenarios\\enemies-under-handover\\reference\\moss.json"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "keepInvincible",
+   "args": {
+    "value": "false"
+   }
+  },
+  {
+   "action": "handoverVerdict",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "moss-rapid-1-done"
+   },
+   "timeoutSeconds": 120
+  }
+ ]
+}

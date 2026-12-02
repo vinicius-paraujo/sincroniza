@@ -1,0 +1,11 @@
+{
+ "card": "host-handover",
+ "cases": [
+  {
+   "id": "handover-waves",
+   "purpose": "waves",
+   "gog": "handover-gog-waves.json",
+   "steam": "handover-steam-waves.json"
+  }
+ ]
+}

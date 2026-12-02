@@ -1,0 +1,11 @@
+{
+ "card": "boss-handover",
+ "cases": [
+  {
+   "id": "crossroads-charm-arena-s1",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 1.",
+   "gog": "crossroads-charm-arena-s1-gog.json",
+   "steam": "crossroads-charm-arena-s1-steam.json"
+  }
+ ]
+}

@@ -1,0 +1,227 @@
+{
+ "card": "boss-state-machines",
+ "cases": [
+  {
+   "id": "brooding-mawlek",
+   "purpose": "Start, wait, fight and end under one host, recording the boss states.",
+   "gog": "brooding-mawlek-gog.json",
+   "steam": "brooding-mawlek-steam.json"
+  },
+  {
+   "id": "city-house-encounter",
+   "purpose": "Start, wait, fight and end under one host, recording the boss states.",
+   "gog": "city-house-encounter-gog.json",
+   "steam": "city-house-encounter-steam.json"
+  },
+  {
+   "id": "city-sentry-arena",
+   "purpose": "Start, wait, fight and end under one host, recording the boss states.",
+   "gog": "city-sentry-arena-gog.json",
+   "steam": "city-sentry-arena-steam.json"
+  },
+  {
+   "id": "collector",
+   "purpose": "Start, wait, fight and end under one host, recording the boss states.",
+   "gog": "collector-gog.json",
+   "steam": "collector-steam.json"
+  },
+  {
+   "id": "crossroads-aspid-arena",
+   "purpose": "Start, wait, fight and end under one host, recording the boss states.",
+   "gog": "crossroads-aspid-arena-gog.json",
+   "steam": "crossroads-aspid-arena-steam.json"
+  },
+  {
+   "id": "crossroads-charm-arena",
+   "purpose": "Start, wait, fight and end under one host, recording the boss states.",
+   "gog": "crossroads-charm-arena-gog.json",
+   "steam": "crossroads-charm-arena-steam.json"
+  },
+  {
+   "id": "dung-defender",
+   "purpose": "Start, wait, fight and end under one host, recording the boss states.",
+   "gog": "dung-defender-gog.json",
+   "steam": "dung-defender-steam.json"
+  },
+  {
+   "id": "elder-hu",
+   "purpose": "Start, wait, fight and end under one host, recording the boss states.",
+   "gog": "elder-hu-gog.json",
+   "steam": "elder-hu-steam.json"
+  },
+  {
+   "id": "false-knight",
+   "purpose": "Start, wait, fight and end under one host, recording the boss states.",
+   "gog": "false-knight-gog.json",
+   "steam": "false-knight-steam.json"
+  },
+  {
+   "id": "flukemarm",
+   "purpose": "Start, wait, fight and end under one host, recording the boss states.",
+   "gog": "flukemarm-gog.json",
+   "steam": "flukemarm-steam.json"
+  },
+  {
+   "id": "fog-canyon-arena",
+   "purpose": "Start, wait, fight and end under one host, recording the boss states.",
+   "gog": "fog-canyon-arena-gog.json",
+   "steam": "fog-canyon-arena-steam.json"
+  },
+  {
+   "id": "fungal-ogre-arena",
+   "purpose": "Start, wait, fight and end under one host, recording the boss states.",
+   "gog": "fungal-ogre-arena-gog.json",
+   "steam": "fungal-ogre-arena-steam.json"
+  },
+  {
+   "id": "galien",
+   "purpose": "Start, wait, fight and end under one host, recording the boss states.",
+   "gog": "galien-gog.json",
+   "steam": "galien-steam.json"
+  },
+  {
+   "id": "gorb",
+   "purpose": "Start, wait, fight and end under one host, recording the boss states.",
+   "gog": "gorb-gog.json",
+   "steam": "gorb-steam.json"
+  },
+  {
+   "id": "greenpath-moss-knight",
+   "purpose": "Start, wait, fight and end under one host, recording the boss states.",
+   "gog": "greenpath-moss-knight-gog.json",
+   "steam": "greenpath-moss-knight-steam.json"
+  },
+  {
+   "id": "gruz-mother",
+   "purpose": "Start, wait, fight and end under one host, recording the boss states.",
+   "gog": "gruz-mother-gog.json",
+   "steam": "gruz-mother-steam.json"
+  },
+  {
+   "id": "hive-knight",
+   "purpose": "Start, wait, fight and end under one host, recording the boss states.",
+   "gog": "hive-knight-gog.json",
+   "steam": "hive-knight-steam.json"
+  },
+  {
+   "id": "hornet-1",
+   "purpose": "Start, wait, fight and end under one host, recording the boss states.",
+   "gog": "hornet-1-gog.json",
+   "steam": "hornet-1-steam.json"
+  },
+  {
+   "id": "hornet-2",
+   "purpose": "Start, wait, fight and end under one host, recording the boss states.",
+   "gog": "hornet-2-gog.json",
+   "steam": "hornet-2-steam.json"
+  },
+  {
+   "id": "kings-station-arena",
+   "purpose": "Start, wait, fight and end under one host, recording the boss states.",
+   "gog": "kings-station-arena-gog.json",
+   "steam": "kings-station-arena-steam.json"
+  },
+  {
+   "id": "mantis-lords",
+   "purpose": "Start, wait, fight and end under one host, recording the boss states.",
+   "gog": "mantis-lords-gog.json",
+   "steam": "mantis-lords-steam.json"
+  },
+  {
+   "id": "markoth",
+   "purpose": "Start, wait, fight and end under one host, recording the boss states.",
+   "gog": "markoth-gog.json",
+   "steam": "markoth-steam.json"
+  },
+  {
+   "id": "marmu",
+   "purpose": "Start, wait, fight and end under one host, recording the boss states.",
+   "gog": "marmu-gog.json",
+   "steam": "marmu-steam.json"
+  },
+  {
+   "id": "massive-moss-charger",
+   "purpose": "Start, wait, fight and end under one host, recording the boss states.",
+   "gog": "massive-moss-charger-gog.json",
+   "steam": "massive-moss-charger-steam.json"
+  },
+  {
+   "id": "no-eyes",
+   "purpose": "Start, wait, fight and end under one host, recording the boss states.",
+   "gog": "no-eyes-gog.json",
+   "steam": "no-eyes-steam.json"
+  },
+  {
+   "id": "queens-gardens-arena",
+   "purpose": "Start, wait, fight and end under one host, recording the boss states.",
+   "gog": "queens-gardens-arena-gog.json",
+   "steam": "queens-gardens-arena-steam.json"
+  },
+  {
+   "id": "shaman-trial",
+   "purpose": "Start, wait, fight and end under one host, recording the boss states.",
+   "gog": "shaman-trial-gog.json",
+   "steam": "shaman-trial-steam.json"
+  },
+  {
+   "id": "soul-master",
+   "purpose": "Start, wait, fight and end under one host, recording the boss states.",
+   "gog": "soul-master-gog.json",
+   "steam": "soul-master-steam.json"
+  },
+  {
+   "id": "soul-sanctum-twister",
+   "purpose": "Start, wait, fight and end under one host, recording the boss states.",
+   "gog": "soul-sanctum-twister-gog.json",
+   "steam": "soul-sanctum-twister-steam.json"
+  },
+  {
+   "id": "soul-warrior-rematch",
+   "purpose": "Start, wait, fight and end under one host, recording the boss states.",
+   "gog": "soul-warrior-rematch-gog.json",
+   "steam": "soul-warrior-rematch-steam.json"
+  },
+  {
+   "id": "soul-warrior",
+   "purpose": "Start, wait, fight and end under one host, recording the boss states.",
+   "gog": "soul-warrior-gog.json",
+   "steam": "soul-warrior-steam.json"
+  },
+  {
+   "id": "traitor-lord",
+   "purpose": "Start, wait, fight and end under one host, recording the boss states.",
+   "gog": "traitor-lord-gog.json",
+   "steam": "traitor-lord-steam.json"
+  },
+  {
+   "id": "uumuu",
+   "purpose": "Start, wait, fight and end under one host, recording the boss states.",
+   "gog": "uumuu-gog.json",
+   "steam": "uumuu-steam.json"
+  },
+  {
+   "id": "vengefly-king",
+   "purpose": "Start, wait, fight and end under one host, recording the boss states.",
+   "gog": "vengefly-king-gog.json",
+   "steam": "vengefly-king-steam.json"
+  },
+  {
+   "id": "watcher-knights",
+   "purpose": "Start, wait, fight and end under one host, recording the boss states.",
+   "gog": "watcher-knights-gog.json",
+   "steam": "watcher-knights-steam.json"
+  },
+  {
+   "id": "waterways-arena",
+   "purpose": "Start, wait, fight and end under one host, recording the boss states.",
+   "gog": "waterways-arena-gog.json",
+   "steam": "waterways-arena-steam.json"
+  },
+  {
+   "id": "xero",
+   "purpose": "Start, wait, fight and end under one host, recording the boss states.",
+   "gog": "xero-gog.json",
+   "steam": "xero-steam.json"
+  }
+ ]
+}

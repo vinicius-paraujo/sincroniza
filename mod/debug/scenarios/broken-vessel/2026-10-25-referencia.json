@@ -1,0 +1,11 @@
+{
+ "card": "broken-vessel",
+ "cases": [
+  {
+   "id": "s67-first-reference",
+   "purpose": "Fresh session per case; clean state checked before acting.",
+   "gog": "s67-first-reference-gog.json",
+   "steam": "s67-first-reference-steam.json"
+  }
+ ]
+}

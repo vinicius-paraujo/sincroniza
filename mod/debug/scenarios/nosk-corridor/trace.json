@@ -1,0 +1,11 @@
+{
+ "card": "nosk-corridor",
+ "cases": [
+  {
+   "id": "s104-trace",
+   "purpose": "Trace of Nosk through a fight, with what its body touches, to find what stops a charge.",
+   "gog": "s104-trace-gog.json",
+   "steam": "s104-trace-steam.json"
+  }
+ ]
+}

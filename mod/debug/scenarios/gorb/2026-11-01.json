@@ -1,0 +1,11 @@
+{
+ "card": "gorb",
+ "cases": [
+  {
+   "id": "s75-gorb",
+   "purpose": "Dream nail start, wait, host death, spectator and end.",
+   "gog": "s75-gorb-gog.json",
+   "steam": "s75-gorb-steam.json"
+  }
+ ]
+}

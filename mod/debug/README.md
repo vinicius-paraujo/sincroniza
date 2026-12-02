@@ -242,14 +242,14 @@ Scenario startup limits rendering to 30 FPS for every scenario. `armNextLoad` wa
 
 ### Individual activation regression
 
-Use `run-card-tests.ps1 -Manifest scenarios/sin-053/card.json -GogGame "<GOG executable>" -SteamGame "<Steam executable>"` for the current activation rules. It opens the two executables once, then uses the debug mod's local request files to run a card's cases in those processes. The SIN-053 manifest keeps one connection and prepares each encounter in memory without saving; `resetSession` is available when a case explicitly needs a disconnect and reload. Every case records PASS or FAIL in `logs/cards/<run>/checklist.md`, with separate reports, captures and Unity logs. A failed case cancels its peer and the next case still runs. Only processes started by the runner may be closed; after a successful final case GOG remains open for inspection.
+Use `run-card-tests.ps1 -Manifest scenarios/common-bosses/card.json -GogGame "<GOG executable>" -SteamGame "<Steam executable>"` for the current activation rules. It opens the two executables once, then uses the debug mod's local request files to run a card's cases in those processes. The common-bosses manifest keeps one connection and prepares each encounter in memory without saving; `resetSession` is available when a case explicitly needs a disconnect and reload. Every case records PASS or FAIL in `logs/cards/<run>/checklist.md`, with separate reports, captures and Unity logs. A failed case cancels its peer and the next case still runs. Only processes started by the runner may be closed; after a successful final case GOG remains open for inspection.
 
 The twelve pairs cover individual hits on Gruz Mother, Vengefly King and Flukemarm, individual Mantis Lords challenges, all seven dream warriors, and an initial hit on a non-host replica. The second player first checks that presence alone does not start the fight, then performs its own activation. Dream impacts dispatch `DREAMNAIL` through the NPC's native branch. Mantis challenges dispatch the native interaction event after entering its trigger. Native actions remain enabled. These are integration checks of activation, not complete boss victories or physical slash collision geometry.
 
 The older monolithic `boss-waits-*` scenarios describe the previous shared-room policy and must not be used as evidence for individual activation. In particular, a conversation is no longer a dream-warrior confirmation.
 
 
-`scenarios/sin-053/interactions.json` isolates Mantis Lords' native eligibility and cancellation checks in two paired cases. `challengeBoss` dispatches `UP PRESSED` only from native interaction range. With `reject: true`, input is briefly unavailable during the native guard and restored afterwards; that attempt must not confirm readiness. The valid case checks cancellation, leaving the prompt, rearm, another interaction, both confirmations and actual boss movement on both clients. The production hold is after `Can Talk?` succeeds, before `Take Control`.
+`scenarios/common-bosses/interactions.json` isolates Mantis Lords' native eligibility and cancellation checks in two paired cases. `challengeBoss` dispatches `UP PRESSED` only from native interaction range. With `reject: true`, input is briefly unavailable during the native guard and restored afterwards; that attempt must not confirm readiness. The valid case checks cancellation, leaving the prompt, rearm, another interaction, both confirmations and actual boss movement on both clients. The production hold is after `Can Talk?` succeeds, before `Take Control`.
 
 `goToScene` accepts an optional `anchor` object name for stable placement before waiting for scene ownership. `moveHeroTo` accepts an optional horizontal `offsetX` for cancellation/rearm checks. Neither step drives operating-system input.
 
@@ -260,7 +260,7 @@ Steps that temporarily own a fixture resource can implement `IDisposable`; the r
 
 ### Spectator and nail contact regression
 
-`scenarios/sin-026/card.json` runs second-player death, loss of the last watchable target, and real nail contact on Gruz Mother in both ownership orders. Supply `-ThirdGame` and `-KeepAll` to `run-card-tests.ps1` to retain the three processes throughout the batch. The third client disconnects before the two-player nail cases.
+`scenarios/death-and-spectator/card.json` runs second-player death, loss of the last watchable target, and real nail contact on Gruz Mother in both ownership orders. Supply `-ThirdGame` and `-KeepAll` to `run-card-tests.ps1` to retain the three processes throughout the batch. The third client disconnects before the two-player nail cases.
 
 The spectator cases place living players inside the arena trigger, rather than beside the inactive boss above the ceiling. Both spectators must reveal their cameras and return to the bench; both checks require the native `CameraFade` FSM to reach `Normal`, and screenshots accompany the state assertions. Loss of a target must recover to the bench instead of retaining the death fade indefinitely.
 
@@ -275,13 +275,13 @@ Positive `hitBoss` cases use `HeroController.Attack` and Unity slash contact. Ca
 
 `assertShade` accepts `expected=hidden|visible`. It requires a live native `Hollow Shade`, checks all child renderer overrides (including inactive children), and records the Geo pool. The visible check also requires an enabled renderer in the active hierarchy.
 
-The manifest `scenarios/sin-026/shades.json` batches fight-end and local-disconnect cases. Each checks suppression during spectating, then returns to the shade after bench respawn and checks native recovery of the 5,000 Geo pool into the initial 10,000 Geo wallet. Run it with `run-card-tests.ps1` and both game paths after closing user-owned sessions. These scenarios are prepared; their addition alone is not a recorded in-game pass.
+The manifest `scenarios/death-and-spectator/shades.json` batches fight-end and local-disconnect cases. Each checks suppression during spectating, then returns to the shade after bench respawn and checks native recovery of the 5,000 Geo pool into the initial 10,000 Geo wallet. Run it with `run-card-tests.ps1` and both game paths after closing user-owned sessions. These scenarios are prepared; their addition alone is not a recorded in-game pass.
 
-## Flight recorder (SIN-083)
+## Flight recorder
 
 The development mod installs an **F8** shortcut even when no scenario is running. It calls the production recorder's marker; only the debug mod reads the key. The game continues running while files are captured.
 
-Run `run-card-tests.ps1 -Manifest scenarios/sin-083/card.json -GogGame "<GOG executable>" -SteamGame "<Steam executable>" -KeepAll` after the Core, Barrier and Python tool tests. The three paired cases reuse both processes, disable saving and cover a full history, a coordinated mark, a controlled logged exception, scene-host handover, capture isolation between rooms and a new session after reconnecting. The exception is an intentional probe and does not interrupt gameplay. The cases copy their verified files into their output folders; results remain in the card checklist.
+Run `run-card-tests.ps1 -Manifest scenarios/flight-recorder/card.json -GogGame "<GOG executable>" -SteamGame "<Steam executable>" -KeepAll` after the Core, Barrier and Python tool tests. The three paired cases reuse both processes, disable saving and cover a full history, a coordinated mark, a controlled logged exception, scene-host handover, capture isolation between rooms and a new session after reconnecting. The exception is an intentional probe and does not interrupt gameplay. The cases copy their verified files into their output folders; results remain in the card checklist.
 
 `flightRecorder` accepts `kind=ready|remember|newSession|mark|exception|expect|quiet`, optional `peers` (default 2) and optional `reason` (default `Mark`, or `Exception` for the exception probe). It inspects the production JSONL files and requires real HKMP entities, a synchronized clock and a history no longer than 60 seconds. `quiet` verifies that a client in another room receives no capture.
 

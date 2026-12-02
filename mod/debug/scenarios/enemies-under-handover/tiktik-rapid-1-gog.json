@@ -1,0 +1,201 @@
+{
+ "name": "tiktik-rapid-1-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "armNextLoad",
+   "args": {
+    "slot": "4",
+    "scene": "Town",
+    "gate": "bot1"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "timeoutSeconds": 90,
+   "phase": "arrange"
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "tiktik-rapid-1-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "tiktik-rapid-1-joined"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "watchHandovers",
+   "args": {
+    "bosses": "Climber 1"
+   }
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Crossroads_03",
+    "gate": "left2"
+   },
+   "timeoutSeconds": 90,
+   "phase": "arrange"
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "keepInvincible",
+   "args": {},
+   "phase": "arrange"
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "tiktik-rapid-1-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "tiktik-rapid-1-guest-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "forceHandover",
+   "args": {
+    "seed": "1",
+    "min": "0.2",
+    "max": "0.5",
+    "burst": "5",
+    "pause": "4"
+   }
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "60"
+   },
+   "timeoutSeconds": 90,
+   "phase": "act"
+  },
+  {
+   "action": "stopHandovers",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "tiktik-rapid-1-stopped"
+   }
+  },
+  {
+   "action": "surveyEnemies",
+   "args": {
+    "kinds": "Climber",
+    "parts": "",
+    "seconds": "20",
+    "name": "tiktik-rapid-1-gog"
+   },
+   "timeoutSeconds": 50
+  },
+  {
+   "action": "compareEnemies",
+   "args": {
+    "mine": "tiktik-rapid-1-gog",
+    "theirs": "tiktik-rapid-1-steam",
+    "parts": "",
+    "logicParts": "",
+    "require": "Body=Moving",
+    "tolerance": "1",
+    "reference": "C:\\Users\\Marcos\\Documents\\Trabalho\\sincroniza\\sincroniza-main\\mod\\debug\\scenarios\\enemies-under-handover\\reference\\tiktik.json"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "recordEnemy",
+   "args": {
+    "enemy": "Climber 1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "nailStrike",
+   "args": {
+    "enemy": "Climber 1"
+   },
+   "timeoutSeconds": 30,
+   "phase": "act"
+  },
+  {
+   "action": "expectEnemy",
+   "args": {
+    "enemy": "Climber 1",
+    "kind": "lower"
+   },
+   "timeoutSeconds": 15
+  },
+  {
+   "action": "keepInvincible",
+   "args": {
+    "value": "false"
+   }
+  },
+  {
+   "action": "handoverVerdict",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "tiktik-rapid-1-done"
+   },
+   "timeoutSeconds": 120
+  }
+ ]
+}

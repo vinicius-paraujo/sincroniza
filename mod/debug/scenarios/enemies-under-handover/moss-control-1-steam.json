@@ -1,0 +1,138 @@
+{
+ "name": "moss-control-1-steam",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {}
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "moss-control-1-hosted"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "joinServer",
+   "args": {
+    "username": "Steam"
+   },
+   "timeoutSeconds": 90,
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "moss-control-1-joined"
+   }
+  },
+  {
+   "action": "watchHandovers",
+   "args": {
+    "bosses": "Moss Charger (1)"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "moss-control-1-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus1_10",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90,
+   "phase": "arrange"
+  },
+  {
+   "action": "keepInvincible",
+   "args": {},
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "moss-control-1-guest-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "moss-control-1-stopped"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "surveyEnemies",
+   "args": {
+    "kinds": "Moss Charger",
+    "parts": "Range Grass, Attack Range",
+    "seconds": "20",
+    "name": "moss-control-1-steam",
+    "reference": "C:\\Users\\Marcos\\Documents\\Trabalho\\sincroniza\\sincroniza-main\\mod\\debug\\scenarios\\enemies-under-handover\\reference\\moss.json"
+   },
+   "timeoutSeconds": 50
+  },
+  {
+   "action": "compareEnemies",
+   "args": {
+    "mine": "moss-control-1-steam",
+    "theirs": "moss-control-1-gog",
+    "parts": "Range Grass",
+    "logicParts": "Attack Range",
+    "require": "Mossy Control=Emerge, Mossy Control=Charge, Mossy Control=Submerge",
+    "tolerance": "1"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "20"
+   }
+  },
+  {
+   "action": "keepInvincible",
+   "args": {
+    "value": "false"
+   }
+  },
+  {
+   "action": "handoverVerdict",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "moss-control-1-done"
+   }
+  }
+ ]
+}

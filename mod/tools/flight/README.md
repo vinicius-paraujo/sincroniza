@@ -29,4 +29,4 @@ python flight.py pack <first-flight-folder> <second-flight-folder> --sessions 3 
 python -m unittest discover -s . -v
 ```
 
-Core tests cover expiry, memory/disk bounds, clock alignment and host claims. Server tests exercise room isolation, shared incident IDs, stale-session rejection, throttling and the real HKMP packet serializer. The debug manifest `../../debug/scenarios/sin-083/card.json` checks coordinated marking, a 60-second history, a controlled exception, room departure/handover and reconnection in two reusable game processes. It calls the same marker method as F8; it does not synthesize keyboard input.
+Core tests cover expiry, memory/disk bounds, clock alignment and host claims. Server tests exercise room isolation, shared incident IDs, stale-session rejection, throttling and the real HKMP packet serializer. The debug manifest `../../debug/scenarios/flight-recorder/card.json` checks coordinated marking, a 60-second history, a controlled exception, room departure/handover and reconnection in two reusable game processes. It calls the same marker method as F8; it does not synthesize keyboard input.

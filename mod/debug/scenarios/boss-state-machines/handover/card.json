@@ -1,0 +1,449 @@
+{
+ "card": "boss-handover",
+ "cases": [
+  {
+   "id": "brooding-mawlek-s1",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 1.",
+   "gog": "brooding-mawlek-s1-gog.json",
+   "steam": "brooding-mawlek-s1-steam.json"
+  },
+  {
+   "id": "brooding-mawlek-s2",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 2.",
+   "gog": "brooding-mawlek-s2-gog.json",
+   "steam": "brooding-mawlek-s2-steam.json"
+  },
+  {
+   "id": "city-house-encounter-s1",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 1.",
+   "gog": "city-house-encounter-s1-gog.json",
+   "steam": "city-house-encounter-s1-steam.json"
+  },
+  {
+   "id": "city-house-encounter-s2",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 2.",
+   "gog": "city-house-encounter-s2-gog.json",
+   "steam": "city-house-encounter-s2-steam.json"
+  },
+  {
+   "id": "city-sentry-arena-s1",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 1.",
+   "gog": "city-sentry-arena-s1-gog.json",
+   "steam": "city-sentry-arena-s1-steam.json"
+  },
+  {
+   "id": "city-sentry-arena-s2",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 2.",
+   "gog": "city-sentry-arena-s2-gog.json",
+   "steam": "city-sentry-arena-s2-steam.json"
+  },
+  {
+   "id": "collector-s1",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 1.",
+   "gog": "collector-s1-gog.json",
+   "steam": "collector-s1-steam.json"
+  },
+  {
+   "id": "collector-s2",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 2.",
+   "gog": "collector-s2-gog.json",
+   "steam": "collector-s2-steam.json"
+  },
+  {
+   "id": "crossroads-aspid-arena-s1",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 1.",
+   "gog": "crossroads-aspid-arena-s1-gog.json",
+   "steam": "crossroads-aspid-arena-s1-steam.json"
+  },
+  {
+   "id": "crossroads-aspid-arena-s2",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 2.",
+   "gog": "crossroads-aspid-arena-s2-gog.json",
+   "steam": "crossroads-aspid-arena-s2-steam.json"
+  },
+  {
+   "id": "crossroads-charm-arena-s1",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 1.",
+   "gog": "crossroads-charm-arena-s1-gog.json",
+   "steam": "crossroads-charm-arena-s1-steam.json"
+  },
+  {
+   "id": "crossroads-charm-arena-s2",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 2.",
+   "gog": "crossroads-charm-arena-s2-gog.json",
+   "steam": "crossroads-charm-arena-s2-steam.json"
+  },
+  {
+   "id": "dung-defender-s1",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 1.",
+   "gog": "dung-defender-s1-gog.json",
+   "steam": "dung-defender-s1-steam.json"
+  },
+  {
+   "id": "dung-defender-s2",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 2.",
+   "gog": "dung-defender-s2-gog.json",
+   "steam": "dung-defender-s2-steam.json"
+  },
+  {
+   "id": "elder-hu-s1",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 1.",
+   "gog": "elder-hu-s1-gog.json",
+   "steam": "elder-hu-s1-steam.json"
+  },
+  {
+   "id": "elder-hu-s2",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 2.",
+   "gog": "elder-hu-s2-gog.json",
+   "steam": "elder-hu-s2-steam.json"
+  },
+  {
+   "id": "false-knight-s1",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 1.",
+   "gog": "false-knight-s1-gog.json",
+   "steam": "false-knight-s1-steam.json"
+  },
+  {
+   "id": "false-knight-s2",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 2.",
+   "gog": "false-knight-s2-gog.json",
+   "steam": "false-knight-s2-steam.json"
+  },
+  {
+   "id": "flukemarm-s1",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 1.",
+   "gog": "flukemarm-s1-gog.json",
+   "steam": "flukemarm-s1-steam.json"
+  },
+  {
+   "id": "flukemarm-s2",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 2.",
+   "gog": "flukemarm-s2-gog.json",
+   "steam": "flukemarm-s2-steam.json"
+  },
+  {
+   "id": "fog-canyon-arena-s1",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 1.",
+   "gog": "fog-canyon-arena-s1-gog.json",
+   "steam": "fog-canyon-arena-s1-steam.json"
+  },
+  {
+   "id": "fog-canyon-arena-s2",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 2.",
+   "gog": "fog-canyon-arena-s2-gog.json",
+   "steam": "fog-canyon-arena-s2-steam.json"
+  },
+  {
+   "id": "fungal-ogre-arena-s1",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 1.",
+   "gog": "fungal-ogre-arena-s1-gog.json",
+   "steam": "fungal-ogre-arena-s1-steam.json"
+  },
+  {
+   "id": "fungal-ogre-arena-s2",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 2.",
+   "gog": "fungal-ogre-arena-s2-gog.json",
+   "steam": "fungal-ogre-arena-s2-steam.json"
+  },
+  {
+   "id": "galien-s1",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 1.",
+   "gog": "galien-s1-gog.json",
+   "steam": "galien-s1-steam.json"
+  },
+  {
+   "id": "galien-s2",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 2.",
+   "gog": "galien-s2-gog.json",
+   "steam": "galien-s2-steam.json"
+  },
+  {
+   "id": "gorb-s1",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 1.",
+   "gog": "gorb-s1-gog.json",
+   "steam": "gorb-s1-steam.json"
+  },
+  {
+   "id": "gorb-s2",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 2.",
+   "gog": "gorb-s2-gog.json",
+   "steam": "gorb-s2-steam.json"
+  },
+  {
+   "id": "greenpath-moss-knight-s1",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 1.",
+   "gog": "greenpath-moss-knight-s1-gog.json",
+   "steam": "greenpath-moss-knight-s1-steam.json"
+  },
+  {
+   "id": "greenpath-moss-knight-s2",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 2.",
+   "gog": "greenpath-moss-knight-s2-gog.json",
+   "steam": "greenpath-moss-knight-s2-steam.json"
+  },
+  {
+   "id": "gruz-mother-s1",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 1.",
+   "gog": "gruz-mother-s1-gog.json",
+   "steam": "gruz-mother-s1-steam.json"
+  },
+  {
+   "id": "gruz-mother-s2",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 2.",
+   "gog": "gruz-mother-s2-gog.json",
+   "steam": "gruz-mother-s2-steam.json"
+  },
+  {
+   "id": "hive-knight-s1",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 1.",
+   "gog": "hive-knight-s1-gog.json",
+   "steam": "hive-knight-s1-steam.json"
+  },
+  {
+   "id": "hive-knight-s2",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 2.",
+   "gog": "hive-knight-s2-gog.json",
+   "steam": "hive-knight-s2-steam.json"
+  },
+  {
+   "id": "hornet-1-s1",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 1.",
+   "gog": "hornet-1-s1-gog.json",
+   "steam": "hornet-1-s1-steam.json"
+  },
+  {
+   "id": "hornet-1-s2",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 2.",
+   "gog": "hornet-1-s2-gog.json",
+   "steam": "hornet-1-s2-steam.json"
+  },
+  {
+   "id": "hornet-2-s1",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 1.",
+   "gog": "hornet-2-s1-gog.json",
+   "steam": "hornet-2-s1-steam.json"
+  },
+  {
+   "id": "hornet-2-s2",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 2.",
+   "gog": "hornet-2-s2-gog.json",
+   "steam": "hornet-2-s2-steam.json"
+  },
+  {
+   "id": "kings-station-arena-s1",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 1.",
+   "gog": "kings-station-arena-s1-gog.json",
+   "steam": "kings-station-arena-s1-steam.json"
+  },
+  {
+   "id": "kings-station-arena-s2",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 2.",
+   "gog": "kings-station-arena-s2-gog.json",
+   "steam": "kings-station-arena-s2-steam.json"
+  },
+  {
+   "id": "mantis-lords-s1",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 1.",
+   "gog": "mantis-lords-s1-gog.json",
+   "steam": "mantis-lords-s1-steam.json"
+  },
+  {
+   "id": "mantis-lords-s2",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 2.",
+   "gog": "mantis-lords-s2-gog.json",
+   "steam": "mantis-lords-s2-steam.json"
+  },
+  {
+   "id": "markoth-s1",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 1.",
+   "gog": "markoth-s1-gog.json",
+   "steam": "markoth-s1-steam.json"
+  },
+  {
+   "id": "markoth-s2",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 2.",
+   "gog": "markoth-s2-gog.json",
+   "steam": "markoth-s2-steam.json"
+  },
+  {
+   "id": "marmu-s1",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 1.",
+   "gog": "marmu-s1-gog.json",
+   "steam": "marmu-s1-steam.json"
+  },
+  {
+   "id": "marmu-s2",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 2.",
+   "gog": "marmu-s2-gog.json",
+   "steam": "marmu-s2-steam.json"
+  },
+  {
+   "id": "massive-moss-charger-s1",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 1.",
+   "gog": "massive-moss-charger-s1-gog.json",
+   "steam": "massive-moss-charger-s1-steam.json"
+  },
+  {
+   "id": "massive-moss-charger-s2",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 2.",
+   "gog": "massive-moss-charger-s2-gog.json",
+   "steam": "massive-moss-charger-s2-steam.json"
+  },
+  {
+   "id": "no-eyes-s1",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 1.",
+   "gog": "no-eyes-s1-gog.json",
+   "steam": "no-eyes-s1-steam.json"
+  },
+  {
+   "id": "no-eyes-s2",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 2.",
+   "gog": "no-eyes-s2-gog.json",
+   "steam": "no-eyes-s2-steam.json"
+  },
+  {
+   "id": "queens-gardens-arena-s1",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 1.",
+   "gog": "queens-gardens-arena-s1-gog.json",
+   "steam": "queens-gardens-arena-s1-steam.json"
+  },
+  {
+   "id": "queens-gardens-arena-s2",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 2.",
+   "gog": "queens-gardens-arena-s2-gog.json",
+   "steam": "queens-gardens-arena-s2-steam.json"
+  },
+  {
+   "id": "shaman-trial-s1",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 1.",
+   "gog": "shaman-trial-s1-gog.json",
+   "steam": "shaman-trial-s1-steam.json"
+  },
+  {
+   "id": "shaman-trial-s2",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 2.",
+   "gog": "shaman-trial-s2-gog.json",
+   "steam": "shaman-trial-s2-steam.json"
+  },
+  {
+   "id": "soul-master-s1",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 1.",
+   "gog": "soul-master-s1-gog.json",
+   "steam": "soul-master-s1-steam.json"
+  },
+  {
+   "id": "soul-master-s2",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 2.",
+   "gog": "soul-master-s2-gog.json",
+   "steam": "soul-master-s2-steam.json"
+  },
+  {
+   "id": "soul-sanctum-twister-s1",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 1.",
+   "gog": "soul-sanctum-twister-s1-gog.json",
+   "steam": "soul-sanctum-twister-s1-steam.json"
+  },
+  {
+   "id": "soul-sanctum-twister-s2",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 2.",
+   "gog": "soul-sanctum-twister-s2-gog.json",
+   "steam": "soul-sanctum-twister-s2-steam.json"
+  },
+  {
+   "id": "soul-warrior-rematch-s1",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 1.",
+   "gog": "soul-warrior-rematch-s1-gog.json",
+   "steam": "soul-warrior-rematch-s1-steam.json"
+  },
+  {
+   "id": "soul-warrior-rematch-s2",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 2.",
+   "gog": "soul-warrior-rematch-s2-gog.json",
+   "steam": "soul-warrior-rematch-s2-steam.json"
+  },
+  {
+   "id": "soul-warrior-s1",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 1.",
+   "gog": "soul-warrior-s1-gog.json",
+   "steam": "soul-warrior-s1-steam.json"
+  },
+  {
+   "id": "soul-warrior-s2",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 2.",
+   "gog": "soul-warrior-s2-gog.json",
+   "steam": "soul-warrior-s2-steam.json"
+  },
+  {
+   "id": "traitor-lord-s1",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 1.",
+   "gog": "traitor-lord-s1-gog.json",
+   "steam": "traitor-lord-s1-steam.json"
+  },
+  {
+   "id": "traitor-lord-s2",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 2.",
+   "gog": "traitor-lord-s2-gog.json",
+   "steam": "traitor-lord-s2-steam.json"
+  },
+  {
+   "id": "uumuu-s1",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 1.",
+   "gog": "uumuu-s1-gog.json",
+   "steam": "uumuu-s1-steam.json"
+  },
+  {
+   "id": "uumuu-s2",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 2.",
+   "gog": "uumuu-s2-gog.json",
+   "steam": "uumuu-s2-steam.json"
+  },
+  {
+   "id": "vengefly-king-s1",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 1.",
+   "gog": "vengefly-king-s1-gog.json",
+   "steam": "vengefly-king-s1-steam.json"
+  },
+  {
+   "id": "vengefly-king-s2",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 2.",
+   "gog": "vengefly-king-s2-gog.json",
+   "steam": "vengefly-king-s2-steam.json"
+  },
+  {
+   "id": "watcher-knights-s1",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 1.",
+   "gog": "watcher-knights-s1-gog.json",
+   "steam": "watcher-knights-s1-steam.json"
+  },
+  {
+   "id": "watcher-knights-s2",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 2.",
+   "gog": "watcher-knights-s2-gog.json",
+   "steam": "watcher-knights-s2-steam.json"
+  },
+  {
+   "id": "waterways-arena-s1",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 1.",
+   "gog": "waterways-arena-s1-gog.json",
+   "steam": "waterways-arena-s1-steam.json"
+  },
+  {
+   "id": "waterways-arena-s2",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 2.",
+   "gog": "waterways-arena-s2-gog.json",
+   "steam": "waterways-arena-s2-steam.json"
+  },
+  {
+   "id": "xero-s1",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 1.",
+   "gog": "xero-s1-gog.json",
+   "steam": "xero-s1-steam.json"
+  },
+  {
+   "id": "xero-s2",
+   "purpose": "Start, wait, fight and end while the host moves in bursts, seed 2.",
+   "gog": "xero-s2-gog.json",
+   "steam": "xero-s2-steam.json"
+  }
+ ]
+}

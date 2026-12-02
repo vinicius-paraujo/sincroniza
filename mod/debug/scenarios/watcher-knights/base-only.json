@@ -1,0 +1,11 @@
+{
+ "card": "watcher-knights",
+ "cases": [
+  {
+   "id": "s57-watchers",
+   "purpose": "Start, wait with the knights protected, sequence, host death mid-sequence, spectator and end at End.",
+   "gog": "s57-watchers-gog.json",
+   "steam": "s57-watchers-steam.json"
+  }
+ ]
+}

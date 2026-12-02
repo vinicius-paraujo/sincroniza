@@ -1,0 +1,15 @@
+{
+ "card": "enemies-under-handover-BALLOON-FIX",
+ "cases": [
+  {
+   "id": "balloon-rapid-1",
+   "gog": "balloon-rapid-1-gog.json",
+   "steam": "balloon-rapid-1-steam.json"
+  },
+  {
+   "id": "balloon-rapid-2",
+   "gog": "balloon-rapid-2-gog.json",
+   "steam": "balloon-rapid-2-steam.json"
+  }
+ ]
+}

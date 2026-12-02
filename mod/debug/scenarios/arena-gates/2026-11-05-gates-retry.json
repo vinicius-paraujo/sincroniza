@@ -1,0 +1,11 @@
+{
+ "card": "arena-gates",
+ "cases": [
+  {
+   "id": "g-fog-canyon-arena",
+   "purpose": "Fog Canyon arena: the first knight waits inside the Sincroniza gates, the second is counted on arrival and the fight starts after the countdown",
+   "gog": "g-fog-canyon-arena-gog.json",
+   "steam": "g-fog-canyon-arena-steam.json"
+  }
+ ]
+}

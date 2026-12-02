@@ -149,16 +149,6 @@ namespace Sincroniza.Debug.Steps
         }
     }
 
-    // Rests the way a bench does: the game's own reset of semi-persistent room objects.
-    public sealed class RestStep : IStep
-    {
-        public string Description => "rest at a bench";
-
-        public void Start() => GameManager.instance.ResetSemiPersistentItems();
-
-        public StepResult Poll() => StepResult.Succeeded();
-    }
-
     // Saves the way a bench does, with saving switched back on, to see which slot a player's game writes.
     public sealed class SaveGameStep : IStep
     {

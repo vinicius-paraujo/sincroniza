@@ -1,0 +1,11 @@
+{
+ "card": "arena-helper",
+ "cases": [
+  {
+   "id": "r-fog-rescue",
+   "purpose": "Fog Canyon with a jump on the left way out raised out of reach: the knight gets stuck below it and the Helper fetches it to the way's end",
+   "gog": "r-fog-rescue-gog.json",
+   "steam": "r-fog-rescue-steam.json"
+  }
+ ]
+}

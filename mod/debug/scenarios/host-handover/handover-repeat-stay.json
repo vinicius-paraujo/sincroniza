@@ -1,0 +1,11 @@
+{
+ "card": "host-handover",
+ "cases": [
+  {
+   "id": "handover-repeat-stay",
+   "purpose": "repeat-stay",
+   "gog": "handover-gog-repeat-stay.json",
+   "steam": "handover-steam-repeat-stay.json"
+  }
+ ]
+}

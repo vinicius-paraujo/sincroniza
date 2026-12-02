@@ -25,8 +25,8 @@
   <ItemGroup>
     <Content Include="..\..\src\Sincroniza.Client\Bosses\Data\*.json" Link="Bosses\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\src\Sincroniza.Client\Difficulty\Data\*.json" Link="Difficulty\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="..\..\debug\scenarios\sin-053\*-gog.json;..\..\debug\scenarios\sin-053\*-steam.json" Link="Scenarios\sin-053\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="..\..\debug\scenarios\sin-026\*-gog.json;..\..\debug\scenarios\sin-026\*-steam.json;..\..\debug\scenarios\sin-026\*-third.json" Link="Scenarios\sin-026\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\debug\scenarios\common-bosses\*-gog.json;..\..\debug\scenarios\common-bosses\*-steam.json" Link="Scenarios\common-bosses\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\debug\scenarios\death-and-spectator\*-gog.json;..\..\debug\scenarios\death-and-spectator\*-steam.json;..\..\debug\scenarios\death-and-spectator\*-third.json" Link="Scenarios\death-and-spectator\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\debug\src\Sincroniza.Debug\Data\fight-families.json" Link="fight-families.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\debug\src\Sincroniza.Debug\Data\fight-defeats.json" Link="fight-defeats.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\debug\src\Sincroniza.Debug\Data\pending-fights.json" Link="pending-fights.json" CopyToOutputDirectory="PreserveNewest" />

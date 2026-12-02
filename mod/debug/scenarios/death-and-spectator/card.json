@@ -1,0 +1,29 @@
+{
+  "card": "death-and-spectator-common-bosses",
+  "cases": [
+    {
+      "id": "second-death",
+      "gog": "second-death-gog.json",
+      "steam": "second-death-steam.json",
+      "third": "second-death-third.json"
+    },
+    {
+      "id": "no-target",
+      "gog": "no-target-gog.json",
+      "steam": "no-target-steam.json",
+      "third": "no-target-third.json"
+    },
+    {
+      "id": "gruz-native",
+      "gog": "../common-bosses/gruz-native-connected-gog.json",
+      "steam": "../common-bosses/gruz-native-connected-steam.json",
+      "third": "idle.json"
+    },
+    {
+      "id": "gruz-remote-first",
+      "gog": "../common-bosses/gruz-mother-remote-first-gog.json",
+      "steam": "../common-bosses/gruz-mother-remote-first-steam.json",
+      "third": "idle.json"
+    }
+  ]
+}

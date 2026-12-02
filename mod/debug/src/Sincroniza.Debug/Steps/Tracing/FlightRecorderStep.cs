@@ -22,7 +22,7 @@ public sealed class FlightRecorderStep : IStep
     {
         _start = Time.realtimeSinceStartup; _before = FlightRecorder.Current?.LastCapture;
         if (_kind == "mark") FlightRecorder.Current?.MarkProblem();
-        if (_kind == "exception") UnityEngine.Debug.LogException(new InvalidOperationException("SIN-083 controlled recorder probe"));
+        if (_kind == "exception") UnityEngine.Debug.LogException(new InvalidOperationException("controlled recorder probe"));
         if (_kind == "remember") s_session = FlightRecorder.Current?.Session;
     }
     public StepResult Poll()

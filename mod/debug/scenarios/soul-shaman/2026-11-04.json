@@ -1,0 +1,11 @@
+{
+ "card": "soul-shaman",
+ "cases": [
+  {
+   "id": "s78-shaman",
+   "purpose": "Arena start, wait, host death, spectator and end after the waves.",
+   "gog": "s78-shaman-gog.json",
+   "steam": "s78-shaman-steam.json"
+  }
+ ]
+}

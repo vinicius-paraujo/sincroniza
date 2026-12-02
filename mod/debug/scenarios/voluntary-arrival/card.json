@@ -1,0 +1,10 @@
+{
+ "card": "voluntary-arrival",
+ "cases": [
+  {
+   "id": "moss",
+   "gog": "moss-gog.json",
+   "steam": "moss-steam.json"
+  }
+ ]
+}

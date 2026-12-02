@@ -1,0 +1,11 @@
+{
+ "card": "host-handover",
+ "cases": [
+  {
+   "id": "handover",
+   "purpose": "Ghosts, repeated changes with the old host staying, and a change before the fight",
+   "gog": "handover-gog.json",
+   "steam": "handover-steam.json"
+  }
+ ]
+}

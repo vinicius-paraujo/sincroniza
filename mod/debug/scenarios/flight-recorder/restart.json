@@ -1,0 +1,15 @@
+{
+  "card": "flight-recorder-restart",
+  "cases": [
+    {
+      "id": "baseline",
+      "gog": "restart-baseline-gog.json",
+      "steam": "restart-baseline-steam.json"
+    },
+    {
+      "id": "reconnect",
+      "gog": "reconnect-gog.json",
+      "steam": "reconnect-steam.json"
+    }
+  ]
+}

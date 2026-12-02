@@ -1,0 +1,168 @@
+{
+ "name": "garpede-control-1-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "armNextLoad",
+   "args": {
+    "slot": "4",
+    "scene": "Town",
+    "gate": "bot1"
+   },
+   "phase": "arrange"
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "timeoutSeconds": 90,
+   "phase": "arrange"
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "garpede-control-1-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "garpede-control-1-joined"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "watchHandovers",
+   "args": {
+    "bosses": "Big Centipede"
+   }
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Deepnest_44",
+    "gate": "top1"
+   },
+   "timeoutSeconds": 90,
+   "phase": "arrange"
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "keepInvincible",
+   "args": {},
+   "phase": "arrange"
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "garpede-control-1-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "garpede-control-1-guest-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "60"
+   },
+   "timeoutSeconds": 90,
+   "phase": "act"
+  },
+  {
+   "action": "stopHandovers",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "garpede-control-1-stopped"
+   }
+  },
+  {
+   "action": "surveyEnemies",
+   "args": {
+    "kinds": "Big Centipede",
+    "parts": "",
+    "seconds": "20",
+    "name": "garpede-control-1-gog",
+    "reference": "C:\\Users\\Marcos\\Documents\\Trabalho\\sincroniza\\sincroniza-main\\mod\\debug\\scenarios\\enemies-under-handover\\reference\\garpede.json"
+   },
+   "timeoutSeconds": 50
+  },
+  {
+   "action": "compareEnemies",
+   "args": {
+    "mine": "garpede-control-1-gog",
+    "theirs": "garpede-control-1-steam",
+    "parts": "",
+    "logicParts": "",
+    "require": "Body=Hidden, Body=Shown, Body=Moving",
+    "tolerance": "1"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "keepInvincible",
+   "args": {
+    "value": "false"
+   }
+  },
+  {
+   "action": "handoverVerdict",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "garpede-control-1-done"
+   },
+   "timeoutSeconds": 120
+  }
+ ]
+}

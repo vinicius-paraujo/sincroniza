@@ -262,7 +262,7 @@ def main():
                 json.dump(scenario, f, indent=1)
         manifest.append({'id': case.id, **{copy: f'{case.id}-{copy}.json' for copy in COPIES}})
     with open(os.path.join(here, 'card.json'), 'w', encoding='utf-8') as f:
-        json.dump({'card': 'SIN-026-spectator', 'cases': manifest}, f)
+        json.dump({'card': 'death-and-spectator-spectator', 'cases': manifest}, f)
 
 
 if __name__ == '__main__':

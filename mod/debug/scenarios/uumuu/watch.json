@@ -1,0 +1,11 @@
+{
+ "card": "uumuu-watch",
+ "cases": [
+  {
+   "id": "s59-watch",
+   "purpose": "Both copies in the Uumuu fight, handed to Marcos to watch Quirrel on the copy that does not host the room.",
+   "gog": "s59-watch-gog.json",
+   "steam": "s59-watch-steam.json"
+  }
+ ]
+}

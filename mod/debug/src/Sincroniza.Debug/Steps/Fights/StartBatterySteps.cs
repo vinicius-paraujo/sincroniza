@@ -1,14 +1,9 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
-using System.IO;
 using System.Linq;
 using Hkmp.Api.Client;
-using Modding;
 using Sincroniza.Client.Barrier;
-using Sincroniza.Client.Spectating;
 using Sincroniza.Debug.Core;
-using Sincroniza.Protocol;
 using UnityEngine;
 
 namespace Sincroniza.Debug.Steps
@@ -122,58 +117,6 @@ namespace Sincroniza.Debug.Steps
             target.transform.parent == null ? target.name : target.transform.parent.name + "/" + target.name;
     }
 
-    /// <summary>
-    /// Records whether this copy took the knight as waiting at the fight, then goes on either way, so one room that
-    /// fails does not hide the others. The table it writes is the battery's result.
-    /// </summary>
-    public sealed class RecordStartStep : IStep
-    {
-        private readonly string _folder, _case, _fight, _expect;
-        private readonly float _limit;
-        private float _began = -1f, _since = -1f;
-
-        public RecordStartStep(string folder, string caseName, string fight, string expect, float limit)
-        {
-            _folder = folder; _case = caseName; _fight = fight; _expect = expect; _limit = limit;
-        }
-
-        public string Description => $"record whether {_fight} is {_expect} here ({_case})";
-        public void Start() { }
-
-        public StepResult Poll()
-        {
-            if (_began < 0f) _began = Time.unscaledTime;
-            bool met = Met();
-            if (met)
-            {
-                if (_since < 0f) _since = Time.unscaledTime;
-                if (Time.unscaledTime - _since >= 1f) return Write(true);
-            }
-            else
-            {
-                _since = -1f;
-            }
-            return Time.unscaledTime - _began < _limit ? StepResult.Waiting(StartReport.Describe(_fight)) : Write(false);
-        }
-
-        private bool Met()
-        {
-            if (_expect == "waiting") return BarrierProbe.Client?.WaitingAt == _fight;
-            FightStatePacket state = UnityEngine.Object.FindObjectOfType<SpectatorClient>()?.Fight;
-            return state?.FightId == _fight && state.Active;
-        }
-
-        private StepResult Write(bool passed)
-        {
-            string detail = StartReport.Describe(_fight);
-            Directory.CreateDirectory(_folder);
-            string line = string.Join("\t", DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture), _case, _fight, _expect,
-                passed ? "PASS" : "FAIL", StartReport.SceneHost.ToString(), detail.Replace('\t', ' '));
-            File.AppendAllText(System.IO.Path.Combine(_folder, "start-battery.tsv"), line + Environment.NewLine);
-            return StepResult.Succeeded($"{(passed ? "PASS" : "FAIL")}: {detail}");
-        }
-    }
-
     internal static class StartReport
     {
         internal static bool SceneHost => HkmpMenu.Find()?.ClientManager?.IsSceneHost == true;
@@ -211,17 +154,6 @@ namespace Sincroniza.Debug.Steps
 
         private static bool InRoom(GameObject candidate) =>
             candidate.scene.IsValid() && (candidate.scene.name == Game.Scene || candidate.scene.name == Game.Scene + "_boss");
-
-        internal static string Describe(string fightId)
-        {
-            BarrierClient client = BarrierProbe.Client;
-            if (client == null) return "no barrier client";
-            FightStarts starts = ReflectionHelper.GetField<BarrierClient, FightStarts>(client, "_starts");
-            IEnumerable<string> held = starts.Of(fightId).Select(start =>
-                $"{start.FromState} {start.Event}: state {start.Machine.ActiveStateName}, running {start.NativeRunning}, held {start.Hold.IsHeld}");
-            FightStatePacket fight = UnityEngine.Object.FindObjectOfType<SpectatorClient>()?.Fight;
-            return $"waiting {client.WaitingAt ?? "-"}, fight {fight?.FightId ?? "-"} active {fight?.Active == true}, input {HeroController.instance?.acceptingInput}; starts: {string.Join("; ", held)}";
-        }
     }
 }
 

@@ -1,0 +1,35 @@
+{
+ "card": "uumuu",
+ "cases": [
+  {
+   "id": "s59-start",
+   "purpose": "Wait with Uumuu asleep, start for both, gate closed and the boss aiming at the nearest player.",
+   "gog": "s59-start-gog.json",
+   "steam": "s59-start-steam.json"
+  },
+  {
+   "id": "s59-core",
+   "purpose": "Real nail hits refused by the shell and divided once Quirrel opens it, from both players, and divided charm extra damage.",
+   "gog": "s59-core-gog.json",
+   "steam": "s59-core-steam.json"
+  },
+  {
+   "id": "s59-handover",
+   "purpose": "The host dies; the other player takes the room over, Quirrel still opens the shell, the damage stays divided and the fight ends for both.",
+   "gog": "s59-handover-gog.json",
+   "steam": "s59-handover-steam.json"
+  },
+  {
+   "id": "s59-burst",
+   "purpose": "The room host goes silent as the fight starts; the room passes on while Uumuu rises, and the new host still hurts it in the windows Quirrel opens and wins.",
+   "gog": "s59-burst-gog.json",
+   "steam": "s59-burst-steam.json"
+  },
+  {
+   "id": "s59-quirrel",
+   "purpose": "What each game draws of Quirrel in his visits, with the guest that does not run the boss.",
+   "gog": "s59-quirrel-gog.json",
+   "steam": "s59-quirrel-steam.json"
+  }
+ ]
+}

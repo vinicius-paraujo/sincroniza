@@ -1,0 +1,11 @@
+{
+ "card": "moss-knight",
+ "cases": [
+  {
+   "id": "s77-moss-knight",
+   "purpose": "Arena start, wait, host death, spectator and end by the arena count.",
+   "gog": "s77-moss-knight-gog.json",
+   "steam": "s77-moss-knight-steam.json"
+  }
+ ]
+}

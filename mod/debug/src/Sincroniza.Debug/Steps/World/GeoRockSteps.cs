@@ -4,68 +4,6 @@ using UnityEngine;
 
 namespace Sincroniza.Debug.Steps;
 
-// Breaks a Geo rock with the knight's own nail, so the rock's FSM, its coins and HKMP's watch of its
-// "Hits" variable all run as in play.
-public sealed class StrikeGeoRockStep : IStep, IForcedStep
-{
-    private const float Interval = 0.45f;
-    private readonly string _name;
-    private float _placed;
-    private float _lastAttack;
-    private int _attacks;
-
-    public StrikeGeoRockStep(string name) { _name = name; }
-
-    public string Description => $"break {_name} with the native nail attack";
-
-    public void Start() { }
-
-    public StepResult Poll()
-    {
-        FsmInt hits = GeoRocks.Hits(_name);
-        if (!Game.InGame || hits == null) return StepResult.Waiting($"{_name} not in the room");
-        HeroController hero = HeroController.instance;
-        if (hits.Value <= 0)
-        {
-            hero.AffectedByGravity(true);
-            hero.GetComponent<Rigidbody2D>().isKinematic = false;
-            return StepResult.Succeeded($"broken after {_attacks} attacks");
-        }
-
-        if (_placed == 0)
-        {
-            hero.AffectedByGravity(false);
-            hero.GetComponent<Rigidbody2D>().isKinematic = true;
-            hero.GetComponent<Rigidbody2D>().velocity = Vector2.zero;
-            hero.FaceRight();
-            _placed = Time.unscaledTime;
-        }
-
-        // A trigger only fires on entering, and a knight held still can stop re-entering the rock.
-        float offset = _attacks % 2 == 0 ? -1.5f : -1.2f;
-        hero.transform.position = GeoRocks.Find(_name).transform.position + new Vector3(offset, 0, 0);
-        if (Time.unscaledTime - _placed > 1f && Time.unscaledTime - _lastAttack > Interval)
-        {
-            _lastAttack = Time.unscaledTime;
-            _attacks++;
-            hero.Attack(GlobalEnums.AttackDirection.normal);
-        }
-
-        return StepResult.Waiting($"{hits.Value} hits left after {_attacks} attacks; {Probe(hero)}");
-    }
-
-    // A stall can be the rock's FSM, its collider or an attack that never starts; the timeout message tells which.
-    private string Probe(HeroController hero)
-    {
-        GeoRock rock = GeoRocks.Find(_name);
-        PlayMakerFSM fsm = rock.GetComponent<PlayMakerFSM>();
-        Collider2D collider = rock.GetComponent<Collider2D>();
-        return $"state {fsm.ActiveStateName}, collider {collider?.enabled}, rock at {rock.transform.position}, " +
-            $"hero at {hero.transform.position}, attacking {hero.cState.attacking}, " +
-            $"events {string.Join(",", System.Linq.Enumerable.Select(fsm.FsmEvents, e => e.Name))}";
-    }
-}
-
 // The same break as a player does it: the knight walks to the rock on the ground and swings from reach.
 public sealed class WalkStrikeGeoRockStep : IStep, System.IDisposable
 {

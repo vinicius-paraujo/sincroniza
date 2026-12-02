@@ -1,0 +1,10 @@
+{
+ "card": "enemies-under-handover-MANUAL",
+ "cases": [
+  {
+   "id": "moss-manual-1",
+   "gog": "moss-manual-1-gog.json",
+   "steam": "moss-manual-1-steam.json"
+  }
+ ]
+}

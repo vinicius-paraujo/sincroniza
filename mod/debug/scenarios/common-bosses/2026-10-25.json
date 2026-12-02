@@ -1,0 +1,29 @@
+{
+ "card": "common-bosses",
+ "cases": [
+  {
+   "id": "s53-gruz",
+   "purpose": "Fresh session per case; clean state checked before acting.",
+   "gog": "s53-gruz-gog.json",
+   "steam": "s53-gruz-steam.json"
+  },
+  {
+   "id": "s53-soul-warrior",
+   "purpose": "Fresh session per case; clean state checked before acting.",
+   "gog": "s53-soul-warrior-gog.json",
+   "steam": "s53-soul-warrior-steam.json"
+  },
+  {
+   "id": "s53-broken-vessel",
+   "purpose": "Fresh session per case; clean state checked before acting.",
+   "gog": "s53-broken-vessel-gog.json",
+   "steam": "s53-broken-vessel-steam.json"
+  },
+  {
+   "id": "s53-xero",
+   "purpose": "Fresh session per case; clean state checked before acting.",
+   "gog": "s53-xero-gog.json",
+   "steam": "s53-xero-steam.json"
+  }
+ ]
+}
