@@ -21,12 +21,13 @@ public sealed class HkmpPackage
 
     private static readonly IReadOnlyDictionary<string, string> Pinned = new Dictionary<string, string>
     {
-        ["HKMP.dll"] = "38e6b6c41ed825267e04b871915cd8f75de801937842a5d82135ca47a785c40b",
+        ["HKMP.dll"] = "438bc59a0175b0058850d0b8ea25afc6f5f6374467f0c289ce0585aa4174d36d",
         ["BouncyCastle.Cryptography.dll"] = "3d7ced058d7264036323f8cfd87d3203761b5fe45dfddf1ebce069c1e36b81b8",
     };
 
     private static readonly HashSet<string> PreviousBuilds = new HashSet<string>
     {
+        "38e6b6c41ed825267e04b871915cd8f75de801937842a5d82135ca47a785c40b",
         "4068ac142c91df2f37e26c60323109e281c67713dbddac5fefac0d70fa0939ab",
         "8020e08feab508216b28d99bb5b3d59886bcbd9719bb711e255e001d41767017",
         "194d7ffd6d25868696ec7889c4b9b66711e6e58661c1fdbef52305d892d7dae1",

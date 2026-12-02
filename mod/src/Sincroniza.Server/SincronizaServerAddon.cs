@@ -1,6 +1,7 @@
 ﻿using Hkmp.Api.Server;
 using Hkmp.Api.Server.Networking;
 using Sincroniza.Core.Logging;
+using Sincroniza.Core.Session;
 using Sincroniza.Core.Versioning;
 using Sincroniza.Protocol;
 using Sincroniza.Server.Barrier;
@@ -50,6 +51,7 @@ public sealed class SincronizaServerAddon : ServerAddon
         fights.Register(receiver, playerCount);
         barrier.FightStarted += fights.Start;
         combat.StateChanged += fights.Report;
+        combat.StateChanged += (id, status) => serverApi.ServerManager.SetMayHostScenes(id, RoomHosting.MayHost(status));
         new CorridorService(serverApi.ServerManager, sender, log).Register(receiver);
 
         new BenchRestService(serverApi.ServerManager, sender, log).Register(receiver);
