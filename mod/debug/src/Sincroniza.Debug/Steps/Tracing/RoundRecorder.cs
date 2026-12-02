@@ -43,9 +43,10 @@ public sealed class RecordRoundStep : IStep
 }
 
 /// <summary>
-/// Writes four files: network.csv and network-kinds.csv once per second with the running totals of each link,
+/// Writes five files: network.csv and network-kinds.csv once per second with the running totals of each link,
 /// boss.csv once per second and boss-states.csv on every state change of the boss's machine, and timeline.csv
-/// whenever something in the session changes. It only reads the game and the mods.
+/// whenever something in the session changes, and view.csv once per second with what the screen shows. It only
+/// reads the game and the mods.
 /// </summary>
 public sealed class RoundRecorder : MonoBehaviour
 {
@@ -90,10 +91,54 @@ public sealed class RoundRecorder : MonoBehaviour
         if (_folder == null) return;
         Guard("timeline", WatchTimeline);
         Guard("boss state", WatchBossState);
+        Guard("view changes", WatchView);
         if (Time.unscaledTime < _nextSample) return;
         _nextSample = Time.unscaledTime + 1f;
         Guard("network", SampleNetwork);
         Guard("boss", SampleBoss);
+        Guard("view", SampleView);
+    }
+
+    private float? _darkSince;
+
+    // The camera's fade machine rests in Normal whenever the room is visible; any other state covers the screen.
+    private static string FadeState => GameCameras.instance?.cameraFadeFSM?.ActiveStateName ?? "";
+
+    private void WatchView()
+    {
+        HeroController hero = HeroController.instance;
+        Changed("fade", FadeState, "fade");
+        Changed("control", hero == null ? "" : $"input {hero.acceptingInput}; relinquished {hero.controlReqlinquished}", "control");
+        Changed("transition", (hero != null && hero.cState.transitioning).ToString(), "transition");
+        bool dark = Game.InGame && FadeState != "" && FadeState != "Normal";
+        if (dark && _darkSince == null) _darkSince = Time.unscaledTime;
+        if (!dark && _darkSince is float since)
+        {
+            Event("dark-end", (Time.unscaledTime - since).ToString("F1", CultureInfo.InvariantCulture));
+            _darkSince = null;
+        }
+    }
+
+    /// <summary>
+    /// What this copy shows, once per second: the room, the fade covering the screen, where the camera is, who it
+    /// follows, the knight's own state and which remote players are drawn.
+    /// </summary>
+    private void SampleView()
+    {
+        HeroController hero = HeroController.instance;
+        SpectatorClient spectator = UnityEngine.Object.FindObjectOfType<SpectatorClient>();
+        Hkmp.Api.Client.IClientManager manager = HkmpMenu.Find().ClientManager;
+        Vector3 camera = GameManager.instance?.cameraCtrl != null ? GameManager.instance.cameraCtrl.transform.position : Vector3.zero;
+        Vector3 knight = hero != null ? hero.transform.position : Vector3.zero;
+        string watched = spectator?.WatchedPlayerId is ushort id ? manager.GetPlayer(id)?.Username ?? $"#{id}" : "";
+        string shown = string.Join(" ", manager.Players.Where(player => player.IsInLocalScene)
+            .Select(player => $"{player.Username}:{(player.PlayerContainer != null && player.PlayerContainer.activeSelf ? "shown" : "hidden")}"));
+        float dark = _darkSince is float since ? Time.unscaledTime - since : 0f;
+        Append("view.csv", "time,copy,scene,fade,dark_s,phase,watched,camera_ready,cam_x,cam_y,hero_x,hero_y,hero_drawn,dead,hp,input,transitioning,players",
+            string.Format(CultureInfo.InvariantCulture, "{0},{1},{2},{3},{4:F1},{5},{6},{7},{8:F1},{9:F1},{10:F1},{11:F1},{12},{13},{14},{15},{16},{17}",
+                Now, _copy, Game.InGame ? Game.Scene : "(none)", FadeState, dark, spectator?.Phase, watched, spectator?.CameraReady,
+                camera.x, camera.y, knight.x, knight.y, hero?.GetComponent<MeshRenderer>()?.enabled, hero != null && hero.cState.dead,
+                PlayerData.instance?.health, hero != null && hero.acceptingInput, hero != null && hero.cState.transitioning, shown));
     }
 
     // A failure to read one part is logged once and leaves the others recording.

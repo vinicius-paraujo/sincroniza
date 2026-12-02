@@ -1,0 +1,276 @@
+{
+ "name": "death-at-win-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "waitForMenu",
+   "args": {},
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "armNextLoad",
+   "args": {
+    "slot": "4",
+    "scene": "Town",
+    "gate": "bot1",
+    "forget": "Fungus1_29/*",
+    "falseFields": "megaMossChargerDefeated,megaMossChargerEncountered",
+    "intFields": "nailDamage=21,health=9,maxHealth=9,maxHealthBase=9"
+   },
+   "timeoutSeconds": 30,
+   "phase": "arrange"
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "timeoutSeconds": 90,
+   "phase": "arrange"
+  },
+  {
+   "action": "recordRound",
+   "args": {
+    "copy": "gog",
+    "boss": "Mega Moss Charger",
+    "fsm": "Mossy Control"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "timeoutSeconds": 30,
+   "phase": "arrange"
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "death-at-win-hosted"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "death-at-win-steam-joined"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "death-at-win-third-joined"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "2"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "prepareBossWorld",
+   "args": {
+    "scenes": "Fungus1_29",
+    "server": "true",
+    "falseFields": "megaMossChargerDefeated,megaMossChargerEncountered",
+    "intFields": "nailDamage=21,health=9,maxHealth=9,maxHealthBase=9"
+   },
+   "timeoutSeconds": 60,
+   "phase": "arrange"
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "massive-moss-charger",
+    "active": "false"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "death-at-win-clean"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus1_29",
+    "gate": "right1"
+   },
+   "timeoutSeconds": 90,
+   "phase": "arrange"
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "keepInvincible",
+   "args": {},
+   "timeoutSeconds": 10,
+   "phase": "arrange"
+  },
+  {
+   "action": "walk",
+   "args": {
+    "direction": "left",
+    "seconds": "20"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectFightWait",
+   "args": {
+    "kind": "gated",
+    "fight": "massive-moss-charger",
+    "boss": "Mega Moss Charger",
+    "fsm": "Mossy Control"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "death-at-win-held"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "massive-moss-charger",
+    "active": "true"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "death-at-win-gog-fighting"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "death-at-win-steam-ready"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "death-at-win-go"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "defeatBoss",
+   "args": {
+    "boss": "Mega Moss Charger"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "massive-moss-charger",
+    "active": "false"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "death-at-win-over"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "massive-moss-charger",
+    "active": "false"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "death-at-win-over"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "assertSpectator",
+   "args": {
+    "expected": "free"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "death-at-win-gog-done"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "death-at-win-steam-done"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "death-at-win-third-done"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "handOver",
+   "args": {},
+   "timeoutSeconds": 90
+  }
+ ]
+}

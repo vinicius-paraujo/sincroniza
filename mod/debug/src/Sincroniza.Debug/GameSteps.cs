@@ -58,6 +58,7 @@ public static class GameSteps
 
     private static StepCatalog AddMovementSteps(this StepCatalog catalog, string outputFolder) => catalog
         .Add("approachPlayer", spec => new ApproachPlayerStep(spec.Arg("boss")))
+        .Add("leaveRoom", spec => new LeaveRoomStep(spec.Arg("direction"), (float)Number(spec, "seconds")))
         .Add("walk", spec => new WalkStep(spec.Arg("direction"), (float)Number(spec, "seconds"), Flag(spec, "through")))
         .Add("expectWaitingAt", spec => new ExpectWaitingAtStep(Optional(spec, "fight")))
         .Add("expectHeroNear", spec => new ExpectHeroNearStep((float)Number(spec, "x"), (float)Number(spec, "y"), (float)Number(spec, "tolerance")))

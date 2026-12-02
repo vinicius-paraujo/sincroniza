@@ -1,0 +1,213 @@
+{
+ "name": "enter-at-win-third",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {},
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "waitForMenu",
+   "args": {},
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "enter-at-win-hosted"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "enter-at-win-steam-in"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "armNextLoad",
+   "args": {
+    "slot": "4",
+    "scene": "Town",
+    "gate": "bot1"
+   },
+   "timeoutSeconds": 30,
+   "phase": "arrange"
+  },
+  {
+   "action": "joinServer",
+   "args": {
+    "address": "127.0.0.1",
+    "username": "Lia"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "recordRound",
+   "args": {
+    "copy": "third",
+    "boss": "Mega Moss Charger",
+    "fsm": "Mossy Control"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "2"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "enter-at-win-third-joined"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "enter-at-win-clean"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "enter-at-win-held"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "4"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus1_29",
+    "gate": "right1"
+   },
+   "timeoutSeconds": 90,
+   "phase": "arrange"
+  },
+  {
+   "action": "keepInvincible",
+   "args": {},
+   "timeoutSeconds": 10,
+   "phase": "arrange"
+  },
+  {
+   "action": "approachPlayer",
+   "args": {
+    "boss": "Mega Moss Charger"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "massive-moss-charger",
+    "active": "true"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "enter-at-win-third-fighting"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "enter-at-win-gog-fighting"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "enter-at-win-steam-fighting"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "leaveRoom",
+   "args": {
+    "direction": "right",
+    "seconds": "40"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "enter-at-win-entering"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus1_29",
+    "gate": "right1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "enter-at-win-over"
+   },
+   "timeoutSeconds": 700
+  },
+  {
+   "action": "assertSpectator",
+   "args": {
+    "expected": "free"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "enter-at-win-third-done"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "handOver",
+   "args": {},
+   "timeoutSeconds": 90
+  }
+ ]
+}

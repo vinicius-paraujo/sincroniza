@@ -13,7 +13,7 @@ public sealed class AssertSpectatorStep : IStep
     private readonly string _expected;
     public AssertSpectatorStep(string expected)
     {
-        if (!new[] { "activeFight", "liveBoss", "remoteHidden", "remoteHiddenUntilLeft", "bench", "returning", "waitingForTarget", "watching", "locked" }.Contains(expected))
+        if (!new[] { "activeFight", "liveBoss", "remoteHidden", "remoteHiddenUntilLeft", "bench", "free", "returning", "waitingForTarget", "watching", "locked" }.Contains(expected))
             throw new ScenarioException($"Unknown spectator expectation '{expected}'.");
         _expected = expected;
     }
@@ -62,6 +62,17 @@ public sealed class AssertSpectatorStep : IStep
             return player.PlayerContainer != null && player.PlayerContainer.activeSelf
                 ? StepResult.Failed($"remote shown in the arena with status {combat.StatusOf(player.Id)}")
                 : StepResult.Waiting($"remote hidden, status {combat.StatusOf(player.Id)}");
+        }
+        if (_expected == "free")
+        {
+            // A voluntary spectator never died: it leaves through the gate it came in by, with no bench respawn.
+            PlayMakerFSM fade = GameCameras.instance?.cameraFadeFSM;
+            if (client.Phase.ToString() != "None" || !Game.InGame || hero.cState.transitioning || fade?.ActiveStateName != "Normal"
+                || !hero.acceptingInput)
+                return StepResult.Waiting($"phase {client.Phase}, fade {fade?.ActiveStateName}, input {hero.acceptingInput}, {Game.Describe()}");
+            return !combat.Spectating && !hero.cState.dead && hero.gameObject.layer == 9 && hero.GetComponent<MeshRenderer>().enabled
+                ? StepResult.Succeeded($"free in {Game.Scene}, health {PlayerData.instance.health}")
+                : StepResult.Failed($"left spectating without the living knight: layer {hero.gameObject.layer}, dead {hero.cState.dead}");
         }
         if (_expected == "bench")
         {

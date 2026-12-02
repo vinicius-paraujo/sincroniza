@@ -1,0 +1,209 @@
+{
+ "name": "last-dies-steam",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {},
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "waitForMenu",
+   "args": {},
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "last-dies-hosted"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "armNextLoad",
+   "args": {
+    "slot": "4",
+    "scene": "Town",
+    "gate": "bot1"
+   },
+   "timeoutSeconds": 30,
+   "phase": "arrange"
+  },
+  {
+   "action": "joinServer",
+   "args": {
+    "address": "127.0.0.1",
+    "username": "Steam"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "last-dies-steam-in"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "recordRound",
+   "args": {
+    "copy": "steam",
+    "boss": "Mega Moss Charger",
+    "fsm": "Mossy Control"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "2"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "last-dies-steam-joined"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "last-dies-clean"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "last-dies-held"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus1_29",
+    "gate": "right1"
+   },
+   "timeoutSeconds": 90,
+   "phase": "arrange"
+  },
+  {
+   "action": "keepInvincible",
+   "args": {},
+   "timeoutSeconds": 10,
+   "phase": "arrange"
+  },
+  {
+   "action": "approachPlayer",
+   "args": {
+    "boss": "Mega Moss Charger"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "massive-moss-charger",
+    "active": "true"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "last-dies-steam-fighting"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "last-dies-gog-fighting"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "last-dies-third-fighting"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "keepInvincible",
+   "args": {
+    "value": "false"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "fatalHit",
+   "args": {},
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "last-dies-steam-dying"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "assertSpectator",
+   "args": {
+    "expected": "watching"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "last-dies-steam-watching"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "last-dies-over"
+   },
+   "timeoutSeconds": 700
+  },
+  {
+   "action": "assertSpectator",
+   "args": {
+    "expected": "bench"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "last-dies-steam-done"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "handOver",
+   "args": {},
+   "timeoutSeconds": 90
+  }
+ ]
+}

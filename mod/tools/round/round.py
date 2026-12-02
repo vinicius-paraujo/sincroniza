@@ -1,9 +1,9 @@
 """Summarises the files the debug mod's round recorder writes during a card run.
 
 Each case of a run leaves one folder per copy under runs/, with network.csv, network-kinds.csv, boss.csv,
-boss-states.csv and timeline.csv. All copies ran on one machine, so their wall-clock times line up as they are.
+boss-states.csv, timeline.csv and view.csv. All copies ran on one machine, so their wall-clock times line up as they are.
 
-Usage: py -3 round.py <card run folder> [--out <markdown file>]
+Usage: py -3 round.py <card run folder> [--out <markdown file>] [--view-only]
 """
 import argparse
 import csv
@@ -197,7 +197,48 @@ def describe(values):
     return f'{statistics.median(ordered):.0f} / {p95:.0f} ms (n={len(ordered)})'
 
 
-def summarise_case(case_dirs):
+# A covered screen longer than this, outside a death, is what a player would read as a stuck black screen.
+DARK_LIMIT = 12.0
+
+
+def view_section(copies):
+    """Lays out what each copy showed, second by second, and flags long dark spells."""
+    views = {c: read(os.path.join(f, 'view.csv')) for c, f in copies.items()}
+    if not any(views.values()):
+        return []
+    lines = ['\n#### View: verdict\n']
+    for copy, rows in sorted(views.items()):
+        timeline = read(os.path.join(copies[copy], 'timeline.csv'))
+        # Each case ends by tearing the session down, which darkens the screen on purpose; the end state itself is
+        # judged by the scenario's own bench or free check, so only finished spells count here.
+        spells = [float(r['detail']) for r in timeline if r['event'] == 'dark-end']
+        longest = max(spells, default=0.0)
+        long_spells = [v for v in spells if v > DARK_LIMIT]
+        lines.append(f'- {copy}: {len(spells)} dark spells, longest {longest:.1f} s'
+                     + (f'. FINDINGS: {len(long_spells)} longer than {DARK_LIMIT:.0f} s' if long_spells else '. No findings.'))
+
+    lines.append('\n#### View: second by second (scene / spectator phase / watched / fade / input)\n')
+    names = sorted(views)
+    lines.append('| Time (UTC) | ' + ' | '.join(names) + ' |')
+    lines.append('|---|' + '---|' * len(names))
+    by_second = defaultdict(dict)
+    for copy, rows in views.items():
+        for r in rows:
+            by_second[r['time'][11:19]][copy] = (f'{r["scene"]} / {r["phase"]} / {r["watched"] or "-"} / {r["fade"]}'
+                                                 f'{" " + r["dark_s"] + "s" if r["dark_s"] != "0.0" else ""} / '
+                                                 f'{"input" if r["input"] == "True" else "no input"}')
+    previous = None
+    for second in sorted(by_second):
+        cells = tuple(by_second[second].get(n, '') for n in names)
+        # Unchanged seconds say nothing new; only the moments something moved are kept.
+        if cells == previous:
+            continue
+        previous = cells
+        lines.append(f'| {second} | ' + ' | '.join(cells) + ' |')
+    return lines
+
+
+def summarise_case(case_dirs, view_only=False):
     copies = {copy: folder for copy, folder in case_dirs.items()}
     network = {c: read(os.path.join(f, 'network.csv')) for c, f in copies.items()}
     kinds = [r for c, f in copies.items() for r in read(os.path.join(f, 'network-kinds.csv'))]
@@ -206,7 +247,10 @@ def summarise_case(case_dirs):
     timelines = {c: read(os.path.join(f, 'timeline.csv')) for c, f in copies.items()}
     fight = fight_window(timelines.get('gog', []))
     host_changes = burst_seconds(timelines)
-    lines = []
+    lines = view_section(copies)
+    if view_only:
+        lines += timeline_section(timelines)
+        return '\n'.join(lines)
 
     lines.append('#### Bandwidth per copy and direction (bytes per second handed to DTLS; add about 65 bytes per datagram for the wire)\n')
     lines.append('| Copy | Direction | Phase | Sent, mean | Sent, peak | Received, mean | Received, peak | Datagrams sent/s |')
@@ -255,19 +299,24 @@ def summarise_case(case_dirs):
     for copy, values in sorted(latencies(states, host_changes).items()):
         lines.append(f'- {copy}: {describe(values)}')
 
-    lines.append('\n#### Timeline\n')
-    lines.append('| Time (UTC) | Copy | Event | Detail |')
-    lines.append('|---|---|---|---|')
+    lines += timeline_section(timelines)
+    return '\n'.join(lines)
+
+
+def timeline_section(timelines):
+    lines = ['\n#### Timeline\n', '| Time (UTC) | Copy | Event | Detail |', '|---|---|---|---|']
     merged = sorted((r for rows in timelines.values() for r in rows if r['event'] != 'recording'), key=lambda r: r['time'])
     for row in merged:
         lines.append(f'| {row["time"][11:23]} | {row["copy"]} | {row["event"]} | {row["detail"]} |')
-    return '\n'.join(lines)
+    return lines
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('run')
     parser.add_argument('--out')
+    # Spectator runs are judged by what each copy showed; the network tables only add length there.
+    parser.add_argument('--view-only', action='store_true')
     args = parser.parse_args()
     runs = os.path.join(args.run, 'runs')
     cases = defaultdict(dict)
@@ -275,7 +324,7 @@ def main():
         match = re.fullmatch(r'(.+)-(gog|steam|third)', name)
         if match and os.path.isdir(os.path.join(runs, name)):
             cases[match.group(1)][match.group(2)] = os.path.join(runs, name)
-    text = '\n\n'.join(f'### Case {case}\n\n' + summarise_case(dirs) for case, dirs in cases.items())
+    text = '\n\n'.join(f'### Case {case}\n\n' + summarise_case(dirs, args.view_only) for case, dirs in cases.items())
     if args.out:
         with open(args.out, 'w', encoding='utf-8') as f:
             f.write(text + '\n')
