@@ -41,5 +41,12 @@
   "reconnect.failed": "The connection was lost",
   "reconnect.failed.detail": "No answer for 2 minutes",
   "reconnect.failed.text": "You're back at the menu. Progress stays saved on the server.",
-  "reconnect.back": "Back to menu"
+  "reconnect.back": "Back to menu",
+  "feedback.welcome.title": "Welcome to Sincroniza",
+  "feedback.welcome.body": "Thank you for downloading Sincroniza. This is a beta, and some things may still fail.\n\nIf you find a bug, report it on the Sincroniza Discord. The bug button on the main menu and on the pause menu leads there too.",
+  "feedback.welcome.discord": "Open Discord",
+  "feedback.welcome.ok": "Got it",
+  "feedback.report.title": "Report a bug",
+  "feedback.report.body": "Bugs are reported on the Sincroniza Discord. Tell us what happened and, if you can, attach the session log from the logs folder of the mod.\n\nThe link opens in your browser.",
+  "feedback.report.open": "Open in browser"
 }

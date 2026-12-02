@@ -12,7 +12,7 @@ public static class VisualComposition
 {
     /// <returns>The driver, or null when another skin mod owns the knight's look.</returns>
     public static VisualDriver Attach(IClientApi api, IClientAddonNetworkSender<PacketId> sender,
-        IClientAddonNetworkReceiver<PacketId> receiver, VisualSettings settings, Localizer texts, ILog log)
+        IClientAddonNetworkReceiver<PacketId> receiver, ModSettings settings, Localizer texts, ILog log)
     {
         // Another skin mod owns the knight's texture here, so nothing of this system may touch it. The server
         // still broadcasts other players' choices, which this client ignores.

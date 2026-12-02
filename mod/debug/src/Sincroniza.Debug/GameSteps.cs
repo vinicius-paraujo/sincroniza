@@ -192,6 +192,7 @@ public static class GameSteps
         .Add("visualMenu", spec => new VisualMenuStep(spec.Arg("kind"), (byte)Int(spec, "visual")))
         .Add("expectVisual", spec => new ExpectVisualStep((byte)Int(spec, "visual"), Optional(spec, "username")))
         .Add("previewMultiplayerMenu", spec => new PreviewMultiplayerMenuStep(spec.Arg("state")))
+        .Add("feedback", spec => new FeedbackStep(spec.Arg("kind")))
         .Add("menuEvent", spec => new MenuEventStep(spec.Arg("kind"), spec.Arg("expected")))
         .Add("assertVisualLayout", _ => new VisualLayoutStep())
         .Add("assertPauseCursors", _ => new PauseCursorStep())

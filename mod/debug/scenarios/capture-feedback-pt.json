@@ -1,0 +1,63 @@
+{
+  "name": "capture-feedback-pt",
+  "steps": [
+    {
+      "timeoutSeconds": 120,
+      "action": "waitForMenu"
+    },
+    {
+      "action": "setLanguage",
+      "args": {
+        "code": "PT"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "3"
+      }
+    },
+    {
+      "action": "feedback",
+      "args": {
+        "kind": "welcome"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.5"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "8-boas-vindas-pt"
+      }
+    },
+    {
+      "action": "feedback",
+      "args": {
+        "kind": "report"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.5"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "9-relatar-falha-pt"
+      }
+    },
+    {
+      "action": "setLanguage",
+      "args": {
+        "code": "EN"
+      }
+    }
+  ]
+}

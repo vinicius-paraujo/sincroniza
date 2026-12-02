@@ -16,6 +16,7 @@ public static class DrawnSprites
     private static Sprite s_arrow;
     private static Sprite s_dreamRim;
     private static Sprite s_dot;
+    private static Sprite s_bug;
 
     /// <summary>A horizontal band that fades out at both ends.</summary>
     public static Sprite Band => s_band ? s_band : s_band = Draw(256, 4, (x, y) =>
@@ -52,6 +53,9 @@ public static class DrawnSprites
     /// <summary>A small soft dot, for particles.</summary>
     public static Sprite Dot => s_dot ? s_dot : s_dot = Draw(16, 16, (x, y) =>
         Mathf.Clamp01(1 - Vector2.Distance(new Vector2(x, y), new Vector2(0.5f, 0.5f)) * 2f));
+
+    /// <summary>A beetle seen from above, for the button that reports a bug.</summary>
+    public static Sprite Bug => s_bug ? s_bug : s_bug = Draw(96, 96, BugShape);
 
     /// <summary>A horizontal line that is transparent on the left and solid on the right.</summary>
     public static Sprite FadeIn => s_fadeIn ? s_fadeIn : s_fadeIn = Draw(256, 4, (x, y) => x);
@@ -90,6 +94,44 @@ public static class DrawnSprites
         float radius = Mathf.Sqrt(dx * dx + dy * dy);
         if (radius > 1f) return 0f;
         return filled || radius > 0.78f ? 1f : 0f;
+    }
+
+    // The beetle in a unit box, y pointing up: a split shell, a head, three legs a side and two antennae.
+    private static float BugShape(float x, float y)
+    {
+        const float pixel = 1f / 96;
+        float shell = Ellipse(x, y, 0.5f, 0.4f, 0.2f, 0.27f);
+        float head = Vector2.Distance(new Vector2(x, y), new Vector2(0.5f, 0.73f)) - 0.1f;
+        float limbs = float.MaxValue;
+        foreach (float side in new[] { -1f, 1f })
+        {
+            limbs = Math.Min(limbs, Segment(x, y, 0.5f + side * 0.15f, 0.52f, 0.5f + side * 0.36f, 0.62f));
+            limbs = Math.Min(limbs, Segment(x, y, 0.5f + side * 0.18f, 0.4f, 0.5f + side * 0.4f, 0.4f));
+            limbs = Math.Min(limbs, Segment(x, y, 0.5f + side * 0.15f, 0.27f, 0.5f + side * 0.35f, 0.14f));
+            limbs = Math.Min(limbs, Segment(x, y, 0.5f + side * 0.05f, 0.8f, 0.5f + side * 0.16f, 0.95f));
+        }
+        float body = Math.Min(shell, head);
+        float lines = limbs - 0.028f;
+        float filled = Mathf.Clamp01(0.5f - Math.Min(body, lines) / pixel);
+        // The gap between the wing cases and the one under the head show the shell as a beetle's.
+        bool seam = Math.Abs(x - 0.5f) < 0.016f && y < 0.6f;
+        bool neck = Math.Abs(y - 0.645f) < 0.014f && Math.Abs(x - 0.5f) < 0.16f;
+        return seam || neck ? 0 : filled;
+    }
+
+    private static float Ellipse(float x, float y, float cx, float cy, float rx, float ry)
+    {
+        float dx = (x - cx) / rx, dy = (y - cy) / ry;
+        return (Mathf.Sqrt(dx * dx + dy * dy) - 1) * Math.Min(rx, ry);
+    }
+
+    private static float Segment(float x, float y, float ax, float ay, float bx, float by)
+    {
+        var p = new Vector2(x, y);
+        var a = new Vector2(ax, ay);
+        Vector2 ab = new Vector2(bx, by) - a;
+        float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude);
+        return Vector2.Distance(p, a + ab * t);
     }
 
     private static Sprite Draw(int width, int height, Func<float, float, float> alpha)

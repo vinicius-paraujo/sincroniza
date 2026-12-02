@@ -1,0 +1,87 @@
+{
+  "name": "capture-feedback-anim",
+  "steps": [
+    {
+      "timeoutSeconds": 120,
+      "action": "waitForMenu"
+    },
+    {
+      "action": "setLanguage",
+      "args": {
+        "code": "PT"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "5"
+      }
+    },
+    {
+      "action": "feedback",
+      "args": {
+        "kind": "welcome"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "feedback",
+      "args": {
+        "kind": "close"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1.5"
+      }
+    },
+    {
+      "action": "feedback",
+      "args": {
+        "kind": "select"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      }
+    },
+    {
+      "action": "feedback",
+      "args": {
+        "kind": "report"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "feedback",
+      "args": {
+        "kind": "close"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "setLanguage",
+      "args": {
+        "code": "EN"
+      }
+    }
+  ]
+}

@@ -20,7 +20,7 @@ internal sealed class MenuOwner : IVisualOwner
     private readonly PauseEntry _pause;
     private readonly ScreenHolder _screens;
     private readonly VisualSheets _sheets;
-    private readonly VisualSettings _settings;
+    private readonly ModSettings _settings;
     private readonly Localizer _texts;
     private readonly VisualTrace _trace;
     private readonly Action<byte> _choose;
@@ -28,7 +28,7 @@ internal sealed class MenuOwner : IVisualOwner
 
     /// <param name="choose">Applies and announces a confirmed skin.</param>
     /// <param name="guard">Runs a menu event, such as a click, inside the visuals' boundary with the game.</param>
-    public MenuOwner(VisualSheets sheets, VisualSettings settings, Localizer texts, VisualTrace trace, Action<byte> choose, Action<Action> guard)
+    public MenuOwner(VisualSheets sheets, ModSettings settings, Localizer texts, VisualTrace trace, Action<byte> choose, Action<Action> guard)
     {
         _sheets = sheets;
         _settings = settings;

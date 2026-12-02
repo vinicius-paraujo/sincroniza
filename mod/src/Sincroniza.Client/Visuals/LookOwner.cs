@@ -21,13 +21,13 @@ internal sealed class LookOwner : IVisualOwner
     private readonly MissingSkinNotice _notice = new MissingSkinNotice();
     private readonly VisualSheets _sheets;
     private readonly ChoiceOwner _choices;
-    private readonly VisualSettings _settings;
+    private readonly ModSettings _settings;
     private readonly IClientManager _manager;
     private readonly Localizer _texts;
     private readonly VisualTrace _trace;
     private VisualToast _toast;
 
-    public LookOwner(VisualSheets sheets, ChoiceOwner choices, VisualSettings settings, IClientManager manager, Localizer texts, VisualTrace trace)
+    public LookOwner(VisualSheets sheets, ChoiceOwner choices, ModSettings settings, IClientManager manager, Localizer texts, VisualTrace trace)
     {
         _sheets = sheets;
         _choices = choices;

@@ -15,16 +15,17 @@ namespace Sincroniza.Client;
 /// The Modding API entry point. Sincroniza is a mod of its own that depends on HKMP and uses HKMP's addon
 /// interface only as its network channel.
 /// </summary>
-public sealed class SincronizaMod : Mod, IGlobalSettings<VisualSettings>
+public sealed class SincronizaMod : Mod, IGlobalSettings<ModSettings>
 {
-    internal static VisualSettings Visuals { get; } = new VisualSettings();
-    public void OnLoadGlobal(VisualSettings settings)
+    internal static ModSettings Settings { get; } = new ModSettings();
+    public void OnLoadGlobal(ModSettings settings)
     {
-        Visuals.Selected = settings?.Selected ?? 0;
-        Visuals.SkinsEnabled = settings?.SkinsEnabled ?? true;
-        Visuals.CommunityNoticeSeen = settings?.CommunityNoticeSeen ?? false;
+        Settings.Selected = settings?.Selected ?? 0;
+        Settings.SkinsEnabled = settings?.SkinsEnabled ?? true;
+        Settings.CommunityNoticeSeen = settings?.CommunityNoticeSeen ?? false;
+        Settings.WelcomeSeen = settings?.WelcomeSeen ?? false;
     }
-    public VisualSettings OnSaveGlobal() => Visuals;
+    public ModSettings OnSaveGlobal() => Settings;
 
     public SincronizaMod() : base("Sincroniza")
     {

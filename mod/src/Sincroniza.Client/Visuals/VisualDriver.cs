@@ -22,7 +22,7 @@ public sealed class VisualDriver : MonoBehaviour
     private uint _sequence;
 
     public VisualSheets Sheets { get; private set; }
-    public VisualSettings Settings { get; private set; }
+    public ModSettings Settings { get; private set; }
 
     /// <summary>The applied skin, or the default when the chosen one is not installed here.</summary>
     public byte Selected => Sheets.Resolve(Settings.Selected);
@@ -34,7 +34,7 @@ public sealed class VisualDriver : MonoBehaviour
     public bool TryGetRemoteVisual(ushort player, out byte visual) => _choices.TryGetVisual(player, out visual);
 
     internal void Initialize(IClientManager manager, INetClient network, IClientAddonNetworkSender<PacketId> sender,
-        VisualSheets sheets, VisualSettings settings, FrameBoundary boundary, ChoiceOwner choices, LookOwner looks, MenuOwner menu)
+        VisualSheets sheets, ModSettings settings, FrameBoundary boundary, ChoiceOwner choices, LookOwner looks, MenuOwner menu)
     {
         _manager = manager;
         _network = network;

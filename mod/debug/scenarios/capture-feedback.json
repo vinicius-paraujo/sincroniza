@@ -1,0 +1,144 @@
+{
+  "name": "capture-feedback",
+  "steps": [
+    {
+      "timeoutSeconds": 120,
+      "action": "waitForMenu"
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "3"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "1-menu-principal"
+      }
+    },
+    {
+      "action": "feedback",
+      "args": {
+        "kind": "select"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.5"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "2-inseto-selecionado"
+      }
+    },
+    {
+      "action": "feedback",
+      "args": {
+        "kind": "welcome"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.5"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "3-boas-vindas"
+      }
+    },
+    {
+      "action": "feedback",
+      "args": {
+        "kind": "report"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.5"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "4-relatar-falha"
+      }
+    },
+    {
+      "args": {
+        "slot": "4"
+      },
+      "timeoutSeconds": 90,
+      "action": "loadSave"
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "3"
+      }
+    },
+    {
+      "args": {
+        "kind": "pause",
+        "visual": "0"
+      },
+      "timeoutSeconds": 15,
+      "action": "visualMenu"
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1.5"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "5-pausa"
+      }
+    },
+    {
+      "action": "feedback",
+      "args": {
+        "kind": "select"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.5"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "6-pausa-inseto"
+      }
+    },
+    {
+      "action": "feedback",
+      "args": {
+        "kind": "report"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.5"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "7-pausa-relatar"
+      }
+    }
+  ]
+}

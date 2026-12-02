@@ -41,5 +41,12 @@
   "reconnect.failed": "A conexão caiu",
   "reconnect.failed.detail": "Sem resposta por 2 minutos",
   "reconnect.failed.text": "Você voltou ao menu. O progresso continua salvo no servidor.",
-  "reconnect.back": "Voltar ao menu"
+  "reconnect.back": "Voltar ao menu",
+  "feedback.welcome.title": "Boas-vindas ao Sincroniza",
+  "feedback.welcome.body": "Obrigado por baixar o Sincroniza. Esta é uma versão beta, e algumas coisas ainda podem falhar.\n\nSe encontrar uma falha, relate no Discord do Sincroniza. O botão de inseto no menu principal e no menu de pausa também leva até lá.",
+  "feedback.welcome.discord": "Abrir o Discord",
+  "feedback.welcome.ok": "Entendi",
+  "feedback.report.title": "Relatar uma falha",
+  "feedback.report.body": "As falhas são relatadas no Discord do Sincroniza. Conte o que aconteceu e, se puder, anexe o registro da sessão, que fica na pasta logs do mod.\n\nO link abre no navegador.",
+  "feedback.report.open": "Abrir no navegador"
 }

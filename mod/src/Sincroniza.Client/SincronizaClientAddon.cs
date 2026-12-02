@@ -55,7 +55,8 @@ public sealed class SincronizaClientAddon : ClientAddon
 
         Diagnostics.FlightRecorder.Attach(clientApi, sender, receiver, log);
         new HelloSender(sender, log).Register(clientApi.ClientManager);
-        VisualDriver visuals = VisualComposition.Attach(clientApi, sender, receiver, SincronizaMod.Visuals, Texts, log);
+        Feedback.FeedbackOverlay.Attach(Texts, SincronizaMod.Settings);
+        VisualDriver visuals = VisualComposition.Attach(clientApi, sender, receiver, SincronizaMod.Settings, Texts, log);
 
         PlayerCount = new PlayerCountReceiver(log);
         PlayerCount.Register(receiver, clientApi.ClientManager);
