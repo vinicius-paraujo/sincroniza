@@ -16,7 +16,7 @@
         <RowDefinition Height="Auto" />
       </Grid.RowDefinitions>
       <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-        <Image Source="/Assets/guerreiro.png" Width="160" RenderOptions.BitmapScalingMode="HighQuality">
+        <Image Source="/Assets/guerreiro.png" Height="168" RenderOptions.BitmapScalingMode="HighQuality">
           <Image.RenderTransform>
             <TranslateTransform x:Name="Float" />
           </Image.RenderTransform>

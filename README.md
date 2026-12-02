@@ -96,7 +96,7 @@ The installer isn't digitally signed yet, so Windows SmartScreen may warn you be
 
 ## Credits and License
 
-Sincroniza is built on [HKMP](https://github.com/Extremelyd1/HKMP), by Extremelyd1, and on the [Hollow Knight Modding API](https://github.com/hk-modding/api). The source code is under the [GPL-3.0 license](LICENSE.md). The Sincroniza name, mascot and logo aren't covered by it; see the [artwork notice](assets/readme/NOTICE.md).
+Sincroniza is built on [HKMP](https://github.com/Extremelyd1/HKMP), by Extremelyd1, and on the [Hollow Knight Modding API](https://github.com/hk-modding/api). The source code is under the [GPL-3.0 license](LICENSE.md). The mascot was drawn by [geonono](https://www.instagram.com/geonono.art/). The Sincroniza name, mascot and logo aren't covered by it; see the [artwork notice](assets/readme/NOTICE.md).
 
 ---
 
