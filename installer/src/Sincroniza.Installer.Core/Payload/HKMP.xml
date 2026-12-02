@@ -13422,10 +13422,17 @@
             <summary>Disarms the admission deadline and schedules the next attempt by the policy.</summary>
         </member>
         <member name="F:Hkmp.Networking.Client.Connection.ClientConnectionAction.Resume">
-            <summary>Disarms the admission and give-up deadlines: the server took the session back.</summary>
+            <summary>
+            Disarms the admission and give-up deadlines: the server took the session back, and the reliable channel
+            goes on where the old connection left it.
+            </summary>
         </member>
         <member name="F:Hkmp.Networking.Client.Connection.ClientConnectionAction.Reenter">
-            <summary>Disarms the admission and give-up deadlines: the server opened a new session instead.</summary>
+            <summary>
+            Disarms the admission and give-up deadlines: the server opened a new session instead. The old session's
+            reliable channel was already dropped on the receive thread when the answer arrived, before any packet of the
+            new session could be confirmed, so this action finds a fresh channel.
+            </summary>
         </member>
         <member name="F:Hkmp.Networking.Client.Connection.ClientConnectionAction.CancelAndRecordFailure">
             <summary>
@@ -19163,7 +19170,8 @@
         </member>
         <member name="F:Hkmp.Networking.UdpUpdateManager`2._heartBeatTimer">
             <summary>
-            Timer for keeping track of the connection timing out.
+            Timer for keeping track of the connection timing out. Only the server has one: on the client, the
+            connection's own deadlines decide when the server is gone.
             </summary>
         </member>
         <member name="F:Hkmp.Networking.UdpUpdateManager`2._silenceTimer">
@@ -19204,7 +19212,8 @@
         </member>
         <member name="E:Hkmp.Networking.UdpUpdateManager`2.TimeoutEvent">
             <summary>
-            Event that is called when the client times out.
+            Event that is called when the other side stays silent for the drop deadline. Raised only by an update
+            manager constructed to watch for drops.
             </summary>
         </member>
         <member name="E:Hkmp.Networking.UdpUpdateManager`2.SilenceEvent">
@@ -19222,7 +19231,7 @@
             Construct the update manager with timers on the thread pool.
             </summary>
         </member>
-        <member name="M:Hkmp.Networking.UdpUpdateManager`2.#ctor(Hkmp.Networking.Timing.IUpdateTimerFactory,Hkmp.Networking.Timing.ConnectionTimeouts)">
+        <member name="M:Hkmp.Networking.UdpUpdateManager`2.#ctor(Hkmp.Networking.Timing.IUpdateTimerFactory,Hkmp.Networking.Timing.ConnectionTimeouts,System.Boolean)">
             <summary>
             Construct the update manager with timers from the given factory.
             </summary>
@@ -19232,6 +19241,7 @@
             stall for several seconds and then recover; the silence deadline is short enough that a stalled scene host is
             replaced before the room visibly freezes for the other players.
             </param>
+            <param name="watchesDrop">Whether to raise <see cref="E:Hkmp.Networking.UdpUpdateManager`2.TimeoutEvent"/> at the drop deadline.</param>
         </member>
         <member name="M:Hkmp.Networking.UdpUpdateManager`2.StartUpdates">
             <summary>
