@@ -289,6 +289,19 @@ def summarise_case(case_dirs, view_only=False):
         for link, values in sorted(totals(rows, counters).items()):
             lines.append(f'| {copy} | {direction(copy, link)} | ' + ' | '.join(str(values[c]) for c in counters) + f' | {rtt.get(link)} ms |')
 
+    # These two are current sizes, not running totals: a peak that keeps rising across a case means a list grows.
+    sizes = ['PendingResends', 'UnconfirmedPackets']
+    lines.append('\n#### Data waiting for confirmation (peak / last, in packets)\n')
+    lines.append('| Copy | Direction | ' + ' | '.join(sizes) + ' |')
+    lines.append('|---|---|' + '---|' * len(sizes))
+    for copy, rows in network.items():
+        for link in sorted({r['link'] for r in rows}):
+            values = [r for r in rows if r['link'] == link and r.get(sizes[0])]
+            if not values:
+                continue
+            cells = [f'{max(int(r[name]) for r in values)} / {values[-1][name]}' for name in sizes]
+            lines.append(f'| {copy} | {direction(copy, link)} | ' + ' | '.join(cells) + ' |')
+
     lines.append('\n#### Boss: seconds in which a replica differed from the host\n')
     lines.append('| Copy | Seconds compared | Health | Animation clip | Position (> 1.5) |')
     lines.append('|---|---|---|---|---|')

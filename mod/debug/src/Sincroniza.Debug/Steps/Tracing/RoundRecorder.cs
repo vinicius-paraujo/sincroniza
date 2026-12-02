@@ -221,7 +221,9 @@ public sealed class RoundRecorder : MonoBehaviour
         "BytesSent", "DatagramsSent", "PacketsSent", "FragmentedPacketsSent", "FragmentsSent",
         "BytesReceived", "DatagramsReceived", "PacketsReceived", "DuplicatePackets", "LatePackets",
         "PacketsLost", "ReliablePacketsLost", "LostPacketsConfirmedLate", "ResentData", "ResentDataDropped",
-        "FragmentedPacketsReassembled", "FragmentedPacketsExpired", "FragmentedPacketsEvicted"
+        "FragmentedPacketsReassembled", "FragmentedPacketsExpired", "FragmentedPacketsEvicted",
+        // Current sizes rather than totals, so that a list that keeps growing shows over a long session.
+        "PendingResends", "UnconfirmedPackets"
     };
 
     private void SampleNetwork()
