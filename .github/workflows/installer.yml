@@ -126,5 +126,7 @@ jobs:
           $notes = "installer/release-notes/$env:GITHUB_REF_NAME.md"
           if (-not (Test-Path $notes)) { throw "Write the release notes in $notes before tagging." }
           $version = $env:GITHUB_REF_NAME.Substring(1)
-          $stage = if ($version -match '^\d+\.\d+\.\d+$') { @() } else { @('--prerelease') }
-          gh release create $env:GITHUB_REF_NAME installer/dist/Sincroniza.zip installer/dist/SHA256SUMS.txt --title "Sincroniza $version" --notes-file $notes --verify-tag @stage
+          # Built element by element: an if expression would unroll a one-item array into a plain string.
+          $stage = @()
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { $stage += '--prerelease' }
+          gh release create $env:GITHUB_REF_NAME installer/dist/Sincroniza.zip installer/dist/SHA256SUMS.txt --title "Sincroniza $version" --notes-file $notes --verify-tag $stage
