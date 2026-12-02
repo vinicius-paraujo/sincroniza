@@ -108,7 +108,7 @@ public sealed class FlightRecorder : MonoBehaviour
         if (_online && (now >= _nextReport || reason != FlightTrigger.None))
         {
             _nextReport = now + 1;
-            _sender.SendSingleData(PacketId.FlightReport, new FlightReportPacket
+            _sender.SendEvent(PacketId.FlightReport, new FlightReportPacket
             {
                 Session = _clock.Ready ? _session : "",
                 Scene = UnitySceneManager.GetActiveScene().name,

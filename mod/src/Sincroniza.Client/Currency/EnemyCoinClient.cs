@@ -115,7 +115,7 @@ public sealed class EnemyCoinClient : MonoBehaviour
         GeoControl control = view.Control;
         Vector3 position = control.transform.position;
         Vector2 velocity = control.GetComponent<Rigidbody2D>().velocity;
-        _sender.SendSingleData(PacketId.EnemyCoinSpawn, new EnemyCoinPacket
+        _sender.SendEvent(PacketId.EnemyCoinSpawn, new EnemyCoinPacket
         {
             Token = view.Token,
             Scene = view.Scene,
@@ -143,7 +143,7 @@ public sealed class EnemyCoinClient : MonoBehaviour
         if (_pickup.Id != 0) Claim(_pickup.Id);
     }
 
-    private void Claim(uint id) => _sender.SendSingleData(PacketId.EnemyCoinCollect, new EnemyCoinIdPacket { Id = id });
+    private void Claim(uint id) => _sender.SendEvent(PacketId.EnemyCoinCollect, new EnemyCoinIdPacket { Id = id });
 
     private void Spawned(EnemyCoinPacket packet)
     {

@@ -28,6 +28,6 @@ public sealed class HelperService
         packet.Player = id;
         // Only players in the same room can see it; the others would draw it in a room they are not in.
         ushort[] others = _manager.OthersInRoom(id, packet.Scene).ToArray();
-        if (others.Length > 0) _sender.SendSingleData(PacketId.Helper, packet, others);
+        if (others.Length > 0) _sender.SendEvent(PacketId.Helper, packet, others);
     }
 }

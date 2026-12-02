@@ -82,6 +82,6 @@ public sealed class CombatPlayers : MonoBehaviour
     {
         if (!_network.IsConnected || status == CombatStatus.Unknown || status == _sent) return;
         _sent = status;
-        _sender.SendSingleData(PacketId.CombatState, new CombatStatePacket { Status = (byte)status, Sequence = ++_sequence });
+        _sender.SendEvent(PacketId.CombatState, new CombatStatePacket { Status = (byte)status, Sequence = ++_sequence });
     }
 }

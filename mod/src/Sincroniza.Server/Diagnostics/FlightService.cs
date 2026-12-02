@@ -74,6 +74,6 @@ public sealed class FlightService
             Trigger = reason,
             Players = peers
         };
-        foreach (ushort peer in peers) _sender.SendSingleData(PacketId.FlightCapture, capture, peer);
+        foreach (ushort peer in peers) _sender.SendEvent(PacketId.FlightCapture, capture, peer);
     }
 }

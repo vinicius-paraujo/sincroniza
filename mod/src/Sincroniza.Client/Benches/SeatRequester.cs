@@ -37,7 +37,7 @@ public sealed class SeatRequester
 
         _pendingBench = bench;
         _pending = seated;
-        _sender.SendSingleData(PacketId.SeatRequest, new SeatRequestPacket
+        _sender.SendEvent(PacketId.SeatRequest, new SeatRequestPacket
         {
             Bench = bench,
             SeatCount = (byte)seatCount,
@@ -49,7 +49,7 @@ public sealed class SeatRequester
 
     public void Release()
     {
-        if (_network.IsConnected) _sender.SendSingleData(PacketId.SeatRelease, new SeatReleasePacket());
+        if (_network.IsConnected) _sender.SendEvent(PacketId.SeatRelease, new SeatReleasePacket());
     }
 
     private void Answer(int seat)

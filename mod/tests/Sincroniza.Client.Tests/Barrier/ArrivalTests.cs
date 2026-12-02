@@ -121,7 +121,7 @@ public class ArrivalTests
         Type type = typeof(IPacket).Assembly.GetType("Hkmp.Networking.Packet.Packet", true);
         var writer = (IPacket)Activator.CreateInstance(type, true); source.WriteData(writer);
         byte[] bytes = (byte[])type.GetMethod("ToArray").Invoke(writer, null);
-        var decoded = (BarrierUpdatePacket)PacketFactory.Create(PacketId.BarrierUpdate);
+        var decoded = new BarrierUpdatePacket();
         decoded.ReadData((IPacket)Activator.CreateInstance(type, new object[] { bytes }));
         Assert.Equal(source.FightId, decoded.FightId); Assert.True(decoded.Query); Assert.False(decoded.Waiting);
     }
@@ -170,7 +170,7 @@ public class ArrivalTests
         Type type = typeof(IPacket).Assembly.GetType("Hkmp.Networking.Packet.Packet", true);
         var writer = (IPacket)Activator.CreateInstance(type, true); source.WriteData(writer);
         byte[] bytes = (byte[])type.GetMethod("ToArray").Invoke(writer, null);
-        var decoded = (BarrierCountdownPacket)PacketFactory.Create(PacketId.BarrierCountdown);
+        var decoded = new BarrierCountdownPacket();
         decoded.ReadData((IPacket)Activator.CreateInstance(type, new object[] { bytes }));
         Assert.Equal("hornet-1", decoded.FightId); Assert.Equal(3f, decoded.Seconds);
     }
@@ -230,12 +230,13 @@ public class ArrivalTests
             IServerAddonNetworkSender<PacketId> sender = Proxy<IServerAddonNetworkSender<PacketId>>.Create(call =>
             {
                 // Like HKMP, sending to someone who is not connected throws.
-                if (call.Args.Length > 2 && call.Args[2] is ushort to && !_players.ContainsKey(to))
-                    throw new InvalidOperationException($"Player with ID '{to}' is not connected");
+                ushort[] targets = call.Args.Length > 2 ? call.Args[2] as ushort[] ?? new[] { (ushort)call.Args[2] } : new ushort[0];
+                foreach (ushort to in targets)
+                    if (!_players.ContainsKey(to)) throw new InvalidOperationException($"Player with ID '{to}' is not connected");
                 if (call.Args.Length > 1 && call.Args[1] is IPacketData packet)
                 {
                     Sent.Add(packet);
-                    if (call.Args.Length > 2 && call.Args[2] is ushort id) SentTo.Add((id, packet));
+                    foreach (ushort id in targets) SentTo.Add((id, packet));
                 }
                 return null;
             });

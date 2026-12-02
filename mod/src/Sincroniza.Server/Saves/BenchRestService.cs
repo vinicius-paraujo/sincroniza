@@ -30,7 +30,7 @@ public sealed class BenchRestService
         // The stored state goes first, so a player entering a room right after already finds it reset.
         _manager.ResetSemiPersistentItems();
         ushort[] others = _manager.Players.Where(player => player.Id != id).Select(player => player.Id).ToArray();
-        if (others.Length > 0) _sender.SendSingleData(PacketId.BenchRest, new BenchRestPacket(), others);
+        if (others.Length > 0) _sender.SendEvent(PacketId.BenchRest, new BenchRestPacket(), others);
         _log.Info($"Player {id} rested; semi-persistent room objects reset for {others.Length} other player(s).");
     }
 }

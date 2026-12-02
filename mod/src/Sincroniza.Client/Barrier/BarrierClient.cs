@@ -211,7 +211,7 @@ public sealed class BarrierClient
                 _queriedScene = scene;
                 foreach (BossFight fight in _starts.InScene(scene))
                 {
-                    _sender.SendSingleData(PacketId.BarrierUpdate,
+                    _sender.SendEvent(PacketId.BarrierUpdate,
                         new BarrierUpdatePacket { FightId = fight.Id, Query = true });
                 }
             }
@@ -297,7 +297,7 @@ public sealed class BarrierClient
         }
         // Walking away is measured from where the knight actually waits.
         _arrivalPoints[fightId] = point;
-        _sender.SendSingleData(PacketId.BarrierUpdate,
+        _sender.SendEvent(PacketId.BarrierUpdate,
             new BarrierUpdatePacket { FightId = fightId, Waiting = true, X = point.x, Y = point.y, InsideGates = Gated(fightId) });
     }
 
@@ -331,7 +331,7 @@ public sealed class BarrierClient
         _approaching.Add(fightId);
         _freeze.Unfreeze();
         HideIndicator();
-        _sender.SendSingleData(PacketId.BarrierUpdate, new BarrierUpdatePacket { FightId = fightId, Waiting = false });
+        _sender.SendEvent(PacketId.BarrierUpdate, new BarrierUpdatePacket { FightId = fightId, Waiting = false });
     }
 
     private WaitGateSettings Gate(string fightId) => fightId == null ? null : _starts.Fight(fightId)?.WaitGate;
@@ -498,7 +498,7 @@ public sealed class BarrierClient
                 _freeze.Unfreeze();
                 HideIndicator();
                 _gate.Solid(false);
-                _sender.SendSingleData(PacketId.BarrierUpdate, new BarrierUpdatePacket { FightId = fightId, Waiting = false });
+                _sender.SendEvent(PacketId.BarrierUpdate, new BarrierUpdatePacket { FightId = fightId, Waiting = false });
                 break;
 
             case BarrierDecision.Rearm:

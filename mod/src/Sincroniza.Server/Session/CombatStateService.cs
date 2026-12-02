@@ -27,7 +27,7 @@ public sealed class CombatStateService
 
             // The authenticated connection owns the report; a client cannot name another player.
             _announced.Update(id, (CombatStatus)packet.Status, ++_sequence);
-            _sender.BroadcastSingleData(PacketId.CombatState, Packet(id, _announced.Players[id]));
+            _sender.BroadcastEvent(PacketId.CombatState, Packet(id, _announced.Players[id]));
             StateChanged?.Invoke(id, (CombatStatus)packet.Status);
         });
         players.PlayerLeft += id =>
@@ -41,7 +41,7 @@ public sealed class CombatStateService
     {
         foreach (KeyValuePair<ushort, CombatState> player in _announced.Players)
         {
-            _sender.SendSingleData(PacketId.CombatState, Packet(player.Key, player.Value), id);
+            _sender.SendEvent(PacketId.CombatState, Packet(player.Key, player.Value), id);
         }
     }
 

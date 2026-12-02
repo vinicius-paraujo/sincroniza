@@ -80,7 +80,7 @@ public sealed class WalletClient
         _sent = 0;
         PlayerData data = PlayerData.instance;
         // The save already shows the queued gains; a server that seeds from it must not add them twice.
-        _sender.SendSingleData(PacketId.WalletHello, new WalletHelloPacket
+        _sender.SendEvent(PacketId.WalletHello, new WalletHelloPacket
         {
             Geo = Base(data.geo, CurrencyKind.Geo),
             Essence = Base(data.dreamOrbs, CurrencyKind.Essence),
@@ -185,7 +185,7 @@ public sealed class WalletClient
         PendingWalletRequest request = _replica.First;
         if (!Ready || request == null || request.Sequence == _sent) return;
         _sent = request.Sequence;
-        _sender.SendSingleData(PacketId.WalletRequest, new WalletRequestPacket
+        _sender.SendEvent(PacketId.WalletRequest, new WalletRequestPacket
         {
             Sequence = request.Sequence,
             Operation = request.Operation,

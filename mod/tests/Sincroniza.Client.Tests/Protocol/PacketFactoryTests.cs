@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Hkmp.Networking.Packet;
+using Hkmp.Networking.Packet.Data;
 using Sincroniza.Protocol;
 using Xunit;
 
@@ -49,6 +50,34 @@ public class PacketFactoryTests
         var packet = (IPacketData)Activator.CreateInstance(type);
         (bool, bool) expected = LatestOnly.TryGetValue(type, out (bool Reliable, bool DropOlder) latest) ? latest : (true, false);
         Assert.Equal(expected, (packet.IsReliable, packet.DropReliableDataIfNewerExists));
+    }
+
+    // HKMP keeps one slot per identifier for single data, so two events queued before a send would leave one.
+    [Theory]
+    [MemberData(nameof(AllIds))]
+    public void Every_event_is_read_as_a_collection(PacketId id)
+    {
+        IPacketData created = PacketFactory.Create(id);
+        bool latestOnly = LatestOnly.ContainsKey(created.GetType());
+        Assert.Equal(!latestOnly, created is RawPacketDataCollection);
+    }
+
+    // Two coins dropped in the same frame are both read back, in the order they were sent.
+    [Fact]
+    public void Two_coins_in_one_send_both_arrive()
+    {
+        var sent = new PacketDataCollection<EnemyCoinPacket>();
+        sent.DataInstances.Add(new EnemyCoinPacket { Id = 7, Scene = "Crossroads_01", Value = 2 });
+        sent.DataInstances.Add(new EnemyCoinPacket { Id = 8, Scene = "Crossroads_01", Value = 5 });
+        Type type = typeof(IPacket).Assembly.GetType("Hkmp.Networking.Packet.Packet", true);
+        var writer = (IPacket)Activator.CreateInstance(type, true);
+        sent.WriteData(writer);
+        byte[] bytes = (byte[])type.GetMethod("ToArray").Invoke(writer, null);
+
+        var read = (RawPacketDataCollection)PacketFactory.Create(PacketId.EnemyCoinSpawn);
+        ((IPacketData)read).ReadData((IPacket)Activator.CreateInstance(type, new object[] { bytes }));
+
+        Assert.Equal(new uint[] { 7, 8 }, read.DataInstances.Cast<EnemyCoinPacket>().Select(coin => coin.Id));
     }
 
     [Fact]

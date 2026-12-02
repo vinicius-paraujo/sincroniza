@@ -67,7 +67,7 @@ public sealed class SoulMasterDescent
             if (_following) { _following = false; return; }
             string scene = UnitySceneManager.GetActiveScene().name;
             _log.Info($"False spell taken in {scene}; announcing it to the room.");
-            _sender.SendSingleData(PacketId.FalseSpell, new FalseSpellPacket { Scene = scene });
+            _sender.SendEvent(PacketId.FalseSpell, new FalseSpellPacket { Scene = scene });
         }
         catch (Exception e)
         {

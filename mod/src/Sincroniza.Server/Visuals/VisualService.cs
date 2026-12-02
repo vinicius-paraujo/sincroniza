@@ -37,7 +37,7 @@ public sealed class VisualService
     public void OnChoice(ushort player, VisualChoicePacket choice)
     {
         if (!_manager.TryGetPlayer(player, out _) || !_roster.Set(player, choice.Visual, choice.Sequence)) return;
-        _sender.BroadcastCollectionData(PacketId.VisualState, Packet(player, _roster.Players[player]));
+        _sender.BroadcastEvent(PacketId.VisualState, Packet(player, _roster.Players[player]));
     }
 
     /// <summary>
@@ -48,7 +48,7 @@ public sealed class VisualService
     {
         if (!_manager.TryGetPlayer(request.Player, out _)) return;
         VisualState state = _roster.Players.TryGetValue(request.Player, out VisualState known) ? known : new VisualState(VisualCatalog.Default, 0);
-        _sender.SendCollectionData(PacketId.VisualState, Packet(request.Player, state), asker);
+        _sender.SendEvent(PacketId.VisualState, Packet(request.Player, state), asker);
     }
 
     /// <summary>Sends every recorded choice to a player who just joined.</summary>
@@ -57,7 +57,7 @@ public sealed class VisualService
         foreach (KeyValuePair<ushort, VisualState> choice in _roster.Players)
         {
             // Several players share this packet ID in one tick; single-data sends overwrite each other.
-            _sender.SendCollectionData(PacketId.VisualState, Packet(choice.Key, choice.Value), player);
+            _sender.SendEvent(PacketId.VisualState, Packet(choice.Key, choice.Value), player);
         }
     }
 

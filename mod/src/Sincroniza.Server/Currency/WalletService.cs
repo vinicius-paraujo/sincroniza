@@ -139,7 +139,7 @@ public sealed class WalletService
         SharedWallet balances = _ledger.Balances;
         try
         {
-            _sender.SendSingleData(PacketId.WalletState, new WalletStatePacket
+            _sender.SendEvent(PacketId.WalletState, new WalletStatePacket
             {
                 Revision = _revision,
                 Acknowledged = receipt.Sequence,

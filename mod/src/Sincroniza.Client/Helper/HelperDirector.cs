@@ -98,7 +98,7 @@ public sealed class HelperDirector : MonoBehaviour
         HelperMessage? message = _journey?.TakeAnnounced();
         if (message == null || _network == null || !_network.IsConnected) return;
         HelperMessage m = message.Value;
-        _sender.SendSingleData(PacketId.Helper, new HelperPacket
+        _sender.SendEvent(PacketId.Helper, new HelperPacket
         {
             Scene = UnitySceneManager.GetActiveScene().name,
             Kind = (byte)m.Kind,

@@ -61,7 +61,7 @@ public sealed class FightService
     {
         if (_state == null || !_state.Active || death.Scene != _state.Scene) return;
         _log.Info($"Fight {_state.FightId} instance {_state.Instance}: {death.EntityName} died.");
-        _sender.BroadcastCollectionData(PacketId.BossDeath, new BossDeathPacket
+        _sender.BroadcastEvent(PacketId.BossDeath, new BossDeathPacket
         {
             FightId = _state.FightId,
             Instance = _state.Instance,
@@ -105,12 +105,12 @@ public sealed class FightService
     {
         if (_state == null) return;
         SendRoster(id);
-        _sender.SendSingleData(PacketId.FightState, _state, id);
+        _sender.SendEvent(PacketId.FightState, _state, id);
     }
 
     private void SendRoster(ushort id)
     {
-        _sender.SendSingleData(PacketId.FightRoster, new FightRosterPacket
+        _sender.SendEvent(PacketId.FightRoster, new FightRosterPacket
         {
             FightId = _state.FightId,
             Scene = _state.Scene,
@@ -136,6 +136,6 @@ public sealed class FightService
         };
         _log.Info($"Fight {_state.FightId} instance {_state.Instance}: active {_state.Active}, victory {_state.Victory}.");
         foreach (IServerPlayer player in _manager.Players) SendRoster(player.Id);
-        _sender.BroadcastSingleData(PacketId.FightState, _state);
+        _sender.BroadcastEvent(PacketId.FightState, _state);
     }
 }

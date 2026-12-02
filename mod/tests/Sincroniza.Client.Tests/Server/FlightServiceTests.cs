@@ -79,7 +79,7 @@ public class FlightServiceTests
         var raw = (IPacket)Activator.CreateInstance(rawType);
         input.WriteData(raw);
         byte[] bytes = (byte[])rawType.GetMethod("ToArray").Invoke(raw, null);
-        var output = (FlightCapturePacket)PacketFactory.Create(PacketId.FlightCapture);
+        var output = new FlightCapturePacket();
         output.ReadData((IPacket)Activator.CreateInstance(rawType, new object[] { bytes }));
         Assert.Equal(input.Session, output.Session); Assert.Equal(input.Incident, output.Incident);
         Assert.Equal(input.Players, output.Players); Assert.Equal(input.ServerTime, output.ServerTime);
@@ -113,7 +113,7 @@ public class FlightServiceTests
                 if (c.MethodName == "add_PlayerDisconnectEvent") _disconnect += (Action<IServerPlayer>)c.Args[0];
                 return null;
             });
-            IServerAddonNetworkSender<PacketId> sender = Proxy<IServerAddonNetworkSender<PacketId>>.Create(c => { Sent.Add(((ushort)c.Args[2], (IPacketData)c.Args[1])); return null; });
+            IServerAddonNetworkSender<PacketId> sender = Proxy<IServerAddonNetworkSender<PacketId>>.Create(c => { foreach (ushort to in c.Args[2] as ushort[] ?? new[] { (ushort)c.Args[2] }) Sent.Add((to, (IPacketData)c.Args[1])); return null; });
             _service = new FlightService(manager, sender, () => Now);
             _service.Register(Proxy<IServerAddonNetworkReceiver<PacketId>>.Create(c => null));
         }

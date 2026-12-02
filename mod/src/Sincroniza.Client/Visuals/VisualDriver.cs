@@ -57,7 +57,7 @@ public sealed class VisualDriver : MonoBehaviour
 
     internal void SendChoice()
     {
-        if (_network.IsConnected) _sender.SendSingleData(PacketId.VisualChoice, new VisualChoicePacket { Visual = Selected, Sequence = ++_sequence });
+        if (_network.IsConnected) _sender.SendEvent(PacketId.VisualChoice, new VisualChoicePacket { Visual = Selected, Sequence = ++_sequence });
     }
 
     internal void Received(VisualStatePacket state) => _boundary.Run(_choices, () => _choices.Received(state));

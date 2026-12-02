@@ -27,6 +27,6 @@ public sealed class FalseSpellService
     {
         packet.Player = id;
         ushort[] others = _manager.OthersInRoom(id, packet.Scene).ToArray();
-        if (others.Length > 0) _sender.SendSingleData(PacketId.FalseSpell, packet, others);
+        if (others.Length > 0) _sender.SendEvent(PacketId.FalseSpell, packet, others);
     }
 }

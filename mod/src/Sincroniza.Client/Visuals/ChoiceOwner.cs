@@ -83,7 +83,7 @@ internal sealed class ChoiceOwner : IVisualOwner
         {
             _trace.ChoiceRequested(player);
             // Several requests share this packet ID in one tick; single-data sends would overwrite each other.
-            _sender.SendCollectionData(PacketId.VisualStateRequest, new VisualStateRequestPacket { Player = player });
+            _sender.SendEvent(PacketId.VisualStateRequest, new VisualStateRequestPacket { Player = player });
         }
     }
 }

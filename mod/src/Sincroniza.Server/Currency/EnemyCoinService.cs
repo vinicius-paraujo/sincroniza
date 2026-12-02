@@ -46,7 +46,7 @@ public sealed class EnemyCoinService
         }
         if (coin.Collected) { AnnounceCollected(coin.Id); return; }
         foreach (IServerPlayer recipient in _manager.InRoom(packet.Scene))
-            _sender.SendSingleData(PacketId.EnemyCoinSpawn, Copy(saved, coin.Id, recipient.Id == player), recipient.Id);
+            _sender.SendEvent(PacketId.EnemyCoinSpawn, Copy(saved, coin.Id, recipient.Id == player), recipient.Id);
     }
 
     private void Collect(ushort player, EnemyCoinIdPacket packet)
@@ -58,14 +58,14 @@ public sealed class EnemyCoinService
         AnnounceCollected(packet.Id);
     }
 
-    private void AnnounceCollected(uint id) => _sender.BroadcastSingleData(PacketId.EnemyCoinCollected, new EnemyCoinIdPacket { Id = id });
+    private void AnnounceCollected(uint id) => _sender.BroadcastEvent(PacketId.EnemyCoinCollected, new EnemyCoinIdPacket { Id = id });
 
     private void Enter(IServerPlayer player)
     {
         _rooms[player.Id] = player.CurrentScene;
         foreach (EnemyCoinPacket coin in _spawns.Values.Where(coin => coin.Scene == player.CurrentScene))
         {
-            if (_coins.Available(coin.Id)) _sender.SendSingleData(PacketId.EnemyCoinSpawn, Copy(coin, coin.Id, false), player.Id);
+            if (_coins.Available(coin.Id)) _sender.SendEvent(PacketId.EnemyCoinSpawn, Copy(coin, coin.Id, false), player.Id);
         }
     }
 

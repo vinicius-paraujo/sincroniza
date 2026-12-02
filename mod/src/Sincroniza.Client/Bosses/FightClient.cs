@@ -67,6 +67,6 @@ public sealed class FightClient
     {
         if (State == null || !State.Active || _endReported) return;
         _endReported = true;
-        _sender.SendSingleData(PacketId.FightEnd, new FightEndPacket { FightId = State.FightId, Instance = State.Instance });
+        _sender.SendEvent(PacketId.FightEnd, new FightEndPacket { FightId = State.FightId, Instance = State.Instance });
     }
 }

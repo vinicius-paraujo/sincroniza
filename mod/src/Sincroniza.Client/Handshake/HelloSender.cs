@@ -27,7 +27,7 @@ public sealed class HelloSender
 
     private void Send()
     {
-        _sender.SendSingleData(PacketId.Hello, new HelloPacket { Version = ModVersion.Current.ToString() });
+        _sender.SendEvent(PacketId.Hello, new HelloPacket { Version = ModVersion.Current.ToString() });
         _log.Info($"Sent version {ModVersion.Current} to the server.");
     }
 }

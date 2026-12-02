@@ -30,7 +30,7 @@ public sealed class BenchRestSync
             // The game also resets on death and when it places the knight on a bench already sitting, after a respawn,
             // a loaded save or joining; only a rest the player chose is shared.
             if (!_network.IsConnected || !_satDown()) return;
-            _sender.SendSingleData(PacketId.BenchRest, new BenchRestPacket());
+            _sender.SendEvent(PacketId.BenchRest, new BenchRestPacket());
             _log.Info("Rested at a bench; announced to the other players.");
         };
         receiver.RegisterPacketHandler<BenchRestPacket>(PacketId.BenchRest, _ =>
