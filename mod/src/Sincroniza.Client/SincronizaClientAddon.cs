@@ -81,8 +81,6 @@ public sealed class SincronizaClientAddon : ClientAddon
         new DifficultyScaler(Bosses, scene => fight.BalancedPlayers(scene, PlayerCount.Count), log).Register();
         new TraitorLordLanding(log).Register();
         new SoulMasterDescent(sender, receiver, clientApi.ClientManager, CombatPlayers, log).Register();
-        LateMachines.Attach(Bosses, log);
-        new MimicDisguise(Bosses, sender, receiver, clientApi.NetClient, visuals?.Sheets, log).Register();
         var targeting = new BossTargeting(Bosses, new TargetPlayers(clientApi.ClientManager, CombatPlayers), clientApi.NetClient, log);
         targeting.Register();
         fight.RosterChanged += targeting.Refresh;
@@ -94,7 +92,6 @@ public sealed class SincronizaClientAddon : ClientAddon
             clientApi.ClientManager, clientApi.NetClient, () => PlayerCount.Count, log,
             () => CombatPlayers.LocalSpectates, fight.ActiveHere);
         barrier.Register(receiver);
-        CorridorHolds.Attach(Bosses, barrier, sender, receiver, clientApi.NetClient, log);
         new FightEndObserver(fight, () => clientApi.ClientManager.IsSceneHost, log).Register();
         SpectatorClient.Attach(clientApi.ClientManager, CombatPlayers, fight, Texts, log);
         ReconnectionClient.Attach(clientApi.ClientManager, Texts, log);

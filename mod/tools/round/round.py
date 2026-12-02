@@ -22,9 +22,8 @@ SINCRONIZA_IDS = {
     6: 'FightState', 7: 'FightEnd', 8: 'BenchRest', 9: 'SeatRequest', 10: 'SeatAssigned', 11: 'SeatRelease',
     12: 'WalletHello', 13: 'WalletRequest', 14: 'WalletState', 15: 'EnemyCoinSpawn', 16: 'EnemyCoinCollect',
     17: 'EnemyCoinCollected', 18: 'VisualChoice', 19: 'VisualState', 20: 'FightRoster', 21: 'BarrierCountdown',
-    22: 'FlightReport', 23: 'FlightClock', 24: 'FlightCapture', 25: 'Helper', 26: 'FalseSpell', 27: 'MimicRequest',
-    28: 'MimicAssign', 29: 'MimicAppear', 30: 'CorridorPass', 31: 'CorridorState', 32: 'BossDeath',
-    33: 'VisualStateRequest',
+    22: 'FlightReport', 23: 'FlightClock', 24: 'FlightCapture', 25: 'Helper', 26: 'FalseSpell', 27: 'BossDeath',
+    28: 'VisualStateRequest',
 }
 
 

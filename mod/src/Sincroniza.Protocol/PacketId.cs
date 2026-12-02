@@ -33,11 +33,6 @@ public enum PacketId
     FlightCapture = 24,
     Helper = 25,
     FalseSpell = 26,
-    MimicRequest = 27,
-    MimicAssign = 28,
-    MimicAppear = 29,
-    CorridorPass = 30,
-    CorridorState = 31,
-    BossDeath = 32,
-    VisualStateRequest = 33,
+    BossDeath = 27,
+    VisualStateRequest = 28,
 }

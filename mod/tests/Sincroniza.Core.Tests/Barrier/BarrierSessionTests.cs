@@ -20,8 +20,8 @@ public class BarrierSessionTests
     public void A_release_before_a_second_local_entry_does_not_start_another_wait()
     {
         var session = new BarrierSession();
-        Assert.Equal(BarrierDecision.Release, session.ReleaseReceived("nosk"));
-        Assert.Equal(BarrierDecision.Release, session.StartReached("nosk", true));
+        Assert.Equal(BarrierDecision.Release, session.ReleaseReceived("broken-vessel"));
+        Assert.Equal(BarrierDecision.Release, session.StartReached("broken-vessel", true));
     }
     [Fact]
     public void The_player_cannot_leave_during_the_countdown()
@@ -113,10 +113,10 @@ public class BarrierSessionTests
     public void Returning_to_the_room_requires_waiting_for_a_new_encounter()
     {
         var session = new BarrierSession();
-        session.StartReached("nosk", true);
-        session.ReleaseReceived("nosk");
+        session.StartReached("broken-vessel", true);
+        session.ReleaseReceived("broken-vessel");
         session.SceneChanged();
-        Assert.Equal(BarrierDecision.Wait, session.StartReached("nosk", true));
+        Assert.Equal(BarrierDecision.Wait, session.StartReached("broken-vessel", true));
     }
 
     [Fact]

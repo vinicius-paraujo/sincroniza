@@ -129,13 +129,6 @@
       "noEyesDefeated"
     ]
   },
-  "nosk": {
-    "bools": [
-      "encounteredMimicSpider",
-      "killedMimicSpider"
-    ],
-    "ints": []
-  },
   "traitor-lord": {
     "bools": [
       "killedTraitorLord"

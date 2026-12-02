@@ -52,7 +52,6 @@ public sealed class SincronizaServerAddon : ServerAddon
         barrier.FightStarted += fights.Start;
         combat.StateChanged += fights.Report;
         combat.StateChanged += (id, status) => serverApi.ServerManager.SetMayHostScenes(id, RoomHosting.MayHost(status));
-        new CorridorService(serverApi.ServerManager, sender, log).Register(receiver);
 
         new BenchRestService(serverApi.ServerManager, sender, log).Register(receiver);
         new HelperService(serverApi.ServerManager, sender).Register(receiver);
@@ -60,7 +59,6 @@ public sealed class SincronizaServerAddon : ServerAddon
         new SeatService(sender).Register(serverApi.ServerManager, receiver);
         var visuals = new VisualService(sender);
         visuals.Register(serverApi.ServerManager, receiver);
-        new MimicService(serverApi.ServerManager, sender, visuals).Register(receiver);
         var wallet = new WalletService(serverApi.ServerManager, sender, log);
         wallet.Register(receiver);
         new EnemyCoinService(serverApi.ServerManager, sender, wallet).Register(receiver);

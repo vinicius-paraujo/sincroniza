@@ -72,14 +72,6 @@ public static class BossFightValidator
             problems.Add("a lock needs an object and an event");
         if (fight.ArenaEnemies?.Any(string.IsNullOrWhiteSpace) ?? false)
             problems.Add("arena enemies need a name");
-        if (fight.Mimics?.Any(spot => spot == null || Missing(spot.Scene, spot.Object)) == true)
-            problems.Add("a mimic needs a scene and an object");
-        if (fight.Mimics?.Where(spot => spot != null).GroupBy(spot => spot.Key).Any(group => group.Count() > 1) == true)
-            problems.Add("a mimic is listed more than once");
-        if (fight.LateMachines?.Any(late => late == null || Missing(late.Object, late.Fsm)) == true) problems.Add("a late machine needs its object and machine");
-        if (fight.Corridor?.Any(string.IsNullOrWhiteSpace) == true) problems.Add("a corridor trigger needs a name");
-        if (fight.Corridor?.Count > 255) problems.Add("a corridor holds at most 255 triggers");
-        if (fight.Corridor?.Distinct().Count() != fight.Corridor?.Count) problems.Add("a corridor trigger is listed more than once");
 
         if (fight.WaitGate != null)
         {

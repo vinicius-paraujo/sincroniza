@@ -34,7 +34,6 @@ public class PacketFactoryTests
         {
             [typeof(PlayerCountPacket)] = (true, true),
             [typeof(FlightClockPacket)] = (false, true),
-            [typeof(CorridorStatePacket)] = (true, true),
         };
 
     public static IEnumerable<object[]> AllPacketTypes() =>

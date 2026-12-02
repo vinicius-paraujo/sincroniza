@@ -24,8 +24,8 @@ from pathlib import Path
 HERE = Path(__file__).parent
 DATA = HERE.parent.parent.parent / 'src' / 'Sincroniza.Client' / 'Bosses' / 'Data'
 FIGHTS = HERE / 'fights'
-# Out of this card: Nosk until nosk-corridor closes, and the Deepnest arena for now.
-LEFT_OUT = {'nosk', 'broken-vessel', 'deepnest-arena'}
+# Out of this card: the Deepnest arena for now.
+LEFT_OUT = {'broken-vessel', 'deepnest-arena'}
 # A fight without a waiting area is started at an entity; how close a released knight must be to it.
 REACH = {'hit': 10.0, 'dreamNail': 6.0, 'challenge': 6.0}
 # The longest a fight fought at normal damage may take before it counts as not ending.

@@ -57,23 +57,4 @@ public sealed class BossFight
     /// </summary>
     public WaitGateSettings WaitGate { get; set; }
 
-    /// <summary>
-    /// Objects that pose as a knight before the fight, in its rooms or the ones on the way to it. Each one takes
-    /// the look and the name of a player the server draws, the same for everyone.
-    /// </summary>
-    public List<MimicSpot> Mimics { get; set; } = new List<MimicSpot>();
-
-    /// <summary>
-    /// Triggers on the way to the fight that each shut a gate behind the knight crossing them. The gates are
-    /// shared, so a knight ahead would shut out the others; each gate shuts only once every player has passed it.
-    /// </summary>
-    public List<string> Corridor { get; set; } = new List<string>();
-
-    /// <summary>
-    /// State machines that must run after the other machines of their object, as they do in the game. Two
-    /// machines that set the same velocity every frame depend on that order, and HKMP switching an enemy's
-    /// machines off and on can turn it around.
-    /// </summary>
-    public List<LateMachine> LateMachines { get; set; } = new List<LateMachine>();
-
 }
