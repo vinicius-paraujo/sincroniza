@@ -59,15 +59,19 @@ Players can also connect from inside a save. The game re-enters the current room
 
 ## Skins
 
-The pause menu has a skin selector, and the other players see the skin you pick. Sincroniza ships with three: the default Knight, the Silly Knight and the Patriot Knight. If you use another skin mod, turn off Sincroniza's skins under **Settings** in the installer.
+The pause menu has a skin selector, and the other players see the skin you pick. Sincroniza ships with three: the default Knight, the Silly Knight and the Patriot Knight.
 
-<p align="center"><img src="assets/readme/skins.gif" alt="The skin selector going through Patriot Knight, the default Knight and Silly Knight, then the knight resting on a bench as Silly Knight" width="640"></p>
+The Skin Pack, published separately in [Releases](https://github.com/vinicius-paraujo/sincroniza/releases/latest) and installed with the installer, adds the Community section, with skins made by artists from the Hollow Knight community. Each skin shows its author and a link to the original source. If you made one of them and want it removed, tell us on the [Sincroniza Discord](https://discord.gg/HVKdkHvQ9t).
+
+If you use another skin mod, turn off Sincroniza's skins under **Settings** in the installer.
+
+<p align="center"><img src="assets/readme/skins.gif" alt="The welcome message, then the skin selector with the community skins notice, going through Sincroniza's own skins and the Skin Pack before applying one" width="640"></p>
 
 ## Installation
 
 Sincroniza runs on Windows, with the Steam or GOG version of Hollow Knight. Everyone in the group needs it.
 
-<p align="center"><img src="assets/readme/installer.gif" alt="The installer from the first screen, through switching to English and installing, to the management screen" width="640"></p>
+<p align="center"><img src="assets/readme/installer.gif" alt="The installer from the first screen, through installing, to the management screen" width="640"></p>
 
 1. Download the latest `Sincroniza.zip` from [Releases](https://github.com/vinicius-paraujo/sincroniza/releases/latest) and extract it anywhere.
 2. Run `Sincroniza.exe`. It finds the game in your Steam library; for other copies, like GOG, you pick the game folder.
