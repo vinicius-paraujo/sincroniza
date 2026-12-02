@@ -1635,16 +1635,6 @@
             Event that is called when the local user disconnects from the server.
             </summary>
         </member>
-        <member name="E:Hkmp.Api.Client.IClientManager.ConnectionStalledEvent">
-            <summary>
-            Event that is called when no update has arrived from the server for a few seconds while connected.
-            </summary>
-        </member>
-        <member name="E:Hkmp.Api.Client.IClientManager.ConnectionResumedEvent">
-            <summary>
-            Event that is called when updates arrive again after <see cref="E:Hkmp.Api.Client.IClientManager.ConnectionStalledEvent"/>.
-            </summary>
-        </member>
         <member name="E:Hkmp.Api.Client.IClientManager.PlayerConnectEvent">
             <summary>
             Event that is called when another player connects to the server.
@@ -2429,6 +2419,17 @@
             <see cref="P:Hkmp.Api.Server.IServerManager.ServerSettings"/> instance and network the changes to all players.
             </summary>
             <param name="serverSettings">The <see cref="P:Hkmp.Api.Server.IServerManager.ServerSettings"/> to apply.</param>
+        </member>
+        <member name="M:Hkmp.Api.Server.IServerManager.SetMayHostScenes(System.UInt16,System.Boolean)">
+            <summary>
+            Let a player host rooms or keep it from doing so. A player kept from it hosts a room only when every other
+            player in it is also kept from it or has stopped answering; one that hosts its room when kept from it hands
+            the room to such a player at once. Use it for a player whose body the room's enemies cannot act on, such as
+            one that only watches. Every player may host rooms until an addon says otherwise, and a player that
+            disconnects is forgotten. Call it from the server's own thread, as for every other method here.
+            </summary>
+            <param name="id">The ID of the player.</param>
+            <param name="mayHost">Whether the player may host rooms.</param>
         </member>
         <member name="E:Hkmp.Api.Server.IServerManager.PlayerConnectEvent">
             <summary>
@@ -3591,11 +3592,6 @@
             The username that was last used to connect with.
             </summary>
         </member>
-        <member name="F:Hkmp.Game.Client.ClientManager._lastAddress">
-            <summary>
-            The address and port of the last server connected to, for reconnecting.
-            </summary>
-        </member>
         <member name="F:Hkmp.Game.Client.ClientManager._resyncOnConnect">
             <summary>
             Whether the next accepted connection is a reconnect that must take over the server's save.
@@ -3631,6 +3627,12 @@
             Filters scene host decisions that arrive after a newer one.
             </summary>
         </member>
+        <member name="F:Hkmp.Game.Client.ClientManager._pendingTransfer">
+            <summary>
+            A change of scene host that arrived before the description of the room, applied right after it. Applied first,
+            it would act on entities that do not know their room yet, and the older description would then undo its epoch.
+            </summary>
+        </member>
         <member name="E:Hkmp.Game.Client.ClientManager.ServerSettingsChangedEvent">
             <summary>
             Event for when the server settings change after being received from the server.
@@ -3663,12 +3665,6 @@
             <inheritdoc />
         </member>
         <member name="E:Hkmp.Game.Client.ClientManager.DisconnectEvent">
-            <inheritdoc />
-        </member>
-        <member name="E:Hkmp.Game.Client.ClientManager.ConnectionStalledEvent">
-            <inheritdoc />
-        </member>
-        <member name="E:Hkmp.Game.Client.ClientManager.ConnectionResumedEvent">
             <inheritdoc />
         </member>
         <member name="E:Hkmp.Game.Client.ClientManager.ConnectionStateChanged">
@@ -4111,10 +4107,14 @@
             Used to log the results of random calls to network to clients.
             </summary>
         </member>
-        <member name="F:Hkmp.Game.Client.Entity.Action.EntityFsmActions.ActionsInState">
+        <member name="F:Hkmp.Game.Client.Entity.Action.EntityFsmActions.InState">
             <summary>
             List of actions that are executing while in a state and need to be stopped again when the state is exited.
             </summary>
+            <summary>The actions replicas run while their machine stays in a state.</summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.Action.EntityFsmActions._inStateTicks">
+            <summary>Whether <see cref="F:Hkmp.Game.Client.Entity.Action.EntityFsmActions.InState"/> runs every frame yet.</summary>
         </member>
         <member name="M:Hkmp.Game.Client.Entity.Action.EntityFsmActions.#cctor">
             <summary>
@@ -4196,39 +4196,15 @@
             <param name="fsm">The FSM that changed states.</param>
             <param name="stateName">The name of the state that was changed to.</param>
         </member>
-        <member name="T:Hkmp.Game.Client.Entity.Action.EntityFsmActions.ActionInState">
+        <member name="M:Hkmp.Game.Client.Entity.Action.EntityFsmActions.EndActionsOf(HutongGames.PlayMaker.Fsm,System.String)">
             <summary>
-            Class that keeps track of an action that executes while in a certain state of the FSM.
+            Ends every action the given replica machine runs in its state, since it will not report another state: the
+            entity was taken over or destroyed.
             </summary>
         </member>
-        <member name="P:Hkmp.Game.Client.Entity.Action.EntityFsmActions.ActionInState.Fsm">
+        <member name="M:Hkmp.Game.Client.Entity.Action.EntityFsmActions.RunInState(HutongGames.PlayMaker.FsmStateAction,System.Action,System.Action,System.Func{System.Boolean})">
             <summary>
-            The FSM of the action that is executing.
-            </summary>
-        </member>
-        <member name="P:Hkmp.Game.Client.Entity.Action.EntityFsmActions.ActionInState.StateName">
-            <summary>
-            The name of the state in which this action executes.
-            </summary>
-        </member>
-        <member name="P:Hkmp.Game.Client.Entity.Action.EntityFsmActions.ActionInState.Coroutine">
-            <summary>
-            The coroutine that should be stopped when the state is exited.
-            </summary>
-        </member>
-        <member name="P:Hkmp.Game.Client.Entity.Action.EntityFsmActions.ActionInState.ExitAction">
-            <summary>
-            The action that should be executed when the state is exited.
-            </summary>
-        </member>
-        <member name="M:Hkmp.Game.Client.Entity.Action.EntityFsmActions.ActionInState.Register">
-            <summary>
-            Register this action by adding it to the list.
-            </summary>
-        </member>
-        <member name="M:Hkmp.Game.Client.Entity.Action.EntityFsmActions.ActionInState.ExitState">
-            <summary>
-            Call when the state is exited, will stop the coroutine and execute the exit action.
+            Runs an action on a replica for as long as its machine stays in the action's state.
             </summary>
         </member>
         <member name="T:Hkmp.Game.Client.Entity.Action.FsmActionHooks">
@@ -4402,8 +4378,16 @@
         <member name="M:Hkmp.Game.Client.Entity.Action.ReentryRegistry.ActionsToRun(HutongGames.PlayMaker.FsmStateAction[])">
             <summary>The actions of the state that run again on re-entry, in their original order.</summary>
         </member>
-        <member name="M:Hkmp.Game.Client.Entity.Action.ReentryRegistry.IsMarkedReentrant(HutongGames.PlayMaker.FsmStateAction)">
-            <summary>Whether an addon marked the action's type to run again on re-entry.</summary>
+        <member name="M:Hkmp.Game.Client.Entity.Action.ReentryRegistry.KeepsWorking(HutongGames.PlayMaker.FsmStateAction)">
+            <summary>
+            Whether the action keeps working while its state lasts, as a chase that drives the body or an action repeated
+            every frame, rather than doing its work once on entering.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Action.ReentryRegistry.CountsTime(HutongGames.PlayMaker.FsmStateAction)">
+            <summary>
+            Whether the action is a wait in the re-entry table, whose timer counts up the time spent in its state.
+            </summary>
         </member>
         <member name="M:Hkmp.Game.Client.Entity.Action.ReentryRegistry.RepeatsEveryFrame(HutongGames.PlayMaker.FsmStateAction)">
             <summary>Whether the action repeats every frame, read from its own "everyFrame" field when it has one.</summary>
@@ -4441,6 +4425,54 @@
             does not know never does, so nothing runs twice without a decision written down for it.
             </summary>
         </member>
+        <member name="T:Hkmp.Game.Client.Entity.Action.StateBoundActions">
+            <summary>
+            Actions a replica runs for as long as its machine stays in one state, such as a particle rate set every frame or a
+            sound that plays while the state lasts.
+            </summary>
+            <remarks>
+            Such an action ends when the host reports another state, and also when that report can no longer come: the replica
+            stops following, as when this client takes the entity over, or the entity is destroyed with its room. An action
+            whose target is gone ends too, and so does one that fails. One left running on a destroyed target failed every
+            frame and, in the same frame, kept every later update of the client from running.
+            </remarks>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.Action.StateBoundActions._log">
+            <summary>Where it is told why an action ended.</summary>
+        </member>
+        <member name="P:Hkmp.Game.Client.Entity.Action.StateBoundActions.Count">
+            <summary>How many actions are running.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Action.StateBoundActions.Add(System.Object,System.String,System.String,System.Action,System.Action,System.Func{System.Boolean})">
+            <summary>Starts an action that lasts while the given machine stays in the given state.</summary>
+            <param name="machine">The replica's machine running the action.</param>
+            <param name="state">The state the action belongs to.</param>
+            <param name="name">The action, for the log.</param>
+            <param name="end">What ends the action, such as stopping its sound; it must allow for a target that is gone.</param>
+            <param name="everyFrame">What the action does every frame, if anything.</param>
+            <param name="targetGone">Whether the object the action works on no longer exists, if it works on one.</param>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Action.StateBoundActions.StateChanged(System.Object,System.String)">
+            <summary>Ends the actions of the machine that belong to a state other than the one it is now in.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Action.StateBoundActions.EndAllOf(System.Object,System.String)">
+            <summary>Ends every action of the machine, which will not report another state.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Action.StateBoundActions.Tick">
+            <summary>Runs the actions that work every frame, ending those whose target is gone or that fail.</summary>
+        </member>
+        <member name="T:Hkmp.Game.Client.Entity.ArenaDeathCount">
+            <summary>
+            Whether a death taken on from the previous scene host still has to be counted by this client's own arena. Each
+            client runs its own arena, so the death counts once here, unless one of this client's two bodies of the enemy
+            already told the arena.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.ArenaDeathCount.Needed(System.Boolean,System.Boolean,System.Boolean)">
+            <param name="hasArena">Whether the enemy belongs to an arena.</param>
+            <param name="originalTold">Whether the original already told the arena of its death.</param>
+            <param name="bodyTold">Whether a body of the enemy already died here by the game's own death, which told the arena.</param>
+        </member>
         <member name="T:Hkmp.Game.Client.Entity.BodyChildren">
             <summary>
             Reads and sets which own children of a body are switched on. Own children are the descendants that are not
@@ -4463,13 +4495,80 @@
             Switches the own children of the body on or off as listed. A listed child the body does not have is skipped,
             and a child of the body that is not listed is left as it is.
             </summary>
-            <returns>How many listed children the body did not have.</returns>
+            <returns>The paths of the listed children the body did not have, at every depth.</returns>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.BodyChildren.AddPaths(Hkmp.Game.Client.Entity.BodyChildren.Node,System.String,System.Collections.Generic.List{System.String})">
+            <summary>Adds the path of a missing child and of every child it lists.</summary>
         </member>
         <member name="M:Hkmp.Game.Client.Entity.BodyChildren.Count(System.Collections.Generic.List{Hkmp.Game.Client.Entity.BodyChildren.Node})">
             <summary>How many children the tree lists, at every depth.</summary>
         </member>
         <member name="M:Hkmp.Game.Client.Entity.BodyChildren.Same(System.Collections.Generic.List{Hkmp.Game.Client.Entity.BodyChildren.Node},System.Collections.Generic.List{Hkmp.Game.Client.Entity.BodyChildren.Node})">
             <summary>Whether two trees list the same children, switched on the same way.</summary>
+        </member>
+        <member name="T:Hkmp.Game.Client.Entity.BodyLook">
+            <summary>
+            How one drawn part of a body looks: whether its renderer draws, which sprite it shows, its tint and its material's
+            colour, and the animation it plays and how far into it.
+            </summary>
+            <remarks>
+            The original and the replica are separate objects, and each player runs only one of them. Whatever a machine or
+            an effect set on the drawing of the one shown, such as Soul Master's mask fading to clear or a Mantis Lord throne
+            left on the last frame of its clip, is lost when the other one is shown instead: the mask came back black and the
+            thrones replayed their clip at every change of host. The look travels with the body so every player draws the
+            same thing.
+            </remarks>
+        </member>
+        <member name="P:Hkmp.Game.Client.Entity.BodyLook.IsEmpty">
+            <summary>Whether the object has anything drawn to describe.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.BodyLook.Of(UnityEngine.GameObject)">
+            <summary>Reads how the object looks now.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.BodyLook.ApplyTo(UnityEngine.GameObject,System.Boolean,System.Action{tk2dSpriteAnimator})">
+            <summary>
+            Draws the object as described. A clip already playing here goes on undisturbed unless the look is applied
+            exactly, as when one object takes over from the other on the same player.
+            </summary>
+            <param name="part">The object to draw.</param>
+            <param name="exact">Whether a playing clip is set to the described time even when it already plays.</param>
+            <param name="allowAnimation">Called before the object's animator is played, for an animator that only plays
+            when allowed.</param>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.BodyLook.SameAs(Hkmp.Game.Client.Entity.BodyLook)">
+            <summary>
+            Whether the other look draws the same. The point in a playing clip, and the sprite it shows, change every
+            frame and are not a change of look; they are sent along with any other change and at intervals.
+            </summary>
+        </member>
+        <member name="T:Hkmp.Game.Client.Entity.BodyLooks">
+            <summary>
+            The looks of a body and of its own drawn children. A child is named by its name and by its place among siblings of
+            the same name, never by its position: the order of siblings can differ between copies of the game. Children that
+            are entities of their own are left out, since they carry their own look, and so is a child with nothing drawn in
+            it, so a body holding a whole room, such as an arena, sends only what is drawn.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.BodyLooks.Of(UnityEngine.GameObject)">
+            <summary>Reads the looks of the body and of every own child that draws anything.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.BodyLooks.ApplyTo(UnityEngine.GameObject,System.Boolean,System.Action{tk2dSpriteAnimator})">
+            <summary>
+            Draws the body and its own children as described; a listed child the body lacks is skipped.
+            </summary>
+            <param name="body">The object to draw.</param>
+            <param name="exact">Whether playing clips are set to the described time even when already playing.</param>
+            <param name="allowAnimation">Called before an animator is played, for one that only plays when allowed.</param>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.BodyLooks.ApplyChildrenTo(UnityEngine.GameObject,System.Boolean)">
+            <summary>
+            Draws the body's own children as described, leaving the body itself as it is.
+            </summary>
+            <param name="body">The object whose children are drawn.</param>
+            <param name="exact">Whether playing clips are set to the described time even when already playing.</param>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.BodyLooks.SameAs(Hkmp.Game.Client.Entity.BodyLooks)">
+            <summary>Whether the other tree draws the same, part by part.</summary>
         </member>
         <member name="T:Hkmp.Game.Client.Entity.BodyState">
             <summary>
@@ -4514,6 +4613,9 @@
             Which children of the body that are not entities of their own are switched on, by name. States switch on
             children such as hitboxes once and never again, so a resumed machine does not switch them back on.
             </summary>
+        </member>
+        <member name="P:Hkmp.Game.Client.Entity.BodyState.Looks">
+            <summary>How the body and its own children are drawn: sprites, colours and the animation under way.</summary>
         </member>
         <member name="P:Hkmp.Game.Client.Entity.BodyState.Detached">
             <summary>
@@ -4594,26 +4696,19 @@
         <member name="T:Hkmp.Game.Client.Entity.Component.ClimberComponent">
             <inheritdoc />
             This component manages the climber behaviour of the entity.
-        </member>
-        <member name="F:Hkmp.Game.Client.Entity.Component.ClimberComponent.PreviousPosition">
-            <summary>
-            The field in which the climber records its position, set from its Start method onwards.
-            </summary>
+            <remarks>
+            The replica follows the positions of the scene host, so its own climber must not walk it. The original's walk,
+            which ends whenever the original is switched off, is begun again by <see cref="T:Hkmp.Game.Client.Entity.StartedRoutines"/> when this
+            client takes the room over.
+            </remarks>
         </member>
         <member name="F:Hkmp.Game.Client.Entity.Component.ClimberComponent._climber">
             <summary>
-            The <see cref="T:Climber"/> unity component of the entity.
+            The <see cref="T:Climber"/> unity component of the replica.
             </summary>
         </member>
         <member name="P:Hkmp.Game.Client.Entity.Component.ClimberComponent.IsControlled">
             <inheritdoc />
-            A host transfer only changes this value, and a climber left disabled would freeze on the new host.
-        </member>
-        <member name="M:Hkmp.Game.Client.Entity.Component.ClimberComponent.ResumeWalk">
-            <summary>
-            The climber only walks in a routine begun in its Start, which Unity runs once and which ended when the object
-            was deactivated. Before Start has run, the position it records is still zero and Start will begin the routine.
-            </summary>
         </member>
         <member name="M:Hkmp.Game.Client.Entity.Component.ClimberComponent.InitializeHost">
             <inheritdoc />
@@ -4842,8 +4937,27 @@
         </member>
         <member name="T:Hkmp.Game.Client.Entity.Component.EntityComponentType">
             <summary>
-            Enum for data types.
+            The kinds of entity data. Each is sent as its number, so a member is never removed or reordered; one that is no
+            longer sent stays, marked obsolete, to keep the numbers after it.
             </summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.Component.EntityComponentType.Velocity">
+            <summary>
+            The body's velocity. A taken over body starts with the velocity the previous host reported; a value kept
+            from the time this client followed the entity overwrote it, and what the resumed state had set, a frame later.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.Component.EntityComponentType.GravityScale">
+            <summary>
+            The body's gravity. A value kept from the time this client followed the entity overwrote, a frame after the
+            handover, the gravity the resumed state had just set, and a diving boss fell out of the room.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.Component.EntityComponentType.Kinematic">
+            <summary>Whether physics leaves the body alone.</summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.Component.EntityComponentType.Body">
+            <summary>Everything the machines can set on the body, sent whole; see BodyState.</summary>
         </member>
         <member name="T:Hkmp.Game.Client.Entity.Component.FlipPlatformComponent">
             <inheritdoc />
@@ -4878,40 +4992,6 @@
             <inheritdoc />
         </member>
         <member name="M:Hkmp.Game.Client.Entity.Component.FlipPlatformComponent.Destroy">
-            <inheritdoc />
-        </member>
-        <member name="T:Hkmp.Game.Client.Entity.Component.GravityScaleComponent">
-            <inheritdoc />
-            This component manages the gravity scale of an entity.
-        </member>
-        <member name="F:Hkmp.Game.Client.Entity.Component.GravityScaleComponent._rigidbody">
-            <summary>
-            The host <see cref="T:UnityEngine.Rigidbody2D"/> unity component of the entity.
-            </summary>
-        </member>
-        <member name="F:Hkmp.Game.Client.Entity.Component.GravityScaleComponent._lastScale">
-            <summary>
-            The last value of the gravity scale.
-            </summary>
-        </member>
-        <member name="F:Hkmp.Game.Client.Entity.Component.GravityScaleComponent._receivedGravityScale">
-            <summary>
-            The gravity scale received from updates to this component. Used to keep track of the gravity scale as we
-            cannot apply it the rigidbody of our host object as long as the host object is not active.
-            </summary>
-        </member>
-        <member name="M:Hkmp.Game.Client.Entity.Component.GravityScaleComponent.OnUpdate">
-            <summary>
-            Callback for checking the gravity scale each update.
-            </summary>
-        </member>
-        <member name="M:Hkmp.Game.Client.Entity.Component.GravityScaleComponent.InitializeHost">
-            <inheritdoc />
-        </member>
-        <member name="M:Hkmp.Game.Client.Entity.Component.GravityScaleComponent.Update(Hkmp.Networking.Packet.Data.EntityNetworkData,System.Boolean)">
-            <inheritdoc />
-        </member>
-        <member name="M:Hkmp.Game.Client.Entity.Component.GravityScaleComponent.Destroy">
             <inheritdoc />
         </member>
         <member name="T:Hkmp.Game.Client.Entity.Component.HazardRespawnComponent">
@@ -5001,6 +5081,14 @@
         <member name="F:Hkmp.Game.Client.Entity.Component.HealthManagerComponent._entityType">
             <summary>The type of the entity, sent with its death so the server can tell addons which entity died.</summary>
         </member>
+        <member name="M:Hkmp.Game.Client.Entity.Component.HealthManagerComponent.HealthManagerOnTakeDamage(On.HealthManager.orig_TakeDamage,HealthManager,HitInstance)">
+            <summary>
+            A hit on a replica plays its local feedback, but the health it removes is not the host's: the host only
+            publishes health when it changes, so the replica would stay below the host until the next hit, and a handover
+            in between would hand the fight to it with that lower health. The replica therefore returns to the health the
+            host reported as soon as the hit is done.
+            </summary>
+        </member>
         <member name="M:Hkmp.Game.Client.Entity.Component.HealthManagerComponent.HealthManagerOnDie(On.HealthManager.orig_Die,HealthManager,System.Nullable{System.Single},AttackTypes,System.Boolean)">
             <summary>
             Callback method for when the health manager dies.
@@ -5010,6 +5098,20 @@
             <param name="attackDirection">The direction of the attack that caused the death.</param>
             <param name="attackType">The type of attack that caused the death.</param>
             <param name="ignoreEvasion">Whether to ignore evasion.</param>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.Component.HealthManagerComponent._deathAnnounced">
+            <summary>Whether this client already announced the original's death.</summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.Component.HealthManagerComponent._diedHere">
+            <summary>
+            Whether one of this client's two bodies already died by the game's own death, which tells the arena. The
+            replica can be gone by the time a death is taken on, so its own mark cannot be read then.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Component.HealthManagerComponent.AnnounceDeath(HealthManager,System.Nullable{System.Single},AttackTypes,System.Boolean)">
+            <summary>
+            Sends the death of the original, once.
+            </summary>
         </member>
         <member name="M:Hkmp.Game.Client.Entity.Component.HealthManagerComponent.OnUpdate">
             <summary>
@@ -5025,9 +5127,14 @@
             </summary>
             <remarks>
             Dying again would repeat what the previous host already did: the corpse, which can release enemies of its own,
-            the geo and the notifications. The arena's count of enemies left travels in the arena's own snapshot, so it is
-            only marked as told, which keeps a later death from counting this enemy twice.
+            the geo and the notifications. This client's own arena still counts the death, once.
             </remarks>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Component.HealthManagerComponent.CountInArena(HealthManager)">
+            <summary>
+            Tells this client's arena of a death taken on, as the game's own death does: every client runs its own arena,
+            which no snapshot corrects, so a death left uncounted would keep it waiting for an enemy that is gone.
+            </summary>
         </member>
         <member name="P:Hkmp.Game.Client.Entity.Component.HealthManagerComponent.OriginalDied">
             <summary>Whether the original died on this client, as it does for the scene host that killed it.</summary>
@@ -5039,48 +5146,6 @@
             <inheritdoc />
         </member>
         <member name="M:Hkmp.Game.Client.Entity.Component.HealthManagerComponent.Destroy">
-            <inheritdoc />
-        </member>
-        <member name="T:Hkmp.Game.Client.Entity.Component.KinematicComponent">
-            <inheritdoc />
-            This component keeps whether the body of an entity is kinematic, as its scene host has it.
-            A player who joins a room as a client never runs the original object's first states, which is where a
-            waiting enemy, such as the Moss Knight hidden in its bush, is made kinematic. Taking the room over later, that
-            original would otherwise start as a falling body and drop through the floor before its fight.
-        </member>
-        <member name="F:Hkmp.Game.Client.Entity.Component.KinematicComponent._rigidbody">
-            <summary>
-            The host <see cref="T:UnityEngine.Rigidbody2D"/> unity component of the entity.
-            </summary>
-        </member>
-        <member name="F:Hkmp.Game.Client.Entity.Component.KinematicComponent._lastKinematic">
-            <summary>
-            The value last sent while this client is the scene host; null before the first one.
-            </summary>
-        </member>
-        <member name="P:Hkmp.Game.Client.Entity.Component.KinematicComponent.Received">
-            <summary>
-            What the scene host last reported, kept until this client takes the room over; null when nothing came.
-            </summary>
-        </member>
-        <member name="M:Hkmp.Game.Client.Entity.Component.KinematicComponent.OnUpdate">
-            <summary>
-            Callback for checking the body each update.
-            </summary>
-        </member>
-        <member name="M:Hkmp.Game.Client.Entity.Component.KinematicComponent.TakenOver">
-            <summary>
-            Called once this client became the scene host and the body was set from <see cref="P:Hkmp.Game.Client.Entity.Component.KinematicComponent.Received"/>, so the
-            body is reported again from here on, as this client now has it.
-            </summary>
-        </member>
-        <member name="M:Hkmp.Game.Client.Entity.Component.KinematicComponent.InitializeHost">
-            <inheritdoc />
-        </member>
-        <member name="M:Hkmp.Game.Client.Entity.Component.KinematicComponent.Update(Hkmp.Networking.Packet.Data.EntityNetworkData,System.Boolean)">
-            <inheritdoc />
-        </member>
-        <member name="M:Hkmp.Game.Client.Entity.Component.KinematicComponent.Destroy">
             <inheritdoc />
         </member>
         <member name="T:Hkmp.Game.Client.Entity.Component.MeshRendererComponent">
@@ -5334,40 +5399,6 @@
         <member name="M:Hkmp.Game.Client.Entity.Component.SpriteRendererComponent.Destroy">
             <inheritdoc />
         </member>
-        <member name="T:Hkmp.Game.Client.Entity.Component.VelocityComponent">
-            <inheritdoc />
-            This component manages the velocity of the entity.
-        </member>
-        <member name="F:Hkmp.Game.Client.Entity.Component.VelocityComponent._rigidbody">
-            <summary>
-            The host <see cref="T:UnityEngine.Rigidbody2D"/> unity component of the entity.
-            </summary>
-        </member>
-        <member name="F:Hkmp.Game.Client.Entity.Component.VelocityComponent._lastVelocity">
-            <summary>
-            The last value of 'velocity' for the rigidbody.
-            </summary>
-        </member>
-        <member name="F:Hkmp.Game.Client.Entity.Component.VelocityComponent._receivedVelocity">
-            <summary>
-            The velocity received from updates to this component. Used to keep track of the velocity as we cannot
-            apply it the rigidbody of our host object as long as the host object is not active.
-            </summary>
-        </member>
-        <member name="M:Hkmp.Game.Client.Entity.Component.VelocityComponent.OnUpdate">
-            <summary>
-            Callback method to check for updates.
-            </summary>
-        </member>
-        <member name="M:Hkmp.Game.Client.Entity.Component.VelocityComponent.InitializeHost">
-            <inheritdoc />
-        </member>
-        <member name="M:Hkmp.Game.Client.Entity.Component.VelocityComponent.Update(Hkmp.Networking.Packet.Data.EntityNetworkData,System.Boolean)">
-            <inheritdoc />
-        </member>
-        <member name="M:Hkmp.Game.Client.Entity.Component.VelocityComponent.Destroy">
-            <inheritdoc />
-        </member>
         <member name="T:Hkmp.Game.Client.Entity.Component.ZPositionComponent">
             <inheritdoc />
             This component manages the Z-position of an entity.
@@ -5390,6 +5421,37 @@
         </member>
         <member name="M:Hkmp.Game.Client.Entity.Component.ZPositionComponent.Destroy">
             <inheritdoc />
+        </member>
+        <member name="T:Hkmp.Game.Client.Entity.ControllerDecision">
+            <summary>The decision of <see cref="T:Hkmp.Game.Client.Entity.ControllerRule"/>, apart from the objects it reads.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.ControllerDecision.IsController(System.Boolean,System.Boolean,System.Boolean)">
+            <summary>
+            Whether an object is a controller: not an entity itself, with a machine of its own, and holding an entity as
+            a direct child, as a summoner holds the enemy it releases.
+            </summary>
+            <remarks>
+            Naming an entity in a variable is not enough. Gates, camera locks and music regions name the boss too, and as
+            controllers they were entered again at every change of host although their own machine was already right,
+            which made a closing gate close again and again. The name only chooses which machine of a holder travels.
+            </remarks>
+        </member>
+        <member name="T:Hkmp.Game.Client.Entity.ControllerRule">
+            <summary>
+            Recognizes objects that are no entity but whose machines act on one, such as an arena's summoner, which moves its
+            enemy into the arena, switches it on and alerts it.
+            </summary>
+            <remarks>
+            Such a machine runs by itself on every player, and what starts it, such as an arena sending a summon, only
+            reaches the scene host. When the role changes in the middle of the sequence, the previous host finishes it alone
+            and the new host never starts it: the enemy is never brought in and its arena never ends. As an entity its
+            machine travels with the role like any other. It is recognized by what it does rather than by name, since every
+            arena names its summoners differently: it holds an entity as a direct child. The machine that names that entity
+            in a variable is the one that travels.
+            </remarks>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.ControllerRule.Find(System.Collections.Generic.IEnumerable{PlayMakerFSM})">
+            <summary>Every controller among the given objects, with the name of the machine that acts on the entity.</summary>
         </member>
         <member name="T:Hkmp.Game.Client.Entity.Entity">
             <summary>
@@ -5414,6 +5476,21 @@
             Moves an entity between the roles when the scene host changes.
             </summary>
             <summary>
+            The events this client's room sent to the original while it was kept switched off, delivered when this client
+            takes the entity over.
+            </summary>
+            <summary>
+            Reports a local entity whose machines differ from the scene host's copy for longer than a report can be late.
+            Nothing is corrected: the report shows when what moves a local machine did not reach every player.
+            </summary>
+            <summary>
+            Taking over an entity that runs on every player. Its original already runs here and its own state is the true one,
+            so the handover only makes this client its host and lets each machine that never started here catch up.
+            </summary>
+            <summary>
+            Keeps the loose parts of an entity's objects shown only for the object that stands in for it on this copy.
+            </summary>
+            <summary>
             The scene host side of an entity: sends what the original does, every frame.
             </summary>
             <summary>
@@ -5422,6 +5499,12 @@
             <summary>
             The roles an entity can have on this client. Each role decides what the entity does every frame and with what
             the original does; the work itself stays in the entity.
+            </summary>
+            <summary>
+            Samples, once a second, how an enemy looks on this client: on the scene host what its original does, on the
+            others what the replica shows and which states the host last sent. Read side by side, the logs of two players
+            show a divergence too short or too small for any warning, such as a body that hangs in the air between handovers.
+            A sample is logged only when it differs from the last one logged, so an enemy that waits does not bury the rest.
             </summary>
         </member>
         <member name="F:Hkmp.Game.Client.Entity.Entity._netClient">
@@ -5523,6 +5606,12 @@
             The last scale of the entity.
             </summary>
         </member>
+        <member name="F:Hkmp.Game.Client.Entity.Entity._lastVelocity">
+            <summary>The velocity last sent as scene host; none until the first frame this client runs the original.</summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.Entity._receivedVelocity">
+            <summary>The entity's motion on the scene host, as that host reported it.</summary>
+        </member>
         <member name="F:Hkmp.Game.Client.Entity.Entity._lastIsActive">
             <summary>
             Whether the game object for the entity was last active.
@@ -5543,11 +5632,10 @@
             Whether this entity was registered after its room loaded, because something spawned it during play.
             </summary>
         </member>
-        <member name="P:Hkmp.Game.Client.Entity.Entity.KeepsOriginalRunning">
+        <member name="F:Hkmp.Game.Client.Entity.Entity._model">
             <summary>
-            Whether the original keeps running on players that are not the scene host. An arena controller counts
-            each player's own arrival there, so switching it off would keep a fight from ever starting; it is only kept
-            in step through the snapshot, which a handover restores.
+            What being the scene host means for this entity: whether only the host runs it, or every player runs its own
+            copy. Roles and handover steps ask the model, never the type.
             </summary>
         </member>
         <member name="F:Hkmp.Game.Client.Entity.Entity._originalInitialized">
@@ -5695,13 +5783,33 @@
         </member>
         <member name="M:Hkmp.Game.Client.Entity.Entity.MakeClient">
             <summary>
-            Makes the entity a client entity again if the server moved the scene host role away from this player while
-            it was stalled. The client copy takes over where the host object was and follows the new host from then on.
+            Makes the entity a client entity again when the server gives the scene host role to another player, for
+            whatever reason. The client copy takes over where the host object was and follows the new host from then on.
             </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.KeepLastBody">
+            <summary>
+            Keeps the body this client last showed, before it hands any entity of the room to the replicas. Called for
+            every entity of the room before any of them is made a client entity.
+            </summary>
+            <remarks>
+            A later handover uses what the next host shows, which replaces this as soon as it arrives. Until then the body
+            this client last showed is the latest real one: the role can return before the next host reports, and the
+            replica's body, without its collider or physics, would then stand in for the entity. Read after the entity's
+            parent was handed over, the body counted as hidden, since the parent's original was already switched off:
+            a Mantis Lord taken back that way stayed switched off in the middle of its attack, and the fight never ended.
+            </remarks>
         </member>
         <member name="M:Hkmp.Game.Client.Entity.Entity.HandBodyToReplica">
             <summary>
             Puts the replica where the original is, as it is shown, and switches the original off.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.CopyInvincibility(UnityEngine.GameObject,UnityEngine.GameObject)">
+            <summary>
+            Gives the replica the original's invincibility. The replica hears of a change only from another host, and
+            the next host announces none while its value stays as this client left it: Uumuu, made invincible again here
+            as it recovered, kept taking hits on the replica of this client that handed it over.
             </summary>
         </member>
         <member name="M:Hkmp.Game.Client.Entity.Entity.AdoptReplicaRole">
@@ -5729,6 +5837,42 @@
         <member name="F:Hkmp.Game.Client.Entity.Entity._awaitsReentry">
             <summary>Whether <see cref="M:Hkmp.Game.Client.Entity.Entity.MakeHost(Hkmp.Game.Client.Entity.KnownDeaths)"/> prepared this entity and its machines still have to enter again.</summary>
         </member>
+        <member name="F:Hkmp.Game.Client.Entity.Entity._releasedHere">
+            <summary>
+            Whether this client's carrier released the body before the handover in progress, while the previous host still
+            carried it.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.Entity._carriedWhenHandedOver">
+            <summary>
+            Whether the original was inside its carrier when this client last handed the body to the replica, which is
+            where the position kept then was taken.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.Entity._handedOverPosition">
+            <summary>
+            Where this client left the original, in the space it is placed in, when it last handed the body to the
+            replica; null before the first time.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.Entity._movedWhileFollowed">
+            <summary>
+            Whether this client's own machines moved the original while the replica stood in for it, as noted when the
+            handover in progress began.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.NoteMoveWhileFollowed">
+            <summary>
+            Notes whether this client's own machines moved the original while the replica stood in for it. Called for
+            every entity of the room before any of them is taken over.
+            </summary>
+            <remarks>
+            Taking an entity over switches its original on, and a machine that restarts when switched on can move other
+            entities from its start state: False Knight's goes through 'Dormant', which lifts his head out of the room.
+            Measured after that, the head counted as moved by this client and stayed out of reach. Only what happened
+            before the handover counts.
+            </remarks>
+        </member>
         <member name="F:Hkmp.Game.Client.Entity.Entity._handoverBodyState">
             <summary>
             The body state a handover in progress applies: the previous host's, or the replica's when none arrived.
@@ -5737,6 +5881,12 @@
         <member name="M:Hkmp.Game.Client.Entity.Entity.EndsWithoutTakingOver">
             <summary>
             Handles the entities there is nothing to take over for, and says whether one of them was this one.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.SwitchToHostRole">
+            <summary>
+            Enters the host role and stops every component from following the previous host, for an entity with nothing
+            left to take over.
             </summary>
         </member>
         <member name="M:Hkmp.Game.Client.Entity.Entity.TakesOverDead(Hkmp.Game.Client.Entity.KnownDeaths)">
@@ -5771,10 +5921,20 @@
             From here on this client runs the original and sends what it does.
             </summary>
         </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.EndReplicaActions(System.String)">
+            <summary>
+            Ends what the replica's machines still ran in their states. Those machines no longer hear of the host's
+            states, so nothing else would end them.
+            </summary>
+        </member>
         <member name="M:Hkmp.Game.Client.Entity.Entity.ResumeAnimation">
             <summary>
-            Shows on the original the clip the replica was showing.
+            Draws the original as the replica was drawn: the sprite, its colours and the clip from the same point in it.
             </summary>
+            <remarks>
+            Starting the clip over, or at its last frame, made every body that stays in view jump at each handover, such
+            as the Mantis Lords watching from their thrones.
+            </remarks>
         </member>
         <member name="M:Hkmp.Game.Client.Entity.Entity.PrepareMachines">
             <summary>
@@ -5794,9 +5954,20 @@
             Initializes the machine the first time, or only prepares it when it already ran on this client.
             </summary>
         </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.EnterWithActions(PlayMakerFSM,HutongGames.PlayMaker.FsmState,HutongGames.PlayMaker.FsmStateAction[])">
+            <summary>
+            Enters the state with only the given actions. The state has all of its actions again as soon as the machine
+            enters any state after it, even within this frame, and in any case once the entry is done.
+            </summary>
+        </member>
         <member name="M:Hkmp.Game.Client.Entity.Entity.RestoreSnapshot(PlayMakerFSM,System.Int32)">
             <summary>
             Copies the previous scene host's variables into the machine and resolves its object references.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.ClipsOf(System.Collections.Generic.IEnumerable{HutongGames.PlayMaker.FsmStateAction})">
+            <summary>
+            The clips the given actions of a state play.
             </summary>
         </member>
         <member name="M:Hkmp.Game.Client.Entity.Entity.Reenter(PlayMakerFSM,System.Int32)">
@@ -5828,6 +5999,64 @@
             Stops keeping this entity shown, once the room has settled after a handover.
             </summary>
         </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.KeepEvent(System.String,HutongGames.PlayMaker.FsmEvent)">
+            <summary>
+            Keeps an event sent to the switched-off original, for each of its machines it was meant for, with the state
+            the machine has on the scene host. A machine that has not reported a state yet is still in its first one.
+            </summary>
+            <param name="fsmName">The machine the event was sent to, or null or empty for all of them.</param>
+            <param name="fsmEvent">The event.</param>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.DeliverKeptEvents">
+            <summary>
+            Delivers the kept events that are still due, once the machines entered their states again.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.WatchLocalDivergence">
+            <summary>Compares each machine of a local entity with the host's last report, once per frame.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.Difference(PlayMakerFSM,Hkmp.Game.Client.Entity.FsmSnapshot)">
+            <summary>
+            What differs between the machine here and the host's report: the state and the whole-number variables, such
+            as an arena's count of enemies. Decimal values change every frame with timers and are left out.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.Entity._leftStartHere">
+            <summary>For each machine, whether it ever left its first state on this client.</summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.Entity._catchesUp">
+            <summary>For each machine, whether it catches up with the previous host at the handover under way.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.TrackLeftStart">
+            <summary>Notes each machine of a local entity that left its first state, once per frame.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.PrepareCatchUp">
+            <summary>
+            The first phase of taking over a local entity: this client becomes its host, and each machine that never
+            started here takes the previous host's values. The place, the body and the running machines stay as they are.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.CatchUp">
+            <summary>
+            The second phase of taking over a local entity: each machine that took the previous host's values enters its
+            state, once every entity of the room is ready.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.Entity._looseParts">
+            <summary>The loose parts of the original and of the replica; null until both objects exist.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.RememberLooseParts">
+            <summary>Remembers the parts both objects were declared with, before any machine is prepared.</summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.Entity._selfDetachingParts">
+            <summary>The parts of the original and of the replica that take themselves out of their body.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.SettleSelfDetachingParts">
+            <summary>Keeps the parts that left a body as it started where the room placed them.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.ShowLooseParts">
+            <summary>Shows the loose parts of the object that now stands in for the entity, and hides the other's.</summary>
+        </member>
         <member name="M:Hkmp.Game.Client.Entity.Entity.PublishFrame">
             <summary>
             Sends what the original did this frame: its position, scale, presentation, activity and the changes of its
@@ -5851,6 +6080,13 @@
             corrected by the next one.
             </summary>
         </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.PublishVelocity">
+            <summary>
+            Sends the velocity of the body when it changes, so a next host goes on moving as the body does here. A state
+            can set the velocity once on entering and keep it, as Hornet's dash does; in its first frames no position shows
+            it yet, and a next host that guessed it from positions stood still in the air for good.
+            </summary>
+        </member>
         <member name="F:Hkmp.Game.Client.Entity.Entity._publishedBodyState">
             <summary>The presentation this client last sent as scene host.</summary>
         </member>
@@ -5869,11 +6105,28 @@
             declared a child of, such as Hornet for her needle: the needle is part of her, not held until released.
             </summary>
         </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.IsArena(UnityEngine.GameObject)">
+            <summary>
+            Whether the object runs an arena: a registered arena controller, or any object whose machine is the game's
+            arena machine.
+            </summary>
+            <remarks>
+            An arena that holds entities as children becomes a controller entity under another name, such as the Mantis
+            Lords' 'Mantis Battle'. Counted as a carrier, it would mark its cage, thrones and lords as held, and a new scene
+            host would leave them inside it, waiting for a release an arena never makes.
+            </remarks>
+        </member>
         <member name="M:Hkmp.Game.Client.Entity.Entity.UpdatePosition(Hkmp.Math.Vector2)">
             <summary>
             Updates the position of the client entity.
             </summary>
             <param name="position">The new position.</param>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.UpdateVelocity(Hkmp.Math.Vector2)">
+            <summary>
+            Records the velocity of the body on the scene host, which this client's original starts with if it takes over.
+            </summary>
+            <param name="velocity">The velocity of the body on the scene host.</param>
         </member>
         <member name="M:Hkmp.Game.Client.Entity.Entity.UpdateScale(Hkmp.Networking.Packet.Data.EntityUpdate.ScaleData)">
             <summary>
@@ -5903,6 +6156,9 @@
             Draws the replica the way the scene host shows the entity: visible only when the host shows it alive and
             released, with the same body and animation.
             </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.AllowClientAnimation(tk2dSpriteAnimator)">
+            <summary>Lets the replica's own animator play once, for a clip this client sets on purpose.</summary>
         </member>
         <member name="M:Hkmp.Game.Client.Entity.Entity.UpdateIsActive(System.Boolean)">
             <summary>
@@ -5954,6 +6210,24 @@
             Another player is the scene host. The original stays switched off, and the replica follows what arrives.
             </summary>
         </member>
+        <member name="F:Hkmp.Game.Client.Entity.Entity.SampleInterval">
+            <summary>How often an enemy is sampled, in seconds.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.Sample">
+            <summary>Logs a sample of this enemy when one is due and it changed since the last one logged.</summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.Entity._reportsFirstHostFrame">
+            <summary>Whether the first frame this client runs the original after taking it over is still to be logged.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.ReportFirstHostFrame">
+            <summary>
+            Logs the body as the first frame after a takeover finds it. The handover logs what it set; anything that
+            changes the body between the handover and this frame shows here.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Entity.BodySwitches(UnityEngine.GameObject)">
+            <summary>Whether the body's collider and renderer are on, for the log.</summary>
+        </member>
         <member name="T:Hkmp.Game.Client.Entity.EntityDeathEffects">
             <summary>
             The enemies whose corpse is an enemy of its own, so the replica must not leave one behind when it dies.
@@ -5991,6 +6265,17 @@
             </summary>
             <param name="fsm">The FSM to initialize.</param>
         </member>
+        <member name="M:Hkmp.Game.Client.Entity.EntityInitializer.MessagesOthers(HutongGames.PlayMaker.FsmStateAction)">
+            <summary>
+            Whether the action sends an event to machines other than its own.
+            </summary>
+            <remarks>
+            Initialization only sets up the machine's own references; a message to other machines is something its state
+            does in the game, at its own moment. The corpse of Broken Vessel, set up when another player takes the room
+            over, sent the events it sends on dying, and the Parasite Balloons already chasing in the room went back to
+            waiting hidden and without a collider on every player for the rest of the fight.
+            </remarks>
+        </member>
         <member name="M:Hkmp.Game.Client.Entity.EntityInitializer.RemoveClientTypes(UnityEngine.GameObject)">
             <summary>
             Remove all types that should be removed from a client-side entity object.
@@ -6003,6 +6288,13 @@
             any references to the FSM are missing, which causes issues if we want to hook or initialize the FSM.
             </summary>
             <param name="fsm">The PlayMaker FSM to check and potentially pre-process.</param>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.EntityInitializer.Preprocess(PlayMakerFSM)">
+            <summary>
+            Sets the missing references of the machine's states and actions. A machine made from a template is replaced by
+            a fresh copy of it when the component preprocesses itself, and that copy never starts: the game already started
+            the component, so the copy stays without a state and fails every frame. Such a machine is preprocessed in place.
+            </summary>
         </member>
         <member name="T:Hkmp.Game.Client.Entity.EntityManager">
             <summary>
@@ -6098,6 +6390,14 @@
             Updates the entity manager if the server gave the scene host role to another player.
             </summary>
         </member>
+        <member name="M:Hkmp.Game.Client.Entity.EntityManager.ForEachEntity(System.Action{Hkmp.Game.Client.Entity.Entity},System.String)">
+            <summary>
+            Runs the action for every entity of the room, each on its own: one entity failing must not leave the remaining
+            ones, such as a boss, without their part of a change of role.
+            </summary>
+            <param name="action">What to do with each entity.</param>
+            <param name="failure">What could not be done, with {0} where the entity is named.</param>
+        </member>
         <member name="M:Hkmp.Game.Client.Entity.EntityManager.SpawnEntity(System.UInt16,Hkmp.Game.Client.Entity.EntityType,Hkmp.Game.Client.Entity.EntityType)">
             <summary>
             Spawn an entity with the given ID and type, that was spawned from the given entity type.
@@ -6106,19 +6406,30 @@
             <param name="spawningType">The type of the entity that spawned the new entity.</param>
             <param name="spawnedType">The type of the spawned entity.</param>
         </member>
-        <member name="M:Hkmp.Game.Client.Entity.EntityManager.HandleEntityUpdate(Hkmp.Networking.Packet.Data.EntityUpdate,System.Boolean)">
+        <member name="M:Hkmp.Game.Client.Entity.EntityManager.HandleEntityUpdate(Hkmp.Networking.Packet.Data.EntityUpdate,System.Boolean,System.Boolean)">
             <summary>
             Method for handling received entity updates.
             </summary>
             <param name="entityUpdate">The entity update to handle.</param>
             <param name="alreadyInSceneUpdate">Whether this is the update from the already in scene packet.</param>
+            <param name="queueIfMissing">Whether to keep the update for later when its entity or the scene host is not
+            known yet; false when the queue itself retries it.</param>
         </member>
-        <member name="M:Hkmp.Game.Client.Entity.EntityManager.HandleReliableEntityUpdate(Hkmp.Networking.Packet.Data.ReliableEntityUpdate,System.Boolean)">
+        <member name="M:Hkmp.Game.Client.Entity.EntityManager.HandleReliableEntityUpdate(Hkmp.Networking.Packet.Data.ReliableEntityUpdate,System.Boolean,System.Boolean)">
             <summary>
             Method for handling received reliable entity updates.
             </summary>
             <param name="entityUpdate">The reliable entity update to handle.</param>
             <param name="alreadyInSceneUpdate">Whether this is the update from the already in scene packet.</param>
+            <param name="queueIfMissing">Whether to keep the update for later when its entity or the scene host is not
+            known yet; false when the queue itself retries it.</param>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.EntityManager.Defer(Hkmp.Networking.Packet.Data.BaseEntityUpdate,System.Boolean)">
+            <summary>
+            Keeps an update whose entity or scene host is not known yet, to apply once it is.
+            </summary>
+            <param name="entityUpdate">The update that could not be applied.</param>
+            <param name="queueIfMissing">Whether to keep it; false when the queue itself retries it.</param>
         </member>
         <member name="M:Hkmp.Game.Client.Entity.EntityManager.OnGameObjectSpawned(Hkmp.Game.Client.Entity.EntitySpawnDetails)">
             <summary>
@@ -6166,6 +6477,45 @@
             the find failed, but the name to look for was one of our host objects in the entity system, we set that object
             instead.
             </summary>
+        </member>
+        <member name="T:Hkmp.Game.Client.Entity.EntityModel">
+            <summary>
+            What being the scene host means for an entity. Every role and every step of a handover asks the model instead of
+            the entity type, so an entity is never handled as if it belonged to the other model.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.EntityModel.Followed">
+            <summary>Runs only on the scene host; the other players show a replica of what it sends.</summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.EntityModel.Local">
+            <summary>Runs on every player, each with authority over its own copy.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.EntityModel.Of(Hkmp.Game.Client.Entity.EntityType)">
+            <summary>
+            The model of an entity type. Arena controllers and controllers hold or create followed entities, so a replica
+            of them would duplicate those entities; what moves them reaches every player through the followed entities.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Game.Client.Entity.EntityModel.HasReplica">
+            <summary>Whether the entity gets a copy of its object that shows it on players that are not the host.</summary>
+        </member>
+        <member name="P:Hkmp.Game.Client.Entity.EntityModel.KeepsOriginalOn">
+            <summary>Whether the original stays switched on while another player is the scene host.</summary>
+        </member>
+        <member name="P:Hkmp.Game.Client.Entity.EntityModel.AppliesReceivedMachineValues">
+            <summary>
+            Whether the machine values the scene host sends are written into this player's machines, rather than only
+            into the snapshot kept for a handover.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Game.Client.Entity.EntityModel.ResumesAtHandover">
+            <summary>
+            Whether a handover resumes the entity from what the previous host sent: its place, its body and every machine.
+            Otherwise the entity already runs here, and only its machines that never started catch up.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Game.Client.Entity.EntityModel.TracksLeftStart">
+            <summary>Whether each machine is watched for leaving its first state on this player.</summary>
         </member>
         <member name="T:Hkmp.Game.Client.Entity.EntityProcessor">
             <summary>
@@ -6219,6 +6569,11 @@
         <member name="P:Hkmp.Game.Client.Entity.EntityProcessor.SpawnedId">
             <summary>
             Whether the game object was spawned and should have the designated ID.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Game.Client.Entity.EntityProcessor.Controller">
+            <summary>
+            When set, the game object becomes this controller entry instead of one looked up in the registry.
             </summary>
         </member>
         <member name="P:Hkmp.Game.Client.Entity.EntityProcessor.Entities">
@@ -6384,6 +6739,13 @@
             Enumeration of entity types. The entries more closely resemble the canonical name rather than the internal naming.
             </summary>
         </member>
+        <member name="T:Hkmp.Game.Client.Entity.FollowedModel">
+            <summary>
+            An entity that only the scene host simulates. The other players keep the original off and show the replica, which
+            applies what the host sends; a new host takes the entity over from what the previous one last sent, since the
+            original was off here and only the previous host knows where it is.
+            </summary>
+        </member>
         <member name="T:Hkmp.Game.Client.Entity.FsmReferenceName">
             <summary>
             What an empty object reference of a resumed machine should hold, judged by its name.
@@ -6429,6 +6791,12 @@
             The name of the current (or last) state of the FSM.
             </summary>
         </member>
+        <member name="P:Hkmp.Game.Client.Entity.FsmSnapshot.EnteredAt">
+            <summary>
+            When the current state began on this client: when the original entered it on the scene host, or when the
+            state arrived on a replica. A change of host carries the time the state already ran from it.
+            </summary>
+        </member>
         <member name="P:Hkmp.Game.Client.Entity.FsmSnapshot.Floats">
             <summary>
             Dictionary of names of float variables and corresponding (current/last) value.
@@ -6459,6 +6827,22 @@
             Dictionary of names of vector3 variables and corresponding (current/last) value.
             </summary>
         </member>
+        <member name="T:Hkmp.Game.Client.Entity.FsmStateIndex">
+            <summary>
+            How the state of a machine travels: its index among the machine's states, or a reserved value when the machine has
+            no active state, as a summoner that switched itself off. Without that value the players following the host would
+            keep the last named state the host had, and take it as where the machine is.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.FsmStateIndex.NoState">
+            <summary>The value sent for a machine with no active state.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.FsmStateIndex.Encode(System.Int32)">
+            <summary>The value to send for the given index of the active state, or -1 without one.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.FsmStateIndex.Names(System.Byte,System.Int32)">
+            <summary>Whether a received value names a state of a machine with the given number of states.</summary>
+        </member>
         <member name="T:Hkmp.Game.Client.Entity.GodhomeBossDeath">
             <summary>
             Ends a Godhome fight on players that are not the scene host when the replica of one of its bosses dies.
@@ -6476,19 +6860,134 @@
             Chooses whether the original object is switched on when this client becomes its scene host.
             </summary>
         </member>
-        <member name="M:Hkmp.Game.Client.Entity.HandoverActivity.OriginalActive(System.Boolean,System.Boolean,System.Nullable{System.Boolean},System.Nullable{System.Boolean},System.Boolean,System.Boolean)">
+        <member name="M:Hkmp.Game.Client.Entity.HandoverActivity.OriginalActive(System.Nullable{System.Boolean},System.Nullable{System.Boolean},System.Boolean,System.Boolean)">
             <summary>
             The previous host's last report is the truth, since the replica can be switched off on this copy alone, for
             example by an event of the host that was leaving. The replica's own state is used only when no report arrived.
             A replica dies only when the host announced the death, so a dead replica keeps the original off, even if the
             host left before reporting it inactive.
             </summary>
-            <param name="keepsOriginalRunning">Whether the original ran all along, as for objects that are never replaced.</param>
-            <param name="originalActive">Whether the original is switched on now.</param>
             <param name="reportedShown">Whether the previous host last showed the object, or null without a report.</param>
             <param name="reportedAlive">Whether the previous host last had the object alive, or null without a report.</param>
             <param name="replicaActive">Whether the replica is switched on.</param>
             <param name="replicaDead">Whether the replica died by the host's announcement.</param>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.HandoverActivity.ReplicaShown(System.Boolean,System.Boolean)">
+            <summary>
+            Whether the replica is drawn: every player sees what the scene host shows. Being inside another entity does not
+            hide it, since what holds a body cannot be told apart from what only groups it: a False Knight's floor pieces,
+            held by the machine that cracks and breaks them, vanished with their colliders on every player that was not the
+            scene host, and the knights standing on that floor fell through it.
+            </summary>
+            <param name="shown">Whether the scene host shows the original.</param>
+            <param name="alive">Whether the original is alive on the scene host.</param>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.HandoverActivity.StaysCarried(System.Boolean,System.Boolean)">
+            <summary>
+            Whether a body stays inside its carrier after the handover. The carrier, such as an arena's summoner, runs on
+            every player, and its release does not go back: a body this client's carrier already released stays free,
+            even when the previous host still had it inside.
+            </summary>
+            <param name="reportedCarried">Whether the previous host last had the body inside its carrier.</param>
+            <param name="carriedHere">Whether the body is still inside its carrier on this client.</param>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.HandoverActivity.ReleasedHere(System.Boolean,System.Boolean)">
+            <summary>
+            Whether this client's carrier released a body the previous host still had inside its own carrier.
+            </summary>
+            <param name="reportedCarried">Whether the previous host last had the body inside its carrier.</param>
+            <param name="carriedHere">Whether the body is still inside its carrier on this client.</param>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.HandoverActivity.LastKnownCarried(System.Nullable{System.Boolean},System.Boolean)">
+            <summary>
+            Whether the body was last known inside its carrier: as the previous host last reported it, or, when this client
+            takes the body back before any report arrives, as this client had it when it handed the body to the replica.
+            </summary>
+            <param name="reportedCarried">Whether the previous host last had the body inside its carrier, or null without a
+            report.</param>
+            <param name="carriedWhenHandedOver">Whether the body was inside its carrier here when this client last handed it
+            to the replica.</param>
+        </member>
+        <member name="T:Hkmp.Game.Client.Entity.HandoverCatchUp">
+            <summary>
+            Whether a machine of a local entity takes the previous host's state when this client takes the entity over.
+            </summary>
+            <remarks>
+            A machine that went on here is ahead of the previous host's last report, and taking it would send the machine back:
+            a summoner put back before its glide glides again from high up, and an arena's count of enemies goes back to the
+            pause before the wave. Only a machine still in its first state, as on a player who came in while the fight went on,
+            catches up, and only to a state the previous host reported and this machine is not already in.
+            </remarks>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.HandoverCatchUp.Needed(System.Boolean,System.String,System.String)">
+            <summary>Whether the machine takes the previous host's state and values.</summary>
+            <param name="leftStartHere">Whether the machine ever left its first state on this client.</param>
+            <param name="hostState">The state the previous host last reported, or null without a report.</param>
+            <param name="ownState">The state the machine is in on this client.</param>
+        </member>
+        <member name="T:Hkmp.Game.Client.Entity.HandoverClip">
+            <summary>
+            Whether the clip the previous host last showed replaces the clip of the state a machine resumes in. It does only
+            when the state plays that same clip, or plays none: a state that waits for the end of its own clip, as an attack
+            wind-up, would never end under another clip that loops, as a walk the host reported a moment late.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.HandoverClip.Resumes(System.String,System.Collections.Generic.IReadOnlyCollection{System.String})">
+            <param name="reported">The clip the previous host last showed, or empty without one.</param>
+            <param name="stateClips">The clips the actions of the resumed state play.</param>
+        </member>
+        <member name="T:Hkmp.Game.Client.Entity.HandoverExitChoice">
+            <summary>
+            Chooses, among the events that lead out of a stranded state, the one that ends it.
+            </summary>
+            <remarks>
+            An action can raise several events: an animation raises one at a marked frame and another at its end. The event
+            that ends what the action does is the one the previous host reached, so an event held in a field that names an
+            end comes first; otherwise the first one found.
+            </remarks>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.HandoverExitChoice.Choose``1(System.Collections.Generic.IEnumerable{System.ValueTuple{System.String,``0}})">
+            <summary>The chosen event, or default when there is none.</summary>
+            <param name="candidates">Each event with the name of the action field that holds it.</param>
+        </member>
+        <member name="T:Hkmp.Game.Client.Entity.HandoverExits">
+            <summary>
+            Finds a state entered again at a change of scene host that no action left to run can end.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.HandoverExits.Stranded(HutongGames.PlayMaker.FsmState,System.Collections.Generic.IEnumerable{HutongGames.PlayMaker.FsmStateAction},System.Collections.Generic.IEnumerable{HutongGames.PlayMaker.FsmStateAction})">
+            <summary>
+            The event of a left-out action that leads out of the state, when none of the actions that run again raises any
+            of the state's ways out; otherwise null.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.HandoverExits.Settled(HutongGames.PlayMaker.FsmState)">
+            <summary>
+            Whether the state has already done what it does and only waits, so entering it again must not run its actions.
+            An event named in text, as sending an event by name to the machine itself, counts as raised too.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.HandoverExits.Named(HutongGames.PlayMaker.FsmStateAction)">
+            <summary>The texts an action holds, which may name events it sends.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.HandoverExits.Raised(HutongGames.PlayMaker.FsmStateAction)">
+            <summary>Every event an action can raise, with the name of the field that holds it.</summary>
+        </member>
+        <member name="T:Hkmp.Game.Client.Entity.HandoverFrame">
+            <summary>
+            The frame of a clip that a resumed state reached, so a new scene host shows an attack where it was instead of
+            playing it from the start.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.HandoverFrame.Reached(System.Single,System.Single,System.Int32,System.Boolean)">
+            <summary>
+            The frame a clip reached after the given time: the last one for a clip played once, and the frame within the
+            current round for a looping clip.
+            </summary>
+            <param name="elapsed">How long the clip has played, in seconds.</param>
+            <param name="fps">The clip's frames per second.</param>
+            <param name="frames">How many frames the clip has.</param>
+            <param name="loops">Whether the clip starts over at its end.</param>
         </member>
         <member name="T:Hkmp.Game.Client.Entity.HandoverFsmReferences">
             <summary>
@@ -6560,6 +7059,113 @@
             The original object here cannot be trusted either: it may also have been simulated while inactive for AI.
             </summary>
         </member>
+        <member name="M:Hkmp.Game.Client.Entity.HandoverPosition.Choose``1(System.Boolean,``0,``0,System.Boolean,``0)">
+            <summary>Where the original is placed, given whether this client's carrier already released it.</summary>
+            <remarks>
+            A carrier, such as an arena's summoner, runs on every player and releases its body at its own moment on each.
+            When the previous host still carried the body, the position it sent is inside the carrier, often outside the
+            room, while this client's carrier already placed the body where it is released. That placement holds.
+            </remarks>
+            <param name="received">Whether the previous host sent any position.</param>
+            <param name="lastReceived">The last position the previous host sent.</param>
+            <param name="initial">Where the room placed the original.</param>
+            <param name="releasedHere">Whether this client's carrier released the body the previous host still carried.</param>
+            <param name="current">Where the original is on this client.</param>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.HandoverPosition.MoveTolerance">
+            <summary>Distance below which the original counts as not moved, to ignore rounding.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.HandoverPosition.MovedHere(System.Boolean,System.Single,System.Boolean,System.Boolean)">
+            <summary>
+            Whether something on this client moved the original while the replica stood in for it.
+            </summary>
+            <remarks>
+            The original is switched off while the replica follows the scene host, so only this client's own machines
+            can move it then, such as an arena that runs on every player and brings its next wave in from outside the
+            room. The previous host's last position can predate that wave by a few frames, and would put the enemy back
+            outside the room, where no player reaches it; the arena's placement holds instead.
+            </remarks>
+            <param name="handedOver">Whether this client handed the body to the replica before, so it knows where it left it.</param>
+            <param name="distance">How far the original is from where this client left it.</param>
+            <param name="keptOn">Whether the original stays on and simulated while the replica follows the host.</param>
+            <param name="carriedHere">Whether the original is still inside its carrier on this client. It then only
+            followed the carrier, which a handover can place where the previous host had it: a summoner gliding in moved
+            the enemy still inside it, and the enemy, released meanwhile on the previous host, stayed at the place it had
+            inside the summoner, outside the room.</param>
+        </member>
+        <member name="T:Hkmp.Game.Client.Entity.HandoverSettled">
+            <summary>
+            Whether a state entered again at a change of scene host has already done what it does, and only waits.
+            </summary>
+            <remarks>
+            Such a state, as a gate that closed or a removal that already sent its event, ran its actions once when the game
+            entered it and now waits for an event from elsewhere, or for nothing at all. None of its own actions can lead out
+            of it. Running those actions again repeats what happened once: the gate closes again, the removal kills again.
+            The state is entered without them, as the previous host has it.
+            </remarks>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.HandoverSettled.IsSettled(System.Collections.Generic.IEnumerable{System.ValueTuple{System.String,System.Boolean}},System.Collections.Generic.IEnumerable{System.String})">
+            <summary>Whether no event the state's own actions raise leads to another state.</summary>
+            <param name="exits">Each way out of the state: its event and whether it leads to a state.</param>
+            <param name="raised">The events the state's actions can raise.</param>
+        </member>
+        <member name="T:Hkmp.Game.Client.Entity.HandoverTimers">
+            <summary>
+            Carries the time a state already ran into a state entered again at a change of scene host.
+            </summary>
+            <remarks>
+            A new scene host resumes a machine by entering its current state again, which starts the state's waits from zero.
+            A state that ends when its wait runs out, such as False Knight waiting with its head out before getting up, would
+            then never end while the role keeps moving faster than the wait. The waits therefore go on from the time the state
+            already ran on the previous host.
+            </remarks>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.HandoverTimers.Advance(HutongGames.PlayMaker.FsmState,System.Single,System.Func{HutongGames.PlayMaker.FsmStateAction,System.Boolean})">
+            <summary>
+            Moves every wait of the state forward by the given time, as if it had been counting since the state began.
+            </summary>
+            <param name="state">The state just entered again.</param>
+            <param name="elapsed">How long the state already ran, in seconds.</param>
+            <param name="countsTime">Whether an action is a wait whose timer counts up the time in the state. A field
+            named timer alone does not say so: an action can count down in it, or keep something else there.</param>
+            <returns>How many waits were moved forward.</returns>
+        </member>
+        <member name="P:Hkmp.Game.Client.Entity.HandoverTimers.Now">
+            <summary>The game time in which the states' entry is recorded.</summary>
+        </member>
+        <member name="T:Hkmp.Game.Client.Entity.HandoverVelocity">
+            <summary>
+            The velocity the entity's body had on the previous scene host, as that host reported it, so the original taken
+            over goes on moving as the entity did there.
+            </summary>
+            <remarks>
+            The original kept the velocity it had when this client last ran it, which can be long gone: False Knight kept
+            falling through the floor it broke. A still original stops what the previous host had in motion instead: an
+            Aspid Mother pushed toward its arena by the arena's own message stops outside it. A velocity guessed from the
+            received positions missed what a state sets once on entering: a handover in the first frames of Hornet's dash saw
+            too few positions, the body stood still in the air, and the dash, which ends only at a wall, never ended. The
+            previous host sends the velocity and the position only when they change, so no news for
+            <see cref="F:Hkmp.Game.Client.Entity.HandoverVelocity.StillAfter"/> means the host stopped and the entity is taken as still.
+            </remarks>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.HandoverVelocity.StillAfter">
+            <summary>How long without any news from the scene host means the entity stopped moving, in seconds.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.HandoverVelocity.Moved(System.Single)">
+            <summary>Records that a position of the entity was received at the given time.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.HandoverVelocity.Reported(System.Single,System.Single,System.Single)">
+            <summary>Records the velocity the scene host reported at the given time.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.HandoverVelocity.Clear">
+            <summary>Forgets what was received, as when this client starts running the entity itself.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.HandoverVelocity.At(System.Single)">
+            <summary>The velocity the entity had at the given time, or zero when it is unknown or the entity stood still.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.HandoverVelocity.Why(System.Single)">
+            <summary>Why <see cref="M:Hkmp.Game.Client.Entity.HandoverVelocity.At(System.Single)"/> gives what it gives at the given time, for the log of a handover.</summary>
+        </member>
         <member name="T:Hkmp.Game.Client.Entity.HostClientPair`1">
             <summary>
             Simple generic class for a pair of objects that are shared by the client and host.
@@ -6575,6 +7181,55 @@
             <summary>
             The host object.
             </summary>
+        </member>
+        <member name="T:Hkmp.Game.Client.Entity.KeptEvents">
+            <summary>
+            The events this client's machines sent to an original kept switched off, which the game drops since a switched-off
+            machine receives nothing. An arena's summoner alerts its enemy that way, at its own moment on every player.
+            </summary>
+            <remarks>
+            An event is kept with the state its machine had on the scene host when it was sent. Once the host reports that
+            the machine changed state, the event is no longer due, since the host's own course went on without it.
+            When this client takes the entity over, each event still due is delivered if the machine is in that state again.
+            </remarks>
+        </member>
+        <member name="P:Hkmp.Game.Client.Entity.KeptEvents.Count">
+            <summary>How many events are kept.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.KeptEvents.Keep(System.Int32,System.String,System.String)">
+            <summary>Keeps an event sent to a machine of the switched-off original.</summary>
+            <param name="machine">The index of the machine.</param>
+            <param name="eventName">The event's name.</param>
+            <param name="state">The machine's state on the scene host when the event was sent.</param>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.KeptEvents.Forget(System.Int32)">
+            <summary>Drops the events of a machine whose state the scene host changed.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.KeptEvents.Clear">
+            <summary>Drops every kept event.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.KeptEvents.Deliver(System.Func{System.Int32,System.String},System.Action{System.Int32,System.String},System.Action{System.Int32,System.String,System.String})">
+            <summary>
+            Delivers the kept events in the order they were sent, each only if its machine is in the state it had when
+            the event was sent, and drops all of them afterwards. The state is read again before each event, since an
+            event delivered before can move the machine on.
+            </summary>
+            <param name="stateNow">The current state of a machine, by index.</param>
+            <param name="deliver">Delivers an event to a machine.</param>
+            <param name="skip">Reports an event left out, with the state it was due in.</param>
+        </member>
+        <member name="T:Hkmp.Game.Client.Entity.KeptOffEvents">
+            <summary>
+            Catches the events sent to originals kept switched off because another player hosts their room.
+            </summary>
+            <remarks>
+            A switched-off machine is not among the game's running machines, so an event sent to it is lost. The room's own
+            machines still run on this client and send such events, as a summoner alerting the enemy it releases. Each one is
+            handed to the entity, which keeps it until it takes the original over.
+            </remarks>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.KeptOffEvents.Keepers">
+            <summary>Who keeps the events of each original, given the target machine's name or null for all.</summary>
         </member>
         <member name="T:Hkmp.Game.Client.Entity.KnownDeaths">
             <summary>
@@ -6616,6 +7271,110 @@
         <member name="M:Hkmp.Game.Client.Entity.KnownDeaths.Contains(System.UInt16)">
             <summary>Whether the entity with the given ID is known to be dead.</summary>
         </member>
+        <member name="T:Hkmp.Game.Client.Entity.LocalDivergence">
+            <summary>
+            Watches one machine of a local entity for differing from the scene host's copy. Every player runs its own copy
+            and nothing corrects one that drifts, so a lasting difference is reported. What the host sends arrives late, so a
+            difference only counts once it lasts longer than the delay a report can have.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.LocalDivergence.Tolerance">
+            <summary>How long, in seconds, a difference must last before it counts.</summary>
+        </member>
+        <member name="T:Hkmp.Game.Client.Entity.LocalDivergence.Outcome">
+            <summary>What a check found.</summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.LocalDivergence.Outcome.None">
+            <summary>Nothing new to report.</summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.LocalDivergence.Outcome.Started">
+            <summary>The copies have differed for longer than the tolerance.</summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.LocalDivergence.Outcome.Ended">
+            <summary>The copies agree again after a reported difference.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.LocalDivergence.Check(System.Boolean,System.Single)">
+            <summary>Takes this frame's comparison and says whether a difference started or ended.</summary>
+            <param name="differs">Whether this player's copy differs from the host's last report.</param>
+            <param name="now">The current time, in seconds.</param>
+        </member>
+        <member name="T:Hkmp.Game.Client.Entity.LocalModel">
+            <summary>
+            An entity that every player simulates, each with authority over its own copy. What the scene host sends arrives
+            late, so it never overrides a copy that is already under way here: a handover leaves its place, its body and its
+            running machines alone.
+            </summary>
+        </member>
+        <member name="T:Hkmp.Game.Client.Entity.LooseParts">
+            <summary>
+            The parts an object of an entity took out of its own body, such as the cover and the ground a Gulka sets apart
+            when it starts, or the attack range of a Moss Charger.
+            </summary>
+            <remarks>
+            A part taken out of the body no longer follows the body's switch. Both the original and the replica take their
+            parts out, the replica when its machines are prepared and the original when it starts, so each copy showed the
+            parts of both: a second cover over every Gulka on the scene host, and the parts of an original no longer run left
+            in the room on the player who handed it over. Only the parts of the object that stands in for the entity on this
+            copy are shown.
+            </remarks>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.LooseParts.#ctor(UnityEngine.GameObject)">
+            <summary>Remembers the body's parts as the room declared them, before any machine takes one out.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.LooseParts.Show(System.Boolean,System.String)">
+            <summary>Shows or hides the parts the body took out of itself; a part hidden here is shown again later.</summary>
+            <remarks>
+            Only what this class hid is shown again, so a part the game itself switched off stays off. A part that is an
+            entity of its own, such as Hornet's needle, is handed over by its own entity and left alone, and a part inside
+            another loose part follows that one.
+            <para>
+            The parts keep their machines' states while off. PlayMaker otherwise enters a machine's first state again when
+            its object comes back on, and the first state of a part usually stores the body it came from: Gulka's alert
+            range, already detached, found no parent the second time and never woke the Gulka again.
+            </para>
+            </remarks>
+        </member>
+        <member name="T:Hkmp.Game.Client.Entity.LoosePartsRule">
+            <summary>Which object of an entity shows its loose parts on this copy.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.LoosePartsRule.Shown(System.Boolean,System.Boolean,System.Boolean)">
+            <summary>
+            The original's parts on the scene host and while the original is kept on everywhere; otherwise the replica's,
+            which follows the scene host. Before the scene host is known nothing changes.
+            </summary>
+            <returns>Whether the original's and the replica's parts are shown, or null to leave both as they are.</returns>
+        </member>
+        <member name="T:Hkmp.Game.Client.Entity.MachineKeepingSwitch">
+            <summary>
+            Switches an original on or off at a handover without its machines starting over.
+            </summary>
+            <remarks>
+            PlayMaker forgets a machine's state when its object is switched off and enters the first state again when it is
+            switched on. That first state ran again at every handover: Markoth's 'Shield Attack' made one more shield each
+            time this client took him over. The handover sets every machine in its state itself, so the switch must leave
+            them where they are.
+            </remarks>
+        </member>
+        <member name="T:Hkmp.Game.Client.Entity.ReentryScope`1">
+            <summary>
+            Tells how long a state entered again at a handover keeps only the actions chosen to run again: for its own entry
+            alone. The first state the machine enters after it, whatever it is, is ordinary play.
+            </summary>
+            <remarks>
+            A state that ends at once without the actions left out can lead the machine back into it within the same frame,
+            before the handover gives the state its actions back. The Mantis Lords' Battle Sub entered 'High Throw' without
+            the delayed message that holds it there, went through 'Set Subs' and 'Choose Move' back into it, and looped until
+            PlayMaker switched the machine off; the next host found no state to resume and started the fight's second phase
+            over, waiting for a signal that had already come.
+            </remarks>
+            <typeparam name="TState">The type of the machine's states.</typeparam>
+        </member>
+        <member name="P:Hkmp.Game.Client.Entity.ReentryScope`1.Ended">
+            <summary>Whether the entry again is over, so the state has all of its actions again.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.ReentryScope`1.Entered(`0)">
+            <summary>Notes a state the machine enters.</summary>
+        </member>
         <member name="T:Hkmp.Game.Client.Entity.RegisteredEntities">
             <summary>
             The objects that belong to an entity right now: the original and the replica of every registered entity,
@@ -6628,11 +7387,186 @@
             not carried by its parent.
             </remarks>
         </member>
+        <member name="F:Hkmp.Game.Client.Entity.RegisteredEntities.RegistryMatches">
+            <summary>
+            Whether each object asked about matched an entry of the registry, with the name and parent it had then.
+            </summary>
+            <remarks>
+            The scene host asks this of every part of every body it publishes, each frame, and matching one object
+            compares its name with every entry of the registry: a body of a few hundred parts, such as the infection
+            spread over the Forgotten Crossroads, took most of a frame. A match depends on the object's name and parent,
+            so it is looked up again when either changes.
+            </remarks>
+        </member>
         <member name="M:Hkmp.Game.Client.Entity.RegisteredEntities.IsEntity(UnityEngine.GameObject)">
             <summary>
             Whether the object is an entity: registered now, or matching a top-level entry of the registry, as an object
             spawned from a pool is before its registration completes.
             </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.RegisteredEntities.ForgetRoom">
+            <summary>Forgets what was matched in the room left behind, whose objects are gone.</summary>
+        </member>
+        <member name="T:Hkmp.Game.Client.Entity.ReplicaOriginals">
+            <summary>
+            The originals kept switched off because another player hosts their room, where the replica is shown instead.
+            </summary>
+            <remarks>
+            The room's own state machines still run on this client and can switch such an original on, as an arena does
+            when it releases a wave of enemies. The entity's check each frame switches it off again, but only after that
+            frame is drawn, so the original shows for a moment before the replica appears. An activation by the room's
+            actions is undone as soon as the action runs, before anything is drawn.
+            </remarks>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.ReplicaOriginals.SwitchOffWithin(UnityEngine.GameObject)">
+            <summary>
+            Switches off the kept-off originals the activation reached: the object itself and anything beneath it,
+            since switching a parent on also shows its children.
+            </summary>
+        </member>
+        <member name="T:Hkmp.Game.Client.Entity.ReplicaPlaces">
+            <summary>
+            The place in the room of each replica created outside the room's hierarchy, which is its original's place.
+            </summary>
+            <remarks>
+            Such a replica sits at the top of the scene, while its machines find objects of the room through the parent they
+            start in: False Knight finds his arena as his parent and tells it of his death through that reference. Without the
+            original's parent, the replica's machine knew no arena, and the death the host sent was counted by no arena on
+            this client, which kept its gates closed once this client hosted the room.
+            </remarks>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.ReplicaPlaces.ParentInRoom(UnityEngine.GameObject)">
+            <summary>
+            The parent of the object in the room: its own parent, or, for a replica that has none, its original's parent.
+            </summary>
+        </member>
+        <member name="T:Hkmp.Game.Client.Entity.SampleChange">
+            <summary>
+            Whether a sample of an enemy differs from the last one logged. A sample that repeats the previous one adds nothing
+            to the log and buries the lines around it, while one that changed is what shows a divergence between two players.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.SampleChange.PositionMargin">
+            <summary>How far the body must move from where the last logged sample had it, in units.</summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.SampleChange.VelocityMargin">
+            <summary>How much the velocity must change from the last logged sample, in units per second.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.SampleChange.Differs(System.Single,System.Single,System.Single,System.Single,System.String)">
+            <summary>
+            Whether the sample differs from the last one logged. When it does, it becomes the one later samples are
+            compared with.
+            </summary>
+            <param name="x">The horizontal position of the body.</param>
+            <param name="y">The vertical position of the body.</param>
+            <param name="velocityX">The horizontal velocity of the body.</param>
+            <param name="velocityY">The vertical velocity of the body.</param>
+            <param name="rest">Everything else the sample shows, such as the role, gravity, clip and states.</param>
+        </member>
+        <member name="T:Hkmp.Game.Client.Entity.SelfDetachingParts">
+            <summary>
+            Keeps the parts that take themselves out of a body where the room placed them, however late the body starts.
+            </summary>
+            <remarks>
+            Some parts leave their body by themselves as soon as it starts, such as a Soul Twister's roam range, and stay
+            where the body stood at that moment. The room starts every body at its place on the first scene host, but the
+            replica and the original of a player who entered later start only when they first stand in for the entity, in
+            the middle of the fight: the roam range was left wherever the Soul Twister had teleported to. A part placed by
+            its body's own machine, such as the Soul Twister's zero point, is the machine's choice and is left alone.
+            </remarks>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.SelfDetachingParts.StartSeconds">
+            <summary>How long after its body first starts a part that leaves it counts as leaving at the start.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.SelfDetachingParts.#ctor(UnityEngine.GameObject)">
+            <summary>Remembers where each part that detaches itself stands, before the body starts.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.SelfDetachingParts.Settle(System.String)">
+            <summary>
+            Puts back each part that left the body during the body's first second on this client; called every frame,
+            it does nothing more once that second is over.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.SelfDetachingParts.DetachesItself(UnityEngine.GameObject)">
+            <summary>Whether one of the object's own machines takes it out of its parent.</summary>
+        </member>
+        <member name="T:Hkmp.Game.Client.Entity.SpawnIds">
+            <summary>
+            Chooses the ID of an entity the scene host spawns during play.
+            </summary>
+            <remarks>
+            Each host used to take the next free ID of its own counter, so after a change of host the new host could give a
+            projectile the ID of one the previous host had just spawned and that was still on its way to the other players.
+            Spawned entities now take IDs from a range of their own, split by the epoch of the host that spawns them: two
+            hosts of one room never draw from the same part of it, and the range lies above the IDs of the room's own
+            entities.
+            </remarks>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.SpawnIds.First">
+            <summary>The first ID of the range for spawned entities.</summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.SpawnIds.PerEpoch">
+            <summary>How many spawned entities one epoch can number.</summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.SpawnIds.Epochs">
+            <summary>How many epochs the range tells apart before a part is used again.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.SpawnIds.Next(System.UInt32,System.Func{System.UInt16,System.Boolean})">
+            <summary>
+            The first ID of the epoch's part that is not taken, or null when the whole part is taken.
+            </summary>
+            <param name="epoch">The epoch of the room this client hosts.</param>
+            <param name="taken">Whether an ID already belongs to an entity.</param>
+        </member>
+        <member name="T:Hkmp.Game.Client.Entity.StartedRoutines">
+            <summary>
+            Begins again the walking routines the game begins only once, in a behaviour's Start.
+            </summary>
+            <remarks>
+            Switching the original off when another player takes the room over ends every routine running on it, and
+            switching it on again does not run Start a second time: every Tiktik and Crawler of Crossroads_03 and Abyss_12
+            stood still from the first handover on, on every player. A walker whose Start has not run yet is left alone,
+            since Unity still runs it.
+            </remarks>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.StartedRoutines.Resume(UnityEngine.GameObject,System.String)">
+            <summary>Begins the walking routine of the original again, heading as its pose says.</summary>
+            <param name="original">The original, switched on and placed where the previous host left it.</param>
+            <param name="entity">How the entity is named in the log.</param>
+        </member>
+        <member name="T:Hkmp.Game.Client.Entity.WalkHeading">
+            <summary>
+            The heading the game's surface walkers take from their pose, worked out as their own Start does.
+            </summary>
+            <remarks>
+            A walker chooses its heading once, when it starts, and keeps it in fields its turns update. Another player's
+            copy of the walker made its own turns while it hosted the room, so the heading this client kept no longer fits
+            the pose the body was handed over in; it is read from that pose again.
+            </remarks>
+        </member>
+        <member name="T:Hkmp.Game.Client.Entity.WalkHeading.ClimberDirection">
+            <summary>The directions of a Tiktik, in the order of the game's own enumeration.</summary>
+        </member>
+        <member name="T:Hkmp.Game.Client.Entity.WalkHeading.CrawlerSurface">
+            <summary>The surfaces of a Crawler, in the order of the game's own enumeration.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.WalkHeading.ClimberClockwise(System.Single,System.Boolean)">
+            <summary>Whether a Tiktik goes round its surface clockwise, from the sign of its scale.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.WalkHeading.ClimberDirectionOf(System.Single,System.Boolean)">
+            <summary>The direction a Tiktik walks in, from its rotation and the way it goes round.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.WalkHeading.NearestQuarterTurn(System.Single)">
+            <summary>
+            The nearest quarter turn: a Tiktik handed over in the middle of a turn is left at the angle that turn reached,
+            and walks only along a side.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.WalkHeading.CrawlerSurfaceOf(System.Single,System.Single)">
+            <summary>The surface a Crawler walks on, from its rotation and the sign of its vertical scale.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.WalkHeading.CrawlerVelocity(System.Single,System.Single,System.Single)">
+            <summary>The velocity a Crawler walks at, from its rotation, its horizontal scale and its speed.</summary>
         </member>
         <member name="T:Hkmp.Game.Client.GamePatcher">
             <summary>
@@ -7566,7 +8500,9 @@
         </member>
         <member name="M:Hkmp.Game.Client.RoleOrder.EnterRoom(System.String)">
             <summary>
-            The client entered a room. Decisions about earlier rooms no longer apply.
+            The client entered a room. Decisions about earlier rooms, and about earlier visits to this one, no longer apply.
+            Loading the same scene again is a new visit: a player returning to the room it died in must receive the
+            description of the players already there.
             </summary>
             <param name="scene">The scene of the room.</param>
         </member>
@@ -8850,9 +9786,6 @@
         <member name="P:Hkmp.Game.Server.Core.CoreTimer.Interval">
             <inheritdoc />
         </member>
-        <member name="P:Hkmp.Game.Server.Core.CoreTimer.AutoReset">
-            <inheritdoc />
-        </member>
         <member name="M:Hkmp.Game.Server.Core.CoreTimer.Start">
             <inheritdoc />
         </member>
@@ -8907,11 +9840,6 @@
             Creates the scheduler.
             </summary>
             <param name="clock">The current time in milliseconds, from any fixed origin.</param>
-        </member>
-        <member name="P:Hkmp.Game.Server.Core.Scheduler.Now">
-            <summary>
-            The current time of the scheduler's clock in milliseconds.
-            </summary>
         </member>
         <member name="P:Hkmp.Game.Server.Core.Scheduler.Count">
             <summary>
@@ -9092,19 +10020,36 @@
             Chooses the scene host of a room among the players in it.
             </summary>
         </member>
-        <member name="M:Hkmp.Game.Server.Rooms.HostCandidatePolicy.#ctor(System.Func{System.UInt16,System.Boolean},System.Func{System.UInt16,System.Boolean})">
+        <member name="M:Hkmp.Game.Server.Rooms.HostCandidatePolicy.#ctor(System.Func{System.UInt16,System.Boolean},System.Func{System.UInt16,System.Boolean},System.Func{System.UInt16,System.Boolean})">
             <summary>
             Creates the policy.
             </summary>
             <param name="isSilent">Whether a player stopped sending updates and has not resumed.</param>
             <param name="isServerOwner">Whether a player is the client of whoever runs the server.</param>
+            <param name="mayHost">Whether an addon lets a player run rooms; every player may when it is null.</param>
+        </member>
+        <member name="M:Hkmp.Game.Server.Rooms.HostCandidatePolicy.MayHost(System.UInt16)">
+            <summary>
+            Whether an addon lets the player host rooms.
+            </summary>
+            <param name="player">The ID of the player.</param>
+            <returns>True unless an addon keeps the player from hosting.</returns>
+        </member>
+        <member name="M:Hkmp.Game.Server.Rooms.HostCandidatePolicy.IsPreferred(System.UInt16)">
+            <summary>
+            Whether the player would be chosen ahead of a player that is silent or that may not host.
+            </summary>
+            <param name="player">The ID of the player.</param>
+            <returns>True for a player that answers and may host.</returns>
         </member>
         <member name="M:Hkmp.Game.Server.Rooms.HostCandidatePolicy.Choose(System.Collections.Generic.IEnumerable{System.UInt16})">
             <summary>
             Chooses the host among the candidates. A silent candidate is chosen only when every candidate is silent,
-            because its room would freeze for the others. Among the rest, the server owner's client comes first: it
-            reaches the server through the local interface and cannot be cut off by the network. The lowest ID breaks
-            the remaining ties, so the same room always gives the same answer.
+            because its room would freeze for the others. Next come the players an addon keeps from hosting, such as one
+            that only watches and has no body the room's enemies could act on; they host only when no one else can.
+            Among the rest, the server owner's client comes first: it reaches the server through the local interface and
+            cannot be cut off by the network. The lowest ID breaks the remaining ties, so the same room always gives the
+            same answer.
             </summary>
             <param name="candidates">The players that may host the room.</param>
             <returns>The chosen player, or null when there is no candidate.</returns>
@@ -9122,6 +10067,9 @@
         </member>
         <member name="F:Hkmp.Game.Server.Rooms.HostChangeReason.Disconnected">
             <summary>The host left the server.</summary>
+        </member>
+        <member name="F:Hkmp.Game.Server.Rooms.HostChangeReason.Yielded">
+            <summary>An addon no longer lets the host run rooms, or the host runs the room ahead of a player it prefers.</summary>
         </member>
         <member name="T:Hkmp.Game.Server.Rooms.HostChange">
             <summary>
@@ -9242,6 +10190,17 @@
             <param name="candidates">The other players in the room.</param>
             <param name="reason">Why the host changes.</param>
             <returns>The change to announce, or null when no one takes the room over.</returns>
+        </member>
+        <member name="M:Hkmp.Game.Server.Rooms.RoomHostAssignment.Yield(System.String,System.UInt16,System.Collections.Generic.IEnumerable{System.UInt16})">
+            <summary>
+            Moves the room away from a host that should give it up, but only to a player that answers and may host. With
+            no such player the host keeps the room, since a room under a poor host still runs and one without a host does
+            not.
+            </summary>
+            <param name="scene">The scene of the room.</param>
+            <param name="host">The ID of the player that hosts the room now.</param>
+            <param name="candidates">The other players in the room.</param>
+            <returns>The change to announce, or null when the host keeps the room.</returns>
         </member>
         <member name="M:Hkmp.Game.Server.Rooms.RoomHostAssignment.RecordDeath(System.String,System.UInt16,System.UInt32,Hkmp.Networking.Packet.Data.EntityLife)">
             <summary>
@@ -9616,11 +10575,6 @@
             The name of the authorized file.
             </summary>
         </member>
-        <member name="F:Hkmp.Game.Server.ServerManager.MaxUsernameLength">
-            <summary>
-            The maximum length of a username, for validation purposes in multiple places.
-            </summary>
-        </member>
         <member name="F:Hkmp.Game.Server.ServerManager._netServer">
             <summary>
             The net server instance.
@@ -9639,6 +10593,11 @@
         <member name="F:Hkmp.Game.Server.ServerManager._silentPlayers">
             <summary>
             IDs of the players that stopped sending updates and have not resumed yet.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Game.Server.ServerManager._barredHosts">
+            <summary>
+            The players an addon keeps from hosting rooms.
             </summary>
         </member>
         <member name="F:Hkmp.Game.Server.ServerManager._whiteList">
@@ -9945,13 +10904,12 @@
             <param name="id">The ID of the player.</param>
             <param name="reason">The reason for the disconnect.</param>
         </member>
-        <member name="M:Hkmp.Game.Server.ServerManager.HandlePlayerLeaveScene(System.UInt16,System.Boolean,System.Boolean,System.String)">
+        <member name="M:Hkmp.Game.Server.ServerManager.HandlePlayerLeaveScene(System.UInt16,System.String)">
             <summary>
-            Handle a player leaving a scene by transition, disconnect or timeout.
+            Handle a player of the game leaving its scene. A player that leaves the server is handled by
+            <see cref="M:Hkmp.Game.Server.ServerManager.ProcessPlayerDisconnect(System.UInt16,System.Boolean)"/> instead.
             </summary>
             <param name="id">The ID of the player that left the scene.</param>
-            <param name="disconnected">Whether the player disconnected from the server.</param>
-            <param name="timeout">Whether the disconnect was due to connection timeout.</param>
             <param name="sceneName">The name of the scene that the player left (if known from a received packet), or null
             if no such name is known.</param>
         </member>
@@ -10079,6 +11037,16 @@
             </summary>
             <param name="id">The ID of the current scene host.</param>
             <param name="reason">Why the role moves; a player that disconnected is not told it lost the role.</param>
+        </member>
+        <member name="M:Hkmp.Game.Server.ServerManager.Announce(Hkmp.Game.Server.Rooms.HostChange,Hkmp.Game.Server.Rooms.HostChangeReason)">
+            <summary>
+            Tells the new host of a room that it hosts it, and the previous one that it no longer does.
+            </summary>
+            <param name="change">The change, or null when the host stayed.</param>
+            <param name="reason">Why the role moved; a player that disconnected is not told it lost the role.</param>
+        </member>
+        <member name="M:Hkmp.Game.Server.ServerManager.SetMayHostScenes(System.UInt16,System.Boolean)">
+            <inheritdoc />
         </member>
         <member name="M:Hkmp.Game.Server.ServerManager.PlayersIn(System.String)">
             <summary>
@@ -10413,13 +11381,6 @@
             </summary>
             <param name="id">The id.</param>
         </member>
-        <member name="M:Hkmp.Game.Server.Sessions.PlayerIdPool.InUse(System.UInt16)">
-            <summary>
-            Whether the id is in use.
-            </summary>
-            <param name="id">The id.</param>
-            <returns>True if it was taken and not given back.</returns>
-        </member>
         <member name="T:Hkmp.Game.Server.Sessions.Session`1">
             <summary>
             One player whose connection finished the handshake: its id, its token once admitted, and the connection it
@@ -10529,29 +11490,15 @@
         </member>
         <member name="T:Hkmp.Game.Server.Sessions.SessionAction">
             <summary>
-            What the owner of a session does when a transition happens.
+            What the owner of a session does when a transition happens. A session that never admitted a player moves
+            without an action: the owner sends the refusal and ends the connection on its own, whatever the session's state.
             </summary>
         </member>
         <member name="F:Hkmp.Game.Server.Sessions.SessionAction.None">
             <summary>Nothing.</summary>
         </member>
-        <member name="F:Hkmp.Game.Server.Sessions.SessionAction.DeliverToConnectionPhase">
-            <summary>Hands the data to the connection phase.</summary>
-        </member>
         <member name="F:Hkmp.Game.Server.Sessions.SessionAction.Admit">
             <summary>Issues the token, registers the player, tells the addons and sends the acceptance.</summary>
-        </member>
-        <member name="F:Hkmp.Game.Server.Sessions.SessionAction.SendRefusal">
-            <summary>Sends the reason of the refusal and arms the admission deadline.</summary>
-        </member>
-        <member name="F:Hkmp.Game.Server.Sessions.SessionAction.CloseConnection">
-            <summary>Ends the connection of a session that never admitted a player.</summary>
-        </member>
-        <member name="F:Hkmp.Game.Server.Sessions.SessionAction.CloseRefused">
-            <summary>Ends the connection and counts the attempt in the limit of its endpoint.</summary>
-        </member>
-        <member name="F:Hkmp.Game.Server.Sessions.SessionAction.Deliver">
-            <summary>Hands the data on and rearms the silence deadline.</summary>
         </member>
         <member name="F:Hkmp.Game.Server.Sessions.SessionAction.Suspend">
             <summary>Tells the server manager and the addons of the silence and arms the drop deadline.</summary>
@@ -10662,13 +11609,6 @@
             </summary>
             <param name="connection">The connection.</param>
             <returns>The session, or null when the connection belongs to none.</returns>
-        </member>
-        <member name="M:Hkmp.Game.Server.Sessions.SessionRegistry`1.OfPlayer(System.UInt16)">
-            <summary>
-            The session of an admitted player.
-            </summary>
-            <param name="playerId">The id of the player.</param>
-            <returns>The session, or null.</returns>
         </member>
         <member name="M:Hkmp.Game.Server.Sessions.SessionRegistry`1.Find(Hkmp.Game.Server.Sessions.SessionToken)">
             <summary>
@@ -11943,6 +12883,7 @@
             authentication and checks server certificate.
             </summary>
             <param name="crypto">TlsCrypto instance for handling low-level cryptography.</param>
+            <param name="handshakeTimeoutMillis">How long the DTLS handshake may take before it fails, in milliseconds.</param>
         </member>
         <member name="M:Hkmp.Networking.Client.ClientTlsClient.#ctor(Org.BouncyCastle.Tls.Crypto.TlsCrypto,System.Int32)">
             <summary>
@@ -11950,6 +12891,7 @@
             authentication and checks server certificate.
             </summary>
             <param name="crypto">TlsCrypto instance for handling low-level cryptography.</param>
+            <param name="handshakeTimeoutMillis">How long the DTLS handshake may take before it fails, in milliseconds.</param>
         </member>
         <member name="F:Hkmp.Networking.Client.ClientTlsClient.SupportedCipherSuites">
             <summary>
@@ -12121,6 +13063,13 @@
             </summary>
             <param name="entityId">The ID of the entity.</param>
             <param name="position">The new position of the entity.</param>
+        </member>
+        <member name="M:Hkmp.Networking.Client.ClientUpdateManager.UpdateEntityVelocity(System.UInt16,Hkmp.Math.Vector2)">
+            <summary>
+            Update the velocity of an entity's body in the current packet.
+            </summary>
+            <param name="entityId">The ID of the entity.</param>
+            <param name="velocity">The velocity of the entity's body.</param>
         </member>
         <member name="M:Hkmp.Networking.Client.ClientUpdateManager.UpdateEntityScale(System.UInt16,Hkmp.Networking.Packet.Data.EntityUpdate.ScaleData)">
             <summary>
@@ -12430,59 +13379,65 @@
         </member>
         <member name="T:Hkmp.Networking.Client.Connection.ClientConnectionAction">
             <summary>
-            What the connection does when a transition happens.
+            What the connection does when a transition happens. Every transition is also raised as an event, whatever its
+            action, so the actions only say what changes inside the connection and on the transport.
             </summary>
         </member>
         <member name="F:Hkmp.Networking.Client.Connection.ClientConnectionAction.None">
             <summary>Nothing.</summary>
         </member>
         <member name="F:Hkmp.Networking.Client.Connection.ClientConnectionAction.StartAttempt">
-            <summary>Starts an attempt.</summary>
+            <summary>Starts a handshake on a new connection, counted as an attempt while resuming.</summary>
         </member>
         <member name="F:Hkmp.Networking.Client.Connection.ClientConnectionAction.RecordFailure">
-            <summary>Records the reason and publishes the state.</summary>
+            <summary>Records the reason and forgets the session token.</summary>
         </member>
         <member name="F:Hkmp.Networking.Client.Connection.ClientConnectionAction.CancelAttempt">
-            <summary>Cancels the attempt and publishes the state.</summary>
+            <summary>Cancels the attempt and drops the deadlines.</summary>
         </member>
         <member name="F:Hkmp.Networking.Client.Connection.ClientConnectionAction.SendClientInfo">
             <summary>Sends the client's data through the new connection and arms the admission deadline.</summary>
         </member>
         <member name="F:Hkmp.Networking.Client.Connection.ClientConnectionAction.Admit">
-            <summary>Disarms the admission deadline, keeps the token and publishes the state.</summary>
+            <summary>Disarms the admission deadline and clears the last failure.</summary>
         </member>
         <member name="F:Hkmp.Networking.Client.Connection.ClientConnectionAction.CloseAndRecordFailure">
-            <summary>Closes the connection and records the reason.</summary>
+            <summary>
+            Disarms the admission deadline, closes the connection, records the reason and forgets the session token.
+            </summary>
         </member>
         <member name="F:Hkmp.Networking.Client.Connection.ClientConnectionAction.Close">
-            <summary>Closes the connection and publishes the state.</summary>
+            <summary>Disarms the admission deadline and closes the connection.</summary>
         </member>
         <member name="F:Hkmp.Networking.Client.Connection.ClientConnectionAction.SendLeaveAndClose">
-            <summary>Tells the server the player leaves, closes the connection and publishes the state.</summary>
+            <summary>Tells the server the player leaves, closes the connection and forgets the session token.</summary>
         </member>
         <member name="F:Hkmp.Networking.Client.Connection.ClientConnectionAction.BeginResuming">
-            <summary>Publishes the state, schedules the first attempt by the policy and arms the give-up deadline.</summary>
+            <summary>Schedules the first attempt by the policy and arms the give-up deadline.</summary>
         </member>
         <member name="F:Hkmp.Networking.Client.Connection.ClientConnectionAction.EndResumingOnOldConnection">
-            <summary>Drops the scheduled attempt and the give-up deadline, and publishes the state.</summary>
+            <summary>Drops the scheduled attempt and the give-up deadline.</summary>
         </member>
         <member name="F:Hkmp.Networking.Client.Connection.ClientConnectionAction.ScheduleRetry">
-            <summary>Schedules the next attempt by the policy.</summary>
+            <summary>Disarms the admission deadline and schedules the next attempt by the policy.</summary>
         </member>
         <member name="F:Hkmp.Networking.Client.Connection.ClientConnectionAction.Resume">
-            <summary>Keeps the new token, drops the give-up deadline and publishes the state.</summary>
+            <summary>Disarms the admission and give-up deadlines: the server took the session back.</summary>
         </member>
         <member name="F:Hkmp.Networking.Client.Connection.ClientConnectionAction.Reenter">
-            <summary>Keeps the new token, drops the give-up deadline and publishes the state of a player entered anew.</summary>
+            <summary>Disarms the admission and give-up deadlines: the server opened a new session instead.</summary>
         </member>
         <member name="F:Hkmp.Networking.Client.Connection.ClientConnectionAction.CancelAndRecordFailure">
-            <summary>Cancels the attempt, drops the deadlines and records the reason.</summary>
+            <summary>
+            Cancels the attempt, drops the deadlines, closes the connection, records the reason and forgets the session
+            token.
+            </summary>
         </member>
         <member name="F:Hkmp.Networking.Client.Connection.ClientConnectionAction.CancelAndClose">
-            <summary>Cancels the attempt, drops the deadlines, closes the connection and publishes the state.</summary>
+            <summary>Cancels the attempt, drops the deadlines and closes the connection.</summary>
         </member>
-        <member name="F:Hkmp.Networking.Client.Connection.ClientConnectionAction.Publish">
-            <summary>Publishes the state.</summary>
+        <member name="F:Hkmp.Networking.Client.Connection.ClientConnectionAction.AcknowledgeFailure">
+            <summary>Clears the failure the player was shown.</summary>
         </member>
         <member name="T:Hkmp.Networking.Client.Connection.ClientConnectionTransition">
             <summary>
@@ -12747,16 +13702,6 @@
             be taken back in time.
             </summary>
         </member>
-        <member name="E:Hkmp.Networking.Client.NetClient.StalledEvent">
-            <summary>
-            Event that is called when the server goes silent and the client starts taking its session back.
-            </summary>
-        </member>
-        <member name="E:Hkmp.Networking.Client.NetClient.ResumedEvent">
-            <summary>
-            Event that is called when the silent connection answers again before it was replaced.
-            </summary>
-        </member>
         <member name="E:Hkmp.Networking.Client.NetClient.TransportReplacedEvent">
             <summary>
             Event that is called when an attempt to take the session back replaces the silent connection, so everything
@@ -12961,6 +13906,135 @@
             Rejection reasons the server and the client must agree on. The value is what travels in the login response.
             </summary>
         </member>
+        <member name="T:Hkmp.Networking.NetworkProtocol">
+            <summary>
+            The version of the network protocol. A client and a server only talk when both speak the same one, and the
+            server tells a client of another version why it was refused.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Networking.NetworkProtocol.Version">
+            <summary>
+            The current version. It grows whenever the admission or the session change in a way the other side would
+            misread.
+            </summary>
+        </member>
+        <member name="T:Hkmp.Networking.NetworkStatistics">
+            <summary>
+            Running totals of what one side of a connection sends and receives. The counters only observe: nothing in the
+            networking reads them to decide what to send, so counting can never change how the connection behaves.
+            Totals only grow; whoever samples them takes differences between two readings. The two exceptions are
+            <see cref="P:Hkmp.Networking.NetworkStatistics.PendingResends"/> and <see cref="P:Hkmp.Networking.NetworkStatistics.UnconfirmedPackets"/>, which are the current sizes of the lists that
+            hold data until the other side confirms it, so that a reading shows whether either keeps growing.
+            Byte counts are the packet bytes handed to DTLS, without its encryption overhead or the UDP and IP headers.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Networking.NetworkStatistics.PendingResends">
+            <summary>Lost packets whose reliable data is waiting for the other side to confirm it, right now.</summary>
+        </member>
+        <member name="P:Hkmp.Networking.NetworkStatistics.UnconfirmedPackets">
+            <summary>Sent packets still waiting for an acknowledgement, right now.</summary>
+        </member>
+        <member name="M:Hkmp.Networking.NetworkStatistics.WatchSizes(System.Func{System.Int32},System.Func{System.Int32})">
+            <summary>
+            Read the sizes of the lists that wait for confirmations from their owner whenever they are asked for.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Networking.NetworkStatistics.BytesSent">
+            <summary>Bytes of the datagrams handed to DTLS, fragments included.</summary>
+        </member>
+        <member name="P:Hkmp.Networking.NetworkStatistics.DatagramsSent">
+            <summary>Datagrams handed to DTLS: one per whole packet and one per fragment.</summary>
+        </member>
+        <member name="P:Hkmp.Networking.NetworkStatistics.PacketsSent">
+            <summary>Update packets sent, each counted once however many fragments it took.</summary>
+        </member>
+        <member name="P:Hkmp.Networking.NetworkStatistics.FragmentedPacketsSent">
+            <summary>Update packets that were too large for one datagram.</summary>
+        </member>
+        <member name="P:Hkmp.Networking.NetworkStatistics.FragmentsSent">
+            <summary>Datagrams that carried a fragment.</summary>
+        </member>
+        <member name="P:Hkmp.Networking.NetworkStatistics.BytesReceived">
+            <summary>Bytes of the datagrams that DTLS delivered, fragments included.</summary>
+        </member>
+        <member name="P:Hkmp.Networking.NetworkStatistics.DatagramsReceived">
+            <summary>Datagrams that DTLS delivered.</summary>
+        </member>
+        <member name="P:Hkmp.Networking.NetworkStatistics.PacketsReceived">
+            <summary>Update packets read, after any fragments were put back together.</summary>
+        </member>
+        <member name="P:Hkmp.Networking.NetworkStatistics.DuplicatePackets">
+            <summary>Update packets whose sequence number had already arrived.</summary>
+        </member>
+        <member name="P:Hkmp.Networking.NetworkStatistics.LatePackets">
+            <summary>Update packets that arrived after a packet with a higher sequence number.</summary>
+        </member>
+        <member name="P:Hkmp.Networking.NetworkStatistics.PacketsLost">
+            <summary>Sent update packets that were not confirmed within the expected round trip.</summary>
+        </member>
+        <member name="P:Hkmp.Networking.NetworkStatistics.ReliablePacketsLost">
+            <summary>Lost update packets that carried reliable data, which is then sent again.</summary>
+        </member>
+        <member name="P:Hkmp.Networking.NetworkStatistics.LostPacketsConfirmedLate">
+            <summary>Packets counted as lost whose confirmation came later: they were slow, not lost.</summary>
+        </member>
+        <member name="P:Hkmp.Networking.NetworkStatistics.ResentData">
+            <summary>Times the reliable data of a lost packet was written into an outgoing packet again.</summary>
+        </member>
+        <member name="P:Hkmp.Networking.NetworkStatistics.ResentDataDropped">
+            <summary>Received resends of data that had already arrived, which are dropped unread.</summary>
+        </member>
+        <member name="P:Hkmp.Networking.NetworkStatistics.FragmentedPacketsReassembled">
+            <summary>Packets that arrived as fragments and were put back together.</summary>
+        </member>
+        <member name="P:Hkmp.Networking.NetworkStatistics.FragmentedPacketsExpired">
+            <summary>Packets dropped because a fragment did not arrive in time.</summary>
+        </member>
+        <member name="P:Hkmp.Networking.NetworkStatistics.FragmentedPacketsEvicted">
+            <summary>Incomplete packets dropped to make room while too many were waiting for fragments.</summary>
+        </member>
+        <member name="P:Hkmp.Networking.NetworkStatistics.SentBytesByKind">
+            <summary>
+            Bytes sent per kind of data, keyed by the data's ID; addon data is keyed by the addon ID and the addon's own
+            packet ID. What the keys do not cover is the packet's own framing: headers, ID flags and acknowledgements.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Networking.NetworkStatistics.CountPacketSent(System.Collections.Generic.IReadOnlyDictionary{System.String,System.Int32})">
+            <summary>Counts an update packet sent, with the bytes each kind of data took in it.</summary>
+        </member>
+        <member name="M:Hkmp.Networking.NetworkStatistics.CountDatagramSent(System.Int32)">
+            <summary>Counts a datagram handed to DTLS.</summary>
+        </member>
+        <member name="M:Hkmp.Networking.NetworkStatistics.CountFragmentedPacketSent(System.Int32)">
+            <summary>Counts an update packet sent as the given number of fragments.</summary>
+        </member>
+        <member name="M:Hkmp.Networking.NetworkStatistics.CountDatagramReceived(System.Int32)">
+            <summary>Counts a datagram that DTLS delivered.</summary>
+        </member>
+        <member name="M:Hkmp.Networking.NetworkStatistics.CountPacketReceived(System.Boolean,System.Boolean)">
+            <summary>Counts an update packet read, and whether it was a duplicate or arrived late.</summary>
+        </member>
+        <member name="M:Hkmp.Networking.NetworkStatistics.CountPacketLost(System.Boolean)">
+            <summary>Counts a sent update packet as lost, and whether it carried reliable data.</summary>
+        </member>
+        <member name="M:Hkmp.Networking.NetworkStatistics.CountLostPacketConfirmed">
+            <summary>Counts the confirmation of a packet already counted as lost.</summary>
+        </member>
+        <member name="M:Hkmp.Networking.NetworkStatistics.CountResentData">
+            <summary>Counts the reliable data of a lost packet written into an outgoing packet again.</summary>
+        </member>
+        <member name="M:Hkmp.Networking.NetworkStatistics.CountResentDataDropped(System.Int32)">
+            <summary>Counts received resends that were dropped because their data had already arrived.</summary>
+        </member>
+        <member name="M:Hkmp.Networking.NetworkStatistics.CountFragmentedPacketReassembled">
+            <summary>Counts a packet put back together from its fragments.</summary>
+        </member>
+        <member name="M:Hkmp.Networking.NetworkStatistics.CountFragmentedPacketsExpired(System.Int32)">
+            <summary>Counts packets dropped because a fragment did not arrive in time.</summary>
+        </member>
+        <member name="M:Hkmp.Networking.NetworkStatistics.CountFragmentedPacketEvicted">
+            <summary>Counts an incomplete packet dropped to make room.</summary>
+        </member>
         <member name="T:Hkmp.Networking.Packet.AddonPacketData">
             <summary>
             Class that holds all packet data for a specific addon.
@@ -13060,6 +14134,17 @@
         <member name="P:Hkmp.Networking.Packet.BasePacket`1.ContainsReliableData">
             <summary>
             Whether this packet contains data that needs to be reliable.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Networking.Packet.BasePacket`1.WrittenSizes">
+            <summary>
+            The bytes each kind of data took when this packet was created, for network statistics. Keys are the data
+            IDs, prefixed by the addon ID for addon data and by "resend/" for data sent again after a loss.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Networking.Packet.BasePacket`1.WrittenSizePrefix">
+            <summary>
+            The prefix of the <see cref="P:Hkmp.Networking.Packet.BasePacket`1.WrittenSizes"/> keys for the data being written now.
             </summary>
         </member>
         <member name="M:Hkmp.Networking.Packet.BasePacket`1.#ctor">
@@ -13430,6 +14515,19 @@
         <member name="P:Hkmp.Networking.Packet.Data.EntityDeathData.IgnoreEvasion">
             <summary>Whether the killing hit ignored evasion.</summary>
         </member>
+        <member name="M:Hkmp.Networking.Packet.Data.EntityDeathData.WriteData(Hkmp.Networking.Packet.IPacket)">
+            <summary>
+            Writes the death into the entity's data.
+            </summary>
+            <param name="packet">The packet to write to.</param>
+        </member>
+        <member name="M:Hkmp.Networking.Packet.Data.EntityDeathData.ReadData(Hkmp.Networking.Packet.IPacket)">
+            <summary>
+            Reads a death written by <see cref="M:Hkmp.Networking.Packet.Data.EntityDeathData.WriteData(Hkmp.Networking.Packet.IPacket)"/>.
+            </summary>
+            <param name="packet">The packet to read from.</param>
+            <returns>The death.</returns>
+        </member>
         <member name="T:Hkmp.Networking.Packet.Data.EntityHostFsmData">
             <summary>
             Class containing data for host FSMs including state and FSM variables.
@@ -13478,14 +14576,16 @@
         </member>
         <member name="M:Hkmp.Networking.Packet.Data.EntityHostFsmData.Snapshot">
             <summary>
-            Merges the data from the given data class into the current one.
-            </summary>
-            <param name="otherData">The other <see cref="T:Hkmp.Networking.Packet.Data.EntityHostFsmData"/> instance.</param>
-            <summary>
             Copies this data, holding its lock so a concurrent <see cref="M:Hkmp.Networking.Packet.Data.EntityHostFsmData.MergeData(Hkmp.Networking.Packet.Data.EntityHostFsmData)"/> under the same lock cannot
             change it halfway.
             </summary>
             <returns>An independent copy.</returns>
+        </member>
+        <member name="M:Hkmp.Networking.Packet.Data.EntityHostFsmData.MergeData(Hkmp.Networking.Packet.Data.EntityHostFsmData)">
+            <summary>
+            Merges the data from the given data class into the current one.
+            </summary>
+            <param name="otherData">The other <see cref="T:Hkmp.Networking.Packet.Data.EntityHostFsmData"/> instance.</param>
         </member>
         <member name="M:Hkmp.Networking.Packet.Data.EntityHostFsmData.WriteData(Hkmp.Networking.Packet.IPacket)">
             <inheritdoc cref="M:Hkmp.Networking.Packet.IPacketData.WriteData(Hkmp.Networking.Packet.IPacket)" />
@@ -13524,6 +14624,20 @@
             <summary>
             Writes and reads a list of entity lives, such as the entities of a room the server recorded as dead.
             </summary>
+        </member>
+        <member name="M:Hkmp.Networking.Packet.Data.EntityLifeList.Write(Hkmp.Networking.Packet.IPacket,System.Collections.Generic.IReadOnlyList{Hkmp.Networking.Packet.Data.EntityLife})">
+            <summary>
+            Writes the count and each entity with its life; beyond the largest count, the rest is left out.
+            </summary>
+            <param name="packet">The packet to write to.</param>
+            <param name="lives">The lives to write.</param>
+        </member>
+        <member name="M:Hkmp.Networking.Packet.Data.EntityLifeList.Read(Hkmp.Networking.Packet.IPacket)">
+            <summary>
+            Reads a list written by <see cref="M:Hkmp.Networking.Packet.Data.EntityLifeList.Write(Hkmp.Networking.Packet.IPacket,System.Collections.Generic.IReadOnlyList{Hkmp.Networking.Packet.Data.EntityLife})"/>.
+            </summary>
+            <param name="packet">The packet to read from.</param>
+            <returns>The lives that were written.</returns>
         </member>
         <member name="T:Hkmp.Networking.Packet.Data.EntitySpawn">
             <summary>
@@ -13598,6 +14712,11 @@
         <member name="P:Hkmp.Networking.Packet.Data.EntityUpdate.Position">
             <summary>
             The position of the entity.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Networking.Packet.Data.EntityUpdate.Velocity">
+            <summary>
+            The velocity of the entity's body on the scene host.
             </summary>
         </member>
         <member name="P:Hkmp.Networking.Packet.Data.EntityUpdate.Scale">
@@ -13850,6 +14969,10 @@
         </member>
         <member name="P:Hkmp.Networking.Packet.Data.HostTransfer.DropReliableDataIfNewerExists">
             <inheritdoc />
+            <remarks>
+            Each transfer belongs to its own epoch, so a newer one does not replace a lost one: the client orders them by
+            epoch and ignores the older when it arrives late.
+            </remarks>
         </member>
         <member name="P:Hkmp.Networking.Packet.Data.HostTransfer.SceneName">
             <summary>
@@ -15073,6 +16196,22 @@
             The number of unfinished packets to keep, so that a burst of bad datagrams cannot grow without limit.
             </summary>
         </member>
+        <member name="P:Hkmp.Networking.Packet.PacketFragments.Statistics">
+            <summary>
+            Counts every received datagram and what happened to the split packets.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Networking.Packet.PacketFragments.#ctor">
+            <summary>
+            Creates the reassembly of one sender's fragments, timed by the system clock.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Networking.Packet.PacketFragments.#ctor(System.Func{System.Int64})">
+            <summary>
+            Creates the reassembly of one sender's fragments, timed by the given clock.
+            </summary>
+            <param name="clock">The current time in milliseconds.</param>
+        </member>
         <member name="M:Hkmp.Networking.Packet.PacketFragments.Split(System.Byte[],System.UInt16,System.Int32)">
             <summary>
             Split packet bytes into datagrams of at most the given size.
@@ -15466,7 +16605,7 @@
         </member>
         <member name="M:Hkmp.Networking.Packet.PacketManager.HandleReceivedData(System.Byte[],System.Int32,Hkmp.Networking.Packet.PacketFragments)">
             <summary>
-            Handle received data and leftover data and store subsequent leftover data again.
+            Handle a received datagram: put split packets back together and read the packets in it.
             </summary>
             <param name="buffer">Byte array of the buffer containing received data. The entirety of the array does not
             necessarily contain received bytes. Rather, the first <paramref name="numReceived"/> bytes are received data.
@@ -15475,12 +16614,12 @@
             <param name="fragments">The fragments received from this sender so far.</param>
             <returns>A list of packets that were constructed from the received data.</returns>
         </member>
-        <member name="M:Hkmp.Networking.Packet.PacketManager.ByteArrayToPackets(System.Byte[],System.Byte[]@)">
+        <member name="M:Hkmp.Networking.Packet.PacketManager.ByteArrayToPackets(System.Byte[])">
             <summary>
-            Construct packets from the given array of bytes and store excess data in the given leftover array.
+            Construct packets from the given array of bytes. Bytes at the end that do not form a whole packet are a
+            damaged datagram, since nothing that arrives later can complete them, and are dropped.
             </summary>
             <param name="data">Byte array of data to construct packets from.</param>
-            <param name="leftover">The array that should be filled with leftover data.</param>
             <returns>A list of packets constructed from this data.</returns>
         </member>
         <member name="T:Hkmp.Networking.Packet.Update.ClientUpdatePacket">
@@ -15782,6 +16921,38 @@
             </summary>
             <param name="receivedSequenceNumbers">A queue containing sequence numbers that were already
             received.</param>
+            <returns>The number of resent entries that were dropped.</returns>
+        </member>
+        <member name="T:Hkmp.Networking.Packet.WrittenSizeSink">
+            <summary>
+            Lets packet data that carries several kinds of content report how many bytes each kind took, while the packet
+            writes it. Only for network statistics: what is reported never changes what is written.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Networking.Packet.WrittenSizeSink._sizes">
+            <summary>
+            The sizes of the packet being written on this thread, or null when nothing is being measured.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Networking.Packet.WrittenSizeSink._kind">
+            <summary>
+            The kind of the packet data being written, which prefixes the parts it reports.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Networking.Packet.WrittenSizeSink.Begin(System.Collections.Generic.Dictionary{System.String,System.Int32},System.String)">
+            <summary>
+            Measure the parts of the given kind of data into the given sizes until <see cref="M:Hkmp.Networking.Packet.WrittenSizeSink.End"/>.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Networking.Packet.WrittenSizeSink.End">
+            <summary>
+            Stop measuring: what is written from now on reports nothing.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Networking.Packet.WrittenSizeSink.Add(System.String,System.Int32)">
+            <summary>
+            Count bytes for one part of the data being written, keyed as the kind followed by the part.
+            </summary>
         </member>
         <member name="T:Hkmp.Networking.PendingResends`1">
             <summary>
@@ -15790,6 +16961,9 @@
             the rest waits for a later packet, which keeps a burst of losses from building packets that are easier to lose.
             </summary>
             <typeparam name="T">The type of the lost packet.</typeparam>
+        </member>
+        <member name="P:Hkmp.Networking.PendingResends`1.Count">
+            <summary>The number of lost packets waiting for confirmation.</summary>
         </member>
         <member name="M:Hkmp.Networking.PendingResends`1.Add(System.UInt16,`0,System.Int32)">
             <summary>
@@ -15865,7 +17039,7 @@
             <summary>
             Construct the client from its encrypted transport and endpoint.
             </summary>
-            <param name="dtlsTransport">The DTLS transport, or null for a client without a session.</param>
+            <param name="dtlsTransport">The DTLS transport of the handshake that established the client.</param>
             <param name="endPoint">The IP endpoint of the client.</param>
         </member>
         <member name="T:Hkmp.Networking.Server.Lifecycle.ServerFailure">
@@ -15978,7 +17152,7 @@
             <summary>The socket could not be bound to the port.</summary>
         </member>
         <member name="F:Hkmp.Networking.Server.Lifecycle.ServerLifecycleEvent.LoopFailed">
-            <summary>The supervisor gave up on a network loop, or the core failed.</summary>
+            <summary>The supervisor gave up on the network loop.</summary>
         </member>
         <member name="F:Hkmp.Networking.Server.Lifecycle.ServerLifecycleEvent.Stop">
             <summary>The player leaves, or the process closes.</summary>
@@ -16010,10 +17184,10 @@
             <summary>Records the reason, tells the sessions and publishes the state.</summary>
         </member>
         <member name="F:Hkmp.Networking.Server.Lifecycle.ServerLifecycleAction.EndThreads">
-            <summary>Asks the threads to end and arms the stop deadline.</summary>
+            <summary>Asks the threads to end and waits for them up to the stop deadline.</summary>
         </member>
         <member name="F:Hkmp.Networking.Server.Lifecycle.ServerLifecycleAction.EndSessionsAndThreads">
-            <summary>Tells the sessions, asks the threads to end and arms the stop deadline.</summary>
+            <summary>Tells the sessions, asks the threads to end and waits for them up to the stop deadline.</summary>
         </member>
         <member name="F:Hkmp.Networking.Server.Lifecycle.ServerLifecycleAction.RecordLingeringThreads">
             <summary>Records the threads that did not end and publishes the state.</summary>
@@ -16480,6 +17654,12 @@
             Timer that triggers when the connection takes too long and thus times out.
             </summary>
         </member>
+        <member name="F:Hkmp.Networking.Server.ServerConnectionManager._connectionCompleted">
+            <summary>
+            What runs once the answer to the connection request reached the client. The answer is only created after
+            the request was decided, so the decision leaves the completion here for the answer to take.
+            </summary>
+        </member>
         <member name="E:Hkmp.Networking.Server.ServerConnectionManager.ConnectionRequestEvent">
             <summary>
             Event that is called when the client has sent the client info, and thus we can check the connection request.
@@ -16811,6 +17991,13 @@
             <param name="entityId">The ID of the entity.</param>
             <param name="position">The position of the entity.</param>
         </member>
+        <member name="M:Hkmp.Networking.Server.ServerUpdateManager.UpdateEntityVelocity(System.UInt16,Hkmp.Math.Vector2)">
+            <summary>
+            Update the velocity of an entity's body in the current packet.
+            </summary>
+            <param name="entityId">The ID of the entity.</param>
+            <param name="velocity">The velocity of the entity's body.</param>
+        </member>
         <member name="M:Hkmp.Networking.Server.ServerUpdateManager.UpdateEntityScale(System.UInt16,Hkmp.Networking.Packet.Data.EntityUpdate.ScaleData)">
             <summary>
             Update an entity's scale in the packet.
@@ -17137,7 +18324,9 @@
             <summary>A datagram arrived from the peer's endpoint.</summary>
         </member>
         <member name="F:Hkmp.Networking.Server.Transport.PeerEvent.NewClientHello">
-            <summary>A client hello of a new handshake with a valid cookie arrived from the same endpoint.</summary>
+            <summary>
+            A client hello of a new handshake with a valid cookie arrived from an established peer's endpoint.
+            </summary>
         </member>
         <member name="F:Hkmp.Networking.Server.Transport.PeerEvent.HandshakeSucceeded">
             <summary>The handshake pool finished the handshake.</summary>
@@ -17166,7 +18355,7 @@
             <summary>Marks the peer as established and tells the server.</summary>
         </member>
         <member name="F:Hkmp.Networking.Server.Transport.PeerAction.AnnounceFailure">
-            <summary>Removes the peer and tells the server why its handshake ended.</summary>
+            <summary>Removes the peer, whose handshake ended without a session.</summary>
         </member>
         <member name="F:Hkmp.Networking.Server.Transport.PeerAction.CancelHandshake">
             <summary>Cancels the handshake in progress and removes the peer.</summary>
@@ -17175,10 +18364,12 @@
             <summary>Decrypts the datagram and hands the data to the server.</summary>
         </member>
         <member name="F:Hkmp.Networking.Server.Transport.PeerAction.Replace">
-            <summary>Closes the peer, tells the server it was replaced, and starts a new peer for the endpoint.</summary>
+            <summary>
+            Closes the session, removes the peer and tells the server it ended; the new handshake gets its own peer.
+            </summary>
         </member>
         <member name="F:Hkmp.Networking.Server.Transport.PeerAction.CloseTransport">
-            <summary>Closes the encrypted transport and removes the peer.</summary>
+            <summary>Closes the session, removes the peer and tells the server it ended.</summary>
         </member>
         <member name="T:Hkmp.Networking.Server.Transport.PeerTransition">
             <summary>
@@ -17530,11 +18721,6 @@
             The interval in milliseconds. A change applies from the next start or repetition.
             </summary>
         </member>
-        <member name="P:Hkmp.Networking.Timing.IUpdateTimer.AutoReset">
-            <summary>
-            Whether the timer starts again by itself after each elapse.
-            </summary>
-        </member>
         <member name="M:Hkmp.Networking.Timing.IUpdateTimer.Start">
             <summary>
             Starts counting the interval from now. Starting a running timer restarts it.
@@ -17576,9 +18762,6 @@
         <member name="P:Hkmp.Networking.Timing.SystemUpdateTimer.Interval">
             <inheritdoc />
         </member>
-        <member name="P:Hkmp.Networking.Timing.SystemUpdateTimer.AutoReset">
-            <inheritdoc />
-        </member>
         <member name="M:Hkmp.Networking.Timing.SystemUpdateTimer.Start">
             <inheritdoc />
         </member>
@@ -17597,18 +18780,6 @@
         </member>
         <member name="M:Hkmp.Networking.Timing.SystemUpdateTimerFactory.Create(System.Double,System.Boolean)">
             <inheritdoc />
-        </member>
-        <member name="T:Hkmp.Networking.NetworkProtocol">
-            <summary>
-            The version of the network protocol. A client and a server only talk when both speak the same one, and the
-            server tells a client of another version why it was refused.
-            </summary>
-        </member>
-        <member name="F:Hkmp.Networking.NetworkProtocol.Version">
-            <summary>
-            The current version. It grows whenever the admission or the session change in a way the other side would
-            misread.
-            </summary>
         </member>
         <member name="T:Hkmp.Networking.UdpCongestionManager`2">
             <summary>
@@ -17667,6 +18838,16 @@
             to check the RTT of sent packets and to resend packets that contain reliable data if they time out.
             </summary>
         </member>
+        <member name="F:Hkmp.Networking.UdpCongestionManager`2._newestAck">
+            <summary>
+            The highest sequence number the other side acknowledged as its latest, or -1 before any acknowledgement.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Networking.UdpCongestionManager`2.Unconfirmed">
+            <summary>
+            The sent packets that are still waiting for an acknowledgement.
+            </summary>
+        </member>
         <member name="F:Hkmp.Networking.UdpCongestionManager`2._firstPacketReceived">
             <summary>
             Whether we have received our first packet from the server.
@@ -17722,14 +18903,44 @@
             <typeparam name="TIncoming">The type of the incoming packet.</typeparam>
             <typeparam name="TOtherPacketId">The type of the outgoing packet ID.</typeparam>
         </member>
-        <member name="M:Hkmp.Networking.UdpCongestionManager`2.HandOverUnconfirmed">
+        <member name="M:Hkmp.Networking.UdpCongestionManager`2.ForgetUnconfirmable(System.UInt16)">
             <summary>
-            Forget the packets of the previous connection.
+            Forget the sent packets that no acknowledgement can confirm anymore. The other side acknowledges its latest
+            packet and the <see cref="F:Hkmp.Networking.UdpUpdateManager.AckSize"/> before it, so once it acknowledges a packet further
+            ahead, an older one that was not confirmed is lost for good. Its reliable data is handed over to be resent
+            first, if that did not happen yet, so forgetting it loses nothing. Without this, a lost packet would stay
+            until its sequence number came round again, tens of minutes later, and every send would walk past it.
             </summary>
+            <param name="ack">The latest sequence number the other side acknowledged in the packet just received.</param>
+        </member>
+        <member name="M:Hkmp.Networking.UdpCongestionManager`2.IsBeyondAckWindow(System.UInt16,System.UInt16)">
+            <summary>
+            Whether the sequence number is too far behind the latest acknowledgement to ever be acknowledged.
+            </summary>
+            <param name="ack">The latest acknowledged sequence number.</param>
+            <param name="sequence">The sequence number of a sent packet.</param>
+        </member>
+        <member name="M:Hkmp.Networking.UdpCongestionManager`2.IsAfter(System.UInt16,System.UInt16)">
+            <summary>
+            Whether the first sequence number comes after the second, allowing for the numbers wrapping around.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Networking.UdpCongestionManager`2.MarkLost(Hkmp.Networking.SentPacket{`0,`1})">
+            <summary>
+            Count the packet as lost and hand its reliable data over to be resent, unless that was already done.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Networking.UdpCongestionManager`2.HandOverUnconfirmed">
             <summary>
             The connection that carried the sent packets is gone: the reliable data of each packet not confirmed yet goes
             to be resent on the next connection, and the packets are forgotten, since no acknowledgement for them can come
             through the new one in time to measure anything.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Networking.UdpCongestionManager`2.Reset">
+            <summary>
+            Forget the sent packets without handing their reliable data over, for a channel whose data is dropped or was
+            handed over already, and wait again for the first packet from the other side.
             </summary>
         </member>
         <member name="M:Hkmp.Networking.UdpCongestionManager`2.CheckCongestion(System.UInt16)">
@@ -17885,6 +19096,11 @@
         <member name="F:Hkmp.Networking.UdpUpdateManager`2._pendingResends">
             <summary>
             The lost packets that the other side has not confirmed yet.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Networking.UdpUpdateManager`2.Statistics">
+            <summary>
+            What this side sent and received on the channel, for measuring it.
             </summary>
         </member>
         <member name="F:Hkmp.Networking.UdpUpdateManager`2._udpCongestionManager">
@@ -20409,6 +21625,22 @@
             <param name="name">The name of the GameObject.</param>
             <returns>The GameObject is it exists, null otherwise.</returns>
         </member>
+        <member name="T:Hkmp.Util.IsolatedCalls">
+            <summary>
+            Calls every subscriber of an event on its own, so one that fails does not keep the others from running. Called
+            together, a subscriber failing every frame kept every later one from ever running again, without a word in the
+            session log.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Util.IsolatedCalls._reported">
+            <summary>The subscribers whose failure was already reported; a failing one fails again every frame.</summary>
+        </member>
+        <member name="F:Hkmp.Util.IsolatedCalls._report">
+            <summary>Where a subscriber's first failure is reported.</summary>
+        </member>
+        <member name="M:Hkmp.Util.IsolatedCalls.Call(System.Action)">
+            <summary>Calls each subscriber of the event, reporting the first failure of each.</summary>
+        </member>
         <member name="T:Hkmp.Util.MonoBehaviourUtil">
             <summary>
             MonoBehaviour that offers static utilities methods.
@@ -20422,6 +21654,12 @@
         <member name="E:Hkmp.Util.MonoBehaviourUtil.OnUpdateEvent">
             <summary>
             Event that is execute each Unity update tick.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Util.MonoBehaviourUtil.UpdateCalls">
+            <summary>
+            Calls the subscribers of <see cref="E:Hkmp.Util.MonoBehaviourUtil.OnUpdateEvent"/>. A failure goes to the session log once, naming the
+            subscriber, and the others still run.
             </summary>
         </member>
         <member name="M:Hkmp.Util.MonoBehaviourUtil.DestroyAllChildren(UnityEngine.GameObject)">
@@ -20470,12 +21708,6 @@
             <summary>
             Instantiate this static class.
             </summary>
-        </member>
-        <member name="M:Hkmp.Util.ThreadUtil.RunActionOnMainThread(System.Action)">
-            <summary>
-            Runs the given action on the main thread of Unity.
-            </summary>
-            <param name="action">The action to run.</param>
         </member>
         <member name="T:Hkmp.Version">
             <summary>
