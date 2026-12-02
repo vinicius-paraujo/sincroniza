@@ -125,12 +125,6 @@ public sealed class HkmpMenu
         ClientManager.Disconnect();
     }
 
-    public void StopHostedServer()
-    {
-        object manager = Field(Field(ModHooks.GetMod("HKMP"), "_gameManager"), "ServerManager");
-        manager.GetType().GetMethod("Stop", Instance).Invoke(manager, null);
-    }
-
     private void Type(string inputField, string text)
     {
         object input = Field(_connectInterface, inputField);

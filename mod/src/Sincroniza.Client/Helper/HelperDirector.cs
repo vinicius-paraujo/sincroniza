@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using Hkmp.Api.Client;
 using Hkmp.Api.Client.Networking;
 using Sincroniza.Core.Helper;
 using Sincroniza.Core.Logging;

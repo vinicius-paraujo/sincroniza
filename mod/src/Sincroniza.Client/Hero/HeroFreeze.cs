@@ -16,8 +16,6 @@ public sealed class HeroFreeze
     private Rigidbody2D _body;
     private RigidbodyConstraints2D _constraints;
 
-    public bool Frozen => _frozen;
-
     /// <summary>
     /// Takes input away and protects the knight, but lets a dash or a fall finish. A knight that still has to
     /// walk to the waiting point keeps its movement, which the walk drives, until <see cref="Hold"/>; one in the

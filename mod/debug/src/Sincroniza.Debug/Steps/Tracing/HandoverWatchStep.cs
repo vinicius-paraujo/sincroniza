@@ -214,7 +214,7 @@ internal sealed class HandoverWatch : MonoBehaviour
         bool active = FindObjectOfType<SpectatorClient>()?.Fight?.Active == true;
         if (active == _fight) return;
         _fight = active;
-        _monitor.FightActive(active, now);
+        _monitor.FightActive(active);
         _progress.FightActive(active, now);
         Write("fight", "\"active\":" + (active ? "true" : "false"));
     }

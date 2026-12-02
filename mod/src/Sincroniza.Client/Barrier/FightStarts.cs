@@ -6,7 +6,6 @@ using MonoMod.RuntimeDetour;
 using Sincroniza.Client.StateMachines;
 using Sincroniza.Core.Bosses;
 using Sincroniza.Core.Logging;
-using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace Sincroniza.Client.Barrier;

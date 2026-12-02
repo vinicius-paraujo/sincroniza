@@ -15,7 +15,6 @@ public sealed class LogContext : MonoBehaviour
 {
     private IClientManager _manager;
     private INetClient _network;
-    private FileLog _file;
     private volatile string _current = "-";
 
     public static void Attach(IClientManager manager, INetClient network, FileLog file)
@@ -25,7 +24,6 @@ public sealed class LogContext : MonoBehaviour
         LogContext context = host.AddComponent<LogContext>();
         context._manager = manager;
         context._network = network;
-        context._file = file;
         file.Context = () => context._current;
         manager.ConnectEvent += () => file.Label(manager.Username);
     }

@@ -88,7 +88,8 @@ public class EntityDeathSnapshotTests
             FieldInfo roomsField = _type.GetField("_rooms", Fields);
             Type policyType = _assembly.GetType("Hkmp.Game.Server.Rooms.HostCandidatePolicy", true);
             Func<ushort, bool> nobody = _ => false;
-            object policy = Activator.CreateInstance(policyType, Fields, null, new object[] { nobody, nobody }, null);
+            // Reflection fills no optional parameter: the last one, left null, lets every player host.
+            object policy = Activator.CreateInstance(policyType, Fields, null, new object[] { nobody, nobody, null }, null);
             object rooms = Activator.CreateInstance(roomsField.FieldType, Fields, null, new[] { policy }, null);
             roomsField.SetValue(_manager, rooms);
             // Another player hosts the room when the sender must not; the sender enters it after them.

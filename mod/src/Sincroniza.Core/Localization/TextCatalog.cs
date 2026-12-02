@@ -21,9 +21,6 @@ public sealed class TextCatalog
         _languages[languageCode] = texts ?? throw new ArgumentNullException(nameof(texts));
     }
 
-    public bool HasLanguage(string languageCode) =>
-        languageCode != null && _languages.ContainsKey(languageCode);
-
     public bool TryGet(string languageCode, string key, out string text)
     {
         text = null;

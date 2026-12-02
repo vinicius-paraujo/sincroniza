@@ -1,5 +1,4 @@
 using Sincroniza.Debug.Core;
-using UnityEngine;
 
 namespace Sincroniza.Debug.Steps;
 

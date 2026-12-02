@@ -43,7 +43,7 @@ public sealed class FlightRecorder : MonoBehaviour
 
     /// <summary>
     /// Off by default: sampling every room costs frame time, so only a copy with the development mod
-    /// collects, and it shows that it does. The role report used to detect two hosts still runs.
+    /// collects, and it shows that it does. The role report, which detects two hosts, runs either way.
     /// </summary>
     public bool Collecting
     {

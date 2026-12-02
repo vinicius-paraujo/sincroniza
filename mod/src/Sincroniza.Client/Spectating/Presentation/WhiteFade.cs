@@ -19,8 +19,6 @@ public sealed class WhiteFade : MonoBehaviour
         return fade;
     }
 
-    public bool Covering => _group.alpha >= 1f;
-
     /// <param name="seconds">How long the veil takes to clear.</param>
     public void ClearFromWhite(float seconds)
     {

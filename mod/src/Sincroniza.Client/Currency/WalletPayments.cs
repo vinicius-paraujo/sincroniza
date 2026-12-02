@@ -7,7 +7,6 @@ using MonoMod.RuntimeDetour;
 using Sincroniza.Client.StateMachines;
 using Sincroniza.Core.Currency;
 using Sincroniza.Core.Logging;
-using UnityEngine;
 
 namespace Sincroniza.Client.Currency;
 

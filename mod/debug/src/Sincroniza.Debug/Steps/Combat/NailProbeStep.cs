@@ -100,9 +100,6 @@ public sealed class NailProbeStep : IStep, IForcedStep
         return false;
     }
 
-    private static bool InRoom(HealthManager enemy) =>
-        enemy.gameObject.scene.name == Game.Scene || enemy.gameObject.scene.name == Game.Scene + "_boss";
-
     private StepResult Waiting() => StepResult.Waiting($"{_rows.Count} enemies struck");
 
     private void Record(HealthManager enemy, string outcome)

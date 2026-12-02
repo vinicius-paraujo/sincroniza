@@ -6,7 +6,6 @@ using Hkmp.Api.Client.Networking;
 using Sincroniza.Core.Logging;
 using Sincroniza.Protocol;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
 namespace Sincroniza.Client.Currency;

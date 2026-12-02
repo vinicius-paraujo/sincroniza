@@ -135,7 +135,7 @@ public sealed class LivenessMonitor
         _fallingSince.Clear();
     }
 
-    public void FightActive(bool active, double time)
+    public void FightActive(bool active)
     {
         if (_fightActive && !active) _bossDiedAt = null;
         _fightActive = active;

@@ -1,6 +1,5 @@
 using System;
 using Sincroniza.Core.Bosses;
-using UnityEngine;
 
 namespace Sincroniza.Client.Barrier;
 

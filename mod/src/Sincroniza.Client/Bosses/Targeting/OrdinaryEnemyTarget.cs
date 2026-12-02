@@ -4,7 +4,6 @@ using System.Linq;
 using System.Reflection;
 using HutongGames.PlayMaker;
 using Sincroniza.Core.Bosses;
-using UnityEngine;
 
 namespace Sincroniza.Client.Bosses.Targeting;
 

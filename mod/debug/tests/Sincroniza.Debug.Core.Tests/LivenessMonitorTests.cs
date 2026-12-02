@@ -147,7 +147,7 @@ public class LivenessMonitorTests
     public void A_fight_that_does_not_end_after_its_boss_died_is_reported()
     {
         var monitor = new LivenessMonitor();
-        monitor.FightActive(true, 0);
+        monitor.FightActive(true);
         monitor.BossDied(1);
         Assert.Empty(monitor.Tick(10));
         Assert.Single(monitor.Tick(11.5), f => f.Code == "L4");
@@ -157,9 +157,9 @@ public class LivenessMonitorTests
     public void A_fight_that_ends_after_its_boss_died_is_not_reported()
     {
         var monitor = new LivenessMonitor();
-        monitor.FightActive(true, 0);
+        monitor.FightActive(true);
         monitor.BossDied(1);
-        monitor.FightActive(false, 3);
+        monitor.FightActive(false);
         Assert.Empty(monitor.Tick(20));
     }
 

@@ -227,7 +227,7 @@ public sealed class RetreatRecorderKey : MonoBehaviour
         Guard();
         Travel();
         Hold();
-        Watch(hero);
+        Watch();
         Persist(_collection?.Current);
         if (_collection?.Recording != null) _collection.Recording.Sample(Sample(hero));
         _text.enabled = _collection != null;
@@ -408,7 +408,7 @@ public sealed class RetreatRecorderKey : MonoBehaviour
         _note = "Preview stopped.";
     }
 
-    private void Watch(HeroController hero)
+    private void Watch()
     {
         if (_preview.Active && _preview.Tick()) _note = "Preview ended.";
     }

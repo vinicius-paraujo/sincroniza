@@ -1,4 +1,3 @@
-using System.Linq;
 using Sincroniza.Client.Barrier;
 using Sincroniza.Protocol;
 using UnityEngine;
