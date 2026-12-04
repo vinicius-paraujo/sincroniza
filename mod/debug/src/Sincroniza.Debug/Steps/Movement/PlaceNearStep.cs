@@ -13,12 +13,13 @@ public sealed class PlaceNearStep : IStep
 {
     private const float Beside = 1.5f;
     private readonly string _object;
+    private readonly float _beside;
     private bool _placed;
     private float _since;
 
-    public PlaceNearStep(string obj) { _object = obj; }
+    public PlaceNearStep(string obj, float beside = Beside) { _object = obj; _beside = beside; }
 
-    public string Description => $"place the knight beside {_object}";
+    public string Description => $"place the knight {_beside} across from {_object}";
 
     public void Start() { }
 
@@ -29,9 +30,11 @@ public sealed class PlaceNearStep : IStep
         if (!_placed)
         {
             GameObject target = Resources.FindObjectsOfTypeAll<Transform>()
-                .FirstOrDefault(t => t.name == _object && t.gameObject.scene.IsValid() && t.gameObject.activeInHierarchy)?.gameObject;
+                .Where(t => t.name == _object && t.gameObject.scene.IsValid())
+                // A client keeps the room's own copy of a synchronised enemy switched off; its place is still the enemy's.
+                .OrderByDescending(t => t.gameObject.activeInHierarchy).FirstOrDefault()?.gameObject;
             if (target == null) return StepResult.Waiting($"waiting for {_object}");
-            Vector2 from = (Vector2)target.transform.position + Vector2.right * Beside;
+            Vector2 from = (Vector2)target.transform.position + Vector2.right * _beside;
             RaycastHit2D floor = Physics2D.Raycast(from + Vector2.up * 2f, Vector2.down, 60f, LayerMask.GetMask("Terrain"));
             if (floor.collider == null) return StepResult.Failed($"no floor under {_object} at x {from.x:F1}");
             _placed = true;

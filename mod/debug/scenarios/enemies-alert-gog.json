@@ -1,0 +1,691 @@
+{
+  "name": "enemies-alert-gog",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "armNextLoad",
+      "args": {
+        "slot": "4",
+        "scene": "Crossroads_11_alt",
+        "gate": "left1"
+      }
+    },
+    {
+      "action": "hostServer",
+      "args": {
+        "slot": "4",
+        "username": "Gog"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "traceModLog"
+    },
+    {
+      "action": "traceFsmStates",
+      "args": {
+        "objects": "Blocker, Blocker 1, Blocker 2, Moss Charger"
+      }
+    },
+    {
+      "action": "keepInvincible"
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Crossroads_11_alt",
+        "gate": "left1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "3"
+      }
+    },
+    {
+      "action": "expectFsmState",
+      "args": {
+        "object": "Blocker",
+        "fsm": "Blocker Control",
+        "states": "Dormant"
+      },
+      "timeoutSeconds": 10
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r0-ready"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r0-e0-c1-near"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectFsmState",
+      "args": {
+        "object": "Blocker",
+        "fsm": "Blocker Control",
+        "states": "Close, Close2, Closed"
+      },
+      "timeoutSeconds": 15
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r0-e0-c1-near-ok"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r0-e0-c1-away"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectFsmState",
+      "args": {
+        "object": "Blocker",
+        "fsm": "Blocker Control",
+        "states": "Dormant"
+      },
+      "timeoutSeconds": 25
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r0-e0-c1-away-ok"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r0-e0-c2-near"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectFsmState",
+      "args": {
+        "object": "Blocker",
+        "fsm": "Blocker Control",
+        "states": "Close, Close2, Closed"
+      },
+      "timeoutSeconds": 15
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r0-e0-c2-near-ok"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r0-e0-c2-away"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectFsmState",
+      "args": {
+        "object": "Blocker",
+        "fsm": "Blocker Control",
+        "states": "Dormant"
+      },
+      "timeoutSeconds": 25
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r0-e0-c2-away-ok"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r0-e0-c3-near"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectFsmState",
+      "args": {
+        "object": "Blocker",
+        "fsm": "Blocker Control",
+        "states": "Close, Close2, Closed"
+      },
+      "timeoutSeconds": 15
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r0-e0-c3-near-ok"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r0-e0-c3-away"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectFsmState",
+      "args": {
+        "object": "Blocker",
+        "fsm": "Blocker Control",
+        "states": "Dormant"
+      },
+      "timeoutSeconds": 25
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r0-e0-c3-away-ok"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "alert-Crossroads_11_alt-host"
+      }
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Fungus1_28",
+        "gate": "left2"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "3"
+      }
+    },
+    {
+      "action": "expectFsmState",
+      "args": {
+        "object": "Blocker 1",
+        "fsm": "Blocker Control",
+        "states": "Dormant"
+      },
+      "timeoutSeconds": 10
+    },
+    {
+      "action": "expectFsmState",
+      "args": {
+        "object": "Blocker 2",
+        "fsm": "Blocker Control",
+        "states": "Dormant"
+      },
+      "timeoutSeconds": 10
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r1-ready"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r1-e0-c1-near"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectFsmState",
+      "args": {
+        "object": "Blocker 1",
+        "fsm": "Blocker Control",
+        "states": "Close, Close2, Closed"
+      },
+      "timeoutSeconds": 15
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r1-e0-c1-near-ok"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r1-e0-c1-away"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectFsmState",
+      "args": {
+        "object": "Blocker 1",
+        "fsm": "Blocker Control",
+        "states": "Dormant"
+      },
+      "timeoutSeconds": 25
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r1-e0-c1-away-ok"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r1-e0-c2-near"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectFsmState",
+      "args": {
+        "object": "Blocker 1",
+        "fsm": "Blocker Control",
+        "states": "Close, Close2, Closed"
+      },
+      "timeoutSeconds": 15
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r1-e0-c2-near-ok"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r1-e0-c2-away"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectFsmState",
+      "args": {
+        "object": "Blocker 1",
+        "fsm": "Blocker Control",
+        "states": "Dormant"
+      },
+      "timeoutSeconds": 25
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r1-e0-c2-away-ok"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r1-e0-c3-near"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectFsmState",
+      "args": {
+        "object": "Blocker 1",
+        "fsm": "Blocker Control",
+        "states": "Close, Close2, Closed"
+      },
+      "timeoutSeconds": 15
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r1-e0-c3-near-ok"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r1-e0-c3-away"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectFsmState",
+      "args": {
+        "object": "Blocker 1",
+        "fsm": "Blocker Control",
+        "states": "Dormant"
+      },
+      "timeoutSeconds": 25
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r1-e0-c3-away-ok"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r1-e1-c1-near"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectFsmState",
+      "args": {
+        "object": "Blocker 2",
+        "fsm": "Blocker Control",
+        "states": "Close, Close2, Closed"
+      },
+      "timeoutSeconds": 15
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r1-e1-c1-near-ok"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r1-e1-c1-away"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectFsmState",
+      "args": {
+        "object": "Blocker 2",
+        "fsm": "Blocker Control",
+        "states": "Dormant"
+      },
+      "timeoutSeconds": 25
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r1-e1-c1-away-ok"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r1-e1-c2-near"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectFsmState",
+      "args": {
+        "object": "Blocker 2",
+        "fsm": "Blocker Control",
+        "states": "Close, Close2, Closed"
+      },
+      "timeoutSeconds": 15
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r1-e1-c2-near-ok"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r1-e1-c2-away"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectFsmState",
+      "args": {
+        "object": "Blocker 2",
+        "fsm": "Blocker Control",
+        "states": "Dormant"
+      },
+      "timeoutSeconds": 25
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r1-e1-c2-away-ok"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r1-e1-c3-near"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectFsmState",
+      "args": {
+        "object": "Blocker 2",
+        "fsm": "Blocker Control",
+        "states": "Close, Close2, Closed"
+      },
+      "timeoutSeconds": 15
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r1-e1-c3-near-ok"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r1-e1-c3-away"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectFsmState",
+      "args": {
+        "object": "Blocker 2",
+        "fsm": "Blocker Control",
+        "states": "Dormant"
+      },
+      "timeoutSeconds": 25
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r1-e1-c3-away-ok"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "alert-Fungus1_28-host"
+      }
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Fungus1_10",
+        "gate": "left1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "3"
+      }
+    },
+    {
+      "action": "expectFsmState",
+      "args": {
+        "object": "Moss Charger",
+        "fsm": "Mossy Control",
+        "states": "Hidden"
+      },
+      "timeoutSeconds": 10
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r2-ready"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r2-e0-c1-near"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectFsmState",
+      "args": {
+        "object": "Moss Charger",
+        "fsm": "Mossy Control",
+        "states": "Emerge Pause, Hero Beyond?, Left or Right?, Emerge Left, Emerge Right, Pause, Pause 2, Emerge, Charge"
+      },
+      "timeoutSeconds": 15
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r2-e0-c1-near-ok"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r2-e0-c1-away"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectFsmState",
+      "args": {
+        "object": "Moss Charger",
+        "fsm": "Mossy Control",
+        "states": "Hidden"
+      },
+      "timeoutSeconds": 25
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r2-e0-c1-away-ok"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r2-e0-c2-near"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectFsmState",
+      "args": {
+        "object": "Moss Charger",
+        "fsm": "Mossy Control",
+        "states": "Emerge Pause, Hero Beyond?, Left or Right?, Emerge Left, Emerge Right, Pause, Pause 2, Emerge, Charge"
+      },
+      "timeoutSeconds": 15
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r2-e0-c2-near-ok"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r2-e0-c2-away"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectFsmState",
+      "args": {
+        "object": "Moss Charger",
+        "fsm": "Mossy Control",
+        "states": "Hidden"
+      },
+      "timeoutSeconds": 25
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r2-e0-c2-away-ok"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r2-e0-c3-near"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectFsmState",
+      "args": {
+        "object": "Moss Charger",
+        "fsm": "Mossy Control",
+        "states": "Emerge Pause, Hero Beyond?, Left or Right?, Emerge Left, Emerge Right, Pause, Pause 2, Emerge, Charge"
+      },
+      "timeoutSeconds": 15
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r2-e0-c3-near-ok"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r2-e0-c3-away"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "expectFsmState",
+      "args": {
+        "object": "Moss Charger",
+        "fsm": "Mossy Control",
+        "states": "Hidden"
+      },
+      "timeoutSeconds": 25
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r2-e0-c3-away-ok"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "alert-Fungus1_10-host"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-done"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    }
+  ]
+}

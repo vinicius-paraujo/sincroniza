@@ -1,0 +1,614 @@
+{
+  "name": "enemies-alert-steam",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "armNextLoad",
+      "args": {
+        "slot": "4",
+        "scene": "Crossroads_11_alt",
+        "gate": "left1"
+      }
+    },
+    {
+      "action": "loadSave",
+      "args": {
+        "slot": "4"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "username": "Steam"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "traceFsmStates",
+      "args": {
+        "objects": "Blocker, Blocker 1, Blocker 2, Moss Charger"
+      }
+    },
+    {
+      "action": "keepInvincible"
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r0-ready"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Crossroads_11_alt",
+        "gate": "left1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "placeNear",
+      "args": {
+        "object": "Blocker",
+        "beside": "1.5"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r0-e0-c1-near"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r0-e0-c1-near-ok"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "placeNear",
+      "args": {
+        "object": "left1",
+        "beside": "8"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r0-e0-c1-away"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r0-e0-c1-away-ok"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "placeNear",
+      "args": {
+        "object": "Blocker",
+        "beside": "1.5"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r0-e0-c2-near"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r0-e0-c2-near-ok"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "placeNear",
+      "args": {
+        "object": "left1",
+        "beside": "8"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r0-e0-c2-away"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r0-e0-c2-away-ok"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "placeNear",
+      "args": {
+        "object": "Blocker",
+        "beside": "1.5"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r0-e0-c3-near"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r0-e0-c3-near-ok"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "placeNear",
+      "args": {
+        "object": "left1",
+        "beside": "8"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r0-e0-c3-away"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r0-e0-c3-away-ok"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r1-ready"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Fungus1_28",
+        "gate": "left2"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "placeNear",
+      "args": {
+        "object": "Blocker 1",
+        "beside": "1.5"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r1-e0-c1-near"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r1-e0-c1-near-ok"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "placeNear",
+      "args": {
+        "object": "left2",
+        "beside": "8"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r1-e0-c1-away"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r1-e0-c1-away-ok"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "placeNear",
+      "args": {
+        "object": "Blocker 1",
+        "beside": "1.5"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r1-e0-c2-near"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r1-e0-c2-near-ok"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "placeNear",
+      "args": {
+        "object": "left2",
+        "beside": "8"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r1-e0-c2-away"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r1-e0-c2-away-ok"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "placeNear",
+      "args": {
+        "object": "Blocker 1",
+        "beside": "1.5"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r1-e0-c3-near"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r1-e0-c3-near-ok"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "placeNear",
+      "args": {
+        "object": "left2",
+        "beside": "8"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r1-e0-c3-away"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r1-e0-c3-away-ok"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "placeNear",
+      "args": {
+        "object": "Blocker 2",
+        "beside": "1.5"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r1-e1-c1-near"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r1-e1-c1-near-ok"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "placeNear",
+      "args": {
+        "object": "left2",
+        "beside": "8"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r1-e1-c1-away"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r1-e1-c1-away-ok"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "placeNear",
+      "args": {
+        "object": "Blocker 2",
+        "beside": "1.5"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r1-e1-c2-near"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r1-e1-c2-near-ok"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "placeNear",
+      "args": {
+        "object": "left2",
+        "beside": "8"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r1-e1-c2-away"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r1-e1-c2-away-ok"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "placeNear",
+      "args": {
+        "object": "Blocker 2",
+        "beside": "1.5"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r1-e1-c3-near"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r1-e1-c3-near-ok"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "placeNear",
+      "args": {
+        "object": "left2",
+        "beside": "8"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r1-e1-c3-away"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r1-e1-c3-away-ok"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r2-ready"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Fungus1_10",
+        "gate": "left1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "placeNear",
+      "args": {
+        "object": "Moss Charger",
+        "beside": "1.5"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r2-e0-c1-near"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r2-e0-c1-near-ok"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "placeNear",
+      "args": {
+        "object": "left1",
+        "beside": "12"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r2-e0-c1-away"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r2-e0-c1-away-ok"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "placeNear",
+      "args": {
+        "object": "Moss Charger",
+        "beside": "1.5"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r2-e0-c2-near"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r2-e0-c2-near-ok"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "placeNear",
+      "args": {
+        "object": "left1",
+        "beside": "12"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r2-e0-c2-away"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r2-e0-c2-away-ok"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "placeNear",
+      "args": {
+        "object": "Moss Charger",
+        "beside": "1.5"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r2-e0-c3-near"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r2-e0-c3-near-ok"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "placeNear",
+      "args": {
+        "object": "left1",
+        "beside": "12"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "alert-r2-e0-c3-away"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-r2-e0-c3-away-ok"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "alert-done"
+      },
+      "timeoutSeconds": 120
+    }
+  ]
+}

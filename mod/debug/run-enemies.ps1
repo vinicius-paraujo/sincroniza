@@ -2,7 +2,7 @@ param(
     [Parameter(Mandatory = $true)] [string] $GogGame,
     [Parameter(Mandatory = $true)] [string] $SteamGame,
     [int] $TimeoutSeconds = 600,
-    [ValidateSet('combat', 'encounters', 'bosses', 'difficulty', 'ogre-arena')]
+    [ValidateSet('combat', 'encounters', 'bosses', 'difficulty', 'ogre-arena', 'alert')]
     [string] $Case = 'combat'
 )
 $ErrorActionPreference = 'Stop'
