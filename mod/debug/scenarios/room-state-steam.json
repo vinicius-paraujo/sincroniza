@@ -1,0 +1,16 @@
+{
+  "name": "room-state-steam",
+  "steps": [
+    { "action": "waitForMenu", "timeoutSeconds": 120 },
+    { "action": "joinServer", "args": { "username": "Steam" }, "timeoutSeconds": 120 },
+    { "action": "signal", "args": { "name": "room-state-steam-joined" } },
+    { "action": "waitForSignal", "args": { "name": "room-state-host-left" }, "timeoutSeconds": 240 },
+    { "action": "goToScene", "args": { "scene": "Crossroads_01", "gate": "left1" }, "timeoutSeconds": 60 },
+    { "action": "wait", "args": { "seconds": "10" } },
+    { "action": "goToScene", "args": { "scene": "Town", "gate": "left1" }, "timeoutSeconds": 60 },
+    { "action": "expectConnected", "args": { "others": "1", "inRoom": "true" }, "timeoutSeconds": 30 },
+    { "action": "goToScene", "args": { "scene": "Crossroads_01", "gate": "left1" }, "timeoutSeconds": 60 },
+    { "action": "wait", "args": { "seconds": "10" } },
+    { "action": "signal", "args": { "name": "room-state-steam-finished" } }
+  ]
+}

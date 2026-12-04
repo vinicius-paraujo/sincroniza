@@ -1,0 +1,15 @@
+{
+  "name": "connection-lost-answer-steam",
+  "steps": [
+    { "action": "waitForMenu", "timeoutSeconds": 120 },
+    { "action": "joinServer", "args": { "username": "Steam" }, "timeoutSeconds": 120 },
+    { "action": "goToScene", "args": { "scene": "Fungus3_35", "gate": "right1" }, "timeoutSeconds": 60 },
+    { "action": "expectConnected", "args": { "others": "1", "inRoom": "true" }, "timeoutSeconds": 30 },
+    { "action": "signal", "args": { "name": "connection-steam-ready" } },
+    { "action": "loseResumeAnswer", "args": { "retryDelay": "15" }, "timeoutSeconds": 90 },
+    { "action": "expectConnected", "args": { "others": "1", "inRoom": "true" }, "timeoutSeconds": 60 },
+    { "action": "screenshot", "args": { "name": "voltou" } },
+    { "action": "signal", "args": { "name": "connection-steam-rejoined" } },
+    { "action": "waitForSignal", "args": { "name": "connection-gog-finished" }, "timeoutSeconds": 60 }
+  ]
+}

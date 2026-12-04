@@ -1,0 +1,13 @@
+{
+  "name": "room-lost-description-steam",
+  "steps": [
+    { "action": "waitForMenu", "timeoutSeconds": 120 },
+    { "action": "joinServer", "args": { "username": "Steam" }, "timeoutSeconds": 120 },
+    { "action": "signal", "args": { "name": "room-lost-description-steam-joined" } },
+    { "action": "waitForSignal", "args": { "name": "room-lost-description-host-left" }, "timeoutSeconds": 240 },
+    { "action": "dropRoomDescriptions", "args": { "count": "2" } },
+    { "action": "goToScene", "args": { "scene": "Town", "gate": "left1" }, "timeoutSeconds": 60 },
+    { "action": "expectConnected", "args": { "others": "1", "inRoom": "true" }, "timeoutSeconds": 40 },
+    { "action": "signal", "args": { "name": "room-lost-description-steam-finished" } }
+  ]
+}

@@ -36,6 +36,8 @@ public static class GameSteps
         .Add("occupyHostPort", _ => new HostPortStep(true))
         .Add("releaseHostPort", _ => new HostPortStep(false))
         .Add("failNextConnection", _ => new FailNextConnectionStep())
+        .Add("loseResumeAnswer", spec => new LoseResumeAnswerStep((float)Number(spec, "retryDelay")))
+        .Add("dropRoomDescriptions", spec => new DropRoomDescriptionsStep(Int(spec, "count")))
         .Add("joinServer", spec => new JoinServerStep(Optional(spec, "address"), spec.Arg("username")))
         .Add("handOver", _ => new HandOverStep())
         .Add("armNextLoad", spec => new ArmNextLoadStep(Int(spec, "slot"),
@@ -43,7 +45,7 @@ public static class GameSteps
             Numbers(spec, "intFields"),
             spec.Arg("scene"), List(spec, "forget"), spec.Arg("gate")))
         .Add("disconnect", _ => new DisconnectStep())
-        .Add("expectConnected", spec => new ExpectConnectedStep(Int(spec, "others")))
+        .Add("expectConnected", spec => new ExpectConnectedStep(Int(spec, "others"), Flag(spec, "inRoom")))
         .Add("forceHandover", spec => new ForceHandoverStep(outputFolder, Int(spec, "seed"),
             Optional(spec, "min") == null ? 1.5 : Number(spec, "min"), Optional(spec, "max") == null ? 4.5 : Number(spec, "max"),
             Optional(spec, "count") == null ? 1000 : Int(spec, "count"), Optional(spec, "object"), Optional(spec, "fsm"), List(spec, "states"),

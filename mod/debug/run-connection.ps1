@@ -2,6 +2,11 @@
 # -Case stall: both copies talk over 127.0.0.1 and the mod pauses HKMP's sends for 12 s in both directions.
 # -Case expired: only the second copy goes silent, for 40 s, past the drop deadline, while the host keeps talking; the
 #   server ends the session and the second copy must enter again as a new player.
+# -Case lost-answer: the host goes silent towards the second copy for 8 s; the server accepts the second copy's
+#   attempt to take its session back, but the answer is lost and the copy falls silent, so the session expires and
+#   the retry enters as a new player, which must see the host in its room again.
+# -Case lost-answer-tunnel: like lost-answer, in Tutorial_01, with the second copy joining through the public address
+#   and the frpc process left running.
 # -Case tunnel: the second copy joins through the public address and the frpc process that publishes the game port
 #   is stopped for -OutageSeconds, which is the stall players actually hit. frpc is left as it was found.
 # -Case scene-host: the second copy hosts the room when both go silent for 8 s; the room moves to the first and
@@ -26,7 +31,7 @@ param(
     [Parameter(Mandatory = $true)] [string] $GogGame,
     [Parameter(Mandatory = $true)] [string] $SteamGame,
     [string] $ThirdGame,
-    [ValidateSet('stall', 'expired', 'tunnel', 'scene-host', 'give-up', 'leave', 'manual', 'three-players', 'vanish', 'vanish-tunnel')]
+    [ValidateSet('stall', 'expired', 'lost-answer', 'lost-answer-tunnel', 'tunnel', 'scene-host', 'give-up', 'leave', 'manual', 'three-players', 'vanish', 'vanish-tunnel')]
     [string] $Case = 'stall',
     [int] $OutageSeconds = 0,
     [int] $TimeoutSeconds = 600,

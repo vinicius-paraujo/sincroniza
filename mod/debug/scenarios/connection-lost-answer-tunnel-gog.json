@@ -1,0 +1,14 @@
+{
+  "name": "connection-lost-answer-tunnel-gog",
+  "steps": [
+    { "action": "waitForMenu", "timeoutSeconds": 120 },
+    { "action": "armNextLoad", "args": { "slot": "4", "scene": "Tutorial_01", "gate": "top2", "intFields": "geo=1000" } },
+    { "action": "hostServer", "args": { "slot": "4", "username": "Gog" }, "timeoutSeconds": 120 },
+    { "action": "goToScene", "args": { "scene": "Tutorial_01", "gate": "top2" }, "timeoutSeconds": 60 },
+    { "action": "waitForSignal", "args": { "name": "connection-steam-ready" }, "timeoutSeconds": 240 },
+    { "action": "silenceConnection", "args": { "seconds": "8", "host": "Gog", "allowDrop": "true" }, "timeoutSeconds": 30 },
+    { "action": "waitForSignal", "args": { "name": "connection-steam-rejoined" }, "timeoutSeconds": 240 },
+    { "action": "expectConnected", "args": { "others": "1", "inRoom": "true" }, "timeoutSeconds": 30 },
+    { "action": "signal", "args": { "name": "connection-gog-finished" } }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "room-lost-description-gog",
+  "steps": [
+    { "action": "waitForMenu", "timeoutSeconds": 120 },
+    { "action": "armNextLoad", "args": { "slot": "4", "scene": "Crossroads_01", "gate": "left1", "intFields": "geo=1000" } },
+    { "action": "hostServer", "args": { "slot": "4", "username": "Gog" }, "timeoutSeconds": 120 },
+    { "action": "goToScene", "args": { "scene": "Crossroads_01", "gate": "left1" }, "timeoutSeconds": 60 },
+    { "action": "waitForSignal", "args": { "name": "room-lost-description-steam-joined" }, "timeoutSeconds": 240 },
+    { "action": "wait", "args": { "seconds": "25" } },
+    { "action": "goToScene", "args": { "scene": "Town", "gate": "left1" }, "timeoutSeconds": 60 },
+    { "action": "signal", "args": { "name": "room-lost-description-host-left" } },
+    { "action": "waitForSignal", "args": { "name": "room-lost-description-steam-finished" }, "timeoutSeconds": 240 }
+  ]
+}
