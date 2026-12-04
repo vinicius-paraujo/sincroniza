@@ -8,7 +8,7 @@
 <p align="center"><i>“Whoever has a friend, even a single one, no matter where they find themselves, will never suffer from loneliness.”</i><br><sub>Amyr Klink</sub></p>
 
 <p align="center">
-  <a href="https://github.com/vinicius-paraujo/sincroniza/releases/latest">Download</a> ·
+  <a href="https://github.com/vinicius-paraujo/sincroniza/releases">Download</a> ·
   <a href="https://sincroniza.markineo.com.br">Documentation</a> ·
   <a href="#installation">Installation</a>
 </p>
@@ -61,7 +61,7 @@ Players can also connect from inside a save. The game re-enters the current room
 
 The pause menu has a skin selector, and the other players see the skin you pick. Sincroniza ships with three: the default Knight, the Silly Knight and the Patriot Knight.
 
-The Skin Pack, published separately in [Releases](https://github.com/vinicius-paraujo/sincroniza/releases/latest) and installed with the installer, adds the Community section, with skins made by artists from the Hollow Knight community. Each skin shows its author and a link to the original source. If you made one of them and want it removed, tell us on the [Sincroniza Discord](https://discord.gg/HVKdkHvQ9t).
+The Skin Pack, published separately in [Releases](https://github.com/vinicius-paraujo/sincroniza/releases) and installed with the installer, adds the Community section, with skins made by artists from the Hollow Knight community. Each skin shows its author and a link to the original source. If you made one of them and want it removed, tell us on the [Sincroniza Discord](https://discord.gg/HVKdkHvQ9t).
 
 If you use another skin mod, turn off Sincroniza's skins under **Settings** in the installer.
 
@@ -73,7 +73,7 @@ Sincroniza runs on Windows, with the Steam or GOG version of Hollow Knight. Ever
 
 <p align="center"><img src="assets/readme/installer.gif" alt="The installer from the first screen, through installing, to the management screen" width="640"></p>
 
-1. Download the latest `Sincroniza.zip` from [Releases](https://github.com/vinicius-paraujo/sincroniza/releases/latest) and extract it anywhere.
+1. Download the latest `Sincroniza.zip` from [Releases](https://github.com/vinicius-paraujo/sincroniza/releases) and extract it anywhere.
 2. Run `Sincroniza.exe`. It finds the game in your Steam library; for other copies, like GOG, you pick the game folder.
 3. Click **Install**. The installer adds the Modding API, the HKMP build prepared for Sincroniza and Sincroniza itself, and turns on HKMP's Full Synchronisation, which Sincroniza needs.
 4. Click **Start the game**. Steam copies open through Steam. You'll see a **Start Multiplayer** button on the main menu.
