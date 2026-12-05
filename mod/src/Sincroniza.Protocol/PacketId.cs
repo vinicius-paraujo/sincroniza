@@ -35,4 +35,12 @@ public enum PacketId
     FalseSpell = 26,
     BossDeath = 27,
     VisualStateRequest = 28,
+    SourceRequest = 29,
+    SourceReply = 30,
+    SourceTaken = 31,
+    CounterRequest = 32,
+    CounterReply = 33,
+    Counters = 34,
+    PurchaseRequest = 35,
+    PurchaseReply = 36,
 }

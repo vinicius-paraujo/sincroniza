@@ -43,6 +43,14 @@ public static class PacketFactory
             case PacketId.FlightCapture: return Events<FlightCapturePacket>();
             case PacketId.Helper: return Events<HelperPacket>();
             case PacketId.FalseSpell: return Events<FalseSpellPacket>();
+            case PacketId.SourceRequest:
+            case PacketId.SourceTaken: return Events<SourcePacket>();
+            case PacketId.SourceReply: return Events<SourceReplyPacket>();
+            case PacketId.CounterRequest: return Events<CounterRequestPacket>();
+            case PacketId.CounterReply: return Events<CounterReplyPacket>();
+            case PacketId.Counters: return Events<CountersPacket>();
+            case PacketId.PurchaseRequest: return Events<PurchasePacket>();
+            case PacketId.PurchaseReply: return Events<PurchaseReplyPacket>();
             default:
                 throw new ArgumentOutOfRangeException(nameof(id), id, "Unknown packet identifier.");
         }

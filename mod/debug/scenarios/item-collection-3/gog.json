@@ -1,0 +1,1246 @@
+{
+ "name": "item-collection-3-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "c3-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-steam-joined"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-third-joined"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "2"
+   }
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "traceModLog",
+   "args": {}
+  },
+  {
+   "action": "traceScenes",
+   "args": {}
+  },
+  {
+   "action": "keepInvincible",
+   "args": {}
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "trinket1",
+    "value": "0"
+   }
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "soldTrinket1",
+    "value": "0"
+   }
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "simpleKeys",
+    "value": "0"
+   }
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "rancidEggs",
+    "value": "0"
+   }
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "ore",
+    "value": "0"
+   }
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "charmsOwned",
+    "value": "0"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "c3-c19-start-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-c19-start-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-c19-start-third"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Town",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "c3-c19-ready-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-c19-ready-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "driveFsm",
+   "args": {
+    "object": "Shiny Item",
+    "fsm": "Shiny Control",
+    "state": "Sincroniza Wait Trinket Type TRINK 1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectModLog",
+   "args": {
+    "text": "Counter change Gain 1 trinket1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "6"
+   }
+  },
+  {
+   "action": "freeKnight",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "c3-c19-done-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-c19-done-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-c19-done-third"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "8"
+   }
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "trinket1",
+    "value": "2"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectModLog",
+   "args": {
+    "text": "applied, version 2"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "c3-keys1-start-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-keys1-start-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-keys1-start-third"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Room_shop",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "driveFsm",
+   "args": {
+    "object": "UI List",
+    "fsm": "Confirm Control",
+    "state": "Sincroniza Wait Special Type? SIMPLE KEY"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "freeKnight",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "c3-keys1-done-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-keys1-done-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-keys1-done-third"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "8"
+   }
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "simpleKeys",
+    "value": "1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "c3-c20-start-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-c20-start-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-c20-start-third"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Ruins2_04",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "c3-c20-ready-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-c20-ready-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "driveFsm",
+   "args": {
+    "object": "Inspect",
+    "fsm": "Conversation Control",
+    "state": "Sincroniza Wait Yes FINISHED"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectModLog",
+   "args": {
+    "text": "Counter change Spend 1 simpleKeys"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "6"
+   }
+  },
+  {
+   "action": "driveFsm",
+   "args": {
+    "object": "Inspect",
+    "fsm": "Conversation Control",
+    "state": "Box Down"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "freeKnight",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "c3-c20-done-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-c20-done-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-c20-done-third"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "8"
+   }
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "simpleKeys",
+    "value": "0"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectModLog",
+   "args": {
+    "text": "Counter change Spend 1 simpleKeys (world/"
+   }
+  },
+  {
+   "action": "expectModLog",
+   "args": {
+    "text": ") refused: "
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "c3-keys2-start-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-keys2-start-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-keys2-start-third"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Room_shop",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "driveFsm",
+   "args": {
+    "object": "UI List",
+    "fsm": "Confirm Control",
+    "state": "Sincroniza Wait Special Type? SIMPLE KEY"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "driveFsm",
+   "args": {
+    "object": "UI List",
+    "fsm": "Confirm Control",
+    "state": "Sincroniza Wait Special Type? SIMPLE KEY"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "freeKnight",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "c3-keys2-done-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-keys2-done-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-keys2-done-third"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "8"
+   }
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "simpleKeys",
+    "value": "2"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "c3-c21-start-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-c21-start-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-c21-start-third"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "c3-c21-done-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-c21-done-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-c21-done-third"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "8"
+   }
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "simpleKeys",
+    "value": "1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "c3-c22-start-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-c22-start-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-c22-start-third"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Ruins1_05b",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "c3-c22-ready1-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-c22-ready1-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "driveFsm",
+   "args": {
+    "object": "UI List",
+    "fsm": "Confirm Control",
+    "state": "Sincroniza Wait Trinket? YES",
+    "variables": "PD Relic Int=trinket1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectModLog",
+   "args": {
+    "text": "Counter change RelicSale trinket1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "6"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "c3-c22-ready2-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-c22-ready2-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "driveFsm",
+   "args": {
+    "object": "UI List",
+    "fsm": "Confirm Control",
+    "state": "Sincroniza Wait Trinket? YES",
+    "variables": "PD Relic Int=trinket1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectModLog",
+   "args": {
+    "text": "Counter change RelicSale trinket1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "6"
+   }
+  },
+  {
+   "action": "freeKnight",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "c3-c22-done-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-c22-done-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-c22-done-third"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "8"
+   }
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "trinket1",
+    "value": "0"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "soldTrinket1",
+    "value": "2"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectModLog",
+   "args": {
+    "text": "Counter change RelicSale trinket1 ("
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "c3-c23-start-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-c23-start-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-c23-start-third"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Room_shop",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "driveFsm",
+   "args": {
+    "object": "UI List",
+    "fsm": "Confirm Control",
+    "state": "Sincroniza Wait Special Type? RANCID EGG"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "freeKnight",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "c3-c23-egg-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-c23-egg-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-c23-egg-third"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "8"
+   }
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "rancidEggs",
+    "value": "1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Room_Ouiji",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "c3-c23-ready-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-c23-ready-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "driveFsm",
+   "args": {
+    "object": "Jiji NPC",
+    "fsm": "Conversation Control",
+    "state": "Sincroniza Wait Send Text YES"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectModLog",
+   "args": {
+    "text": "Counter change Spend 1 rancidEggs"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "6"
+   }
+  },
+  {
+   "action": "driveFsm",
+   "args": {
+    "object": "Jiji NPC",
+    "fsm": "Conversation Control",
+    "state": "Box Down"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "freeKnight",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "c3-c23-done-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-c23-done-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-c23-done-third"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "8"
+   }
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "rancidEggs",
+    "value": "0"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "c3-c24-start-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-c24-start-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-c24-start-third"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "c3-c24-ore-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-c24-ore-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-c24-ore-third"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "8"
+   }
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "ore",
+    "value": "1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "c3-c24-done-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-c24-done-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-c24-done-third"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "8"
+   }
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "ore",
+    "value": "0"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "c3-c25-start-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-c25-start-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-c25-start-third"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "c3-c25-done-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-c25-done-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-c25-done-third"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "8"
+   }
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "charmsOwned",
+    "value": "1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "c3-c26-start-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-c26-start-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-c26-start-third"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Room_shop",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "c3-c26-ready-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-c26-ready-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "driveFsm",
+   "args": {
+    "object": "UI List",
+    "fsm": "Confirm Control",
+    "state": "Sincroniza Wait Trinket? NO",
+    "variables": "PD Bool Name=slySimpleKey"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectModLog",
+   "args": {
+    "text": "Purchase of slySimpleKey at Room_shop: requested."
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "6"
+   }
+  },
+  {
+   "action": "freeKnight",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "c3-c26-done-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-c26-done-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-c26-done-third"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "expectModLog",
+   "args": {
+    "text": "Purchase of slySimpleKey at Room_shop requested by Gog"
+   }
+  },
+  {
+   "action": "expectModLog",
+   "args": {
+    "text": "Purchase of slySimpleKey at Room_shop requested by Steam"
+   }
+  },
+  {
+   "action": "expectModLog",
+   "args": {
+    "text": ": Denied."
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "c3-c27-back-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-c27-back-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-c27-back-third"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "trinket1",
+    "value": "0"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "soldTrinket1",
+    "value": "2"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "simpleKeys",
+    "value": "1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "rancidEggs",
+    "value": "0"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "ore",
+    "value": "0"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "charmsOwned",
+    "value": "1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "c3-end-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-end-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "c3-end-third"
+   },
+   "timeoutSeconds": 300
+  }
+ ]
+}

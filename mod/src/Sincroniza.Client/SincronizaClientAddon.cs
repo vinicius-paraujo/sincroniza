@@ -1,10 +1,11 @@
-﻿using Hkmp.Api.Client;
+using Hkmp.Api.Client;
 using Hkmp.Api.Client.Networking;
 using Sincroniza.Client.Barrier;
 using Sincroniza.Client.Benches;
 using Sincroniza.Client.Bosses;
 using Sincroniza.Client.Bosses.Fights;
 using Sincroniza.Client.Bosses.Targeting;
+using Sincroniza.Client.Collection;
 using Sincroniza.Client.Connection;
 using Sincroniza.Client.Currency;
 using Sincroniza.Client.Difficulty;
@@ -74,6 +75,9 @@ public sealed class SincronizaClientAddon : ClientAddon
         wallet.Register(clientApi.ClientManager, receiver);
         new WalletPayments(wallet, log).Register();
         EnemyCoinClient.Attach(clientApi.ClientManager, clientApi.NetClient, sender, receiver, wallet, log);
+        var counters = CounterClient.Attach(clientApi.NetClient, sender, receiver, log);
+        SourceGrantClient.Attach(clientApi.ClientManager, clientApi.NetClient, sender, receiver, log, counters);
+        PurchaseClient.Attach(clientApi.ClientManager, clientApi.NetClient, sender, receiver, log);
 
         var fight = new FightClient(Bosses, sender);
         fight.Register(clientApi.ClientManager, receiver);

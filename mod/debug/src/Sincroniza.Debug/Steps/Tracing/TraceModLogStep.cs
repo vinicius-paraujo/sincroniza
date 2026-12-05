@@ -17,6 +17,9 @@ public sealed class TraceModLogStep : IStep
     private readonly string _folder;
 
     public TraceModLogStep(string folder) { _folder = folder; }
+
+    /// <summary>This copy's own log file, once the step has run.</summary>
+    internal static string CurrentFile => s_file;
     public string Description => "copy the mod log to this copy's folder";
 
     public void Start()

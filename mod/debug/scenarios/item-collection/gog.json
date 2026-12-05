@@ -1,0 +1,1269 @@
+{
+ "name": "item-collection-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ic-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-steam-joined"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-third-joined"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "2"
+   }
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "traceModLog",
+   "args": {}
+  },
+  {
+   "action": "traceScenes",
+   "args": {}
+  },
+  {
+   "action": "traceFsmStates",
+   "args": {
+    "objects": "Heart Piece,Shiny Item,Grub Bottle,Inspect Region"
+   }
+  },
+  {
+   "action": "keepInvincible",
+   "args": {}
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "heartPieces",
+    "value": "0"
+   }
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "grubsCollected",
+    "value": "0"
+   }
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "maxHealthBase",
+    "value": "5"
+   }
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "grubRewards",
+    "value": "0"
+   }
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "trinket1",
+    "value": "0"
+   }
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "trinket2",
+    "value": "0"
+   }
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "trinket3",
+    "value": "0"
+   }
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "trinket4",
+    "value": "0"
+   }
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Crossroads_03",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectFsmState",
+   "args": {
+    "object": "Grub Bottle",
+    "fsm": "Bottle Control",
+    "states": "Idle"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ic-jar-in-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-jar-in-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "moveHeroTo",
+   "args": {
+    "target": "Hero Range"
+   }
+  },
+  {
+   "action": "expectFsmBool",
+   "args": {
+    "object": "Grub Bottle",
+    "fsm": "Bottle Control",
+    "variable": "Hero Range",
+    "value": "true"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ic-jar-ready-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-jar-ready-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "fightFsm",
+   "args": {
+    "object": "Grub Bottle",
+    "fsm": "Bottle Control",
+    "event": "NAIL HIT"
+   }
+  },
+  {
+   "action": "expectModLog",
+   "args": {
+    "text": "Crossroads_03/Grub Bottle: requested."
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectItemGone",
+   "args": {
+    "object": "Grub Bottle"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "8"
+   }
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "grubsCollected",
+    "value": "1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ic-jar-done-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-jar-done-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ic-jar-over-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-jar-over-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-jar-over-third"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Crossroads_13",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectFsmState",
+   "args": {
+    "object": "Heart Piece",
+    "fsm": "Heart Container Control",
+    "states": "Idle"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ic-heart-in-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-heart-in-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-heart-in-third"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "2",
+    "inRoom": "true"
+   }
+  },
+  {
+   "action": "expectItemGone",
+   "args": {
+    "object": "Heart Piece"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectModLog",
+   "args": {
+    "absent": "true",
+    "text": "Crossroads_13/Heart Piece: requested."
+   }
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "8"
+   }
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "heartPieces",
+    "value": "1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ic-heart-done-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-heart-done-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-heart-done-third"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Crossroads_01",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectFsmState",
+   "args": {
+    "object": "Shiny Item",
+    "fsm": "Shiny Control",
+    "states": "Idle"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ic-shiny-in-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-shiny-in-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-shiny-in-third"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "2",
+    "inRoom": "true"
+   }
+  },
+  {
+   "action": "describeObject",
+   "args": {
+    "object": "Inspect Region"
+   }
+  },
+  {
+   "action": "describeObject",
+   "args": {
+    "object": "Shiny Item"
+   }
+  },
+  {
+   "action": "placeKnight",
+   "args": {
+    "x": "40.6",
+    "y": "31.6"
+   }
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "describeObject",
+   "args": {
+    "object": "Inspect Region"
+   }
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "shiny-placed-gog"
+   }
+  },
+  {
+   "action": "expectFsmState",
+   "args": {
+    "object": "Inspect Region",
+    "fsm": "inspect",
+    "states": "In Range"
+   },
+   "timeoutSeconds": 15
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ic-shiny-ready-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-shiny-ready-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "fightFsm",
+   "args": {
+    "object": "Inspect Region",
+    "fsm": "inspect",
+    "event": "UP PRESSED"
+   }
+  },
+  {
+   "action": "expectItemGone",
+   "args": {
+    "object": "Shiny Item",
+    "finalState": "Finish"
+   },
+   "timeoutSeconds": 40
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "8"
+   }
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "trinket2",
+    "value": "1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "trinket1",
+    "value": "0"
+   }
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "trinket3",
+    "value": "0"
+   }
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "trinket4",
+    "value": "0"
+   }
+  },
+  {
+   "action": "expectHeroControl",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ic-shiny-done-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-shiny-done-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-shiny-done-third"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ic-grub2-start-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-grub2-start-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-grub2-start-third"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Crossroads_31",
+    "gate": "right1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectFsmState",
+   "args": {
+    "object": "Grub Bottle",
+    "fsm": "Bottle Control",
+    "states": "Idle"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 15
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ic-grub2-host"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-grub2-third-in"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 15
+  },
+  {
+   "action": "expectItemGone",
+   "args": {
+    "object": "Grub Bottle"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectModLog",
+   "args": {
+    "absent": "true",
+    "text": "Crossroads_31/Grub Bottle: requested."
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ic-grub2-broken-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-grub2-broken-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-grub2-broken-third"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "8"
+   }
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "grubsCollected",
+    "value": "2"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectModLog",
+   "args": {
+    "text": "Source Crossroads_31/Grub Bottle requested by Third: First."
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ic-race1-start-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-race1-start-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-race1-start-third"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus2_01",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectFsmState",
+   "args": {
+    "object": "Heart Piece",
+    "fsm": "Heart Container Control",
+    "states": "Idle"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ic-race1-ready-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-race1-ready-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "moveHeroTo",
+   "args": {
+    "target": "Heart Piece"
+   }
+  },
+  {
+   "action": "expectModLog",
+   "args": {
+    "text": "Fungus2_01/Heart Piece: granted; the pickup goes on."
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectModLog",
+   "args": {
+    "text": "Counters before the gain written for Heart Piece"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectFsmState",
+   "args": {
+    "object": "Heart Piece",
+    "fsm": "Heart Container Control",
+    "states": "UI"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ic-race1-taken-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-race1-taken-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-race1-taken-third"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "12"
+   }
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "heartPieces",
+    "value": "3"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "maxHealthBase",
+    "value": "5"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "freeKnight",
+   "args": {}
+  },
+  {
+   "action": "expectModLog",
+   "args": {
+    "text": "Counter gain MaskShard (Fungus2_01/Heart Piece) applied"
+   }
+  },
+  {
+   "action": "expectModLog",
+   "args": {
+    "text": "Counter gain MaskShard (Hive_04/Heart Piece) applied"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ic-race1-done-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-race1-done-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-race1-done-third"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ic-race2-start-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-race2-start-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-race2-start-third"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus1_36",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectFsmState",
+   "args": {
+    "object": "Heart Piece",
+    "fsm": "Heart Container Control",
+    "states": "Idle"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ic-race2-ready-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-race2-ready-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "moveHeroTo",
+   "args": {
+    "target": "Heart Piece"
+   }
+  },
+  {
+   "action": "expectModLog",
+   "args": {
+    "text": "Fungus1_36/Heart Piece: granted; the pickup goes on."
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectModLog",
+   "args": {
+    "text": "Counters before the gain written for Heart Piece"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectFsmState",
+   "args": {
+    "object": "Heart Piece",
+    "fsm": "Heart Container Control",
+    "states": "UI"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ic-race2-taken-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-race2-taken-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-race2-taken-third"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "12"
+   }
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "heartPieces",
+    "value": "1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "maxHealthBase",
+    "value": "6"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "maxHealth",
+    "value": "6"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "freeKnight",
+   "args": {}
+  },
+  {
+   "action": "expectModLog",
+   "args": {
+    "text": "Counter gain MaskShard (Fungus1_36/Heart Piece) applied"
+   }
+  },
+  {
+   "action": "expectModLog",
+   "args": {
+    "text": "Counter gain MaskShard (Waterways_04b/Heart Piece) applied"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ic-race2-done-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-race2-done-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-race2-done-third"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ic-shop-start-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-shop-start-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-shop-start-third"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ic-shop-bought-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-shop-bought-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-shop-bought-third"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "12"
+   }
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "heartPieces",
+    "value": "2"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "maxHealthBase",
+    "value": "6"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ic-shop-done-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-shop-done-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-shop-done-third"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ic-king-start-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-king-start-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-king-start-third"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Crossroads_38",
+    "gate": "right1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "grubRewards",
+    "value": "0"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ic-king-ready-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-king-ready-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "placeKnight",
+   "args": {
+    "x": "36",
+    "y": "6"
+   }
+  },
+  {
+   "action": "expectModLog",
+   "args": {
+    "text": "Counter gain GrubReward (GrubReward-1) requested by Grub King."
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectFsmState",
+   "args": {
+    "object": "Grub King",
+    "fsm": "King Control",
+    "states": "All Given"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ic-king-given-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-king-given-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-king-given-third"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "8"
+   }
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "grubRewards",
+    "value": "2"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "grubsCollected",
+    "value": "2"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ic-king-done-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-king-done-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-king-done-third"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ic-rejoin-back-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-rejoin-back-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-rejoin-back-third"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "heartPieces",
+    "value": "2"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "maxHealthBase",
+    "value": "6"
+   }
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "grubsCollected",
+    "value": "2"
+   }
+  },
+  {
+   "action": "expectPlayerInt",
+   "args": {
+    "field": "grubRewards",
+    "value": "2"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ic-end-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-end-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ic-end-third"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "expectModLog",
+   "args": {
+    "text": "Source Crossroads_03/Grub Bottle requested by Gog"
+   }
+  },
+  {
+   "action": "expectModLog",
+   "args": {
+    "text": "Source Crossroads_03/Grub Bottle requested by Steam"
+   }
+  },
+  {
+   "action": "expectModLog",
+   "args": {
+    "text": "Source Crossroads_13/Heart Piece requested by Third: First."
+   }
+  }
+ ]
+}

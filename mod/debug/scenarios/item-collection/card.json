@@ -1,0 +1,11 @@
+{
+ "card": "item-collection",
+ "cases": [
+  {
+   "id": "stage1",
+   "gog": "gog.json",
+   "steam": "steam.json",
+   "third": "third.json"
+  }
+ ]
+}

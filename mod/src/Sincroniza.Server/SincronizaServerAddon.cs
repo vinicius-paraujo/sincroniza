@@ -1,4 +1,4 @@
-﻿using Hkmp.Api.Server;
+using Hkmp.Api.Server;
 using Hkmp.Api.Server.Networking;
 using Sincroniza.Core.Logging;
 using Sincroniza.Core.Session;
@@ -8,6 +8,7 @@ using Sincroniza.Server.Barrier;
 using Sincroniza.Server.Benches;
 using Sincroniza.Server.Bosses;
 using Sincroniza.Server.Bosses.Fights;
+using Sincroniza.Server.Collection;
 using Sincroniza.Server.Currency;
 using Sincroniza.Server.Handshake;
 using Sincroniza.Server.Helper;
@@ -62,6 +63,10 @@ public sealed class SincronizaServerAddon : ServerAddon
         var wallet = new WalletService(serverApi.ServerManager, sender, log);
         wallet.Register(receiver);
         new EnemyCoinService(serverApi.ServerManager, sender, wallet).Register(receiver);
+        var counters = new CounterService(serverApi.ServerManager, sender, log);
+        counters.Register(receiver);
+        new SourceGrantService(serverApi.ServerManager, sender, log, counters).Register(receiver);
+        new PurchaseService(serverApi.ServerManager, sender, log).Register(receiver);
 
         var hello = new HelloReceiver(log);
         hello.ClientReady += playerCount.SendTo;
