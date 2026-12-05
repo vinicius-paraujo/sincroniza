@@ -1,0 +1,10 @@
+{
+  "name": "survey-persistent-fsms",
+  "steps": [
+    { "action": "waitForMenu", "timeoutSeconds": 120 },
+    { "action": "armNextLoad", "args": { "slot": "4", "scene": "Tutorial_01", "gate": "top2", "intFields": "geo=1000" } },
+    { "action": "loadSave", "args": { "slot": "4" }, "timeoutSeconds": 120 },
+    { "action": "keepInvincible" },
+    { "action": "surveyPersistentFsms", "args": { "first": "0", "last": "500" }, "timeoutSeconds": 2400 }
+  ]
+}

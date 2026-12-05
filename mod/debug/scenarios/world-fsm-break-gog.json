@@ -1,0 +1,19 @@
+{
+  "name": "world-fsm-break-gog",
+  "steps": [
+    { "action": "waitForMenu", "timeoutSeconds": 120 },
+    { "action": "armNextLoad", "args": { "slot": "4", "scene": "Tutorial_01", "gate": "top2", "intFields": "geo=1000" } },
+    { "action": "hostServer", "args": { "slot": "4", "username": "Gog" }, "timeoutSeconds": 120 },
+    { "action": "goToScene", "args": { "scene": "Tutorial_01", "gate": "top2" }, "timeoutSeconds": 60 },
+    { "action": "waitForSignal", "args": { "name": "fsm-steam-floor" }, "timeoutSeconds": 240 },
+    { "action": "expectConnected", "args": { "others": "1", "inRoom": "true" }, "timeoutSeconds": 30 },
+    { "action": "fightFsm", "args": { "object": "Break Floor 1", "fsm": "break_floor", "state": "Break" }, "timeoutSeconds": 10 },
+    { "action": "signal", "args": { "name": "fsm-gog-floor" } },
+    { "action": "goToScene", "args": { "scene": "Crossroads_07", "gate": "right1" }, "timeoutSeconds": 60 },
+    { "action": "waitForSignal", "args": { "name": "fsm-steam-wall" }, "timeoutSeconds": 240 },
+    { "action": "expectConnected", "args": { "others": "1", "inRoom": "true" }, "timeoutSeconds": 30 },
+    { "action": "fightFsm", "args": { "object": "Breakable Wall_Silhouette", "fsm": "breakable_wall_v2", "state": "Break" }, "timeoutSeconds": 10 },
+    { "action": "signal", "args": { "name": "fsm-gog-wall" } },
+    { "action": "waitForSignal", "args": { "name": "fsm-steam-finished" }, "timeoutSeconds": 120 }
+  ]
+}

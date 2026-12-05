@@ -1,0 +1,18 @@
+{
+  "name": "world-fsm-break-steam",
+  "steps": [
+    { "action": "waitForMenu", "timeoutSeconds": 120 },
+    { "action": "joinServer", "args": { "username": "Steam" }, "timeoutSeconds": 120 },
+    { "action": "goToScene", "args": { "scene": "Tutorial_01", "gate": "top2" }, "timeoutSeconds": 60 },
+    { "action": "expectConnected", "args": { "others": "1", "inRoom": "true" }, "timeoutSeconds": 30 },
+    { "action": "signal", "args": { "name": "fsm-steam-floor" } },
+    { "action": "waitForSignal", "args": { "name": "fsm-gog-floor" }, "timeoutSeconds": 240 },
+    { "action": "expectFsmState", "args": { "object": "Break Floor 1", "fsm": "break_floor", "states": "Activated" }, "timeoutSeconds": 30 },
+    { "action": "goToScene", "args": { "scene": "Crossroads_07", "gate": "right1" }, "timeoutSeconds": 60 },
+    { "action": "expectConnected", "args": { "others": "1", "inRoom": "true" }, "timeoutSeconds": 60 },
+    { "action": "signal", "args": { "name": "fsm-steam-wall" } },
+    { "action": "waitForSignal", "args": { "name": "fsm-gog-wall" }, "timeoutSeconds": 240 },
+    { "action": "expectFsmState", "args": { "object": "Breakable Wall_Silhouette", "fsm": "breakable_wall_v2", "states": "Activated" }, "timeoutSeconds": 30 },
+    { "action": "signal", "args": { "name": "fsm-steam-finished" } }
+  ]
+}

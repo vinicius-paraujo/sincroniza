@@ -1,0 +1,16 @@
+{
+  "name": "world-breakable-wall-steam",
+  "steps": [
+    { "action": "waitForMenu", "timeoutSeconds": 120 },
+    { "action": "joinServer", "args": { "username": "Steam" }, "timeoutSeconds": 120 },
+    { "action": "goToScene", "args": { "scene": "Tutorial_01", "gate": "top2" }, "timeoutSeconds": 60 },
+    { "action": "expectConnected", "args": { "others": "1", "inRoom": "true" }, "timeoutSeconds": 30 },
+    { "action": "signal", "args": { "name": "wall-steam-ready" } },
+    { "action": "waitForSignal", "args": { "name": "wall-gog-broke" }, "timeoutSeconds": 240 },
+    { "action": "expectWallBroken", "args": { "object": "Tute Door 1" }, "timeoutSeconds": 30 },
+    { "action": "screenshot", "args": { "name": "parede-do-outro" } },
+    { "action": "breakWall", "args": { "object": "Tute Door 2" }, "timeoutSeconds": 10 },
+    { "action": "waitForSignal", "args": { "name": "wall-gog-finished" }, "timeoutSeconds": 120 },
+    { "action": "signal", "args": { "name": "wall-steam-finished" } }
+  ]
+}

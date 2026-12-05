@@ -1,10 +1,10 @@
-# Two copies check that room objects every player sees, such as lifts, stay the same for both.
+# Two copies check that room objects every player sees, such as lifts, breakable walls and floors, stay the same for both.
 # Usage: ./run-world.ps1 -GogGame "<GOG executable>" -SteamGame "<Steam executable>" -Case stag-lift
 param(
     [Parameter(Mandatory = $true)] [string] $GogGame,
     [Parameter(Mandatory = $true)] [string] $SteamGame,
     [int] $TimeoutSeconds = 600,
-    [ValidateSet('stag-lift')]
+    [ValidateSet('stag-lift', 'breakable-wall', 'fsm-break')]
     [string] $Case = 'stag-lift'
 )
 $ErrorActionPreference = 'Stop'
