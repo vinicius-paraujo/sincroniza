@@ -99,6 +99,8 @@ public static class GameSteps
         .Add("spawnShopItem", spec => new SpawnShopItemStep(spec.Arg("state")))
         .Add("driveFsm", spec => new DriveFsmStep(spec.Arg("object"), spec.Arg("fsm"), spec.Arg("state"), Optional(spec, "variables")))
         .Add("expectHeroControl", _ => new ExpectHeroControlStep())
+        .Add("cutVine", spec => new CutVineStep(spec.Arg("object")))
+        .Add("expectVineLanded", spec => new ExpectVineLandedStep(spec.Arg("object")))
         .Add("expectModLog", spec => new ExpectModLogStep(spec.Arg("text"), Flag(spec, "absent")))
         .Add("expectFsmState", spec => new ExpectFsmStateStep(spec.Arg("object"), spec.Arg("fsm"), List(spec, "states")))
         .Add("hitBoss", spec => new HitBossStep(spec.Arg("boss"), Flag(spec, "held"), spec.Arg("fsm"), spec.Arg("readyState")))

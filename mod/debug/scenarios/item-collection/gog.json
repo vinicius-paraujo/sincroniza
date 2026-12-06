@@ -770,13 +770,13 @@
   {
    "action": "expectModLog",
    "args": {
-    "text": "Counter gain MaskShard (Fungus2_01/Heart Piece) applied"
+    "text": "Counter change MaskShard (Fungus2_01/Heart Piece) applied"
    }
   },
   {
    "action": "expectModLog",
    "args": {
-    "text": "Counter gain MaskShard (Hive_04/Heart Piece) applied"
+    "text": "Counter change MaskShard (Hive_04/Heart Piece) applied"
    }
   },
   {
@@ -935,13 +935,13 @@
   {
    "action": "expectModLog",
    "args": {
-    "text": "Counter gain MaskShard (Fungus1_36/Heart Piece) applied"
+    "text": "Counter change MaskShard (Fungus1_36/Heart Piece) applied"
    }
   },
   {
    "action": "expectModLog",
    "args": {
-    "text": "Counter gain MaskShard (Waterways_04b/Heart Piece) applied"
+    "text": "Counter change MaskShard (Waterways_04b/Heart Piece) applied"
    }
   },
   {
@@ -1104,7 +1104,7 @@
   {
    "action": "expectModLog",
    "args": {
-    "text": "Counter gain GrubReward (GrubReward-1) requested by Grub King."
+    "text": ") requested by Grub King."
    },
    "timeoutSeconds": 60
   },

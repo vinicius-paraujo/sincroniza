@@ -102,7 +102,7 @@ public sealed class SourceGrantClient : MonoBehaviour
             _log.Info($"Item source {key.Item1}/{key.Item2}: taken by another player while this copy waited; removed here without its effect.");
         }
         // A machine moved straight to its removal state may not record where it came from, so the wait counts too.
-        if (kind.Inspects && (waiting || previous == "Hero Down" || FsmHold.IsWaitState(previous)))
+        if (kind.Inspects && (waiting || previous == "Hero Down" || FsmHold.IsWaitState(previous) || Inspecting(fsm)))
         {
             EndInspection(fsm);
             _log.Info($"Item source {key.Item1}/{key.Item2}: inspection ended; the knight has its control back.");
@@ -166,7 +166,7 @@ public sealed class SourceGrantClient : MonoBehaviour
             {
                 _log.Info($"Item source {packet.Scene}/{packet.Id} was taken by another player; removed here.");
                 Remove(fsm, pair.Value);
-                if (pair.Value.Inspects && state == "Hero Down") EndInspection(fsm);
+                if (pair.Value.Inspects && (state == "Hero Down" || Inspecting(fsm))) EndInspection(fsm);
             }
         }
     }
@@ -202,6 +202,19 @@ public sealed class SourceGrantClient : MonoBehaviour
     {
         FsmBool activated = fsm.FsmVariables.FindFsmBool("Activated");
         if (activated != null) activated.Value = true;
+    }
+
+    // States of the inspection region in which the knight still has control: the inspection has not started.
+    private static readonly HashSet<string> NotInspecting = new HashSet<string>
+        { "Init", "Out Of Range", "In Range", "Cancel Frame", "Uninspectable Frame" };
+
+    // The inspection takes control and walks the knight to the item before the shiny leaves Idle, so an item taken
+    // by another player in that moment leaves Idle with the knight already kneeling or walking to it.
+    private static bool Inspecting(PlayMakerFSM fsm)
+    {
+        GameObject region = fsm.FsmVariables.FindFsmGameObject("Inspect Region")?.Value;
+        PlayMakerFSM inspect = region == null ? null : region.GetComponents<PlayMakerFSM>().FirstOrDefault(f => f.FsmName == "inspect");
+        return inspect != null && !NotInspecting.Contains(inspect.ActiveStateName);
     }
 
     // The inspection region is a child of the shiny and is destroyed with it, often before it can run its own

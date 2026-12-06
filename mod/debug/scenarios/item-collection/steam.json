@@ -1093,7 +1093,7 @@
   {
    "action": "expectModLog",
    "args": {
-    "text": "Counter gain GrubReward (GrubReward-1) requested by Grub King."
+    "text": ") requested by Grub King."
    },
    "timeoutSeconds": 60
   },

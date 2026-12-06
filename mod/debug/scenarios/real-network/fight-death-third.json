@@ -20,6 +20,13 @@
    "timeoutSeconds": 240
   },
   {
+   "action": "waitForSignal",
+   "args": {
+    "name": "fight-death-steam-in"
+   },
+   "timeoutSeconds": 240
+  },
+  {
    "action": "armNextLoad",
    "args": {
     "slot": "4",

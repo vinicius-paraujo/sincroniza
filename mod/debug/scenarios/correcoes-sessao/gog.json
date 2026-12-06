@@ -1,0 +1,333 @@
+{
+ "name": "session-fixes-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cs-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cs-steam-joined"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   }
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "traceModLog",
+   "args": {}
+  },
+  {
+   "action": "traceScenes",
+   "args": {}
+  },
+  {
+   "action": "traceFsmStates",
+   "args": {
+    "objects": "Shiny Item,Inspect Region,Mosquito (2),Vine Platform (2),Vine Platform (6)"
+   }
+  },
+  {
+   "action": "keepInvincible",
+   "args": {}
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Crossroads_01",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectFsmState",
+   "args": {
+    "object": "Shiny Item",
+    "fsm": "Shiny Control",
+    "states": "Idle"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "placeKnight",
+   "args": {
+    "x": "40.6",
+    "y": "31.6"
+   }
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   }
+  },
+  {
+   "action": "expectFsmState",
+   "args": {
+    "object": "Inspect Region",
+    "fsm": "inspect",
+    "states": "In Range"
+   },
+   "timeoutSeconds": 15
+  },
+  {
+   "action": "fightFsm",
+   "args": {
+    "object": "Inspect Region",
+    "fsm": "inspect",
+    "event": "UP PRESSED"
+   }
+  },
+  {
+   "action": "driveFsm",
+   "args": {
+    "object": "Shiny Item",
+    "fsm": "Shiny Control",
+    "state": "Destroy"
+   }
+  },
+  {
+   "action": "expectModLog",
+   "args": {
+    "text": "Crossroads_01/Shiny Item: inspection ended"
+   },
+   "timeoutSeconds": 15
+  },
+  {
+   "action": "expectHeroControl",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cs-item-done-gog"
+   }
+  },
+  {
+   "action": "resetSceneState",
+   "args": {
+    "scene": "Fungus1_06",
+    "ids": "Vine Platform (2),Vine Platform (6)"
+   }
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus1_06",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cs-in-room-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cs-in-room-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1",
+    "inRoom": "true"
+   }
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "describeObject",
+   "args": {
+    "object": "Mosquito (2)"
+   }
+  },
+  {
+   "action": "expectFsmState",
+   "args": {
+    "object": "Mosquito (2)",
+    "fsm": "Mozzie",
+    "states": "Idle"
+   },
+   "timeoutSeconds": 15
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cs-squit-ready-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cs-squit-near-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "expectFsmState",
+   "args": {
+    "object": "Mosquito (2)",
+    "fsm": "Mozzie",
+    "states": "Startle,Chase Start,Chase - In Sight,Chase - Out of Sight,Attack Antic,Attack Aim,Check Dir,Lunge L,Lunge R,Lunging,Pull Out,Recover,Stop"
+   },
+   "timeoutSeconds": 20
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cs-squit-done-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cs-squit-done-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cs-cut-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "0.5"
+   }
+  },
+  {
+   "action": "cutVine",
+   "args": {
+    "object": "Vine Platform (2)"
+   }
+  },
+  {
+   "action": "expectVineLanded",
+   "args": {
+    "object": "Vine Platform (2)"
+   },
+   "timeoutSeconds": 20
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cs-vine2-done-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cs-vine2-done-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "cutVine",
+   "args": {
+    "object": "Vine Platform (6)"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cs-cut-gog"
+   }
+  },
+  {
+   "action": "expectVineLanded",
+   "args": {
+    "object": "Vine Platform (6)"
+   },
+   "timeoutSeconds": 20
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "expectVineLanded",
+   "args": {
+    "object": "Vine Platform (2)"
+   },
+   "timeoutSeconds": 5
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cs-vine6-done-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cs-vine6-done-steam"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "expectHeroControl",
+   "args": {},
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "expectModLog",
+   "args": {
+    "absent": "true",
+    "text": "Fungus1_06) changed to: False"
+   }
+  }
+ ]
+}

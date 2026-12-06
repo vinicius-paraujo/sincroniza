@@ -738,14 +738,14 @@
   {
    "action": "expectModLog",
    "args": {
-    "text": "Counter gain MaskShard (MaskShard-1) requested by Heart Piece Instant(Clone)."
+    "text": "Counter change MaskShard (MaskShard-1) requested by Heart Piece Instant(Clone)."
    },
    "timeoutSeconds": 30
   },
   {
    "action": "expectModLog",
    "args": {
-    "text": "Counter gain MaskShard (MaskShard-1) accepted"
+    "text": "Counter change MaskShard (MaskShard-1) accepted"
    },
    "timeoutSeconds": 30
   },

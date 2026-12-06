@@ -38,6 +38,12 @@
    "timeoutSeconds": 120
   },
   {
+   "action": "signal",
+   "args": {
+    "name": "fight-death-steam-in"
+   }
+  },
+  {
    "action": "recordRound",
    "args": {
     "copy": "steam",

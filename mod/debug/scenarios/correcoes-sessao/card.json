@@ -1,0 +1,10 @@
+{
+ "card": "session-fixes",
+ "cases": [
+  {
+   "id": "stage1",
+   "gog": "gog.json",
+   "steam": "steam.json"
+  }
+ ]
+}
