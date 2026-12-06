@@ -43,4 +43,7 @@ public enum PacketId
     Counters = 34,
     PurchaseRequest = 35,
     PurchaseReply = 36,
+    EnemyCoinRest = 37,
+    EnemyCoinRefused = 38,
+    RewardCount = 39,
 }

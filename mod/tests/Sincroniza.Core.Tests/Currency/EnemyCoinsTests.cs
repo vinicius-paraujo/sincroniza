@@ -62,4 +62,16 @@ public class EnemyCoinsTests
     {
         Assert.Null(new EnemyCoins().Spawn(0, 1, "room", value));
     }
+
+    [Fact]
+    public void Only_the_game_that_made_a_coin_may_place_it_while_it_lies_in_its_room()
+    {
+        var coins = new EnemyCoins();
+        EnemyCoin coin = coins.Spawn(0, 1, "room", 1);
+        Assert.True(coins.MayPlace(coin.Id, 0, "room"));
+        Assert.False(coins.MayPlace(coin.Id, 1, "room"));
+        Assert.False(coins.MayPlace(coin.Id, 0, "other"));
+        coins.Collect(coin.Id, "room");
+        Assert.False(coins.MayPlace(coin.Id, 0, "room"));
+    }
 }

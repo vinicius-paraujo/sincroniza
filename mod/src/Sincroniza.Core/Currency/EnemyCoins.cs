@@ -29,6 +29,10 @@ public sealed class EnemyCoins
         return coin.Value;
     }
 
+    /// <summary>Only the game that made a coin simulates its fall, so only that game may say where it came to rest.</summary>
+    public bool MayPlace(uint id, ushort player, string scene) =>
+        _coins.TryGetValue(id, out EnemyCoin coin) && !coin.Collected && coin.Player == player && coin.Scene == scene;
+
     public bool Available(uint id) => _coins.TryGetValue(id, out EnemyCoin coin) && !coin.Collected;
 
     public void LeaveScene(string scene)

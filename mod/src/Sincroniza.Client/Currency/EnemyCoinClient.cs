@@ -10,8 +10,19 @@ using Object = UnityEngine.Object;
 
 namespace Sincroniza.Client.Currency;
 
+/// <summary>
+/// Shares the coins that enemies drop and that geo rocks and chests fling: the game that makes a coin announces it,
+/// every game in the room shows it, and the server pays the group once for whoever picks it up.
+/// </summary>
 public sealed class EnemyCoinClient : MonoBehaviour
 {
+    // The world's coin sources, by the name of the machine that flings them; enemies are caught by their death.
+    private const string RemotePlayerContainer = "Player Container";
+    private const string HitsLeft = "Hits";
+    private const float RestingSpeed = 0.05f;
+    private const float RestingSeconds = 0.5f;
+    private static readonly HashSet<string> WorldSources = new HashSet<string> { "Geo Rock", "Chest Control" };
+
     private readonly Dictionary<uint, EnemyCoinView> _pending = new Dictionary<uint, EnemyCoinView>();
     private readonly Dictionary<uint, EnemyCoinView> _views = new Dictionary<uint, EnemyCoinView>();
     private readonly Dictionary<uint, EnemyCoinPacket> _waiting = new Dictionary<uint, EnemyCoinPacket>();
@@ -24,6 +35,10 @@ public sealed class EnemyCoinClient : MonoBehaviour
     private ILog _log;
     private Type _replicaType;
     private uint _token;
+    private uint _claim;
+    // Machines struck by another player's swing, with the state whose count of that hit this game skips.
+    private readonly Dictionary<HutongGames.PlayMaker.Fsm, string> _uncounted = new Dictionary<HutongGames.PlayMaker.Fsm, string>();
+    private (HutongGames.PlayMaker.Fsm Machine, string State, int Frame) _lastClaim;
     private Drop _drop;
     private EnemyCoinView _pickup;
 
@@ -50,10 +65,18 @@ public sealed class EnemyCoinClient : MonoBehaviour
     private void Register(IClientManager manager, IClientAddonNetworkReceiver<PacketId> receiver)
     {
         On.HealthManager.Die += EnemyDied;
+        On.HutongGames.PlayMaker.Actions.FlingObjectsFromGlobalPool.OnEnter += (original, action) =>
+            FromWorld(action.Fsm, () => original(action));
+        On.HutongGames.PlayMaker.Actions.SpawnFromPool.OnEnter += (original, action) =>
+            FromWorld(action.Fsm, () => original(action));
+        On.HutongGames.PlayMaker.Actions.IntOperator.OnEnter += CountHit;
         On.GeoControl.OnEnable += CoinEnabled;
         On.GeoControl.OnTriggerEnter2D += CoinTouched;
         On.HeroController.AddGeo += AddGeo;
         receiver.RegisterPacketHandler<EnemyCoinPacket>(PacketId.EnemyCoinSpawn, Spawned);
+        receiver.RegisterPacketHandler<EnemyCoinRestPacket>(PacketId.EnemyCoinRest, Rested);
+        receiver.RegisterPacketHandler<EnemyCoinIdPacket>(PacketId.EnemyCoinRefused, Refused);
+        receiver.RegisterPacketHandler<RewardCountPacket>(PacketId.RewardCount, Counted);
         receiver.RegisterPacketHandler<EnemyCoinIdPacket>(PacketId.EnemyCoinCollected, packet =>
         {
             _collected.Add(packet.Id);
@@ -81,10 +104,80 @@ public sealed class EnemyCoinClient : MonoBehaviour
     private void EnemyDied(On.HealthManager.orig_Die original, HealthManager enemy, float? direction, AttackTypes attack, bool ignoreEvasion)
     {
         if (!Connected) { original(enemy, direction, attack, ignoreEvasion); return; }
+        Capture(enemy.GetComponent(_replicaType) != null, () => original(enemy, direction, attack, ignoreEvasion));
+    }
+
+    /// <summary>
+    /// The game of the player who struck a rock or opened a chest announces its coins. Another player's swings are
+    /// shown in this game too and can strike its copy of the rock, so the coins of such a hit are hidden here.
+    /// Coins flung inside an enemy's death were already caught by it.
+    /// </summary>
+    private void FromWorld(HutongGames.PlayMaker.Fsm machine, Action fling)
+    {
+        if (!Connected || _drop != null || !WorldSources.Contains(machine.Name)) { fling(); return; }
+        Reward reward = ClaimFor(machine);
+        // A reward paid once is settled by the server alone: a rock broken by two players at once breaks in both games,
+        // each seeing the other's swing last, and only one of them may be paid.
+        bool replica = CountsHit(machine) && StruckByAnotherPlayer(machine);
+        if (replica) _uncounted[machine] = machine.ActiveStateName;
+        Capture(replica, fling, replica ? null : reward);
+    }
+
+    /// <summary>
+    /// Names the reward a machine is paying, so the server pays it once even when every game's copy pays it.
+    /// The flings of one state in one frame are one reward, such as a chest's small, medium and large coins.
+    /// </summary>
+    private Reward ClaimFor(HutongGames.PlayMaker.Fsm machine)
+    {
+        (HutongGames.PlayMaker.Fsm, string, int) key = (machine, machine.ActiveStateName, Time.frameCount);
+        if (!_lastClaim.Equals(key)) { _lastClaim = key; _claim++; }
+        return new Reward
+        {
+            Claim = _claim,
+            Source = Source(machine.GameObject.name, machine.Name),
+            State = machine.ActiveStateName,
+            // A rock pays before it counts the hit, so its count here is the hit being paid.
+            // A copy already at zero still counts a late swing as a hit, never as the reward paid once.
+            Number = CountsHit(machine) ? System.Math.Max(1, machine.Variables.FindFsmInt(HitsLeft).Value) : 0,
+        };
+    }
+
+    /// <summary>
+    /// Another player's swing shown here strikes this game's copy of a rock too, sometimes more than once, while the
+    /// striker's game counts the hit and HKMP shares that count. Counting it here as well would break the rock early.
+    /// </summary>
+    private void CountHit(On.HutongGames.PlayMaker.Actions.IntOperator.orig_OnEnter original, HutongGames.PlayMaker.Actions.IntOperator action)
+    {
+        bool struck = _uncounted.TryGetValue(action.Fsm, out string state);
+        _uncounted.Remove(action.Fsm);
+        if (struck && state == action.Fsm.ActiveStateName && action.storeResult?.Name == HitsLeft) { action.Finish(); return; }
+        original(action);
+    }
+
+    // The state that pays for a hit is the one that takes the hit off the count; a final payout leaves the count alone.
+    private static bool CountsHit(HutongGames.PlayMaker.Fsm machine) =>
+        machine.ActiveState?.Actions.OfType<HutongGames.PlayMaker.Actions.IntOperator>().Any(action => action.storeResult?.Name == HitsLeft) == true;
+
+    private static string Source(string objectName, string machineName) => objectName + "/" + machineName;
+
+    // A rock keeps the object that hit it; HKMP shows another player's attacks under that player's container.
+    private static bool StruckByAnotherPlayer(HutongGames.PlayMaker.Fsm machine)
+    {
+        GameObject damager = machine.Variables.FindFsmGameObject("Damager")?.Value;
+        for (Transform part = damager != null ? damager.transform : null; part != null; part = part.parent)
+        {
+            if (part.name.StartsWith(RemotePlayerContainer, StringComparison.Ordinal)) return true;
+        }
+        return false;
+    }
+
+    /// <summary>Runs the game's code that makes coins and announces the coins it made, or hides them on a replica.</summary>
+    private void Capture(bool replica, Action makeCoins, Reward reward = null)
+    {
         Drop previous = _drop;
-        var capture = new Drop { Replica = enemy.GetComponent(_replicaType) != null };
+        var capture = new Drop { Replica = replica, Reward = reward };
         _drop = capture;
-        try { original(enemy, direction, attack, ignoreEvasion); }
+        try { makeCoins(); }
         finally
         {
             _drop = previous;
@@ -100,10 +193,13 @@ public sealed class EnemyCoinClient : MonoBehaviour
     {
         original(coin);
         EnemyCoinBody body = coin.GetComponent<EnemyCoinBody>();
-        if (body != null) body.View = null;
+        // The pool hands out coins again, and one hidden while its reward waited must not come back hidden.
+        if (body != null) { body.View = null; EnemyCoinView.Display(coin, true); }
         if (_drop == null || !Connected) return;
         if (_drop.Replica) { coin.Disable(0); return; }
-        var view = new EnemyCoinView { Control = coin, Scene = ActiveScene(), Token = ++_token };
+        var view = new EnemyCoinView { Control = coin, Scene = ActiveScene(), Token = ++_token, Made = true, Reward = _drop.Reward };
+        // Until the server decides the reward is this game's, its coins can be neither seen nor taken.
+        if (view.Reward != null) view.Show(false);
         Bind(view);
         _pending.Add(view.Token, view);
         _drop.Coins.Add(view);
@@ -124,6 +220,10 @@ public sealed class EnemyCoinClient : MonoBehaviour
             Y = position.y,
             VelocityX = velocity.x,
             VelocityY = velocity.y,
+            Claim = view.Reward?.Claim ?? 0,
+            Source = view.Reward?.Source ?? "",
+            State = view.Reward?.State ?? "",
+            Number = view.Reward?.Number ?? 0,
         });
     }
 
@@ -152,6 +252,7 @@ public sealed class EnemyCoinClient : MonoBehaviour
         {
             _pending.Remove(packet.Token);
             native.Id = packet.Id;
+            native.Show(true);
             if (_collected.Contains(packet.Id)) { native.Remove(); return; }
             if (native.Picked) Claim(packet.Id);
             else _views.Add(packet.Id, native);
@@ -167,6 +268,52 @@ public sealed class EnemyCoinClient : MonoBehaviour
         {
             if (!SpawnReplica(packet)) continue;
             _waiting.Remove(packet.Id);
+        }
+        foreach (KeyValuePair<uint, EnemyCoinView> pair in _views.Where(pair => pair.Value.Made && !pair.Value.RestReported).ToArray())
+            ReportRestOnceStill(pair.Key, pair.Value);
+    }
+
+    // Each game simulates a coin's fall on its own and can land it elsewhere, so the game that made it decides.
+    private void ReportRestOnceStill(uint id, EnemyCoinView view)
+    {
+        if (!view.Current) return;
+        if (view.Control.GetComponent<Rigidbody2D>().velocity.magnitude > RestingSpeed) { view.StillSince = -1; return; }
+        if (view.StillSince < 0) { view.StillSince = Time.unscaledTime; return; }
+        if (Time.unscaledTime - view.StillSince < RestingSeconds) return;
+        view.RestReported = true;
+        Vector3 position = view.Control.transform.position;
+        _sender.SendEvent(PacketId.EnemyCoinRest, new EnemyCoinRestPacket { Id = id, X = position.x, Y = position.y });
+    }
+
+    private void Rested(EnemyCoinRestPacket packet)
+    {
+        if (_waiting.TryGetValue(packet.Id, out EnemyCoinPacket waiting))
+        {
+            waiting.X = packet.X; waiting.Y = packet.Y; waiting.VelocityX = 0; waiting.VelocityY = 0;
+            return;
+        }
+        if (!_views.TryGetValue(packet.Id, out EnemyCoinView view) || !view.Current) return;
+        view.Control.transform.position = new Vector3(packet.X, packet.Y, view.Control.transform.position.z);
+        view.Control.GetComponent<Rigidbody2D>().velocity = Vector2.zero;
+    }
+
+    // Another game was paid this reward first, so the coins this game made for it go away unseen.
+    private void Refused(EnemyCoinIdPacket packet)
+    {
+        if (!_pending.TryGetValue(packet.Id, out EnemyCoinView view)) return;
+        _pending.Remove(packet.Id);
+        view.Remove();
+    }
+
+    // The server counted a hit this game's copy missed; the copy takes the lower count, and HKMP shares it as usual.
+    private void Counted(RewardCountPacket packet)
+    {
+        if (packet.Scene != ActiveScene()) return;
+        foreach (PlayMakerFSM machine in Object.FindObjectsOfType<PlayMakerFSM>())
+        {
+            if (Source(machine.gameObject.name, machine.FsmName) != packet.Source) continue;
+            HutongGames.PlayMaker.FsmInt hits = machine.FsmVariables.FindFsmInt(HitsLeft);
+            if (hits != null && hits.Value > packet.Left) hits.Value = packet.Left;
         }
     }
 
@@ -205,6 +352,7 @@ public sealed class EnemyCoinClient : MonoBehaviour
     private sealed class Drop
     {
         internal bool Replica;
+        internal Reward Reward;
         internal readonly List<EnemyCoinView> Coins = new List<EnemyCoinView>();
     }
 }

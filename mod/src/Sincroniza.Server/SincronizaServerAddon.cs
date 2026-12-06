@@ -62,7 +62,7 @@ public sealed class SincronizaServerAddon : ServerAddon
         visuals.Register(serverApi.ServerManager, receiver);
         var wallet = new WalletService(serverApi.ServerManager, sender, log);
         wallet.Register(receiver);
-        new EnemyCoinService(serverApi.ServerManager, sender, wallet).Register(receiver);
+        new EnemyCoinService(serverApi.ServerManager, sender, wallet, log).Register(receiver);
         var counters = new CounterService(serverApi.ServerManager, sender, log);
         counters.Register(receiver);
         new SourceGrantService(serverApi.ServerManager, sender, log, counters).Register(receiver);

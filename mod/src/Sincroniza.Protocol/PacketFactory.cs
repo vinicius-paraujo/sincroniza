@@ -51,6 +51,9 @@ public static class PacketFactory
             case PacketId.Counters: return Events<CountersPacket>();
             case PacketId.PurchaseRequest: return Events<PurchasePacket>();
             case PacketId.PurchaseReply: return Events<PurchaseReplyPacket>();
+            case PacketId.EnemyCoinRest: return Events<EnemyCoinRestPacket>();
+            case PacketId.EnemyCoinRefused: return Events<EnemyCoinIdPacket>();
+            case PacketId.RewardCount: return Events<RewardCountPacket>();
             default:
                 throw new ArgumentOutOfRangeException(nameof(id), id, "Unknown packet identifier.");
         }
