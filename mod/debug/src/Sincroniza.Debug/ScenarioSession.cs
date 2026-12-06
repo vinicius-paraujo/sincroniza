@@ -29,6 +29,7 @@ public sealed class ScenarioSession : MonoBehaviour
         DontDestroyOnLoad(host);
         ScenarioSession session = host.AddComponent<ScenarioSession>();
         session._log = log;
+        CutsceneSkipper.Attach(host);
         Testing = true;
         ConfigureRendering();
         return session;

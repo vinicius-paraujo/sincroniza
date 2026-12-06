@@ -1,0 +1,153 @@
+{
+  "name": "native-menus",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "menuStyle",
+      "args": {
+        "index": "0"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "nativo-principal"
+      }
+    },
+    {
+      "action": "uiMenu",
+      "args": {
+        "method": "UIGoToOptionsMenu"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "nativo-opcoes"
+      }
+    },
+    {
+      "action": "uiMenu",
+      "args": {
+        "method": "UIGoToGameOptionsMenu"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "nativo-opcoes-jogo"
+      }
+    },
+    {
+      "action": "uiMenu",
+      "args": {
+        "method": "UIGoToOptionsMenu"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "uiMenu",
+      "args": {
+        "method": "UIGoToAudioMenu"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "nativo-audio"
+      }
+    },
+    {
+      "action": "uiMenu",
+      "args": {
+        "method": "UIGoToMainMenu"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "uiMenu",
+      "args": {
+        "method": "UIGoToExtrasMenu"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "nativo-extras"
+      }
+    },
+    {
+      "action": "uiMenu",
+      "args": {
+        "method": "UIGoToMainMenu"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "uiMenu",
+      "args": {
+        "method": "UIGoToProfileMenu"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "nativo-saves"
+      }
+    }
+  ]
+}

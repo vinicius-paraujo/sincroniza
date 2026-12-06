@@ -10,9 +10,11 @@ namespace Sincroniza.Debug.Steps;
 public sealed class ScreenshotStep : IStep
 {
     private readonly string _path;
+    private readonly int _scale;
 
-    public ScreenshotStep(string folder, string name)
+    public ScreenshotStep(string folder, string name, int scale = 1)
     {
+        _scale = scale;
         _path = Path.Combine(folder, name + ".png");
     }
 
@@ -27,7 +29,7 @@ public sealed class ScreenshotStep : IStep
         }
 
         // Unity writes the file at the end of the frame, so the step waits for it to appear.
-        ScreenCapture.CaptureScreenshot(_path);
+        ScreenCapture.CaptureScreenshot(_path, _scale);
     }
 
     public StepResult Poll() =>

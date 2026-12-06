@@ -1,0 +1,199 @@
+{
+  "name": "skins-requests-gog",
+  "steps": [
+    {
+      "action": "traceBenchSeats",
+      "args": {
+        "ignoreInput": "true"
+      }
+    },
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "hostServer",
+      "args": {
+        "slot": "4",
+        "username": "Gog"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "req-client-ready"
+      },
+      "timeoutSeconds": 180
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "open",
+        "visual": "0"
+      },
+      "timeoutSeconds": 15
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "apply",
+        "visual": "3/2"
+      },
+      "timeoutSeconds": 15
+    },
+    {
+      "action": "skinDownloaded",
+      "args": {
+        "visual": "3/2"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "close",
+        "visual": "0"
+      },
+      "timeoutSeconds": 15
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "req-host-amongus"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "req-client-declined"
+      },
+      "timeoutSeconds": 180
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "open",
+        "visual": "0"
+      },
+      "timeoutSeconds": 15
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "apply",
+        "visual": "4/1"
+      },
+      "timeoutSeconds": 15
+    },
+    {
+      "action": "skinDownloaded",
+      "args": {
+        "visual": "4/1"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "close",
+        "visual": "0"
+      },
+      "timeoutSeconds": 15
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "req-host-chara"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "req-client-chara"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "open",
+        "visual": "0"
+      },
+      "timeoutSeconds": 15
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "apply",
+        "visual": "5/1"
+      },
+      "timeoutSeconds": 15
+    },
+    {
+      "action": "skinDownloaded",
+      "args": {
+        "visual": "5/1"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "close",
+        "visual": "0"
+      },
+      "timeoutSeconds": 15
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "req-host-clown"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "req-client-clown"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "open",
+        "visual": "0"
+      },
+      "timeoutSeconds": 15
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "apply",
+        "visual": "0"
+      },
+      "timeoutSeconds": 15
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "close",
+        "visual": "0"
+      },
+      "timeoutSeconds": 15
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "req-host-default"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "req-client-done"
+      },
+      "timeoutSeconds": 120
+    }
+  ]
+}

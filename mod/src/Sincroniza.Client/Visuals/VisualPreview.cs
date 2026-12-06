@@ -12,21 +12,20 @@ public sealed class VisualPreview : MaskableGraphic
     private float _scale;
     public override Texture mainTexture => _texture != null ? _texture : base.mainTexture;
 
-    public void Show(VisualSheets sheets, byte visual)
+    /// <summary>Shows a skin's portrait; the box stays empty while a catalog skin's preview is downloading.</summary>
+    public void Show(VisualSheets sheets, SkinChoice visual)
     {
         _texture = sheets.Preview(visual);
         _frame = null;
-        if (_texture == null)
+        if (_texture == null && visual.IsDefault)
         {
-            // Older art packages have no portrait; these frontal poses also keep Silly Knight's lollipop visible.
-            bool silly = visual == VisualCatalog.Bobao;
-            tk2dSpriteAnimationClip clip = HeroController.instance?.GetComponent<tk2dSpriteAnimator>()?.GetClipByName(silly ? "Exit Door To Idle" : "Turn");
-            int frame = silly ? 1 : 0;
-            if (clip != null && clip.frames.Length > frame)
+            // Without its embedded portrait, the game's knight is drawn from its first turning frame.
+            tk2dSpriteAnimationClip clip = HeroController.instance?.GetComponent<tk2dSpriteAnimator>()?.GetClipByName("Turn");
+            if (clip != null && clip.frames.Length > 0)
             {
-                tk2dSpriteAnimationFrame first = clip.frames[frame];
+                tk2dSpriteAnimationFrame first = clip.frames[0];
                 _frame = first.spriteCollection.inst.spriteDefinitions[first.spriteId];
-                _texture = sheets.Texture(visual, false) ?? _frame.material.mainTexture;
+                _texture = _frame.material.mainTexture;
                 Vector3 min = _frame.positions[0];
                 Vector3 max = min;
                 foreach (Vector3 position in _frame.positions) { min = Vector3.Min(min, position); max = Vector3.Max(max, position); }

@@ -1,8 +1,11 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using GlobalEnums;
 using Sincroniza.Client.Localization;
+using Sincroniza.Client.Skins;
 using Sincroniza.Core.Localization;
+using Sincroniza.Core.Skins;
 using Sincroniza.Core.Visuals;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -11,7 +14,8 @@ namespace Sincroniza.Client.Visuals;
 
 /// <summary>
 /// Owns the visuals menu. Each frame it checks that the button and the screen belong to the current interface and
-/// installs them again when the game rebuilds it; the transitions follow <see cref="MenuLifecycle"/>.
+/// installs them again when the game rebuilds it; the transitions follow <see cref="MenuLifecycle"/>. Opening the
+/// menu asks the site for the catalog again, and the rows follow whatever it answers.
 /// </summary>
 internal sealed class MenuOwner : IVisualOwner
 {
@@ -19,25 +23,31 @@ internal sealed class MenuOwner : IVisualOwner
     private readonly FailureCounter _installFailures = new FailureCounter();
     private readonly PauseEntry _pause;
     private readonly ScreenHolder _screens;
-    private readonly VisualSheets _sheets;
+    private readonly SkinLibrary _library;
     private readonly ModSettings _settings;
     private readonly Localizer _texts;
     private readonly VisualTrace _trace;
-    private readonly Action<byte> _choose;
+    private readonly Action<SkinChoice> _choose;
     private readonly Action<Action> _guard;
+    private readonly Func<bool> _inFight;
+    private bool _entering;
 
-    /// <param name="choose">Applies and announces a confirmed skin.</param>
+    /// <param name="choose">Wears and announces a confirmed skin.</param>
     /// <param name="guard">Runs a menu event, such as a click, inside the visuals' boundary with the game.</param>
-    public MenuOwner(VisualSheets sheets, ModSettings settings, Localizer texts, VisualTrace trace, Action<byte> choose, Action<Action> guard)
+    /// <param name="inFight">Whether a boss fight is running in the local player's room.</param>
+    public MenuOwner(SkinLibrary library, ModSettings settings, Localizer texts, VisualTrace trace, Action<SkinChoice> choose, Action<Action> guard, Func<bool> inFight)
     {
-        _sheets = sheets;
+        _library = library;
         _settings = settings;
         _texts = texts;
         _trace = trace;
         _choose = choose;
         _guard = guard;
+        _inFight = inFight;
         _pause = new PauseEntry(texts);
         _screens = new ScreenHolder(trace);
+        _library.CatalogChanged += _ => _guard(CatalogChanged);
+        _library.FilesArrived += files => _guard(() => FilesArrived(files));
     }
 
     public string Name => "menu";
@@ -93,8 +103,13 @@ internal sealed class MenuOwner : IVisualOwner
     private void TickOpen(UIManager ui)
     {
         VisualMenuView view = _screens.Held(ui);
-        if (view == null || ui.menuState != MainMenuState.DYNAMIC_MENU || !view.Screen.gameObject.activeInHierarchy)
+        bool shown = view != null && ui.menuState == MainMenuState.DYNAMIC_MENU && view.Screen.gameObject.activeInHierarchy;
+        // The game switches to the screen only when its fade ends; until then the pause menu still reports itself.
+        if (_entering && view != null && !shown && ui.menuState == MainMenuState.PAUSE_MENU) return;
+        _entering = false;
+        if (!shown)
         {
+            _trace.ScreenLeft(view == null ? "no screen" : ui.menuState != MainMenuState.DYNAMIC_MENU ? "menu " + ui.menuState : "screen hidden");
             Do(_state.Handle(MenuEvent.Closed));
             return;
         }
@@ -109,7 +124,7 @@ internal sealed class MenuOwner : IVisualOwner
             else if (actions.right.WasPressed) view.Cycle(1);
         }
         // The menu's own shortcut for the author's source; controllers reach the same button by navigation.
-        if (view.BrowsingCommunity && Input.GetKeyDown(KeyCode.F)) ShowSource(view, view.Browsed);
+        if (view.BrowsingWithSource && Input.GetKeyDown(KeyCode.F)) ShowSource(view, view.Browsed);
     }
 
     private void Do(MenuAction action)
@@ -135,13 +150,15 @@ internal sealed class MenuOwner : IVisualOwner
     {
         UIManager ui = UI();
         VisualMenuView view = _screens.Current(ui, Build);
-        byte selected = _sheets.Resolve(_settings.Selected);
-        view.Refresh(selected);
-        view.Browse(selected);
-        view.Highlight(selected);
-        bool notice = !_settings.CommunityNoticeSeen && _sheets.Available.Any(_sheets.IsCommunity);
+        _library.Refresh();
+        Fill(view);
+        SkinChoice selected = _settings.Choice;
+        Browse(view, selected);
+        view.Highlight(view.Browsed);
+        bool notice = !_settings.CommunityNoticeSeen && _library.State.Catalog.Skins.Count > 0;
         // The menu selects its default highlight when the transition ends, so the notice must be that highlight.
         if (notice) view.Screen.defaultHighlight = view.Dialog.Primary;
+        _entering = true;
         ui.UIGoToDynamicMenu(view.Screen);
         if (notice) ShowNotice(view);
     }
@@ -150,19 +167,71 @@ internal sealed class MenuOwner : IVisualOwner
     {
         VisualMenuView view = null;
         // The screen's buttons are game events too; they run inside the boundary like a frame does.
-        view = new VisualMenuView(_sheets, _texts,
-            visual => _guard(() => view.Browse(visual)),
+        view = new VisualMenuView(_library.Sheets, _texts,
+            visual => _guard(() => Browse(view, visual)),
             visual => _guard(() => Confirm(view, visual)),
             visual => _guard(() => ShowSource(view, visual)),
+            () => _guard(() => ToggleAutoDownload(view)),
             () => _guard(Back));
         return view;
     }
 
-    private void Confirm(VisualMenuView view, byte visual)
+    /// <summary>Lists the catalog; the note about the site shows only once it has answered that it is out of reach.</summary>
+    private void Fill(VisualMenuView view)
+    {
+        CatalogState state = _library.State;
+        view.SetEntries(SkinMenu.Entries(state.Catalog, state.Online, _library.Sheets.Has), _library.Answered && !state.Online);
+        view.Refresh(_settings.Choice, _library.IsDownloading);
+        view.SetAutoDownload(_settings.AutoDownloadOthers);
+    }
+
+    private void Browse(VisualMenuView view, SkinChoice visual)
+    {
+        view.Browse(visual);
+        _library.Browse(view.Browsed, SkinMenu.Around(view.Entries, view.Browsed), new[] { _settings.Choice });
+    }
+
+    private void CatalogChanged()
+    {
+        if (!(OpenView is VisualMenuView view)) return;
+        bool selected = LiveObject.Exists(EventSystem.current) && EventSystem.current.currentSelectedGameObject == view.RowOf(view.Browsed).gameObject;
+        SkinChoice browsed = view.Browsed;
+        Fill(view);
+        Browse(view, browsed);
+        if (selected && !view.Dialog.IsOpen) Reselect(view);
+    }
+
+    private void FilesArrived(ICollection<string> files)
+    {
+        if (!(OpenView is VisualMenuView view)) return;
+        view.Refresh(_settings.Choice, _library.IsDownloading);
+        if (files.Contains(_library.PreviewOf(view.Browsed))) view.ShowPreview();
+    }
+
+    /// <summary>A change in the middle of a fight asks first; the others take effect at once.</summary>
+    private void Confirm(VisualMenuView view, SkinChoice visual)
+    {
+        if (visual == _settings.Choice || !_inFight())
+        {
+            Wear(view, visual);
+            return;
+        }
+        view.Dialog.Show(_texts.Get("visuals.fightChange.title"), _texts.Get("visuals.fightChange.body"), null,
+            _texts.Get("visuals.fightChange.confirm"), () => Wear(view, visual),
+            _texts.Get("visuals.back"), null, () => Reselect(view));
+    }
+
+    private void Wear(VisualMenuView view, SkinChoice visual)
     {
         _choose(visual);
-        view.Refresh(_sheets.Resolve(_settings.Selected));
+        view.Refresh(_settings.Choice, _library.IsDownloading);
         view.Flash();
+    }
+
+    private void ToggleAutoDownload(VisualMenuView view)
+    {
+        _settings.AutoDownloadOthers = !_settings.AutoDownloadOthers;
+        view.SetAutoDownload(_settings.AutoDownloadOthers);
     }
 
     private void ShowNotice(VisualMenuView view)
@@ -175,16 +244,21 @@ internal sealed class MenuOwner : IVisualOwner
 
     private void Seen() => _settings.CommunityNoticeSeen = true;
 
-    private void ShowSource(VisualMenuView view, byte visual)
+    private void ShowSource(VisualMenuView view, SkinChoice visual)
     {
-        SkinManifest manifest = _sheets.Manifest(visual);
-        if (manifest == null) return;
-        string name = manifest.NameIn(GameLanguage.Current());
-        string body = _texts.Get(manifest.PublishedOnDiscord ? "visuals.sourceDialog.discord" : "visuals.sourceDialog.web", name, manifest.Author);
+        string source = view.Source(visual);
+        CatalogSkin skin = _library.State.Catalog.Skin(visual.Skin);
+        if (source == null || skin == null) return;
+        string name = CatalogText.In(skin.Name, GameLanguage.Current());
+        string body = _texts.Get(OnDiscord(source) ? "visuals.sourceDialog.discord" : "visuals.sourceDialog.web", name, skin.Author.Name);
         view.Dialog.Show(_texts.Get("visuals.sourceDialog.title"), body, null,
-            _texts.Get("visuals.sourceDialog.open"), () => Application.OpenURL(manifest.Source),
+            _texts.Get("visuals.sourceDialog.open"), () => Application.OpenURL(source),
             _texts.Get("visuals.back"), null, () => Reselect(view));
     }
+
+    private static bool OnDiscord(string url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out Uri source)
+        && (source.Host == "discord.com" || source.Host == "discordapp.com" || source.Host.EndsWith(".discord.com", StringComparison.Ordinal));
 
     private static void Reselect(VisualMenuView view)
     {

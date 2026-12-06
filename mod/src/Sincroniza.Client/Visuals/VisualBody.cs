@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Sincroniza.Core.Visuals;
 using UnityEngine;
 
 namespace Sincroniza.Client.Visuals;
@@ -16,7 +17,7 @@ public sealed class VisualBody : MonoBehaviour
     private tk2dSpriteCollectionData _knight;
     private tk2dSpriteCollectionData _sprint;
     private VisualSheets _sheets;
-    private byte _selected;
+    private SkinChoice _selected;
 
     public static void Register()
     {
@@ -38,9 +39,9 @@ public sealed class VisualBody : MonoBehaviour
     }
 
     /// <summary>Gives the body a skin, or the game's knight for the default, before the next rendered frame.</summary>
-    public static void Apply(GameObject body, VisualSheets sheets, byte selected) => Of(body).Show(sheets, selected);
+    public static void Apply(GameObject body, VisualSheets sheets, SkinChoice selected) => Of(body).Show(sheets, selected);
 
-    public void Show(VisualSheets sheets, byte selected)
+    public void Show(VisualSheets sheets, SkinChoice selected)
     {
         _sheets = sheets;
         _selected = sheets.Resolve(selected);
@@ -51,7 +52,7 @@ public sealed class VisualBody : MonoBehaviour
     public bool InOtherCollection => Collection() != _knight && Collection() != _sprint;
 
     /// <summary>Whether the renderer uses this body's own material with the given skin's texture.</summary>
-    public bool Shows(VisualSheets sheets, byte skin)
+    public bool Shows(VisualSheets sheets, SkinChoice skin)
     {
         if (!LiveObject.Exists(_renderer) || _selected != skin || InOtherCollection) return false;
         Material material = _renderer.sharedMaterial;

@@ -8,7 +8,7 @@ Sincroniza is in beta, and the code changes often between versions. Before start
 
 Sincroniza has two repositories:
 
-- **this one**, with the mod (`mod`), the installer (`installer`) and the skin package (`skins`). Most changes belong here;
+- **this one**, with the mod (`mod`) and the installer (`installer`). Most changes belong here;
 - **[HKMP Sincronizado](https://github.com/vinicius-paraujo/hkmp-sincronizado)**, the HKMP fork, with whatever had to change inside HKMP itself: the connection, the *scene host* and how enemies are handed over. Its [README](https://github.com/vinicius-paraujo/hkmp-sincronizado#why-a-fork-and-not-a-contribution-to-hkmp) explains why it exists.
 
 If an enemy freezes, disappears or comes back to life after the scene host changes, the cause is almost always in the fork. If the problem is a group rule, such as the wait, the difficulty or the Geo, it's here.

@@ -77,10 +77,12 @@ internal sealed class VisualDialog
         EventSystem.current?.SetSelectedGameObject(_primary.gameObject);
     }
 
+    /// <summary>The answer runs before the close callback, so that callback already knows what was chosen.</summary>
     private void Answer(Action action)
     {
-        Close();
+        if (!IsOpen) return;
         action?.Invoke();
+        Close();
     }
 
     private void Close()

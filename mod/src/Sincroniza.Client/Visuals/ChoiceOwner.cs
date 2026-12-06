@@ -27,12 +27,16 @@ internal sealed class ChoiceOwner : IVisualOwner
     public string StateName => string.Join(", ", _choices.Select(pair => $"{pair.Key}:{pair.Value.State}"));
 
     /// <summary>The skins someone in the session wears; their sheets are never unloaded.</summary>
-    public IEnumerable<byte> Worn => _choices.Values.Where(choice => choice.State == ChoiceState.Known).Select(choice => choice.Visual);
+    public IEnumerable<SkinChoice> Worn => _choices.Values.Where(choice => choice.State == ChoiceState.Known).Select(choice => choice.Visual);
 
-    public bool TryGetVisual(ushort player, out byte visual)
+    /// <summary>Each remote player whose choice is known, with that choice.</summary>
+    public IEnumerable<KeyValuePair<ushort, SkinChoice>> Known =>
+        _choices.Where(pair => pair.Value.State == ChoiceState.Known).Select(pair => new KeyValuePair<ushort, SkinChoice>(pair.Key, pair.Value.Visual));
+
+    public bool TryGetVisual(ushort player, out SkinChoice visual)
     {
         bool known = _choices.TryGetValue(player, out RemoteChoice choice) && choice.State == ChoiceState.Known;
-        visual = known ? choice.Visual : VisualCatalog.Default;
+        visual = known ? choice.Visual : SkinChoice.Default;
         return known;
     }
 
@@ -56,7 +60,7 @@ internal sealed class ChoiceOwner : IVisualOwner
     public void Received(VisualStatePacket state)
     {
         if (Choice(state.Player).Received(state.Visual, state.Sequence) == ChoiceAction.Store)
-            _trace.ChoiceStored(state.Player, state.Visual, state.Sequence);
+            _trace.ChoiceStored(state.Player, state.Visual.ToString(), state.Sequence);
     }
 
     /// <summary>This copy left the server; every choice it knew ends.</summary>

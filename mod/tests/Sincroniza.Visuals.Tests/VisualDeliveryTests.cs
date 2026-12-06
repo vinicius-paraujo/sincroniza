@@ -29,8 +29,8 @@ public sealed class VisualDeliveryTests
         fixture.Choose(2, 0, 2);
         var received = new VisualRoster();
         foreach (VisualStatePacket state in fixture.Flush()) received.Set(state.Player, state.Visual, state.Sequence);
-        Assert.Equal((byte)1, received.Get(1));
-        Assert.Equal((byte)0, received.Get(2));
+        Assert.Equal(new SkinChoice(1, 1), received.Get(1));
+        Assert.Equal(SkinChoice.Default, received.Get(2));
         Assert.Equal(2, received.Players.Count);
     }
 
@@ -46,8 +46,8 @@ public sealed class VisualDeliveryTests
         Assert.Empty(fixture.Flush());
         fixture.Service.SendTo(3);
         VisualStatePacket[] states = fixture.Flush();
-        Assert.Equal((byte)1, states.Single(p => p.Player == 1).Visual);
-        Assert.Equal((byte)2, states.Single(p => p.Player == 2).Visual);
+        Assert.Equal(new SkinChoice(1, 1), states.Single(p => p.Player == 1).Visual);
+        Assert.Equal(new SkinChoice(2, 1), states.Single(p => p.Player == 2).Visual);
     }
 
     [Fact]
@@ -61,7 +61,7 @@ public sealed class VisualDeliveryTests
         fixture.Service.SendTo(3);
         Assert.DoesNotContain(fixture.Flush(), p => p.Player == 1);
         fixture.Choose(1, 2, 1);
-        Assert.Equal((byte)2, Assert.Single(fixture.Flush()).Visual);
+        Assert.Equal(new SkinChoice(2, 1), Assert.Single(fixture.Flush()).Visual);
     }
 
     [Fact]
@@ -73,7 +73,7 @@ public sealed class VisualDeliveryTests
         fixture.Request(2, 1);
         VisualStatePacket state = Assert.Single(fixture.Flush());
         Assert.Equal((ushort)1, state.Player);
-        Assert.Equal((byte)5, state.Visual);
+        Assert.Equal(new SkinChoice(5, 1), state.Visual);
         Assert.Equal(3u, state.Sequence);
     }
 
@@ -83,7 +83,7 @@ public sealed class VisualDeliveryTests
         var fixture = new Session();
         fixture.Request(2, 1);
         VisualStatePacket state = Assert.Single(fixture.Flush());
-        Assert.Equal(VisualCatalog.Default, state.Visual);
+        Assert.Equal(SkinChoice.Default, state.Visual);
         Assert.Equal(0u, state.Sequence);
     }
 
@@ -99,20 +99,38 @@ public sealed class VisualDeliveryTests
     public void Visual_state_factory_reads_a_complete_hkmp_collection_from_bytes()
     {
         var outgoing = new PacketDataCollection<VisualStatePacket>();
-        outgoing.DataInstances.Add(new VisualStatePacket { Player = 1, Visual = 1, Sequence = 7 });
-        outgoing.DataInstances.Add(new VisualStatePacket { Player = 2, Visual = 2, Sequence = 8 });
+        outgoing.DataInstances.Add(new VisualStatePacket { Player = 1, Visual = new SkinChoice(1, 1), Sequence = 7 });
+        outgoing.DataInstances.Add(new VisualStatePacket { Player = 2, Visual = new SkinChoice(300, 12), Sequence = 8 });
         Type packetType = typeof(IPacket).Assembly.GetType("Hkmp.Networking.Packet.Packet", true);
         var writer = (IPacket)Activator.CreateInstance(packetType, true);
         outgoing.WriteData(writer);
         byte[] bytes = (byte[])packetType.GetMethod("ToArray").Invoke(writer, null);
-        Assert.Equal(16, bytes.Length); // Count plus two (player, visual, sequence) entries; no image data.
+        Assert.Equal(20, bytes.Length); // Count plus two (player, skin, variant, sequence) entries; no image data.
         var reader = (IPacket)Activator.CreateInstance(packetType, new object[] { bytes });
         IPacketData incoming = PacketFactory.Create(PacketId.VisualState);
         incoming.ReadData(reader);
         VisualStatePacket[] states = Assert.IsType<PacketDataCollection<VisualStatePacket>>(incoming).DataInstances.Cast<VisualStatePacket>().ToArray();
         Assert.Equal(new ushort[] { 1, 2 }, states.Select(p => p.Player));
-        Assert.Equal(new byte[] { 1, 2 }, states.Select(p => p.Visual));
+        Assert.Equal(new[] { new SkinChoice(1, 1), new SkinChoice(300, 12) }, states.Select(p => p.Visual));
         Assert.Equal(new uint[] { 7, 8 }, states.Select(p => p.Sequence));
+    }
+
+    [Theory]
+    [InlineData(0, 1)]
+    [InlineData(3, 0)]
+    [InlineData(3, 13)]
+    public void A_choice_that_names_nothing_is_read_as_the_games_knight(int skin, int variant)
+    {
+        Type packetType = typeof(IPacket).Assembly.GetType("Hkmp.Networking.Packet.Packet", true);
+        var writer = (IPacket)Activator.CreateInstance(packetType, true);
+        writer.Write((ushort)skin);
+        writer.Write((byte)variant);
+        writer.Write(5u);
+        byte[] bytes = (byte[])packetType.GetMethod("ToArray").Invoke(writer, null);
+        var choice = new VisualChoicePacket();
+        choice.ReadData((IPacket)Activator.CreateInstance(packetType, new object[] { bytes }));
+        Assert.Equal(SkinChoice.Default, choice.Visual);
+        Assert.Equal(5u, choice.Sequence);
     }
 
     private sealed class Session
@@ -158,7 +176,7 @@ public sealed class VisualDeliveryTests
             Service.Register(manager, receiver);
         }
         public void Choose(ushort player, byte visual, uint sequence) =>
-            _handlers[PacketId.VisualChoice].DynamicInvoke(player, new VisualChoicePacket { Visual = visual, Sequence = sequence });
+            _handlers[PacketId.VisualChoice].DynamicInvoke(player, new VisualChoicePacket { Visual = visual == 0 ? SkinChoice.Default : new SkinChoice(visual, 1), Sequence = sequence });
         public void Request(ushort asker, ushort player)
         {
             _handlers[PacketId.VisualStateRequest].DynamicInvoke(asker, new VisualStateRequestPacket { Player = player });

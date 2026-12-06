@@ -15,15 +15,18 @@ public sealed class JoinServerStep : IStep
 
     private readonly string _address;
     private readonly string _username;
+    // Names the test key separately from the shown name, so a renamed player keeps its data in the save.
+    private readonly string _keyName;
     private HkmpMenu _menu;
     private DateTime _started;
     private float _lastAttempt;
     private int _attempts;
 
-    public JoinServerStep(string address, string username)
+    public JoinServerStep(string address, string username, string keyName = null)
     {
         _address = string.IsNullOrEmpty(address) ? "127.0.0.1" : address;
         _username = username;
+        _keyName = string.IsNullOrEmpty(keyName) ? username : keyName;
     }
 
     public string Description => $"join the server at {_address} as {_username}";
@@ -32,7 +35,7 @@ public sealed class JoinServerStep : IStep
     {
         GameManager.instance.gameConfig.disableSaveGame = true;
         _menu = HkmpMenu.Find();
-        OwnKey.Use(_username);
+        OwnKey.Use(_keyName);
         // A file from an earlier run is older than this game; a host that becomes ready during this run is not.
         _started = System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime();
     }

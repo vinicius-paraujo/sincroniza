@@ -138,15 +138,6 @@
                   <TextBlock Text="{loc:Tr ui.manage.skins.desc}" FontSize="13" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,2,0,0" />
                 </StackPanel>
               </DockPanel>
-              <DockPanel Style="{StaticResource Option}" Visibility="{Binding SkinsEnabled, Converter={StaticResource Visible}}">
-                <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Content="{loc:Tr ui.skins.choose}"
-                        Command="{Binding InstallSkinPackCommand}" VerticalAlignment="Center" />
-                <StackPanel Margin="0,0,24,0">
-                  <TextBlock Text="{loc:Tr ui.skins.title}" FontWeight="SemiBold" />
-                  <TextBlock Text="{loc:Tr ui.skins.desc}" FontSize="13" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,2,0,0" />
-                  <TextBlock Text="{Binding SkinPackStatus}" FontSize="13" Foreground="{StaticResource Muted}" Margin="0,4,0,0" />
-                </StackPanel>
-              </DockPanel>
 
               <Border Margin="0,4,0,8" Padding="14,12" CornerRadius="10" Background="{StaticResource WarningFill}"
                       BorderBrush="{StaticResource WarningBorder}" BorderThickness="1"

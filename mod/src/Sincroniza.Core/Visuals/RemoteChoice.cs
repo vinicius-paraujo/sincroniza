@@ -33,7 +33,7 @@ public sealed class RemoteChoice
     private float _waited;
 
     public ChoiceState State { get; private set; } = ChoiceState.Unknown;
-    public byte Visual { get; private set; }
+    public SkinChoice Visual { get; private set; }
     public uint Sequence { get; private set; }
 
     /// <summary>The player is connected; a choice still unknown is requested.</summary>
@@ -55,7 +55,7 @@ public sealed class RemoteChoice
         return ChoiceAction.RequestAgain;
     }
 
-    public ChoiceAction Received(byte visual, uint sequence)
+    public ChoiceAction Received(SkinChoice visual, uint sequence)
     {
         switch (State)
         {
@@ -83,12 +83,12 @@ public sealed class RemoteChoice
     {
         if (State == ChoiceState.Unknown || State == ChoiceState.Ended) return ChoiceAction.None;
         State = ChoiceState.Unknown;
-        Visual = VisualCatalog.Default;
+        Visual = SkinChoice.Default;
         Sequence = 0;
         return ChoiceAction.Forget;
     }
 
-    private ChoiceAction Store(byte visual, uint sequence)
+    private ChoiceAction Store(SkinChoice visual, uint sequence)
     {
         State = ChoiceState.Known;
         Visual = visual;

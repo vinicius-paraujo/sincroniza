@@ -1,0 +1,90 @@
+{
+  "name": "native-menus-hd",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "menuStyle",
+      "args": {
+        "index": "0"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "hd-principal",
+        "scale": "3"
+      }
+    },
+    {
+      "action": "uiMenu",
+      "args": {
+        "method": "UIGoToOptionsMenu"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "3"
+      }
+    },
+    {
+      "action": "uiMenu",
+      "args": {
+        "method": "UIGoToGameOptionsMenu"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "3"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "hd-opcoes-jogo",
+        "scale": "3"
+      }
+    },
+    {
+      "action": "uiMenu",
+      "args": {
+        "method": "UIGoToMainMenu"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "3"
+      }
+    },
+    {
+      "action": "uiMenu",
+      "args": {
+        "method": "UIGoToProfileMenu"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "3"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "hd-saves",
+        "scale": "3"
+      }
+    }
+  ]
+}

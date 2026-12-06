@@ -1,0 +1,7 @@
+{
+  "name": "https-probe",
+  "steps": [
+    { "action": "waitForMenu", "timeoutSeconds": 60 },
+    { "action": "httpsProbe", "args": { "origin": "https://skins.markineo.com.br" }, "timeoutSeconds": 120 }
+  ]
+}

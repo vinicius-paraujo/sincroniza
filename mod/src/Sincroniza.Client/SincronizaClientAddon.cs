@@ -57,7 +57,10 @@ public sealed class SincronizaClientAddon : ClientAddon
         Diagnostics.FlightRecorder.Attach(clientApi, sender, receiver, log);
         new HelloSender(sender, log).Register(clientApi.ClientManager);
         Feedback.FeedbackOverlay.Attach(Texts, SincronizaMod.Settings);
-        VisualDriver visuals = VisualComposition.Attach(clientApi, sender, receiver, SincronizaMod.Settings, Texts, log);
+        // The fight client is built further down; the menu only asks once the player confirms a skin.
+        FightClient fight = null;
+        VisualDriver visuals = VisualComposition.Attach(clientApi, sender, receiver, SincronizaMod.Settings, Texts,
+            () => fight != null && GameManager.instance != null && fight.ActiveIn(GameManager.instance.sceneName), log);
 
         PlayerCount = new PlayerCountReceiver(log);
         PlayerCount.Register(receiver, clientApi.ClientManager);
@@ -79,7 +82,7 @@ public sealed class SincronizaClientAddon : ClientAddon
         SourceGrantClient.Attach(clientApi.ClientManager, clientApi.NetClient, sender, receiver, log, counters);
         PurchaseClient.Attach(clientApi.ClientManager, clientApi.NetClient, sender, receiver, log);
 
-        var fight = new FightClient(Bosses, sender);
+        fight = new FightClient(Bosses, sender);
         fight.Register(clientApi.ClientManager, receiver);
         CombatPlayers.Fight = fight.Roster;
         new DifficultyScaler(Bosses, scene => fight.BalancedPlayers(scene, PlayerCount.Count), log).Register();

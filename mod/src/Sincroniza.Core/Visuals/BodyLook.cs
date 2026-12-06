@@ -12,7 +12,10 @@ public enum NativeReason
 {
     None,
     ChoseDefault,
+    /// <summary>The skin is not downloaded here yet, or the site does not list it.</summary>
     SkinNotInstalled,
+    /// <summary>The skin is listed and its files are on their way.</summary>
+    Downloading,
     InvalidSheet,
     ChoiceUnknown,
 }
@@ -33,7 +36,7 @@ public enum LookEventKind
 
 public readonly struct LookEvent
 {
-    private LookEvent(LookEventKind kind, byte skin, NativeReason reason)
+    private LookEvent(LookEventKind kind, SkinChoice skin, NativeReason reason)
     {
         Kind = kind;
         Skin = skin;
@@ -41,14 +44,14 @@ public readonly struct LookEvent
     }
 
     public LookEventKind Kind { get; }
-    public byte Skin { get; }
+    public SkinChoice Skin { get; }
     public NativeReason Reason { get; }
 
-    public static LookEvent Shown(byte skin) => new LookEvent(LookEventKind.SkinShown, skin, NativeReason.None);
-    public static LookEvent Missing(byte skin) => new LookEvent(LookEventKind.SkinMissingFromRenderer, skin, NativeReason.None);
-    public static LookEvent Native(NativeReason reason) => new LookEvent(LookEventKind.Native, VisualCatalog.Default, reason);
-    public static LookEvent OtherCollection { get; } = new LookEvent(LookEventKind.OtherCollection, 0, NativeReason.None);
-    public static LookEvent Left { get; } = new LookEvent(LookEventKind.BodyLeft, 0, NativeReason.None);
+    public static LookEvent Shown(SkinChoice skin) => new LookEvent(LookEventKind.SkinShown, skin, NativeReason.None);
+    public static LookEvent Missing(SkinChoice skin) => new LookEvent(LookEventKind.SkinMissingFromRenderer, skin, NativeReason.None);
+    public static LookEvent Native(NativeReason reason) => new LookEvent(LookEventKind.Native, SkinChoice.Default, reason);
+    public static LookEvent OtherCollection { get; } = new LookEvent(LookEventKind.OtherCollection, SkinChoice.Default, NativeReason.None);
+    public static LookEvent Left { get; } = new LookEvent(LookEventKind.BodyLeft, SkinChoice.Default, NativeReason.None);
 }
 
 /// <summary>What the owner does after a transition, and which line it writes.</summary>
@@ -72,14 +75,14 @@ public enum LookAction
 public sealed class BodyLook
 {
     public LookState State { get; private set; } = LookState.Unknown;
-    public byte Skin { get; private set; }
+    public SkinChoice Skin { get; private set; }
     public NativeReason Reason { get; private set; }
 
     public LookAction Handle(LookEvent happened)
     {
         if (happened.Kind == LookEventKind.BodyLeft)
         {
-            Set(LookState.Unknown, 0, NativeReason.None);
+            Set(LookState.Unknown, SkinChoice.Default, NativeReason.None);
             return LookAction.None;
         }
         switch (State)
@@ -114,7 +117,7 @@ public sealed class BodyLook
         }
     }
 
-    private LookAction Applied(byte skin)
+    private LookAction Applied(SkinChoice skin)
     {
         Set(LookState.Skin, skin, NativeReason.None);
         return LookAction.LogApplied;
@@ -122,11 +125,11 @@ public sealed class BodyLook
 
     private LookAction Native(NativeReason reason)
     {
-        Set(LookState.Native, VisualCatalog.Default, reason);
+        Set(LookState.Native, SkinChoice.Default, reason);
         return LookAction.ShowNative;
     }
 
-    private void Set(LookState state, byte skin, NativeReason reason)
+    private void Set(LookState state, SkinChoice skin, NativeReason reason)
     {
         State = state;
         Skin = skin;

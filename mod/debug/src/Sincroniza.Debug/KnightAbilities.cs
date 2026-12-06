@@ -78,6 +78,11 @@ public sealed class KnightAbilities
     // Passing through walls belongs to this copy only and lasts until turned off or the game closes.
     private readonly NoClip _noClip = new NoClip();
 
+    // Invincibility also belongs to this copy only. It is set again every frame while on, because the game
+    // restores the flag it found whenever it lets go of the knight, such as after a cutscene or a transition.
+    private bool _invincible;
+    private const string InvincibleField = "isInvincible";
+
     public KnightAbilities(string folder)
     {
         _file = Path.Combine(folder, "abilities.json");
@@ -143,6 +148,10 @@ public sealed class KnightAbilities
     // would not hold.
     public void Enforce()
     {
+        if (_invincible && PlayerData.instance != null && !PlayerData.instance.GetBool(InvincibleField))
+        {
+            PlayerData.instance.SetBool(InvincibleField, true);
+        }
         if (_changed)
         {
             _changed = false;
@@ -245,7 +254,20 @@ public sealed class KnightAbilities
         if (GUILayout.Button(_noClip.On ? "On" : "Off", _noClip.On ? chosen : button, GUILayout.Width(110))) _noClip.Toggle();
         GUILayout.FlexibleSpace();
         GUILayout.EndHorizontal();
+        GUILayout.Space(4);
+        GUILayout.BeginHorizontal();
+        GUILayout.Label("Invincible", label, GUILayout.Width(120));
+        GUILayout.Label("this copy; can be switched during a fight", dim);
+        if (GUILayout.Button(_invincible ? "On" : "Off", _invincible ? chosen : button, GUILayout.Width(110))) ToggleInvincible();
+        GUILayout.FlexibleSpace();
+        GUILayout.EndHorizontal();
         GUILayout.EndVertical();
+    }
+
+    private void ToggleInvincible()
+    {
+        _invincible = !_invincible;
+        if (PlayerData.instance != null) PlayerData.instance.SetBool(InvincibleField, _invincible);
     }
 
     private void Set(Ability ability, Choice choice)

@@ -53,14 +53,11 @@ public class TextFileTests
 
     [Theory]
     [MemberData(nameof(Languages))]
-    public void Every_visual_has_a_name_and_description(string languageCode)
+    public void The_default_knight_has_a_name_and_description(string languageCode)
     {
         Dictionary<string, string> texts = Load(languageCode);
-        foreach (byte id in VisualCatalog.Bundled)
-        {
-            Assert.True(texts.ContainsKey("visuals." + VisualCatalog.Key(id) + ".name"));
-            Assert.True(texts.ContainsKey("visuals." + VisualCatalog.Key(id) + ".description"));
-        }
+        Assert.True(texts.ContainsKey("visuals.default.name"));
+        Assert.True(texts.ContainsKey("visuals.default.description"));
     }
 
     [Theory]

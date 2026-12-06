@@ -96,7 +96,6 @@ public sealed class RetreatRecorderKey : MonoBehaviour
     // The room entered as in normal play: the fight is not held, nothing is drawn and the knight can be hurt,
     // with the boss alive as on a first visit.
     private bool _live;
-    private bool _wasInvincible;
 
     /// <summary>True once a collection was opened and then closed after its last way out.</summary>
     public static bool Closed => s_instance._closed;
@@ -112,10 +111,6 @@ public sealed class RetreatRecorderKey : MonoBehaviour
         // A following copy stays where it is until the leading one says where to go.
         _travelledTo = Following && !_collection.Done ? $"{_collection.Index}|{_collection.Current.FightId}" : null;
         _note = "";
-        // Recording is about where a knight can go, not about surviving the room, and a death would throw
-        // the knight out of the arena being collected.
-        _wasInvincible = PlayerData.instance.GetBool("isInvincible");
-        PlayerData.instance.SetBool("isInvincible", true);
         _live = false;
         if (_collection.Done) Close();
     }
@@ -177,18 +172,8 @@ public sealed class RetreatRecorderKey : MonoBehaviour
         StopPreview();
         Release(resume: true);
         _live = false;
-        PlayerData.instance.SetBool("isInvincible", _wasInvincible);
         _collection = null;
         _closed = true;
-    }
-
-    // Set once is not enough: other parts of the game restore what they found when they let go of the
-    // knight, and a single hit knocks it back and spoils the points being recorded.
-    private void Guard()
-    {
-        if (_collection == null || _live || PlayerData.instance.GetBool("isInvincible")) return;
-        Modding.Logger.Log($"[Sincroniza Debug] The knight was found vulnerable in {UnityEngine.SceneManagement.SceneManager.GetActiveScene().name}; made invincible again.");
-        PlayerData.instance.SetBool("isInvincible", true);
     }
 
     private static string Folder => Path.Combine(Application.persistentDataPath, "Sincroniza Recordings");
@@ -224,14 +209,16 @@ public sealed class RetreatRecorderKey : MonoBehaviour
             if (_link != null) Tell();
         }
 
-        Guard();
         Travel();
         Hold();
         Watch();
         Persist(_collection?.Current);
         if (_collection?.Recording != null) _collection.Recording.Sample(Sample(hero));
-        _text.enabled = _collection != null;
-        if (_collection != null) _text.text = Screen();
+        // With the panel closed the line only reports a change made in the editor, a recording or a preview,
+        // so normal play and captures stay clear of it.
+        bool report = _collection != null && (_note.Length > 0 || _collection.Recording != null || _preview.Active || _collection.Done);
+        _text.enabled = report;
+        if (report) _text.text = Screen();
     }
 
     private void Keys(HeroController hero)
@@ -312,7 +299,6 @@ public sealed class RetreatRecorderKey : MonoBehaviour
     private void Enter(bool live)
     {
         _live = live;
-        PlayerData.instance.SetBool("isInvincible", live ? _wasInvincible : true);
         _travelledTo = null;
         _travelAsked = true;
         _note = "";

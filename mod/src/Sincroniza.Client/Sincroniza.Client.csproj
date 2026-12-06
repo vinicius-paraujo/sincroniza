@@ -85,21 +85,7 @@
     <EmbeddedResource Include="Difficulty\Data\*.json" LogicalName="Sincroniza.Difficulty.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Loading\Art\*.png" LogicalName="Sincroniza.Art.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Helper\Art\*.png" LogicalName="Sincroniza.Helper.%(Filename)%(Extension)" />
-    <EmbeddedResource Include="$(SincronizaVisualArt)\bobao\Knight.png;$(SincronizaVisualArt)\bobao\Sprint.png"
-                      Condition="Exists('$(SincronizaVisualArt)\bobao\Knight.png') and Exists('$(SincronizaVisualArt)\bobao\Sprint.png')"
-                      LogicalName="Sincroniza.Visuals.bobao.%(Filename)%(Extension)" />
-    <EmbeddedResource Include="$(SincronizaVisualArt)\patriot\Knight.png;$(SincronizaVisualArt)\patriot\Sprint.png"
-                      Condition="Exists('$(SincronizaVisualArt)\patriot\Knight.png') and Exists('$(SincronizaVisualArt)\patriot\Sprint.png')"
-                      LogicalName="Sincroniza.Visuals.patriot.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Visuals\Art\menu\*.png" LogicalName="Sincroniza.Visuals.menu.%(Filename)%(Extension)" />
     <EmbeddedResource Include="$(SincronizaVisualArt)\default\Preview.png" Condition="Exists('$(SincronizaVisualArt)\default\Preview.png')" LogicalName="Sincroniza.Visuals.default.Preview.png" />
-    <EmbeddedResource Include="$(SincronizaVisualArt)\bobao\Preview.png" Condition="Exists('$(SincronizaVisualArt)\bobao\Preview.png')" LogicalName="Sincroniza.Visuals.bobao.Preview.png" />
-    <EmbeddedResource Include="$(SincronizaVisualArt)\patriot\Preview.png" Condition="Exists('$(SincronizaVisualArt)\patriot\Preview.png')" LogicalName="Sincroniza.Visuals.patriot.Preview.png" />
   </ItemGroup>
-
-  <Target Name="ValidateVisualPairs" BeforeTargets="PrepareResources">
-    <Error Condition="Exists('$(SincronizaVisualArt)\bobao\Knight.png') != Exists('$(SincronizaVisualArt)\bobao\Sprint.png')"
-           Text="Silly Knight requires both Knight.png and Sprint.png." />
-    <Error Condition="Exists('$(SincronizaVisualArt)\patriot\Knight.png') != Exists('$(SincronizaVisualArt)\patriot\Sprint.png')"
-           Text="Patriot Knight requires both Knight.png and Sprint.png." />
-  </Target>
 </Project>

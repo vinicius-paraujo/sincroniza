@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Sincroniza.Client.Visuals;
+using Sincroniza.Core.Visuals;
 using UnityEngine;
 using Xunit;
 
@@ -8,19 +9,22 @@ namespace Sincroniza.Visuals.Tests;
 public sealed class BodyContinuityTests
 {
     private readonly VisualSheets _sheets = new VisualSheets();
-    public BodyContinuityTests() { VisualBody.Register(); _sheets.Add(1); _sheets.Add(2); }
+    public BodyContinuityTests() { VisualBody.Register(); _sheets.Add(S(1)); _sheets.Add(S(2)); }
+
+    // Variant 1 of a catalog skin, or the game's knight for 0.
+    private static SkinChoice S(int skin) => skin == 0 ? SkinChoice.Default : new SkinChoice((ushort)skin, 1);
 
     [Fact]
     public void Every_material_assignment_already_contains_the_selected_atlas()
     {
         GameObject body = Body();
-        VisualBody.Apply(body, _sheets, 1);
+        VisualBody.Apply(body, _sheets, S(1));
         Renderer renderer = body.GetComponent<Renderer>();
         tk2dSpriteAnimator animator = body.GetComponent<tk2dSpriteAnimator>();
         tk2dSprite sprite = body.GetComponent<tk2dSprite>();
         foreach (string name in new[] { "Idle", "Sprint", "Idle", "Sprint", "Idle" })
         {
-            Texture expected = _sheets.Texture(1, name == "Sprint");
+            Texture expected = _sheets.Texture(S(1), name == "Sprint");
             renderer.Assigned = material => Assert.Same(expected, material.mainTexture);
             sprite.SetFrame(animator.GetClipByName(name).frames[0].spriteCollection);
             Assert.Same(expected, renderer.Effective);
@@ -31,14 +35,14 @@ public sealed class BodyContinuityTests
     public void Replacing_and_clearing_effect_blocks_never_removes_the_skin()
     {
         GameObject body = Body();
-        VisualBody.Apply(body, _sheets, 2);
+        VisualBody.Apply(body, _sheets, S(2));
         Renderer renderer = body.GetComponent<Renderer>();
         renderer.Block = new Dictionary<string, object> { ["_FlashAmount"] = 0.75f, ["_FlashColor"] = "white" };
-        Assert.Same(_sheets.Texture(2, false), renderer.Effective);
+        Assert.Same(_sheets.Texture(S(2), false), renderer.Effective);
         Assert.Equal(0.75f, renderer.Block["_FlashAmount"]);
         Assert.Equal("white", renderer.Block["_FlashColor"]);
         renderer.Block.Clear();
-        Assert.Same(_sheets.Texture(2, false), renderer.Effective);
+        Assert.Same(_sheets.Texture(S(2), false), renderer.Effective);
     }
 
     [Fact]
@@ -48,25 +52,25 @@ public sealed class BodyContinuityTests
         GameObject second = Body(first.GetComponent<tk2dSprite>().Collection);
         Material native = first.GetComponent<tk2dSprite>().GetCurrentSpriteDef().materialInst;
         Texture original = native.mainTexture;
-        VisualBody.Apply(first, _sheets, 1);
-        VisualBody.Apply(second, _sheets, 2);
+        VisualBody.Apply(first, _sheets, S(1));
+        VisualBody.Apply(second, _sheets, S(2));
         Assert.Same(original, native.mainTexture);
         Assert.NotSame(first.GetComponent<Renderer>().sharedMaterial, second.GetComponent<Renderer>().sharedMaterial);
-        Assert.Same(_sheets.Texture(1, false), first.GetComponent<Renderer>().Effective);
-        Assert.Same(_sheets.Texture(2, false), second.GetComponent<Renderer>().Effective);
-        VisualBody.Apply(first, _sheets, 0);
+        Assert.Same(_sheets.Texture(S(1), false), first.GetComponent<Renderer>().Effective);
+        Assert.Same(_sheets.Texture(S(2), false), second.GetComponent<Renderer>().Effective);
+        VisualBody.Apply(first, _sheets, S(0));
         Assert.Same(native, first.GetComponent<Renderer>().sharedMaterial);
-        Assert.Same(_sheets.Texture(2, false), second.GetComponent<Renderer>().Effective);
+        Assert.Same(_sheets.Texture(S(2), false), second.GetComponent<Renderer>().Effective);
     }
 
     [Fact]
     public void A_pooled_body_changes_owner_without_a_frame_of_the_previous_choice()
     {
         GameObject body = Body();
-        foreach (byte choice in new byte[] { 1, 2, 0, 1 })
+        foreach (int choice in new[] { 1, 2, 0, 1 })
         {
-            VisualBody.Apply(body, _sheets, choice);
-            Assert.Same(_sheets.Texture(choice, false) ?? body.GetComponent<tk2dSprite>().GetCurrentSpriteDef().materialInst.mainTexture,
+            VisualBody.Apply(body, _sheets, S(choice));
+            Assert.Same(_sheets.Texture(S(choice), false) ?? body.GetComponent<tk2dSprite>().GetCurrentSpriteDef().materialInst.mainTexture,
                 body.GetComponent<Renderer>().Effective);
         }
     }
@@ -75,13 +79,13 @@ public sealed class BodyContinuityTests
     public void Unsupported_collections_and_missing_art_use_the_native_material()
     {
         GameObject body = Body();
-        VisualBody.Apply(body, _sheets, 1);
+        VisualBody.Apply(body, _sheets, S(1));
         tk2dSpriteCollectionData slug = Collection();
         body.GetComponent<tk2dSprite>().SetFrame(slug);
         Assert.Same(slug.Definition.materialInst, body.GetComponent<Renderer>().sharedMaterial);
         body.GetComponent<tk2dSprite>().SetFrame(body.GetComponent<tk2dSpriteAnimator>().GetClipByName("Idle").frames[0].spriteCollection);
-        Assert.Same(_sheets.Texture(1, false), body.GetComponent<Renderer>().Effective);
-        VisualBody.Apply(body, _sheets, 255);
+        Assert.Same(_sheets.Texture(S(1), false), body.GetComponent<Renderer>().Effective);
+        VisualBody.Apply(body, _sheets, S(255));
         Assert.Same(body.GetComponent<tk2dSprite>().GetCurrentSpriteDef().materialInst, body.GetComponent<Renderer>().sharedMaterial);
     }
 
@@ -89,24 +93,24 @@ public sealed class BodyContinuityTests
     public void A_replaced_source_material_preserves_the_choice_and_its_own_properties()
     {
         GameObject body = Body();
-        VisualBody.Apply(body, _sheets, 1);
+        VisualBody.Apply(body, _sheets, S(1));
         tk2dSprite sprite = body.GetComponent<tk2dSprite>();
         tk2dSpriteDefinition definition = sprite.GetCurrentSpriteDef();
         Material original = definition.materialInst;
         var replacement = new Material { mainTexture = new Texture(), Flash = 0.6f };
         definition.materialInst = replacement;
-        body.GetComponent<Renderer>().Assigned = value => Assert.Same(_sheets.Texture(1, false), value.mainTexture);
+        body.GetComponent<Renderer>().Assigned = value => Assert.Same(_sheets.Texture(S(1), false), value.mainTexture);
         sprite.SetFrame(sprite.Collection);
         Assert.Equal(0.6f, body.GetComponent<Renderer>().sharedMaterial.Flash);
-        Assert.NotSame(_sheets.Texture(1, false), original.mainTexture);
-        Assert.NotSame(_sheets.Texture(1, false), replacement.mainTexture);
+        Assert.NotSame(_sheets.Texture(S(1), false), original.mainTexture);
+        Assert.NotSame(_sheets.Texture(S(1), false), replacement.mainTexture);
     }
 
     [Fact]
     public void Repeated_frames_reuse_materials_and_cleanup_releases_only_owned_materials()
     {
         GameObject body = Body();
-        VisualBody.Apply(body, _sheets, 1);
+        VisualBody.Apply(body, _sheets, S(1));
         Renderer renderer = body.GetComponent<Renderer>();
         Material material = renderer.sharedMaterial;
         tk2dSprite sprite = body.GetComponent<tk2dSprite>();
@@ -126,13 +130,13 @@ public sealed class BodyContinuityTests
     {
         GameObject body = Body();
         var visual = VisualBody.Of(body);
-        visual.Show(_sheets, 1);
-        Assert.True(visual.Shows(_sheets, 1));
-        Assert.False(visual.Shows(_sheets, 2));
+        visual.Show(_sheets, S(1));
+        Assert.True(visual.Shows(_sheets, S(1)));
+        Assert.False(visual.Shows(_sheets, S(2)));
         body.GetComponent<Renderer>().sharedMaterial = body.GetComponent<tk2dSprite>().GetCurrentSpriteDef().materialInst;
-        Assert.False(visual.Shows(_sheets, 1));
-        visual.Show(_sheets, 1);
-        Assert.True(visual.Shows(_sheets, 1));
+        Assert.False(visual.Shows(_sheets, S(1)));
+        visual.Show(_sheets, S(1));
+        Assert.True(visual.Shows(_sheets, S(1)));
     }
 
     [Fact]
@@ -140,10 +144,10 @@ public sealed class BodyContinuityTests
     {
         GameObject body = Body();
         var visual = VisualBody.Of(body);
-        visual.Show(_sheets, 1);
+        visual.Show(_sheets, S(1));
         body.GetComponent<tk2dSprite>().SetFrame(Collection());
         Assert.True(visual.InOtherCollection);
-        Assert.False(visual.Shows(_sheets, 1));
+        Assert.False(visual.Shows(_sheets, S(1)));
     }
 
     private static tk2dSpriteCollectionData Collection() => new tk2dSpriteCollectionData

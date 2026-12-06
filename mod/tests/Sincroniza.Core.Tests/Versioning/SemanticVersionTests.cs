@@ -66,8 +66,8 @@ public class SemanticVersionTests
     }
 
     [Fact]
-    public void Network_version_is_the_major_number_only()
+    public void Network_version_is_the_major_and_minor_numbers_so_only_patch_releases_play_together()
     {
-        Assert.Equal(ModVersion.Current.Major.ToString(), ModVersion.NetworkVersion);
+        Assert.Equal($"{ModVersion.Major}.{ModVersion.Minor}", ModVersion.NetworkVersion);
     }
 }

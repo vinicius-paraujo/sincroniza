@@ -2,189 +2,160 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Newtonsoft.Json;
 using Sincroniza.Core.Logging;
+using Sincroniza.Core.Skins;
 using Sincroniza.Core.Visuals;
 using UnityEngine;
 
 namespace Sincroniza.Client.Visuals;
 
 /// <summary>
-/// The skins this game can draw: the ones built into the mod and the ones from the skin pack, which the
-/// installer places in the Skins folder next to the mod.
+/// The skins this game can draw: the game's own knight, and every catalog skin whose images are in the cache.
+/// Sheets are decoded when someone wears or browses a skin; previews only while the menu shows them or their
+/// neighbours.
 /// </summary>
 public sealed class VisualSheets
 {
-    public const string PackFolderName = "Skins";
-    private const string ManifestName = "skin.json";
-    private readonly Dictionary<byte, Texture2D[]> _sheets = new Dictionary<byte, Texture2D[]>();
-    private readonly Dictionary<byte, Texture2D> _previews = new Dictionary<byte, Texture2D>();
-    private readonly Dictionary<byte, SkinManifest> _pack = new Dictionary<byte, SkinManifest>();
-    private readonly Dictionary<byte, string> _folders = new Dictionary<byte, string>();
-    private readonly HashSet<byte> _broken = new HashSet<byte>();
-    // Two idle skins cover browsing back and forth in the menu without keeping the whole pack decoded.
+    private readonly Dictionary<SkinChoice, Texture2D[]> _sheets = new Dictionary<SkinChoice, Texture2D[]>();
+    private readonly Dictionary<SkinChoice, Texture2D> _previews = new Dictionary<SkinChoice, Texture2D>();
+    private readonly HashSet<SkinChoice> _broken = new HashSet<SkinChoice>();
+    // Whether each skin has all its images here; asked every frame, so the disk is read only after a change.
+    private readonly Dictionary<SkinChoice, bool> _ready = new Dictionary<SkinChoice, bool>();
+    private SkinCatalog _catalog = SkinCatalog.Empty;
+    // Two idle skins cover browsing back and forth in the menu without keeping the whole catalog decoded.
     private readonly SkinResidency _residency = new SkinResidency(2);
+    private readonly SkinCache _cache;
     private readonly ILog _log;
-    public IReadOnlyList<byte> Available { get; }
+    private readonly Texture2D _defaultPreview;
 
-    public VisualSheets(ILog log)
+    public VisualSheets(SkinCache cache, ILog log)
     {
+        _cache = cache;
         _log = log;
-        var available = new List<byte> { VisualCatalog.Default };
-        foreach (byte id in VisualCatalog.Bundled)
-        {
-            if (id == VisualCatalog.Default) continue;
-            if (TryAdd(id, name => Embedded(id, name), VisualCatalog.Key(id))) available.Add(id);
-        }
-        string pack = Path.Combine(Path.GetDirectoryName(typeof(VisualSheets).Assembly.Location) ?? ".", PackFolderName);
-        PackInstalled = Directory.Exists(pack);
-        if (PackInstalled) available.AddRange(LoadPack(pack));
-        Available = available.AsReadOnly();
-        foreach (byte id in available) TryPreview(id);
+        _defaultPreview = TryLoad(() => typeof(VisualSheets).Assembly.GetManifestResourceStream("Sincroniza.Visuals.default.Preview.png"), "Preview", 0, 0, "default");
     }
 
-    /// <summary>Whether the skin pack folder exists, even if none of its skins could be loaded.</summary>
-    public bool PackInstalled { get; }
-    public bool IsCommunity(byte id) => _pack.ContainsKey(id);
-    public SkinManifest Manifest(byte id) => _pack.TryGetValue(id, out SkinManifest manifest) ? manifest : null;
-    public bool Has(byte id) => id == VisualCatalog.Default || _sheets.ContainsKey(id) || _folders.ContainsKey(id);
-    public byte Resolve(byte id) => Has(id) ? id : VisualCatalog.Default;
+    /// <summary>The catalog the skins come from; replaced on the game's thread when the site sends a new one.</summary>
+    public SkinCatalog Catalog
+    {
+        get => _catalog;
+        set
+        {
+            _catalog = value;
+            _ready.Clear();
+        }
+    }
 
-    /// <summary>Whether the skin is installed but its sheets could not be decoded.</summary>
-    public bool IsBroken(byte id) => _broken.Contains(id);
+    /// <summary>A download ended, so a skin may have become ready.</summary>
+    public void FilesChanged() => _ready.Clear();
 
     /// <summary>The skins someone in the room wears; their sheets are never unloaded.</summary>
-    public Func<ICollection<byte>> Worn { get; set; } = () => new byte[0];
+    public Func<ICollection<SkinChoice>> Worn { get; set; } = () => new SkinChoice[0];
 
-    public Texture Texture(byte id, bool sprint)
+    public CatalogVariant Variant(SkinChoice choice) => Catalog.Find(choice);
+
+    /// <summary>Whether the skin can be drawn now: the game's knight, or a listed skin with all its images here.</summary>
+    public bool Has(SkinChoice choice)
     {
-        if (_folders.TryGetValue(id, out string folder)) Resident(id, folder);
-        return _sheets.TryGetValue(id, out Texture2D[] sheets) ? sheets[sprint ? 1 : 0] : null;
+        if (choice.IsDefault) return true;
+        if (_ready.TryGetValue(choice, out bool ready)) return ready;
+        CatalogVariant variant = Catalog.Find(choice);
+        return _ready[choice] = variant != null && SkinFiles.Ready(variant, _cache);
     }
 
-    private void Resident(byte id, string folder)
+    public SkinChoice Resolve(SkinChoice choice) => Has(choice) ? choice : SkinChoice.Default;
+
+    /// <summary>Whether the skin is downloaded but its sheets could not be decoded.</summary>
+    public bool IsBroken(SkinChoice choice) => _broken.Contains(choice);
+
+    public Texture Texture(SkinChoice choice, bool sprint)
     {
-        _residency.Touch(id);
-        if (_sheets.ContainsKey(id) || _broken.Contains(id)) return;
-        // A sheet that passed the check at start can still fail to decode; the player then keeps the default look.
-        if (!TryAdd(id, name => PackFile(folder, name), Path.GetFileName(folder)))
+        if (choice.IsDefault || !Has(choice)) return null;
+        Resident(choice);
+        return _sheets.TryGetValue(choice, out Texture2D[] sheets) ? sheets[sprint ? 1 : 0] : null;
+    }
+
+    /// <summary>The portrait of a skin, or null while it is not downloaded.</summary>
+    public Texture Preview(SkinChoice choice)
+    {
+        if (choice.IsDefault) return _defaultPreview;
+        if (_previews.TryGetValue(choice, out Texture2D preview)) return preview;
+        CatalogFile file = Catalog.Find(choice)?.File(CatalogFile.Preview);
+        if (file == null || !_cache.Has(file.Sha256)) return null;
+        preview = TryLoad(() => Open(file), "Preview", 0, 0, choice.ToString());
+        if (preview != null) _previews[choice] = preview;
+        return preview;
+    }
+
+    /// <summary>Frees every decoded preview except those named, so only the browsed rows stay in memory.</summary>
+    public void KeepPreviews(ICollection<SkinChoice> kept)
+    {
+        foreach (SkinChoice idle in _previews.Keys.Where(choice => !kept.Contains(choice)).ToList())
         {
-            _broken.Add(id);
-            _residency.Forget(id);
+            UnityEngine.Object.Destroy(_previews[idle]);
+            _previews.Remove(idle);
+        }
+    }
+
+    /// <summary>Frees what belongs to skins the catalog no longer lists.</summary>
+    public void Forget(Func<SkinChoice, bool> listed)
+    {
+        foreach (SkinChoice gone in _sheets.Keys.Where(choice => !listed(choice)).ToList()) Unload(gone);
+        KeepPreviews(_previews.Keys.Where(listed).ToList());
+        _broken.RemoveWhere(choice => !listed(choice));
+    }
+
+    private void Resident(SkinChoice choice)
+    {
+        _residency.Touch(choice);
+        if (_sheets.ContainsKey(choice) || _broken.Contains(choice)) return;
+        CatalogVariant variant = Catalog.Find(choice);
+        Texture2D knight = TryLoad(() => Open(variant.File(CatalogFile.Knight)), "Knight", 4096, 4096, choice.ToString());
+        Texture2D sprint = knight == null ? null : TryLoad(() => Open(variant.File(CatalogFile.Sprint)), "Sprint", 512, 1024, choice.ToString());
+        // Both atlases are required so changing collection cannot expose a missing sheet; a skin that fails
+        // to decode keeps the default look.
+        if (knight == null || sprint == null)
+        {
+            if (knight != null) UnityEngine.Object.Destroy(knight);
+            _broken.Add(choice);
+            _residency.Forget(choice);
             return;
         }
-        _log.Info($"Skin {id} sheets loaded.");
-        foreach (byte idle in _residency.Evict(Worn()))
+        _sheets.Add(choice, new[] { knight, sprint });
+        _log.Info($"Skin {choice} sheets loaded.");
+        foreach (SkinChoice idle in _residency.Evict(Worn()))
         {
-            if (!_sheets.TryGetValue(idle, out Texture2D[] sheets)) continue;
-            _sheets.Remove(idle);
-            foreach (Texture2D sheet in sheets) UnityEngine.Object.Destroy(sheet);
+            Unload(idle);
             _log.Info($"Skin {idle} sheets unloaded; nobody wears it.");
         }
     }
-    public Texture Preview(byte id) => _previews.TryGetValue(id, out Texture2D preview) ? preview : null;
 
-    private IEnumerable<byte> LoadPack(string folder)
+    private void Unload(SkinChoice choice)
     {
-        var loaded = new List<byte>();
-        foreach (string skin in Directory.GetDirectories(folder).OrderBy(path => path, StringComparer.Ordinal))
-        {
-            string label = Path.GetFileName(skin);
-            SkinManifest manifest;
-            try
-            {
-                manifest = JsonConvert.DeserializeObject<SkinManifest>(File.ReadAllText(Path.Combine(skin, ManifestName)));
-            }
-            catch (Exception error)
-            {
-                _log.Warn($"Skin {label} is unavailable: its {ManifestName} could not be read ({error.Message}).");
-                continue;
-            }
-            string problem = manifest == null ? "the manifest is empty" : manifest.Problem();
-            if (problem != null) { _log.Warn($"Skin {label} is unavailable: {problem}."); continue; }
-            byte id = (byte)manifest.Id;
-            // An ID belongs to one skin forever, so two folders claiming it means the pack is broken.
-            if (_pack.ContainsKey(id)) { _log.Warn($"Skin {label} is unavailable: id {id} is already used."); continue; }
-            // Decoding waits until someone uses the skin; here only the sheets' size and format are checked.
-            if (!Checked(skin, "Knight", 4096, 4096, label) || !Checked(skin, "Sprint", 512, 1024, label)) continue;
-            _folders.Add(id, skin);
-            _pack.Add(id, manifest);
-            loaded.Add(id);
-        }
-        _log.Info($"Skin pack: {loaded.Count} skins loaded from {folder}.");
-        return loaded.OrderBy(id => id);
+        _residency.Forget(choice);
+        if (!_sheets.TryGetValue(choice, out Texture2D[] sheets)) return;
+        _sheets.Remove(choice);
+        foreach (Texture2D sheet in sheets) UnityEngine.Object.Destroy(sheet);
     }
 
-    private bool Checked(string folder, string name, int width, int height, string label)
+    private Stream Open(CatalogFile file) => file == null ? null : File.OpenRead(_cache.PathOf(file.Sha256));
+
+    private Texture2D TryLoad(Func<Stream> open, string name, int width, int height, string label)
     {
         try
         {
-            byte[] header = new byte[33];
-            using (Stream stream = PackFile(folder, name))
-            {
-                if (stream == null) { _log.Warn($"Skin {label} is unavailable: {name}.png is missing."); return false; }
-                if (stream.Read(header, 0, header.Length) == header.Length && AtlasHeader.Fits(header, width, height)) return true;
-            }
-            _log.Warn($"Skin {label} is unavailable: {name}.png must be an 8-bit RGBA PNG in the game's proportion, up to {width} pixels wide.");
+            return Load(open, name, width, height);
         }
         catch (Exception error)
         {
-            _log.Warn($"Skin {label} is unavailable: {error.Message}");
-        }
-        return false;
-    }
-
-    private bool TryAdd(byte id, Func<string, Stream> open, string label)
-    {
-        Texture2D knight = null, sprint = null;
-        try
-        {
-            knight = Load(open, "Knight", 4096, 4096);
-            sprint = Load(open, "Sprint", 512, 1024);
-            // Both atlases are required so changing collection cannot expose a missing sheet.
-            if (knight != null && sprint != null)
-            {
-                _sheets.Add(id, new[] { knight, sprint });
-                return true;
-            }
-            _log.Warn($"Skin {label} is unavailable: Knight.png and Sprint.png are both required.");
-        }
-        catch (Exception error)
-        {
-            _log.Warn($"Skin {label} is unavailable: {error.Message}");
-        }
-        if (knight != null) UnityEngine.Object.Destroy(knight);
-        if (sprint != null) UnityEngine.Object.Destroy(sprint);
-        return false;
-    }
-
-    private void TryPreview(byte id)
-    {
-        try
-        {
-            Texture2D preview = _folders.TryGetValue(id, out string folder)
-                ? Load(name => PackFile(folder, name), "Preview", 0, 0)
-                : Load(name => Embedded(id, name), "Preview", 0, 0);
-            if (preview != null) _previews.Add(id, preview);
-        }
-        catch (Exception error)
-        {
-            _log.Warn($"Skin {id} preview is unavailable: {error.Message}");
+            _log.Warn($"Skin {label} {name} is unavailable: {error.Message}");
+            return null;
         }
     }
 
-    private static Stream Embedded(byte id, string name) =>
-        typeof(VisualSheets).Assembly.GetManifestResourceStream($"Sincroniza.Visuals.{VisualCatalog.Key(id)}.{name}.png");
-
-    private static Stream PackFile(string folder, string name)
+    private static Texture2D Load(Func<Stream> open, string name, int width, int height)
     {
-        string path = Path.Combine(folder, name + ".png");
-        return File.Exists(path) ? File.OpenRead(path) : null;
-    }
-
-    private static Texture2D Load(Func<string, Stream> open, string name, int width, int height)
-    {
-        using (Stream stream = open(name))
+        using (Stream stream = open())
         {
             if (stream == null) return null;
             using (var bytes = new MemoryStream())

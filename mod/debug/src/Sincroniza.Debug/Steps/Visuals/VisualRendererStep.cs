@@ -1,3 +1,4 @@
+using Sincroniza.Core.Visuals;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -78,10 +79,10 @@ public sealed class VisualRendererProbe : MonoBehaviour
         _flash.enabled = false;
         try
         {
-            _client.Choose(0);
+            _client.Choose(SkinChoice.Default);
             yield return null;
             yield return new WaitForEndOfFrame();
-            foreach (byte visual in new byte[] { 1, 2 })
+            foreach (SkinChoice visual in new[] { new SkinChoice(1, 1), new SkinChoice(2, 1) })
             {
                 _client.Choose(visual);
                 Pose("Idle");
@@ -121,11 +122,11 @@ public sealed class VisualRendererProbe : MonoBehaviour
                 yield return Check("knight-atlas", visual, false, () => Pose("Idle"), capture: true);
                 if (Result != null) yield break;
             }
-            _client.Choose(0);
+            _client.Choose(SkinChoice.Default);
             yield return null;
-            yield return Check("default", 0, false, null);
+            yield return Check("default", SkinChoice.Default, false, null);
             if (Result != null) yield break;
-            _client.Choose(2);
+            _client.Choose(new SkinChoice(2, 1));
             Result = StepResult.Succeeded($"{_checks} renderer cases, {_rows.Count - 1} end-of-frame samples; textures and effect properties preserved");
         }
         finally
@@ -147,7 +148,7 @@ public sealed class VisualRendererProbe : MonoBehaviour
         _sprite.SetSprite(frame.spriteCollection, frame.spriteId);
     }
 
-    private IEnumerator Check(string name, byte visual, bool sprint, Action change,
+    private IEnumerator Check(string name, SkinChoice visual, bool sprint, Action change,
         MaterialPropertyBlock foreign = null, bool capture = false, bool nativeEffect = false)
     {
         Current = $"visual {visual}: {name}";
@@ -162,7 +163,7 @@ public sealed class VisualRendererProbe : MonoBehaviour
             _renderer.GetPropertyBlock(_actual);
             Texture expected = _client.Sheets.Texture(visual, sprint) ?? _sprite.GetCurrentSpriteDef().material.mainTexture;
             Texture effective = _actual.GetTexture(MainTexture) ?? _renderer.sharedMaterial.mainTexture;
-            bool textureMatches = _client.Selected == visual && (visual == 0 || _client.Sheets.Texture(visual, sprint) != null)
+            bool textureMatches = _client.Selected == visual && (visual.IsDefault || _client.Sheets.Texture(visual, sprint) != null)
                 && effective == expected;
             MaterialPropertyBlock effect = nativeEffect ? (MaterialPropertyBlock)NativeBlock.GetValue(_flash) : foreign;
             bool colorMatches = effect == null || Vector4.Distance(_actual.GetColor(FlashColor), effect.GetColor(FlashColor)) < 0.0001f;

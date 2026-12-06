@@ -84,16 +84,16 @@ public class BodyLookTests
     public void An_unknown_body_that_shows_a_skin_logs_it_as_applied()
     {
         var look = new BodyLook();
-        Assert.Equal(LookAction.LogApplied, look.Handle(LookEvent.Shown(5)));
+        Assert.Equal(LookAction.LogApplied, look.Handle(LookEvent.Shown(new SkinChoice(5, 1))));
         Assert.Equal(LookState.Skin, look.State);
-        Assert.Equal((byte)5, look.Skin);
+        Assert.Equal(new SkinChoice(5, 1), look.Skin);
     }
 
     [Fact]
     public void An_unknown_body_without_its_skin_receives_the_texture_and_stays_unknown()
     {
         var look = new BodyLook();
-        Assert.Equal(LookAction.Deliver, look.Handle(LookEvent.Missing(5)));
+        Assert.Equal(LookAction.Deliver, look.Handle(LookEvent.Missing(new SkinChoice(5, 1))));
         Assert.Equal(LookState.Unknown, look.State);
     }
 
@@ -118,33 +118,33 @@ public class BodyLookTests
     [Fact]
     public void A_skin_shown_again_does_nothing_and_another_skin_is_logged()
     {
-        BodyLook look = Showing(5);
-        Assert.Equal(LookAction.None, look.Handle(LookEvent.Shown(5)));
-        Assert.Equal(LookAction.LogApplied, look.Handle(LookEvent.Shown(6)));
-        Assert.Equal((byte)6, look.Skin);
+        BodyLook look = Showing(new SkinChoice(5, 1));
+        Assert.Equal(LookAction.None, look.Handle(LookEvent.Shown(new SkinChoice(5, 1))));
+        Assert.Equal(LookAction.LogApplied, look.Handle(LookEvent.Shown(new SkinChoice(6, 1))));
+        Assert.Equal(new SkinChoice(6, 1), look.Skin);
     }
 
     [Fact]
     public void A_skin_removed_from_the_renderer_is_reapplied_in_the_same_state()
     {
-        BodyLook look = Showing(5);
-        Assert.Equal(LookAction.Reapply, look.Handle(LookEvent.Missing(5)));
+        BodyLook look = Showing(new SkinChoice(5, 1));
+        Assert.Equal(LookAction.Reapply, look.Handle(LookEvent.Missing(new SkinChoice(5, 1))));
         Assert.Equal(LookState.Skin, look.State);
     }
 
     [Fact]
     public void A_new_choice_missing_from_the_renderer_is_delivered_and_not_counted_as_a_reapplication()
     {
-        BodyLook look = Showing(5);
-        Assert.Equal(LookAction.Deliver, look.Handle(LookEvent.Missing(6)));
-        Assert.Equal(LookAction.LogApplied, look.Handle(LookEvent.Shown(6)));
-        Assert.Equal((byte)6, look.Skin);
+        BodyLook look = Showing(new SkinChoice(5, 1));
+        Assert.Equal(LookAction.Deliver, look.Handle(LookEvent.Missing(new SkinChoice(6, 1))));
+        Assert.Equal(LookAction.LogApplied, look.Handle(LookEvent.Shown(new SkinChoice(6, 1))));
+        Assert.Equal(new SkinChoice(6, 1), look.Skin);
     }
 
     [Fact]
     public void A_skin_lost_to_the_game_knight_records_why()
     {
-        BodyLook look = Showing(5);
+        BodyLook look = Showing(new SkinChoice(5, 1));
         Assert.Equal(LookAction.ShowNative, look.Handle(LookEvent.Native(NativeReason.InvalidSheet)));
         Assert.Equal(NativeReason.InvalidSheet, look.Reason);
     }
@@ -152,7 +152,7 @@ public class BodyLookTests
     [Fact]
     public void Another_sprite_collection_keeps_the_skin_state()
     {
-        BodyLook look = Showing(5);
+        BodyLook look = Showing(new SkinChoice(5, 1));
         Assert.Equal(LookAction.None, look.Handle(LookEvent.OtherCollection));
         Assert.Equal(LookState.Skin, look.State);
     }
@@ -160,7 +160,7 @@ public class BodyLookTests
     [Fact]
     public void A_body_that_leaves_starts_over_as_unknown()
     {
-        BodyLook look = Showing(5);
+        BodyLook look = Showing(new SkinChoice(5, 1));
         Assert.Equal(LookAction.None, look.Handle(LookEvent.Left));
         Assert.Equal(LookState.Unknown, look.State);
     }
@@ -180,12 +180,12 @@ public class BodyLookTests
     {
         var look = new BodyLook();
         look.Handle(LookEvent.Native(NativeReason.ChoiceUnknown));
-        Assert.Equal(LookAction.Deliver, look.Handle(LookEvent.Missing(5)));
-        Assert.Equal(LookAction.LogApplied, look.Handle(LookEvent.Shown(5)));
+        Assert.Equal(LookAction.Deliver, look.Handle(LookEvent.Missing(new SkinChoice(5, 1))));
+        Assert.Equal(LookAction.LogApplied, look.Handle(LookEvent.Shown(new SkinChoice(5, 1))));
         Assert.Equal(LookState.Skin, look.State);
     }
 
-    private static BodyLook Showing(byte skin)
+    private static BodyLook Showing(SkinChoice skin)
     {
         var look = new BodyLook();
         look.Handle(LookEvent.Shown(skin));
@@ -219,7 +219,7 @@ public class RemoteChoiceTests
     {
         var choice = new RemoteChoice();
         choice.Connected();
-        Assert.Equal(ChoiceAction.Store, choice.Received(7, 3));
+        Assert.Equal(ChoiceAction.Store, choice.Received(Skin(7), 3));
         Assert.Equal(ChoiceState.Known, choice.State);
         Assert.Equal(ChoiceAction.None, choice.Elapse(10));
     }
@@ -228,7 +228,7 @@ public class RemoteChoiceTests
     public void A_state_can_arrive_before_the_request()
     {
         var choice = new RemoteChoice();
-        Assert.Equal(ChoiceAction.Store, choice.Received(7, 3));
+        Assert.Equal(ChoiceAction.Store, choice.Received(Skin(7), 3));
         Assert.Equal(ChoiceAction.None, choice.Connected());
     }
 
@@ -236,26 +236,26 @@ public class RemoteChoiceTests
     public void A_known_choice_accepts_newer_states_and_ignores_older_ones()
     {
         var choice = new RemoteChoice();
-        choice.Received(7, 3);
-        Assert.Equal(ChoiceAction.None, choice.Received(8, 2));
-        Assert.Equal(ChoiceAction.None, choice.Received(8, 3));
-        Assert.Equal(ChoiceAction.Store, choice.Received(8, 4));
-        Assert.Equal((byte)8, choice.Visual);
+        choice.Received(Skin(7), 3);
+        Assert.Equal(ChoiceAction.None, choice.Received(Skin(8), 2));
+        Assert.Equal(ChoiceAction.None, choice.Received(Skin(8), 3));
+        Assert.Equal(ChoiceAction.Store, choice.Received(Skin(8), 4));
+        Assert.Equal(Skin(8), choice.Visual);
     }
 
     [Fact]
     public void A_sequence_that_wraps_around_is_still_newer()
     {
         var choice = new RemoteChoice();
-        choice.Received(7, uint.MaxValue);
-        Assert.Equal(ChoiceAction.Store, choice.Received(8, 0));
+        choice.Received(Skin(7), uint.MaxValue);
+        Assert.Equal(ChoiceAction.Store, choice.Received(Skin(8), 0));
     }
 
     [Fact]
     public void A_failure_forgets_the_choice_so_it_is_asked_again()
     {
         var choice = new RemoteChoice();
-        choice.Received(7, 3);
+        choice.Received(Skin(7), 3);
         Assert.Equal(ChoiceAction.Forget, choice.Failure());
         Assert.Equal(ChoiceState.Unknown, choice.State);
         Assert.Equal(ChoiceAction.Request, choice.Connected());
@@ -267,11 +267,12 @@ public class RemoteChoiceTests
         var choice = new RemoteChoice();
         choice.Connected();
         Assert.Equal(ChoiceAction.Forget, choice.Left());
-        Assert.Equal(ChoiceAction.None, choice.Received(7, 3));
+        Assert.Equal(ChoiceAction.None, choice.Received(Skin(7), 3));
         Assert.Equal(ChoiceAction.None, choice.Connected());
         Assert.Equal(ChoiceAction.None, choice.Failure());
         Assert.Equal(ChoiceState.Ended, choice.State);
     }
+    private static SkinChoice Skin(ushort number) => new SkinChoice(number, 1);
 }
 
 public class FailureCounterTests

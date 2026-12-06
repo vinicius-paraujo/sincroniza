@@ -8,12 +8,9 @@ using Sincroniza.Installer.Core;
 using Sincroniza.Installer.Core.Domain;
 using Sincroniza.Installer.Core.Installation;
 using Sincroniza.Installer.Core.Localization;
-using Sincroniza.Installer.Core.Packages;
 using Sincroniza.Installer.Core.Platform;
 using Sincroniza.Installer.Core.Settings;
 using Sincroniza.Installer.Core.Steam;
-using Microsoft.Win32;
-using System.Text.RegularExpressions;
 
 namespace Sincroniza.Installer.App.ViewModels;
 
@@ -38,13 +35,11 @@ public sealed class ManageViewModel : ObservableObject, ILocalizedScreen
         SaveCommand = new RelayCommand(Save, () => IsDirty);
         ReinstallCommand = new RelayCommand(onReinstall);
         LaunchCommand = new RelayCommand(Launch);
-        InstallSkinPackCommand = new RelayCommand(InstallSkinPack);
     }
 
     public ICommand SaveCommand { get; }
     public ICommand ReinstallCommand { get; }
     public ICommand LaunchCommand { get; }
-    public ICommand InstallSkinPackCommand { get; }
 
     public string GameFolder => _facts.GameFolder;
     public string GameVersion => _facts.GameVersion;
@@ -68,25 +63,6 @@ public sealed class ManageViewModel : ObservableObject, ILocalizedScreen
     {
         get => _skinsEnabled;
         set { _skinsEnabled = value; Changed(); }
-    }
-
-    /// <summary>How many skins the installed pack has and its version, read from the game folder.</summary>
-    public string SkinPackStatus
-    {
-        get
-        {
-            string folder = Path.Combine(new GamePaths(_facts.GameFolder).Sincroniza, SkinPack.FolderName);
-            if (!Directory.Exists(folder)) return Localizer.Get("ui.skins.none");
-            int count = Directory.GetDirectories(folder).Length;
-            string version = null;
-            try
-            {
-                Match match = Regex.Match(File.ReadAllText(Path.Combine(folder, "pack.json")), @"""version""\s*:\s*""([^""]{1,32})""");
-                if (match.Success) version = match.Groups[1].Value;
-            }
-            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { }
-            return version == null ? Localizer.Get("ui.skins.count", count) : Localizer.Get("ui.skins.count.version", count, version);
-        }
     }
 
     public bool ShowSyncWarning => !_current.FullSynchronisation;
@@ -122,50 +98,6 @@ public sealed class ManageViewModel : ObservableObject, ILocalizedScreen
         {
             MessageBox.Show(Localizer.Get("ui.launch.failed", ex.Message), "Sincroniza", MessageBoxButton.OK, MessageBoxImage.Error);
         }
-    }
-
-    private void InstallSkinPack()
-    {
-        // The mod reads the pack when the game starts and keeps sheets open while it runs.
-        if (GameIsRunning())
-        {
-            MessageBox.Show(Localizer.Get("ui.skins.close.game"), "Sincroniza", MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
-        }
-
-        var dialog = new OpenFileDialog { Filter = Localizer.Get("ui.skins.filter") + "|*.zip", CheckFileExists = true };
-        if (dialog.ShowDialog() != true) return;
-
-        var pack = SkinPack.Inspect(dialog.FileName, out Message problem);
-        if (pack == null)
-        {
-            MessageBox.Show(Localizer.Get("ui.skins.failed", problem), "Sincroniza", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
-        }
-
-        // A group may agree on its own pack, so an unknown file is allowed after a warning.
-        if (!pack.IsOfficial && MessageBox.Show(Localizer.Get("ui.skins.unofficial"), "Sincroniza",
-                MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
-        {
-            return;
-        }
-
-        if (_services.Log.FilePath == null)
-        {
-            _services.Log.PersistTo(_facts.GameFolder);
-        }
-
-        try
-        {
-            pack.Install(new GamePaths(_facts.GameFolder), _services.Log);
-            MessageBox.Show(Localizer.Get("ui.skins.done", pack.Skins.Count), "Sincroniza", MessageBoxButton.OK, MessageBoxImage.Information);
-        }
-        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException)
-        {
-            MessageBox.Show(Localizer.Get("ui.skins.failed", ex.Message), "Sincroniza", MessageBoxButton.OK, MessageBoxImage.Error);
-        }
-
-        RaiseAll();
     }
 
     private void Save()

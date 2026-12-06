@@ -1,5 +1,6 @@
 using System.Linq;
 using Sincroniza.Client.Visuals;
+using Sincroniza.Core.Visuals;
 using Sincroniza.Debug.Core;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -9,11 +10,17 @@ namespace Sincroniza.Debug.Steps;
 
 public sealed class VisualMenuStep : IStep
 {
+    private static object MenuState(VisualDriver client)
+    {
+        object menu = typeof(VisualDriver).GetField("_menu", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(client);
+        return menu.GetType().GetProperty("StateName").GetValue(menu, null);
+    }
+
     private readonly string _action;
-    private readonly byte _visual;
+    private readonly SkinChoice _visual;
     private int _phase;
-    private byte _before;
-    public VisualMenuStep(string action, byte visual) { _action = action; _visual = visual; }
+    private SkinChoice _before;
+    public VisualMenuStep(string action, SkinChoice visual) { _action = action; _visual = visual; }
     public string Description => $"visuals menu: {_action}, visual {_visual}";
     public void Start() { }
     public StepResult Poll()
@@ -51,9 +58,11 @@ public sealed class VisualMenuStep : IStep
             }
             if (ui.menuState != GlobalEnums.MainMenuState.DYNAMIC_MENU || !GameManager.instance.inputHandler.acceptingInput)
                 return StepResult.Waiting("waiting for the skins screen");
-            return client.Sheets.Available.Take(3).SequenceEqual(new byte[] { 0, 1, 2 })
-                ? StepResult.Succeeded($"pause entry, the three built-in skins and {client.Sheets.Available.Count - 3} pack skins available")
-                : StepResult.Failed("expected Default, Silly Knight and Patriot Knight");
+            object opened = client.OpenMenuView;
+            int rows = opened == null ? 0 : ((System.Collections.ICollection)opened.GetType().GetProperty("Entries").GetValue(opened, null)).Count;
+            return rows > 0
+                ? StepResult.Succeeded($"pause entry and {rows} rows: the game's knight and {rows - 1} catalog skins, revision {client.Sheets.Catalog.Revision}")
+                : StepResult.Waiting($"waiting for the rows of the skins screen (view {(opened == null ? "not open" : opened.GetType().Name)}, menu state {MenuState(client)}, ui {ui.menuState})");
         }
         if (_action == "close")
         {
@@ -88,11 +97,11 @@ public sealed class VisualMenuStep : IStep
         }
         if (_action == "cycle")
         {
-            // Steps through a family's variants as left and right would; the number is how many steps forward.
+            // Steps through a family's variants as left and right would; the skin number is how many steps forward.
             object view = client.OpenMenuView;
             if (view == null) return StepResult.Failed("the skins menu is not open");
-            byte before = client.Selected;
-            for (int i = 0; i < _visual; i++)
+            SkinChoice before = client.Selected;
+            for (int i = 0; i < _visual.Skin; i++)
                 if (!(bool)view.GetType().GetMethod("Cycle").Invoke(view, new object[] { 1 })) return StepResult.Failed("the browsed skin has no variants");
             string Shown(string name) => ui.UICanvas.GetComponentsInChildren<Text>(true).FirstOrDefault(t => t.name == name && t.gameObject.activeInHierarchy)?.text;
             return client.Selected != before ? StepResult.Failed("changing the variant applied it")
@@ -106,11 +115,19 @@ public sealed class VisualMenuStep : IStep
                 ? StepResult.Succeeded("notice: " + string.Join(" | ", notice.GetComponentsInChildren<Text>().Select(t => t.text)))
                 : StepResult.Waiting("waiting for the missing skin notice");
         }
-        MenuButton choice = ui.UICanvas.GetComponentsInChildren<MenuButton>(true).FirstOrDefault(b => b.name == "Visual" + _visual);
+        MenuButton choice = ui.UICanvas.GetComponentsInChildren<MenuButton>(true).FirstOrDefault(b => b.name == "Visual" + _visual.Skin);
         if (choice == null || !choice.gameObject.activeInHierarchy) return StepResult.Waiting("waiting for the visual row");
-        if (_action == "apply")
+        if (_action == "apply" || _action == "submit")
         {
+            // The row is browsed first, and a family is stepped to the variant before it is confirmed.
+            object view = client.OpenMenuView;
+            if (view == null) return StepResult.Failed("the skins menu is not open");
+            choice.Select();
+            for (int i = 0; i <= SkinChoice.MaxVariant && !_visual.Equals(view.GetType().GetProperty("Browsed").GetValue(view, null)); i++)
+                view.GetType().GetMethod("Cycle").Invoke(view, new object[] { 1 });
+            if (!_visual.Equals(view.GetType().GetProperty("Browsed").GetValue(view, null))) return StepResult.Failed($"the menu does not list {_visual}");
             choice.OnSubmit(data);
+            if (_action == "submit") return StepResult.Succeeded($"submitted; wearing {client.Selected}");
             return client.Selected == _visual ? StepResult.Succeeded() : StepResult.Failed("confirmation did not apply the visual");
         }
         if (_action == "preview")
@@ -125,10 +142,10 @@ public sealed class VisualMenuStep : IStep
 
 public sealed class ExpectVisualStep : IStep
 {
-    private readonly byte _visual;
+    private readonly SkinChoice _visual;
     private readonly string _username;
     private float _since = -1f;
-    public ExpectVisualStep(byte visual, string username) { _visual = visual; _username = username; }
+    public ExpectVisualStep(SkinChoice visual, string username) { _visual = visual; _username = username; }
     public string Description => $"expect visual {_visual} on {_username ?? "the local player"}";
     public void Start() { }
     public StepResult Poll()
@@ -149,5 +166,24 @@ public sealed class ExpectVisualStep : IStep
         if (actual != expected) { _since = -1f; return StepResult.Waiting($"texture {actual?.name}, expected visual {_visual}"); }
         if (_since < 0f) _since = Time.unscaledTime;
         return Time.unscaledTime - _since >= 1f ? StepResult.Succeeded("renderer texture stable for one second") : StepResult.Waiting("checking texture stability");
+    }
+}
+
+/// <summary>
+/// Waits until a skin's images are in the cache, asking for them first, so the checks that follow do not
+/// depend on how fast the site is.
+/// </summary>
+public sealed class SkinDownloadedStep : IStep
+{
+    private readonly SkinChoice _visual;
+    public SkinDownloadedStep(SkinChoice visual) => _visual = visual;
+    public string Description => $"skin {_visual} downloaded";
+    public void Start() { }
+    public StepResult Poll()
+    {
+        VisualDriver client = Object.FindObjectOfType<VisualDriver>();
+        if (client == null) return StepResult.Waiting("waiting for the visuals client");
+        if (!client.Sheets.Catalog.Lists(_visual)) return StepResult.Waiting($"waiting for a catalog that lists {_visual}");
+        return client.EnsureDownloaded(_visual) ? StepResult.Succeeded() : StepResult.Waiting($"downloading {_visual}");
     }
 }

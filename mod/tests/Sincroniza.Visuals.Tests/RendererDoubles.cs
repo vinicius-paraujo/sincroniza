@@ -92,9 +92,9 @@ namespace Sincroniza.Client.Visuals
 {
     public sealed class VisualSheets
     {
-        private readonly Dictionary<byte, UnityEngine.Texture[]> _textures = new Dictionary<byte, UnityEngine.Texture[]>();
-        public void Add(byte id) => _textures.Add(id, new[] { new UnityEngine.Texture(), new UnityEngine.Texture() });
-        public byte Resolve(byte id) => _textures.ContainsKey(id) ? id : (byte)0;
-        public UnityEngine.Texture Texture(byte id, bool sprint) => _textures.TryGetValue(id, out UnityEngine.Texture[] textures) ? textures[sprint ? 1 : 0] : null;
+        private readonly Dictionary<Sincroniza.Core.Visuals.SkinChoice, UnityEngine.Texture[]> _textures = new Dictionary<Sincroniza.Core.Visuals.SkinChoice, UnityEngine.Texture[]>();
+        public void Add(Sincroniza.Core.Visuals.SkinChoice id) => _textures.Add(id, new[] { new UnityEngine.Texture(), new UnityEngine.Texture() });
+        public Sincroniza.Core.Visuals.SkinChoice Resolve(Sincroniza.Core.Visuals.SkinChoice id) => _textures.ContainsKey(id) ? id : Sincroniza.Core.Visuals.SkinChoice.Default;
+        public UnityEngine.Texture Texture(Sincroniza.Core.Visuals.SkinChoice id, bool sprint) => _textures.TryGetValue(id, out UnityEngine.Texture[] textures) ? textures[sprint ? 1 : 0] : null;
     }
 }

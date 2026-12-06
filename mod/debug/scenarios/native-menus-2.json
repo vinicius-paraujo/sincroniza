@@ -1,0 +1,57 @@
+{
+  "name": "native-menus",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "uiMenu",
+      "args": {
+        "method": "UIGoToProfileMenu"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "3"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "nativo-saves"
+      }
+    },
+    {
+      "action": "uiMenu",
+      "args": {
+        "method": "UIGoToMainMenu"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "3"
+      }
+    },
+    {
+      "action": "uiMenu",
+      "args": {
+        "method": "UIGoToAchievementsMenu"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "3"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "nativo-conquistas"
+      }
+    }
+  ]
+}

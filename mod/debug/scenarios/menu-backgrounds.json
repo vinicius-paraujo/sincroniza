@@ -1,0 +1,189 @@
+{
+  "name": "menu-backgrounds",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "menuStyle",
+      "args": {
+        "index": "0"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "backgroundCapture",
+      "args": {
+        "name": "fundo-00"
+      }
+    },
+    {
+      "action": "menuStyle",
+      "args": {
+        "index": "1"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "backgroundCapture",
+      "args": {
+        "name": "fundo-01"
+      }
+    },
+    {
+      "action": "menuStyle",
+      "args": {
+        "index": "2"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "backgroundCapture",
+      "args": {
+        "name": "fundo-02"
+      }
+    },
+    {
+      "action": "menuStyle",
+      "args": {
+        "index": "3"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "backgroundCapture",
+      "args": {
+        "name": "fundo-03"
+      }
+    },
+    {
+      "action": "menuStyle",
+      "args": {
+        "index": "4"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "backgroundCapture",
+      "args": {
+        "name": "fundo-04"
+      }
+    },
+    {
+      "action": "menuStyle",
+      "args": {
+        "index": "5"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "backgroundCapture",
+      "args": {
+        "name": "fundo-05"
+      }
+    },
+    {
+      "action": "menuStyle",
+      "args": {
+        "index": "6"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "backgroundCapture",
+      "args": {
+        "name": "fundo-06"
+      }
+    },
+    {
+      "action": "menuStyle",
+      "args": {
+        "index": "7"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "backgroundCapture",
+      "args": {
+        "name": "fundo-07"
+      }
+    },
+    {
+      "action": "menuStyle",
+      "args": {
+        "index": "8"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "backgroundCapture",
+      "args": {
+        "name": "fundo-08"
+      }
+    },
+    {
+      "action": "menuStyle",
+      "args": {
+        "index": "9"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "backgroundCapture",
+      "args": {
+        "name": "fundo-09"
+      }
+    }
+  ]
+}

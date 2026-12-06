@@ -21,6 +21,10 @@ public sealed class SincronizaMod : Mod, IGlobalSettings<ModSettings>
     public void OnLoadGlobal(ModSettings settings)
     {
         Settings.Selected = settings?.Selected ?? 0;
+        Settings.SelectedSkin = settings?.SelectedSkin ?? 0;
+        Settings.SelectedVariant = settings?.SelectedVariant ?? 0;
+        Settings.AutoDownloadOthers = settings?.AutoDownloadOthers ?? false;
+        Settings.MigrateLegacyChoice();
         Settings.SkinsEnabled = settings?.SkinsEnabled ?? true;
         Settings.CommunityNoticeSeen = settings?.CommunityNoticeSeen ?? false;
         Settings.WelcomeSeen = settings?.WelcomeSeen ?? false;

@@ -28,7 +28,7 @@ public sealed class VisualService
     }
 
     /// <summary>The look a player chose, or the game's own knight when none was announced.</summary>
-    public byte VisualOf(ushort player) => _roster.Get(player);
+    public SkinChoice VisualOf(ushort player) => _roster.Get(player);
 
     /// <summary>
     /// Records a player's own choice and sends it to everyone. The request carries no player ID, so a connection can
@@ -47,7 +47,7 @@ public sealed class VisualService
     public void OnRequest(ushort asker, VisualStateRequestPacket request)
     {
         if (!_manager.TryGetPlayer(request.Player, out _)) return;
-        VisualState state = _roster.Players.TryGetValue(request.Player, out VisualState known) ? known : new VisualState(VisualCatalog.Default, 0);
+        VisualState state = _roster.Players.TryGetValue(request.Player, out VisualState known) ? known : new VisualState(SkinChoice.Default, 0);
         _sender.SendEvent(PacketId.VisualState, Packet(request.Player, state), asker);
     }
 

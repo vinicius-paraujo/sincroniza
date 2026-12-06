@@ -1,3 +1,4 @@
+using Sincroniza.Core.Visuals;
 using System;
 using System.Globalization;
 using System.Linq;
@@ -38,7 +39,7 @@ public static class GameSteps
         .Add("failNextConnection", _ => new FailNextConnectionStep())
         .Add("loseResumeAnswer", spec => new LoseResumeAnswerStep((float)Number(spec, "retryDelay")))
         .Add("dropRoomDescriptions", spec => new DropRoomDescriptionsStep(Int(spec, "count")))
-        .Add("joinServer", spec => new JoinServerStep(Optional(spec, "address"), spec.Arg("username")))
+        .Add("joinServer", spec => new JoinServerStep(Optional(spec, "address"), spec.Arg("username"), Optional(spec, "key")))
         .Add("handOver", _ => new HandOverStep())
         .Add("armNextLoad", spec => new ArmNextLoadStep(Int(spec, "slot"),
             List(spec, "falseFields").ToDictionary(field => field, _ => false),
@@ -198,10 +199,17 @@ public static class GameSteps
     private static StepCatalog AddVisualSteps(this StepCatalog catalog, string outputFolder) => catalog
         .Add("setLanguage", spec => new SetLanguageStep(spec.Arg("code")))
         .Add("cleanCapture", _ => new CleanCaptureStep())
-        .Add("screenshot", spec => new ScreenshotStep(outputFolder, spec.Arg("name")))
+        .Add("screenshot", spec => new ScreenshotStep(outputFolder, spec.Arg("name"), Optional(spec, "scale") == null ? 1 : int.Parse(Optional(spec, "scale"), System.Globalization.CultureInfo.InvariantCulture)))
+        .Add("uiMenu", spec => new UiMenuStep(spec.Arg("method")))
+        .Add("backgroundCapture", spec => new BackgroundCaptureStep(outputFolder, spec.Arg("name")))
         .Add("holdQuickMap", spec => new HoldQuickMapStep(Flag(spec, "hold")))
-        .Add("visualMenu", spec => new VisualMenuStep(spec.Arg("kind"), (byte)Int(spec, "visual")))
-        .Add("expectVisual", spec => new ExpectVisualStep((byte)Int(spec, "visual"), Optional(spec, "username")))
+        .Add("skinOption", spec => new SkinOptionStep(Flag(spec, "automatic")))
+        .Add("forgetSkin", spec => new ForgetSkinStep(Skin(spec, "visual")))
+        .Add("skinRequests", spec => new SkinRequestsStep(spec.Arg("kind")))
+        .Add("skinDownloaded", spec => new SkinDownloadedStep(Skin(spec, "visual")))
+        .Add("menuStyle", spec => new MenuStyleStep(int.Parse(spec.Arg("index"), System.Globalization.CultureInfo.InvariantCulture)))
+        .Add("visualMenu", spec => new VisualMenuStep(spec.Arg("kind"), Skin(spec, "visual")))
+        .Add("expectVisual", spec => new ExpectVisualStep(Skin(spec, "visual"), Optional(spec, "username")))
         .Add("previewMultiplayerMenu", spec => new PreviewMultiplayerMenuStep(spec.Arg("state")))
         .Add("feedback", spec => new FeedbackStep(spec.Arg("kind")))
         .Add("menuEvent", spec => new MenuEventStep(spec.Arg("kind"), spec.Arg("expected")))
@@ -210,12 +218,13 @@ public static class GameSteps
         .Add("assertVisualRenderer", _ => new VisualRendererStep(outputFolder))
         .Add("visualContinuity", spec => new VisualContinuityStep(outputFolder, Flag(spec, "verify")))
         .Add("visualNetwork", spec => new VisualNetworkStep(outputFolder, spec.Arg("kind"),
-            (byte)(Optional(spec, "visual") == null ? 0 : Int(spec, "visual"))))
+            Optional(spec, "visual") == null ? SkinChoice.Default : Skin(spec, "visual")))
         .Add("listAudioClips", spec => new ListAudioClipsStep(spec.Arg("contains")))
         .Add("spriteFrame", spec => new SpriteFrameStep(spec.Arg("clip"), Int(spec, "frame")))
         .Add("dumpAtlas", spec => new DumpAtlasStep(outputFolder, spec.Arg("clip")));
 
     private static StepCatalog AddTracingSteps(this StepCatalog catalog, string outputFolder) => catalog
+        .Add("httpsProbe", spec => new HttpsProbeStep(spec.Arg("origin")))
         .Add("describeObject", spec => new DescribeObjectStep(spec.Arg("object")))
         .Add("flightCollection", spec => new FlightCollectionStep(Flag(spec, "value")))
         .Add("flightRecorder", spec => new FlightRecorderStep(spec.Arg("kind"), Optional(spec, "peers") == null ? 2 : Int(spec, "peers"), outputFolder, Optional(spec, "reason")))
@@ -234,6 +243,7 @@ public static class GameSteps
         .Add("traceDeaths", _ => new TraceDeathsStep(outputFolder))
         .Add("traceEvents", spec => new TraceEventsStep(outputFolder, Optional(spec, "names")))
         .Add("surveyPersistentFsms", spec => new SurveyPersistentFsmsStep(outputFolder, Int(spec, "first"), Int(spec, "last")))
+        .Add("countObjects", spec => new CountObjectsStep(outputFolder, spec.Arg("name")))
         .Add("observeFsm", spec => new ObserveFsmStep(spec.Arg("object"), spec.Arg("fsm")))
         .Add("regressionHandover", spec => new RegressionHandoverStep(spec.Arg("fight"), outputFolder, Int(spec, "seed")))
         .Add("regressionDialogue", _ => new RegressionDialogueStep(outputFolder))
@@ -256,6 +266,14 @@ public static class GameSteps
         }
 
         return value;
+    }
+
+    /// <summary>A skin as "3/2", or a bare number for its first variant; "0" is the game's knight.</summary>
+    private static SkinChoice Skin(StepSpec spec, string name)
+    {
+        if (!SkinChoice.TryParse(spec.Arg(name), out SkinChoice choice))
+            throw new ArgumentException($"{spec.Action}: {name} must be a skin such as 3 or 3/2, not '{spec.Arg(name)}'.");
+        return choice;
     }
 
     private static string Optional(StepSpec spec, string name) =>

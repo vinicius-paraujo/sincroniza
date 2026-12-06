@@ -6,8 +6,8 @@ public sealed class VisualRoster
 {
     private readonly Dictionary<ushort, VisualState> _players = new Dictionary<ushort, VisualState>();
     public IReadOnlyDictionary<ushort, VisualState> Players => _players;
-    public byte Get(ushort player) => _players.TryGetValue(player, out VisualState state) ? state.Visual : VisualCatalog.Default;
-    public bool Set(ushort player, byte visual, uint sequence)
+    public SkinChoice Get(ushort player) => _players.TryGetValue(player, out VisualState state) ? state.Visual : SkinChoice.Default;
+    public bool Set(ushort player, SkinChoice visual, uint sequence)
     {
         // Reliable delivery can still be out of order, including a snapshot racing with a new choice.
         if (_players.TryGetValue(player, out VisualState current) && (int)(sequence - current.Sequence) <= 0) return false;
@@ -20,7 +20,7 @@ public sealed class VisualRoster
 
 public sealed class VisualState
 {
-    public VisualState(byte visual, uint sequence) { Visual = visual; Sequence = sequence; }
-    public byte Visual { get; }
+    public VisualState(SkinChoice visual, uint sequence) { Visual = visual; Sequence = sequence; }
+    public SkinChoice Visual { get; }
     public uint Sequence { get; }
 }

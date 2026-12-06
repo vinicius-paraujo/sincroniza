@@ -1,0 +1,12 @@
+{
+  "name": "menus-capture",
+  "steps": [
+    { "action": "waitForMenu", "timeoutSeconds": 120 },
+    { "action": "previewMultiplayerMenu", "args": { "state": "open" } },
+    { "action": "wait", "args": { "seconds": "3" } },
+    { "action": "screenshot", "args": { "name": "multiplayer-connect", "scale": "3" } },
+    { "action": "previewMultiplayerMenu", "args": { "state": "host" } },
+    { "action": "wait", "args": { "seconds": "1" } },
+    { "action": "screenshot", "args": { "name": "multiplayer-host", "scale": "3" } }
+  ]
+}

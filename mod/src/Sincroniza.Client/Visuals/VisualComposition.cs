@@ -1,7 +1,10 @@
+using System.IO;
 using Hkmp.Api.Client;
 using Hkmp.Api.Client.Networking;
+using Sincroniza.Client.Skins;
 using Sincroniza.Core.Localization;
 using Sincroniza.Core.Logging;
+using Sincroniza.Core.Skins;
 using Sincroniza.Protocol;
 using UnityEngine;
 
@@ -10,9 +13,12 @@ namespace Sincroniza.Client.Visuals;
 /// <summary>The single place where the visuals' parts are created and tied to HKMP's events.</summary>
 public static class VisualComposition
 {
+    /// <summary>The folder next to the mod where downloaded skins and the last catalog are kept.</summary>
+    public const string CacheFolderName = "SkinCache";
+
     /// <returns>The driver, or null when another skin mod owns the knight's look.</returns>
     public static VisualDriver Attach(IClientApi api, IClientAddonNetworkSender<PacketId> sender,
-        IClientAddonNetworkReceiver<PacketId> receiver, ModSettings settings, Localizer texts, ILog log)
+        IClientAddonNetworkReceiver<PacketId> receiver, ModSettings settings, Localizer texts, System.Func<bool> inFight, ILog log)
     {
         // Another skin mod owns the knight's texture here, so nothing of this system may touch it. The server
         // still broadcasts other players' choices, which this client ignores.
@@ -26,22 +32,29 @@ public static class VisualComposition
         Object.DontDestroyOnLoad(host);
         VisualDriver driver = host.AddComponent<VisualDriver>();
         var trace = new VisualTrace(log);
-        var sheets = new VisualSheets(log);
+        string folder = Path.Combine(Path.GetDirectoryName(typeof(VisualComposition).Assembly.Location) ?? ".", CacheFolderName);
+        var library = new SkinLibrary(new SkinCache(folder), log);
         var boundary = new FrameBoundary(trace);
         var choices = new ChoiceOwner(sender, trace);
-        var looks = new LookOwner(sheets, choices, settings, api.ClientManager, texts, trace);
+        var looks = new LookOwner(library, choices, settings, api.ClientManager, trace);
+        var requests = new RequestOwner(library, choices, settings, api.ClientManager, texts, trace);
         MenuOwner menu = null;
-        menu = new MenuOwner(sheets, settings, texts, trace, driver.Choose, work => boundary.Run(menu, work));
-        sheets.Worn = looks.Worn;
-        driver.Initialize(api.ClientManager, api.NetClient, sender, sheets, settings, boundary, choices, looks, menu);
+        menu = new MenuOwner(library, settings, texts, trace, driver.Choose, work => boundary.Run(menu, work), inFight);
+        library.Sheets.Worn = looks.Worn;
+        driver.Initialize(api.ClientManager, api.NetClient, sender, library, settings, texts, boundary, choices, looks, requests, menu);
         VisualBody.Register();
+
+        // The saved catalog may already name the chosen skin; the site is asked right away for a fresh one.
+        library.Want(settings.Choice, DownloadPriority.OwnSkin);
+        library.CatalogChanged += driver.CatalogArrived;
+        library.Refresh();
 
         // HKMP hands each instance of a collection to the handler on its own.
         receiver.RegisterPacketHandler<VisualStatePacket>(PacketId.VisualState, driver.Received);
         api.ClientManager.ConnectEvent += () =>
         {
             choices.Disconnected();
-            looks.Connected();
+            requests.Connected();
             driver.SendChoice();
         };
         api.ClientManager.DisconnectEvent += choices.Disconnected;

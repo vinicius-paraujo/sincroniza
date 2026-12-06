@@ -59,9 +59,9 @@ Players can also connect from inside a save. The game re-enters the current room
 
 ## Skins
 
-The pause menu has a skin selector, and the other players see the skin you pick. Sincroniza ships with three: the default Knight, the Silly Knight and the Patriot Knight.
+The pause menu has a skin selector, and the other players see the skin you pick. The skins are made by artists from the Hollow Knight community and listed on [skins.markineo.com.br](https://skins.markineo.com.br); the game downloads each one the first time it is needed. Each skin shows its author and a link to the original source. If you made one of them and want it removed, tell us on the [Sincroniza Discord](https://discord.gg/HVKdkHvQ9t).
 
-The Skin Pack, published separately in [Releases](https://github.com/vinicius-paraujo/sincroniza/releases) and installed with the installer, adds the Community section, with skins made by artists from the Hollow Knight community. Each skin shows its author and a link to the original source. If you made one of them and want it removed, tell us on the [Sincroniza Discord](https://discord.gg/HVKdkHvQ9t).
+When another player wears a skin you don't have, the game asks you to pause and offers to download it. The skin menu has an option to download them automatically.
 
 If you use another skin mod, turn off Sincroniza's skins under **Settings** in the installer.
 

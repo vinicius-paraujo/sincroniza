@@ -8,6 +8,7 @@
   <ItemGroup>
     <Reference Include="UnityEngine.InputLegacyModule"><HintPath>$(HollowKnightManaged)\UnityEngine.InputLegacyModule.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="UnityEngine.ImageConversionModule"><HintPath>$(HollowKnightManaged)\UnityEngine.ImageConversionModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UnityWebRequestModule"><HintPath>$(HollowKnightManaged)\UnityEngine.UnityWebRequestModule.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="MMHOOK_Assembly-CSharp"><HintPath>$(HollowKnightManaged)\MMHOOK_Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="UnityEngine.AnimationModule">
       <HintPath>$(HollowKnightManaged)\UnityEngine.AnimationModule.dll</HintPath>

@@ -1,0 +1,235 @@
+{
+  "name": "skins-requests-steam",
+  "steps": [
+    {
+      "action": "traceBenchSeats",
+      "args": {
+        "ignoreInput": "true"
+      }
+    },
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "username": "Steam"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "skinOption",
+      "args": {
+        "automatic": "false"
+      }
+    },
+    {
+      "action": "forgetSkin",
+      "args": {
+        "visual": "3/2"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "forgetSkin",
+      "args": {
+        "visual": "4/1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "forgetSkin",
+      "args": {
+        "visual": "5/1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "req-client-ready"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "req-host-amongus"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "getUp",
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "skinRequests",
+      "args": {
+        "kind": "announced"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "requests-notice"
+      }
+    },
+    {
+      "action": "expectVisual",
+      "args": {
+        "visual": "0",
+        "username": "Gog"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "skinRequests",
+      "args": {
+        "kind": "ask"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "requests-question"
+      }
+    },
+    {
+      "action": "skinRequests",
+      "args": {
+        "kind": "decline"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "3"
+      }
+    },
+    {
+      "action": "expectVisual",
+      "args": {
+        "visual": "0",
+        "username": "Gog"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "req-client-declined"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "req-host-chara"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "skinRequests",
+      "args": {
+        "kind": "announced"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "skinRequests",
+      "args": {
+        "kind": "ask"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "requests-question-chara"
+      }
+    },
+    {
+      "action": "skinRequests",
+      "args": {
+        "kind": "download"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectVisual",
+      "args": {
+        "visual": "4/1",
+        "username": "Gog"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "requests-downloaded"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "req-client-chara"
+      }
+    },
+    {
+      "action": "skinOption",
+      "args": {
+        "automatic": "true"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "req-host-clown"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "expectVisual",
+      "args": {
+        "visual": "5/1",
+        "username": "Gog"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "requests-automatic"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "req-client-clown"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "req-host-default"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "expectVisual",
+      "args": {
+        "visual": "0",
+        "username": "Gog"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "req-client-done"
+      }
+    }
+  ]
+}

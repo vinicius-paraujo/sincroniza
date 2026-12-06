@@ -6,7 +6,7 @@ namespace Sincroniza.Core.Versioning;
 public static class ModVersion
 {
     public const int Major = 1;
-    public const int Minor = 0;
+    public const int Minor = 1;
     public const int Patch = 0;
 
     /// <summary>The stage of the release: b while Sincroniza is in beta.</summary>
@@ -16,7 +16,9 @@ public static class ModVersion
 
     /// <summary>
     /// The version reported to HKMP. HKMP only accepts a client whose addon version string matches the
-    /// server's exactly, so reporting the major number alone lets minor and patch releases play together.
+    /// server's exactly. Reporting the major and minor numbers lets patch releases play together, while a minor
+    /// release, which may change a packet, keeps apart from copies that still speak the older one.
     /// </summary>
-    public static string NetworkVersion => Current.Major.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    public static string NetworkVersion => string.Format(
+        System.Globalization.CultureInfo.InvariantCulture, "{0}.{1}", Current.Major, Current.Minor);
 }

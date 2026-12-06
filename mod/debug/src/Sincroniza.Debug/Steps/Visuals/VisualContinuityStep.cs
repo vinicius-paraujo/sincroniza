@@ -1,3 +1,4 @@
+using Sincroniza.Core.Visuals;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -50,7 +51,7 @@ public sealed class VisualContinuityProbe : MonoBehaviour
         animator.enabled = false;
         try
         {
-            foreach (byte visual in new byte[] { 1, 2, 0 })
+            foreach (SkinChoice visual in new[] { new SkinChoice(1, 1), new SkinChoice(2, 1), SkinChoice.Default })
             {
                 client.Choose(visual);
                 yield return null;
@@ -79,7 +80,7 @@ public sealed class VisualContinuityProbe : MonoBehaviour
                         bool held = sprite.Collection.inst == frame.spriteCollection.inst && sprite.spriteId == frame.spriteId;
                         rows.Add($"{visual},{name},{i},render,{matches},{renderer.sharedMaterial != native},{held},{sprite.Collection.inst.GetInstanceID()},{sprite.spriteId},{client.Selected}");
                         if (!matches || !held) renderedFailures++;
-                        if (visual != 0 && (name == "Turn" || ((name == "Focus" || name == "Double Jump") && (i == 0 || i == clip.frames.Length - 1))))
+                        if (!visual.IsDefault && (name == "Turn" || ((name == "Focus" || name == "Double Jump") && (i == 0 || i == clip.frames.Length - 1))))
                         {
                             string path = Path.Combine(folder, $"{name.ToLowerInvariant().Replace(' ', '-')}-{visual}-{i}.png");
                             if (File.Exists(path)) File.Delete(path);
@@ -97,7 +98,7 @@ public sealed class VisualContinuityProbe : MonoBehaviour
         {
             File.WriteAllLines(Path.Combine(folder, "continuity.csv"), rows);
             animator.enabled = animatorEnabled;
-            client.Choose(2);
+            client.Choose(new SkinChoice(2, 1));
             animator.Play("Idle");
             hero.StartAnimationControl();
             hero.RegainControl();

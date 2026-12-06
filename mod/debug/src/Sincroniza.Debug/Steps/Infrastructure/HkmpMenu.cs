@@ -16,6 +16,7 @@ public sealed class HkmpMenu
     private const BindingFlags Instance = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
     private readonly object _connectInterface;
+    private object _uiManager;
     private readonly object _netClient;
     private readonly object _serverSettings;
     public IClientManager ClientManager { get; private set; }
@@ -37,9 +38,13 @@ public sealed class HkmpMenu
         object serverSettings = Field(Field(gameManager, "ServerManager"), "InternalServerSettings");
         return new HkmpMenu(Field(uiManager, "_connectInterface"), Field(gameManager, "NetClient"), serverSettings)
         {
+            _uiManager = uiManager,
             ClientManager = (IClientManager)clientManager,
         };
     }
+
+    /// <summary>Opens the multiplayer screen from the main menu, as its button does, for a screenshot.</summary>
+    public void Open() => UIManager.instance.StartCoroutine((System.Collections.IEnumerator)_uiManager.GetType().GetMethod("GoToMultiplayerMenu", Instance).Invoke(_uiManager, null));
 
     /// <summary>Shows the host mode, or the error of pressing Connect with no address, for a screenshot.</summary>
     public void Preview(string state)

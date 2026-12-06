@@ -1,0 +1,230 @@
+{
+  "name": "skins-fight-change-gog",
+  "steps": [
+    {
+      "action": "resetSession",
+      "args": {
+        "host": "true"
+      }
+    },
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "hostServer",
+      "args": {
+        "slot": "4",
+        "username": "Gog"
+      },
+      "timeoutSeconds": 240
+    },
+    {
+      "action": "getUp",
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "skinDownloaded",
+      "args": {
+        "visual": "3/2"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "open",
+        "visual": "0"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "apply",
+        "visual": "0"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "close",
+        "visual": "0"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "prepareBossWorld",
+      "args": {
+        "scenes": "Crossroads_09",
+        "falseFields": "killedMawlek, mawlekDefeated, crossroadsInfected",
+        "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+        "server": "true"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Crossroads_09",
+        "gate": "right1"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "keepInvincible"
+    },
+    {
+      "action": "walkReversePath",
+      "args": {
+        "fight": "brooding-mawlek"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "expectFightActive",
+      "args": {
+        "fight": "brooding-mawlek",
+        "active": "true"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "open",
+        "visual": "0"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "submit",
+        "visual": "3/2"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "dialogOpen",
+        "visual": "0"
+      },
+      "timeoutSeconds": 10
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "fight-change-question"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "dialogSecondary",
+        "visual": "0"
+      },
+      "timeoutSeconds": 10
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "close",
+        "visual": "0"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectVisual",
+      "args": {
+        "visual": "0"
+      },
+      "timeoutSeconds": 10
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "open",
+        "visual": "0"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "submit",
+        "visual": "3/2"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "dialogPrimary",
+        "visual": "0"
+      },
+      "timeoutSeconds": 10
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "close",
+        "visual": "0"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectVisual",
+      "args": {
+        "visual": "3/2"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "fight-change-applied"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "open",
+        "visual": "0"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "submit",
+        "visual": "0"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "dialogPrimary",
+        "visual": "0"
+      },
+      "timeoutSeconds": 10
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "close",
+        "visual": "0"
+      },
+      "timeoutSeconds": 30
+    }
+  ]
+}

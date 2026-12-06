@@ -3,40 +3,54 @@ using System.Collections.Generic;
 using System.Linq;
 using Modding.Menu;
 using Modding.Menu.Config;
+using Sincroniza.Client.Loading;
 using Sincroniza.Client.Localization;
 using Sincroniza.Client.Ui;
 using Sincroniza.Core.Localization;
+using Sincroniza.Core.Skins;
 using Sincroniza.Core.Visuals;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace Sincroniza.Client.Visuals;
 
+/// <summary>
+/// The visuals screen: one row per catalog entry, the variant of a family on the arrows, the preview and the
+/// credit of the browsed skin, and the option to download other players' skins. The rows are rebuilt whenever
+/// the site sends a new catalog; the rest of the screen is built once.
+/// </summary>
 internal sealed class VisualMenuView
 {
     private readonly Localizer _texts;
     private readonly VisualSheets _sheets;
+    private readonly Action<SkinChoice> _browse, _onConfirm;
+    private readonly Action _onBack;
     private readonly List<MenuButton> _rows = new List<MenuButton>();
     private readonly List<GameObject> _highlights = new List<GameObject>();
-    // The variant each row shows now, and every variant the row stands for (one, unless it is a family).
-    private readonly List<byte> _ids = new List<byte>();
-    private readonly List<IReadOnlyList<byte>> _entries = new List<IReadOnlyList<byte>>();
-    // Every slot of the list in order: the skins, the community heading and, without the pack, its message.
+    // The variant each row shows now; it starts at the first and follows the arrows.
+    private readonly List<SkinChoice> _shown = new List<SkinChoice>();
+    // Every slot of the list in order: the rows and, when the site did not answer, its note.
     private readonly List<RectTransform> _slots = new List<RectTransform>();
-    private readonly Dictionary<byte, int> _slotOf = new Dictionary<byte, int>();
-    private readonly Text _title, _name, _variant, _description, _confirmLabel, _sourceLabel, _backLabel, _heading, _empty;
-    private readonly MenuButton _confirm, _source, _back;
-    private readonly RectTransform _thumb;
+    private readonly RectTransform _list, _track, _thumb;
+    private readonly Text _title, _name, _variant, _count, _description, _confirmLabel, _sourceLabel, _backLabel, _autoLabel, _offline;
+    private readonly MenuButton _confirm, _source, _back, _auto;
+    private readonly Image _lantern, _lanternGlow;
+    private readonly RectTransform _variantLeft, _variantRight;
+    private bool _autoOn;
     private readonly VisualPreview _preview;
     private readonly Image _flash;
+    private IReadOnlyList<SkinMenuEntry> _entries = new SkinMenuEntry[0];
+    private SkinChoice _applied;
+    private Func<SkinChoice, bool> _downloading = _ => false;
     private float _scroll;
     public MenuScreen Screen { get; }
     public VisualDialog Dialog { get; }
-    public IReadOnlyList<MenuButton> Rows => _rows;
+    public IReadOnlyList<SkinMenuEntry> Entries => _entries;
 
-    public VisualMenuView(VisualSheets sheets, Localizer texts, Action<byte> browse, Action<byte> confirm, Action<byte> source, Action back)
+    public VisualMenuView(VisualSheets sheets, Localizer texts, Action<SkinChoice> browse, Action<SkinChoice> confirm,
+        Action<SkinChoice> source, Action toggleAuto, Action back)
     {
-        _texts = texts; _sheets = sheets;
+        _texts = texts; _sheets = sheets; _browse = browse; _onConfirm = confirm; _onBack = back;
         // The convenience builder applies vanilla menu scaling and anchors; this screen owns one reference frame.
         var builder = new MenuBuilder("SincronizaVisualsScreen");
         Screen = builder.Screen;
@@ -44,50 +58,50 @@ internal sealed class VisualMenuView
         Screen.title = Group(Screen.transform, "Header");
         Screen.content = Group(Screen.transform, "Content");
         Screen.controls = Group(Screen.transform, "Controls");
-        _title = Text(Screen.title.transform, "Title", 50, VisualMenuLayout.Title);
+        _title = Text(Screen.title.transform, "Title", 72, VisualMenuLayout.Title);
+        _title.color = Palette.Amber;
 
         Transform root = Screen.content.transform;
-        Image glow = UiFactory.Image(root, "PreviewGlow", DrawnSprites.Glow, new Color(0.93f, 0.9f, 0.93f, 0.16f), Vector2.zero, Vector2.one);
-        Place(glow.rectTransform, VisualMenuLayout.Preview);
         _preview = UiFactory.Node(root, "Preview", Vector2.one / 2, Vector2.zero, Vector2.one).gameObject.AddComponent<VisualPreview>();
         Place(_preview.rectTransform, VisualMenuLayout.Preview);
         _preview.raycastTarget = false;
-        _name = Text(root, "Name", 46, VisualMenuLayout.Name);
-        _variant = Text(root, "Variant", 30, VisualMenuLayout.Variant, GameFonts.Body);
+        _name = Text(root, "Name", 52, VisualMenuLayout.Name);
+        _variant = Text(root, "Variant", 34, VisualMenuLayout.Variant, GameFonts.Body);
         _variant.color = Palette.Amber;
-        _description = Text(root, "Description", 27, VisualMenuLayout.Description, GameFonts.Body);
+        _variantLeft = Cursor(_variant.transform, "Left", -1);
+        _variantRight = Cursor(_variant.transform, "Right", 1);
+        _count = Text(root, "Count", 22, VisualMenuLayout.Count, GameFonts.Body);
+        _count.color = new Color(0.73f, 0.73f, 0.77f, 1);
+        _description = Text(root, "Description", 26, VisualMenuLayout.Description, GameFonts.Body);
         _description.horizontalOverflow = HorizontalWrapMode.Wrap;
         _description.supportRichText = true;
 
-        // Rows outside the list are clipped, so the list can hold the whole skin pack and scroll.
+        // Rows outside the list are clipped, so the list can hold the whole catalog and scroll.
         RectTransform viewport = UiFactory.Node(root, "List", Vector2.one / 2, Vector2.zero, Vector2.one);
         Place(viewport, VisualMenuLayout.List);
         viewport.gameObject.AddComponent<RectMask2D>();
-        RectTransform list = UiFactory.Node(viewport, "Slots", Vector2.one / 2, new Vector2(960 - VisualMenuLayout.List.CenterX, VisualMenuLayout.List.CenterY - 540), new Vector2(1920, 1080));
+        _list = UiFactory.Node(viewport, "Slots", Vector2.one / 2, new Vector2(960 - VisualMenuLayout.List.CenterX, VisualMenuLayout.List.CenterY - 540), new Vector2(1920, 1080));
+        _offline = Text(_list, "Offline", 24, VisualMenuLayout.List, GameFonts.Body);
+        _offline.fontStyle = FontStyle.Italic;
+        _offline.alignment = TextAnchor.UpperLeft;
+        _offline.horizontalOverflow = HorizontalWrapMode.Wrap;
+        _offline.color = new Color(0.66f, 0.64f, 0.6f, 1);
+        Image track = UiFactory.Image(root, "ScrollTrack", null, new Color(1, 1, 1, 0.25f), Vector2.zero, Vector2.one);
+        Place(track.rectTransform, VisualMenuLayout.ScrollTrack);
+        _track = track.rectTransform;
+        // The thumb is wider than the track, so it reads as a handle on a thread.
+        _thumb = UiFactory.Image(track.transform, "Thumb", null, Palette.Amber, Vector2.zero, Vector2.one).rectTransform;
 
-        foreach (byte visual in sheets.Available.Where(VisualCatalog.IsBundled)) AddRow(list, new[] { visual }, browse, confirm, back);
-        _heading = Text(list, "CommunityHeading", 20, VisualMenuLayout.List);
-        _heading.alignment = TextAnchor.LowerLeft;
-        _heading.color = new Color(0.66f, 0.64f, 0.6f, 1);
-        _slots.Add(_heading.rectTransform);
-        IEnumerable<KeyValuePair<byte, SkinManifest>> pack = sheets.Available.Where(sheets.IsCommunity)
-            .Select(id => new KeyValuePair<byte, SkinManifest>(id, sheets.Manifest(id)));
-        foreach (IReadOnlyList<byte> entry in SkinFamilies.Group(pack)) AddRow(list, entry, browse, confirm, back);
-        if (!sheets.Available.Any(sheets.IsCommunity))
-        {
-            _empty = Text(list, "PackMissing", 24, VisualMenuLayout.List, GameFonts.Body);
-            _empty.fontStyle = FontStyle.Italic;
-            _empty.alignment = TextAnchor.UpperLeft;
-            _empty.horizontalOverflow = HorizontalWrapMode.Wrap;
-            _empty.color = new Color(0.66f, 0.64f, 0.6f, 1);
-            _slots.Add(_empty.rectTransform);
-        }
-        if (VisualMenuLayout.MaxScroll(_slots.Count) > 0)
-        {
-            Image track = UiFactory.Image(root, "ScrollTrack", null, new Color(1, 1, 1, 0.12f), Vector2.zero, Vector2.one);
-            Place(track.rectTransform, VisualMenuLayout.ScrollTrack);
-            _thumb = UiFactory.Image(track.transform, "Thumb", null, Palette.Amber, Vector2.zero, Vector2.one).rectTransform;
-        }
+        // The option is a Lumafly lantern beside its label: dim when off, lit when on.
+        _auto = Button(root, "AutoDownload", VisualMenuLayout.AutoDownload, toggleAuto, back, 32);
+        _autoLabel = _auto.GetComponentInChildren<Text>();
+        _autoLabel.alignment = TextAnchor.MiddleCenter;
+        _autoLabel.horizontalOverflow = HorizontalWrapMode.Overflow;
+        _lanternGlow = UiFactory.Image(_auto.transform, "LanternGlow", DrawnSprites.Glow, new Color(0.96f, 0.78f, 0.42f, 0.5f), Vector2.zero, new Vector2(150, 150));
+        _lantern = UiFactory.Image(_auto.transform, "Lantern", null, Color.white, Vector2.zero, new Vector2(58, 64));
+        _lantern.preserveAspect = true;
+        _lanternGlow.raycastTarget = _lantern.raycastTarget = false;
+        VisualFocus.Attach(_auto);
 
         _confirm = Button(Screen.controls.transform, "Confirm", VisualMenuLayout.Confirm, () => confirm(Browsed), back, 27);
         _source = Button(Screen.controls.transform, "Source", VisualMenuLayout.Source, () => source(Browsed), back, 27);
@@ -98,119 +112,175 @@ internal sealed class VisualMenuView
         VisualButtonHint.Attach(_confirm, false);
         VisualButtonHint.AttachKey(_source, "F");
         VisualButtonHint.Attach(_back, true);
-        Screen.defaultHighlight = _rows[0];
         Dialog = new VisualDialog(Screen.transform, Screen.content, Screen.controls);
         _flash = UiFactory.Image(Screen.transform, "Applied", null, new Color(1, 1, 1, 0), Vector2.zero, new Vector2(1920, 1080));
         _flash.gameObject.AddComponent<VisualFlash>();
+        SetEntries(new[] { new SkinMenuEntry(0, new byte[] { 0 }) }, false);
         builder.Build();
         Layout();
     }
 
-    public byte Browsed { get; private set; }
-    public bool BrowsingCommunity => _sheets.IsCommunity(Browsed);
+    public SkinChoice Browsed { get; private set; }
 
-    public void Refresh(byte applied)
+    /// <summary>Whether the browsed skin names a page of its author.</summary>
+    public bool BrowsingWithSource => Source(Browsed) != null;
+
+    /// <summary>
+    /// Replaces the rows. Each row keeps the variant it showed when its entry is still listed with it, and the
+    /// note about the site is shown when it did not answer.
+    /// </summary>
+    public void SetEntries(IReadOnlyList<SkinMenuEntry> entries, bool offline)
     {
+        var shown = _entries.Select((entry, i) => _shown[i]).ToList();
+        foreach (MenuButton row in _rows) UnityEngine.Object.Destroy(row.gameObject);
+        _rows.Clear(); _highlights.Clear(); _shown.Clear(); _slots.Clear();
+        _entries = entries;
+        foreach (SkinMenuEntry entry in entries)
+        {
+            SkinChoice kept = shown.FirstOrDefault(entry.Holds);
+            AddRow(entry, entry.Holds(kept) ? kept : entry.First);
+        }
+        _offline.gameObject.SetActive(offline);
+        if (offline) _slots.Add(_offline.rectTransform);
+        Screen.defaultHighlight = _rows[0];
+        if (SkinMenu.RowOf(_entries, Browsed) < 0) Browsed = SkinChoice.Default;
+    }
+
+    /// <summary>Writes every label for the current language and marks the row in use or downloading.</summary>
+    public void Refresh(SkinChoice applied, Func<SkinChoice, bool> downloading)
+    {
+        _applied = applied;
+        _downloading = downloading;
         _title.text = _texts.Get("visuals.title");
         _confirmLabel.text = _texts.Get("visuals.confirm");
         _sourceLabel.text = _texts.Get("visuals.source");
         _backLabel.text = _texts.Get("visuals.back");
-        _heading.text = _texts.Get("visuals.community.section");
-        if (_empty != null) _empty.text = _texts.Get("visuals.community.empty");
+        _autoLabel.text = _texts.Get("visuals.autoDownload");
+        PlaceLantern();
+        _offline.text = _texts.Get("visuals.offline");
         for (int i = 0; i < _rows.Count; i++)
         {
-            _rows[i].GetComponentInChildren<Text>().text = Name(_ids[i]) + (SkinFamilies.IndexOf(_entries[i], applied) >= 0
-                ? "  <size=21><i><color=#EBB23C>" + _texts.Get("visuals.inUse") + "</color></i></size>" : string.Empty);
+            string mark = !_entries[i].Holds(applied) ? null : downloading(applied) ? "visuals.downloading" : "visuals.inUse";
+            _rows[i].GetComponentInChildren<Text>().text = EntryName(_entries[i])
+                + (mark == null ? string.Empty : "  <size=21><i><color=#EBB23C>" + _texts.Get(mark) + "</color></i></size>");
         }
     }
 
-    public void Browse(byte visual)
+    public void SetAutoDownload(bool on)
     {
+        _autoOn = on;
+        PlaceLantern();
+    }
+
+    /// <summary>Puts the lantern just left of the centred label, lit or dim, with the game's sprite when it is loaded.</summary>
+    private void PlaceLantern()
+    {
+        if (!_lantern.sprite) _lantern.sprite = GameSprite.Find(LanternSprite);
+        _lantern.enabled = _lantern.sprite;
+        _lantern.color = _autoOn ? Color.white : new Color(0.42f, 0.42f, 0.45f, 0.9f);
+        _lanternGlow.enabled = _autoOn && _lantern.enabled;
+        float x = -_autoLabel.preferredWidth / 2 - 56;
+        _lantern.rectTransform.anchoredPosition = _lanternGlow.rectTransform.anchoredPosition = new Vector2(x, 0);
+    }
+
+    public void Browse(SkinChoice visual)
+    {
+        int row = SkinMenu.RowOf(_entries, visual);
+        if (row < 0) { row = 0; visual = SkinChoice.Default; }
         Browsed = visual;
-        int row = RowIndex(visual);
-        if (row >= 0) _ids[row] = visual;
+        _shown[row] = visual;
         for (int i = 0; i < _rows.Count; i++) _highlights[i].SetActive(i == row);
-        _name.text = Name(visual);
-        SkinManifest manifest = _sheets.Manifest(visual);
-        IReadOnlyList<byte> entry = row >= 0 ? _entries[row] : new[] { visual };
-        bool family = entry.Count > 1;
-        _variant.gameObject.SetActive(family);
-        if (family) _variant.text = _texts.Get("visuals.variant", manifest.VariantIn(GameLanguage.Current()), SkinFamilies.IndexOf(entry, visual) + 1, entry.Count);
-        Place(_description.rectTransform, family ? VisualMenuLayout.DescriptionWithVariant : VisualMenuLayout.Description);
-        _description.fontStyle = manifest == null ? FontStyle.Italic : FontStyle.Normal;
-        _description.text = manifest == null
-            ? _texts.Get("visuals." + VisualCatalog.Key(visual) + ".description")
-            : _texts.Get(manifest.Via == null ? "visuals.community.credit" : "visuals.community.creditVia",
-                "<color=#EBB23C>" + manifest.Author + "</color>", manifest.Via);
-        _preview.Show(_sheets, visual);
-        if (_slotOf.TryGetValue(visual, out int slot)) _scroll = VisualMenuLayout.ScrollTo(slot, _slots.Count, _scroll);
+        SkinMenuEntry entry = _entries[row];
+        _name.text = EntryName(entry);
+        _variant.gameObject.SetActive(entry.IsFamily);
+        _count.gameObject.SetActive(entry.IsFamily);
+        if (entry.IsFamily)
+        {
+            _variant.text = VariantName(visual);
+            _count.text = _texts.Get("visuals.variantCount", entry.IndexOf(visual) + 1, entry.Variants.Count);
+            float offset = Mathf.Min(_variant.preferredWidth, VisualMenuLayout.Variant.Width - 120) / 2 + 36;
+            _variantLeft.anchoredPosition = new Vector2(-offset, 0);
+            _variantRight.anchoredPosition = new Vector2(offset, 0);
+        }
+        Place(_description.rectTransform, entry.IsFamily ? VisualMenuLayout.DescriptionWithVariant : VisualMenuLayout.Description);
+        CatalogSkin skin = visual.IsDefault ? null : _sheets.Catalog.Skin(visual.Skin);
+        _description.fontStyle = skin == null ? FontStyle.Italic : FontStyle.Normal;
+        _description.text = skin == null
+            ? _texts.Get("visuals.default.description")
+            : _texts.Get("visuals.community.credit", "<color=#EBB23C>" + skin.Author.Name + "</color>");
+        ShowPreview();
+        _scroll = VisualMenuLayout.ScrollTo(row, _slots.Count, _scroll);
         Layout();
     }
 
-    public void Highlight(byte visual) => Screen.defaultHighlight = RowOf(visual);
+    /// <summary>Draws the browsed skin's preview again, after its file arrived.</summary>
+    public void ShowPreview() => _preview.Show(_sheets, Browsed);
 
-    public MenuButton RowOf(byte visual) => _rows[Math.Max(0, RowIndex(visual))];
+    public void Highlight(SkinChoice visual) => Screen.defaultHighlight = RowOf(visual);
+
+    public MenuButton RowOf(SkinChoice visual) => _rows[Math.Max(0, SkinMenu.RowOf(_entries, visual))];
+
+    public MenuButton AutoDownloadButton => _auto;
 
     /// <summary>Shows the next or previous variant of the browsed family; false when it has only one.</summary>
     public bool Cycle(int direction)
     {
-        int row = RowIndex(Browsed);
-        if (row < 0 || _entries[row].Count < 2) return false;
-        Browse(SkinFamilies.Step(_entries[row], Browsed, direction));
+        int row = SkinMenu.RowOf(_entries, Browsed);
+        if (row < 0 || !_entries[row].IsFamily) return false;
+        _browse(_entries[row].Step(Browsed, direction));
         return true;
     }
 
-    private int RowIndex(byte visual)
-    {
-        for (int i = 0; i < _entries.Count; i++) if (SkinFamilies.IndexOf(_entries[i], visual) >= 0) return i;
-        return -1;
-    }
     public void Flash() => _flash.color = new Color(1, 1, 1, 0.6f);
 
-    private string Name(byte id) => _sheets.Manifest(id)?.FamilyNameIn(GameLanguage.Current())
-        ?? _texts.Get("visuals." + VisualCatalog.Key(id) + ".name");
+    /// <summary>The author's page of a skin, or null for the game's knight and skins without one.</summary>
+    public string Source(SkinChoice visual) => visual.IsDefault ? null : _sheets.Catalog.Skin(visual.Skin)?.SourceUrl;
 
-    private void AddRow(Transform list, IReadOnlyList<byte> entry, Action<byte> browse, Action<byte> confirm, Action back)
+    private string EntryName(SkinMenuEntry entry) => entry.Skin == 0
+        ? _texts.Get("visuals.default.name")
+        : CatalogText.In(_sheets.Catalog.Skin(entry.Skin)?.Name, GameLanguage.Current()) ?? entry.Skin.ToString();
+
+    private string VariantName(SkinChoice visual) =>
+        CatalogText.In(_sheets.Catalog.Find(visual)?.Name, GameLanguage.Current()) ?? visual.Variant.ToString();
+
+    private void AddRow(SkinMenuEntry entry, SkinChoice shown)
     {
         MenuBox box = VisualMenuLayout.List;
         int index = _rows.Count;
-        MenuButton row = Button(list, "Visual" + entry[0], new MenuBox(box.X, box.Y, box.Width, 80), () => confirm(_ids[index]), back, 35);
+        MenuButton row = Button(_list, "Visual" + entry.Skin, new MenuBox(box.X, box.Y, box.Width - 40, 80), () => _onConfirm(_shown[index]), _onBack, 38);
         Text label = row.GetComponentInChildren<Text>();
         label.alignment = TextAnchor.MiddleLeft;
-        label.resizeTextForBestFit = true; label.resizeTextMinSize = 26; label.resizeTextMaxSize = 35;
+        label.resizeTextForBestFit = true; label.resizeTextMinSize = 26; label.resizeTextMaxSize = 38;
         label.horizontalOverflow = HorizontalWrapMode.Wrap;
-        label.rectTransform.sizeDelta = new Vector2(box.Width - 74, 48);
-        label.rectTransform.anchoredPosition = new Vector2(13, 0);
-        GameObject highlight = Selection(row.transform, box.Width, 80);
+        label.supportRichText = true;
+        label.rectTransform.sizeDelta = new Vector2(box.Width - 120, 48);
+        label.rectTransform.anchoredPosition = new Vector2(10, 0);
+        GameObject highlight = Selection(row.transform, box.Width - 40, 72);
         highlight.transform.SetAsFirstSibling();
-        row.OnSelected += _ => browse(_ids[index]);
-        foreach (byte visual in entry) _slotOf[visual] = _slots.Count;
+        row.OnSelected += _ => _browse(_shown[index]);
         _slots.Add((RectTransform)row.transform);
-        _rows.Add(row); _highlights.Add(highlight); _ids.Add(entry[0]); _entries.Add(entry);
+        _rows.Add(row); _highlights.Add(highlight); _shown.Add(shown);
     }
 
     /// <summary>Places the list for the current scroll and the actions for the browsed skin.</summary>
     private void Layout()
     {
         for (int i = 0; i < _slots.Count; i++) Place(_slots[i], VisualMenuLayout.Row(i, _slots.Count, _scroll));
-        if (_heading != null)
+        if (_offline.gameObject.activeSelf)
         {
-            MenuBox heading = VisualMenuLayout.Row(_slots.IndexOf(_heading.rectTransform), _slots.Count, _scroll);
-            Place(_heading.rectTransform, new MenuBox(heading.X + 36, heading.Y, heading.Width - 36, heading.Height - 14));
+            MenuBox note = VisualMenuLayout.Row(_slots.IndexOf(_offline.rectTransform), _slots.Count, _scroll);
+            Place(_offline.rectTransform, new MenuBox(note.X + 36, note.Y, note.Width - 50, note.Height * 2));
         }
-        if (_empty != null)
+        float max = VisualMenuLayout.MaxScroll(_slots.Count);
+        _track.gameObject.SetActive(max > 0);
+        if (max > 0)
         {
-            MenuBox empty = VisualMenuLayout.Row(_slots.IndexOf(_empty.rectTransform), _slots.Count, _scroll);
-            Place(_empty.rectTransform, new MenuBox(empty.X + 36, empty.Y, empty.Width - 50, empty.Height * 2));
-        }
-        if (_thumb != null)
-        {
-            float track = VisualMenuLayout.ScrollTrack.Height, max = VisualMenuLayout.MaxScroll(_slots.Count);
+            float track = VisualMenuLayout.ScrollTrack.Height;
             float size = track * VisualMenuLayout.List.Height / (VisualMenuLayout.List.Height + max);
-            _thumb.sizeDelta = new Vector2(VisualMenuLayout.ScrollTrack.Width, size);
+            _thumb.sizeDelta = new Vector2(VisualMenuLayout.ScrollTrack.Width + 4, size);
             _thumb.anchoredPosition = new Vector2(0, track / 2 - size / 2 - (track - size) * _scroll / max);
         }
-        bool source = BrowsingCommunity;
+        bool source = BrowsingWithSource;
         _source.gameObject.SetActive(source);
         Place((RectTransform)_confirm.transform, source ? VisualMenuLayout.ConfirmWithSource : VisualMenuLayout.Confirm);
         Place((RectTransform)_back.transform, source ? VisualMenuLayout.BackWithSource : VisualMenuLayout.Back);
@@ -223,11 +293,13 @@ internal sealed class VisualMenuView
         for (int i = 0; i < _rows.Count; i++) _rows[i].navigation = new Navigation
         {
             mode = Navigation.Mode.Explicit,
-            selectOnUp = _rows[(i + _rows.Count - 1) % _rows.Count],
-            selectOnDown = _rows[(i + 1) % _rows.Count],
+            // The option under the list closes the loop between the last row and the first.
+            selectOnUp = i == 0 ? _auto : _rows[i - 1],
+            selectOnDown = i == _rows.Count - 1 ? _auto : _rows[i + 1],
             // Left and right choose the variant on a family, so they cannot also leave the row.
-            selectOnRight = _entries[i].Count > 1 ? null : _confirm,
+            selectOnRight = _entries[i].IsFamily ? null : _confirm,
         };
+        _auto.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnUp = _rows[_rows.Count - 1], selectOnDown = _rows[0], selectOnRight = _confirm };
         MenuButton afterConfirm = source ? _source : _back;
         _confirm.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnLeft = current, selectOnRight = afterConfirm, selectOnUp = current };
         _source.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnLeft = _confirm, selectOnRight = _back, selectOnUp = current };
@@ -294,15 +366,29 @@ internal sealed class VisualMenuView
         return button;
     }
 
+    private const string LanternSprite = "Lumafly_Lantern0000";
+    private static Sprite s_selection;
+
+    // A rounded box that stretches to any row without bending its corners.
+    private static Sprite SelectionSprite => s_selection ? s_selection : s_selection = Sliced(EmbeddedSprite.Load("Sincroniza.Visuals.menu.Selection.png"), 12);
+
+    private static Sprite Sliced(Sprite sprite, float border) => sprite == null ? null
+        : Sprite.Create(sprite.texture, sprite.rect, Vector2.one / 2, 100, 0, SpriteMeshType.FullRect, new Vector4(border, border, border, border));
+
+    private static RectTransform Cursor(Transform parent, string name, int direction)
+    {
+        Image cursor = UiFactory.Image(parent, name, DrawnSprites.Arrow, Palette.Amber, Vector2.zero, new Vector2(34, 34));
+        cursor.rectTransform.localScale = new Vector3(direction, 1, 1);
+        cursor.raycastTarget = false;
+        return cursor.rectTransform;
+    }
+
     private static GameObject Selection(Transform parent, float width, float height)
     {
-        RectTransform root = UiFactory.Node(parent, "Selection", Vector2.one / 2, Vector2.zero, new Vector2(width, height));
-        Image fill = UiFactory.Image(root, "Fill", DrawnSprites.FadeIn, new Color(0.17f, 0.13f, 0.09f, 0.85f), Vector2.zero, new Vector2(width, height));
-        fill.transform.localRotation = Quaternion.Euler(0, 0, 180);
-        UiFactory.Image(root, "Edge", null, Palette.Amber, new Vector2(-width / 2 + 1.44f, 0), new Vector2(2.88f, height));
-        Image diamond = UiFactory.Image(root, "Diamond", null, Palette.Amber, new Vector2(-width / 2 + 24, 0), new Vector2(13.44f, 13.44f));
-        diamond.transform.localRotation = Quaternion.Euler(0, 0, 45);
-        root.gameObject.SetActive(false);
-        return root.gameObject;
+        Image box = UiFactory.Image(parent, "Selection", SelectionSprite, Color.white, Vector2.zero, new Vector2(width, height));
+        box.type = Image.Type.Sliced;
+        box.raycastTarget = false;
+        box.gameObject.SetActive(false);
+        return box.gameObject;
     }
 }

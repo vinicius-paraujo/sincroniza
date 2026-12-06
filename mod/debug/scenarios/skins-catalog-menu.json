@@ -1,0 +1,31 @@
+{
+  "name": "skins-catalog-menu",
+  "steps": [
+    { "action": "waitForMenu", "timeoutSeconds": 120 },
+    { "action": "loadSave", "args": { "slot": "4" }, "timeoutSeconds": 90 },
+    { "action": "wait", "args": { "seconds": "4" } },
+    { "action": "visualMenu", "args": { "kind": "open", "visual": "0" }, "timeoutSeconds": 15 },
+    { "action": "wait", "args": { "seconds": "3" } },
+    { "action": "screenshot", "args": { "name": "catalog-open" } },
+    { "action": "visualMenu", "args": { "kind": "preview", "visual": "1" } },
+    { "action": "wait", "args": { "seconds": "4" } },
+    { "action": "screenshot", "args": { "name": "catalog-silly-preview" } },
+    { "action": "visualMenu", "args": { "kind": "preview", "visual": "3" } },
+    { "action": "wait", "args": { "seconds": "3" } },
+    { "action": "visualMenu", "args": { "kind": "cycle", "visual": "1" } },
+    { "action": "wait", "args": { "seconds": "4" } },
+    { "action": "screenshot", "args": { "name": "catalog-family-variant" } },
+    { "action": "visualMenu", "args": { "kind": "apply", "visual": "3/2" } },
+    { "action": "screenshot", "args": { "name": "catalog-downloading" } },
+    { "action": "skinDownloaded", "args": { "visual": "3/2" }, "timeoutSeconds": 120 },
+    { "action": "wait", "args": { "seconds": "1" } },
+    { "action": "screenshot", "args": { "name": "catalog-in-use" } },
+    { "action": "visualMenu", "args": { "kind": "close", "visual": "0" } },
+    { "action": "expectVisual", "args": { "visual": "3/2" }, "timeoutSeconds": 60 },
+    { "action": "screenshot", "args": { "name": "catalog-worn" } },
+    { "action": "visualMenu", "args": { "kind": "open", "visual": "0" }, "timeoutSeconds": 15 },
+    { "action": "visualMenu", "args": { "kind": "apply", "visual": "0" } },
+    { "action": "visualMenu", "args": { "kind": "close", "visual": "0" } },
+    { "action": "expectVisual", "args": { "visual": "0" }, "timeoutSeconds": 30 }
+  ]
+}

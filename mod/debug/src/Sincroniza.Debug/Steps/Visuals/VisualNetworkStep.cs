@@ -1,3 +1,4 @@
+using Sincroniza.Core.Visuals;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -13,9 +14,9 @@ namespace Sincroniza.Debug.Steps;
 public sealed class VisualNetworkStep : IStep
 {
     private readonly string _folder, _kind;
-    private readonly byte _visual;
+    private readonly SkinChoice _visual;
     private VisualNetworkProbe _probe;
-    public VisualNetworkStep(string folder, string kind, byte visual) { _folder = folder; _kind = kind; _visual = visual; }
+    public VisualNetworkStep(string folder, string kind, SkinChoice visual) { _folder = folder; _kind = kind; _visual = visual; }
     public string Description => $"network visual check: {_kind}, choice {_visual}";
     public void Start() { }
     public StepResult Poll()
@@ -127,7 +128,7 @@ public sealed class VisualNetworkTrace : MonoBehaviour
     {
         GameObject body = player.PlayerObject;
         if (body == null || !body.activeInHierarchy || _writer == null) return;
-        bool known = _client.TryGetRemoteVisual(player.Id, out byte choice);
+        bool known = _client.TryGetRemoteVisual(player.Id, out SkinChoice choice);
         tk2dBaseSprite sprite = body.GetComponent<tk2dBaseSprite>();
         tk2dSpriteAnimator animator = body.GetComponent<tk2dSpriteAnimator>();
         Renderer renderer = body.GetComponent<Renderer>();

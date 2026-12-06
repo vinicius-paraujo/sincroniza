@@ -60,13 +60,13 @@ public class VisualTests
     public void A_late_join_snapshot_keeps_both_players_choices_and_excludes_departed_players()
     {
         var roster = new VisualRoster();
-        roster.Set(1, VisualCatalog.Bobao, 1);
-        roster.Set(2, VisualCatalog.Patriot, 2);
-        Assert.Equal(VisualCatalog.Bobao, roster.Players[1].Visual);
-        Assert.Equal(VisualCatalog.Patriot, roster.Players[2].Visual);
+        roster.Set(1, Bobao, 1);
+        roster.Set(2, Patriot, 2);
+        Assert.Equal(Bobao, roster.Players[1].Visual);
+        Assert.Equal(Patriot, roster.Players[2].Visual);
         roster.Remove(1);
         Assert.Single(roster.Players);
-        Assert.Equal(VisualCatalog.Default, roster.Get(1));
+        Assert.Equal(SkinChoice.Default, roster.Get(1));
     }
 
     [Fact]
@@ -74,43 +74,46 @@ public class VisualTests
     {
         // The server never has the pack; each game decides whether it can draw the skin.
         var roster = new VisualRoster();
-        roster.Set(1, VisualCatalog.Bobao, 1);
-        Assert.True(roster.Set(1, 255, 2));
-        Assert.Equal((byte)255, roster.Get(1));
+        roster.Set(1, Bobao, 1);
+        Assert.True(roster.Set(1, new SkinChoice(65535, 12), 2));
+        Assert.Equal(new SkinChoice(65535, 12), roster.Get(1));
     }
 
     [Fact]
     public void Reconnecting_does_not_reuse_the_previous_sessions_player_ids()
     {
         var roster = new VisualRoster();
-        roster.Set(1, VisualCatalog.Patriot, 1);
+        roster.Set(1, Patriot, 1);
         roster.Clear();
         Assert.Empty(roster.Players);
-        Assert.Equal(VisualCatalog.Default, roster.Get(1));
-        Assert.True(roster.Set(1, VisualCatalog.Default, 0));
-        Assert.Equal(VisualCatalog.Default, roster.Get(1));
+        Assert.Equal(SkinChoice.Default, roster.Get(1));
+        Assert.True(roster.Set(1, SkinChoice.Default, 0));
+        Assert.Equal(SkinChoice.Default, roster.Get(1));
     }
 
     [Fact]
     public void A_late_snapshot_cannot_undo_a_more_recent_choice()
     {
         var roster = new VisualRoster();
-        roster.Set(1, VisualCatalog.Patriot, 20);
-        Assert.False(roster.Set(1, VisualCatalog.Bobao, 19));
-        Assert.False(roster.Set(1, VisualCatalog.Default, 20));
-        Assert.Equal(VisualCatalog.Patriot, roster.Get(1));
-        Assert.True(roster.Set(1, VisualCatalog.Default, 21));
+        roster.Set(1, Patriot, 20);
+        Assert.False(roster.Set(1, Bobao, 19));
+        Assert.False(roster.Set(1, SkinChoice.Default, 20));
+        Assert.Equal(Patriot, roster.Get(1));
+        Assert.True(roster.Set(1, SkinChoice.Default, 21));
     }
 
     [Fact]
     public void Choice_order_survives_the_sequence_counter_wrapping()
     {
         var roster = new VisualRoster();
-        roster.Set(1, VisualCatalog.Bobao, uint.MaxValue);
-        Assert.True(roster.Set(1, VisualCatalog.Patriot, 0));
-        Assert.False(roster.Set(1, VisualCatalog.Bobao, uint.MaxValue));
-        Assert.Equal(VisualCatalog.Patriot, roster.Get(1));
+        roster.Set(1, Bobao, uint.MaxValue);
+        Assert.True(roster.Set(1, Patriot, 0));
+        Assert.False(roster.Set(1, Bobao, uint.MaxValue));
+        Assert.Equal(Patriot, roster.Get(1));
     }
+
+    private static readonly SkinChoice Bobao = new SkinChoice(1, 1);
+    private static readonly SkinChoice Patriot = new SkinChoice(2, 1);
 
     private static byte[] Header(int width, int height)
     {
