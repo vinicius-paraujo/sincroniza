@@ -91,6 +91,11 @@ internal sealed class VisualMenuView
         _track = track.rectTransform;
         // The thumb is wider than the track, so it reads as a handle on a thread.
         _thumb = UiFactory.Image(track.transform, "Thumb", null, Palette.Amber, Vector2.zero, Vector2.one).rectTransform;
+        // The track is a thread too thin to aim at, so an invisible strip around it takes the mouse.
+        Image grip = UiFactory.Image(track.transform, "Grip", null, new Color(0, 0, 0, 0), Vector2.zero, new Vector2(40, VisualMenuLayout.ScrollTrack.Height));
+        grip.transform.SetAsFirstSibling();
+        grip.raycastTarget = true;
+        track.gameObject.AddComponent<ScrollDrag>().Moved = DragTo;
 
         // The option is a Lumafly lantern beside its label: dim when off, lit when on.
         _auto = Button(root, "AutoDownload", VisualMenuLayout.AutoDownload, toggleAuto, back, 32);
@@ -262,6 +267,18 @@ internal sealed class VisualMenuView
         _rows.Add(row); _highlights.Add(highlight); _shown.Add(shown);
     }
 
+    /// <summary>Scrolls the list so the thumb's centre follows the pointer on the track.</summary>
+    private void DragTo(float position)
+    {
+        float max = VisualMenuLayout.MaxScroll(_slots.Count);
+        if (max <= 0) return;
+        float track = VisualMenuLayout.ScrollTrack.Height;
+        float size = track * VisualMenuLayout.List.Height / (VisualMenuLayout.List.Height + max);
+        float travel = Mathf.Clamp01((position * track - size / 2) / (track - size));
+        _scroll = travel * max;
+        Layout();
+    }
+
     /// <summary>Places the list for the current scroll and the actions for the browsed skin.</summary>
     private void Layout()
     {
@@ -293,7 +310,7 @@ internal sealed class VisualMenuView
         for (int i = 0; i < _rows.Count; i++) _rows[i].navigation = new Navigation
         {
             mode = Navigation.Mode.Explicit,
-            // The option under the list closes the loop between the last row and the first.
+            // The option above the list is one step up from the first row and closes the loop after the last.
             selectOnUp = i == 0 ? _auto : _rows[i - 1],
             selectOnDown = i == _rows.Count - 1 ? _auto : _rows[i + 1],
             // Left and right choose the variant on a family, so they cannot also leave the row.

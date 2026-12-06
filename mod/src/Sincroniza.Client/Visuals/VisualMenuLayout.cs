@@ -23,17 +23,17 @@ internal static class VisualMenuLayout
     public static readonly MenuBox Screen = new MenuBox(0, 0, 1920, 1080);
     public static readonly MenuBox Title = new MenuBox(0, 80, 1920, 80);
     // Left column: the list, with its scroll bar on the column's right edge.
-    public static readonly MenuBox List = new MenuBox(250, 250, 620, 560);
-    public static readonly MenuBox ScrollTrack = new MenuBox(886, 250, 3, 560);
+    public static readonly MenuBox List = new MenuBox(250, 300, 620, 560);
+    public static readonly MenuBox ScrollTrack = new MenuBox(886, 300, 3, 560);
     // Right column: the preview over the name, the variant between cursors, its count and the credit.
-    public static readonly MenuBox Preview = new MenuBox(1030, 250, 640, 340);
-    public static readonly MenuBox Name = new MenuBox(1030, 620, 640, 62);
-    public static readonly MenuBox Variant = new MenuBox(1030, 686, 640, 52);
-    public static readonly MenuBox Count = new MenuBox(1030, 738, 640, 32);
-    public static readonly MenuBox Description = new MenuBox(1030, 690, 640, 44);
-    public static readonly MenuBox DescriptionWithVariant = new MenuBox(1030, 776, 640, 44);
-    // The option to download other players' skins sits alone at the foot of the panel.
-    public static readonly MenuBox AutoDownload = new MenuBox(260, 870, 1400, 70);
+    public static readonly MenuBox Preview = new MenuBox(1030, 300, 640, 340);
+    public static readonly MenuBox Name = new MenuBox(1030, 670, 640, 62);
+    public static readonly MenuBox Variant = new MenuBox(1030, 736, 640, 52);
+    public static readonly MenuBox Count = new MenuBox(1030, 788, 640, 32);
+    public static readonly MenuBox Description = new MenuBox(1030, 740, 640, 44);
+    public static readonly MenuBox DescriptionWithVariant = new MenuBox(1030, 826, 640, 44);
+    // The option to download other players' skins sits under the title, one step up from the first row.
+    public static readonly MenuBox AutoDownload = new MenuBox(260, 190, 1400, 70);
     public static readonly MenuBox Confirm = new MenuBox(641.6f, 995, 320, 48);
     public static readonly MenuBox Back = new MenuBox(1038.4f, 995, 240, 48);
     // With a skin that names its source, the author's source sits between the two usual actions.
