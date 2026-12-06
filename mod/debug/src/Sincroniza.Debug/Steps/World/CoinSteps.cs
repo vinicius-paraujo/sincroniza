@@ -41,6 +41,9 @@ internal static class VisibleCoins
         .Select(coin => new CoinSighting(coin.GetComponent<EnemyCoinBody>()?.SharedId ?? 0, coin.sizes[coin.type].value, coin.transform.position))
         .OrderBy(coin => coin.Id).ThenBy(coin => coin.Position.x).ToList();
 
+    // A coin is placed once the game that made it says where it stopped; until then another game may still move it.
+    public static bool AllPlaced() => Controls().All(coin => coin.GetComponent<EnemyCoinBody>()?.Placed != false);
+
     public static bool AllResting() => Controls().All(coin => coin.GetComponent<Rigidbody2D>().velocity.magnitude < Resting);
 
     public static string Describe(IEnumerable<CoinSighting> coins) => string.Join("; ", coins.Select(coin => coin.ToString()));
@@ -65,7 +68,7 @@ public sealed class ShareCoinsStep : IStep
     public StepResult Poll()
     {
         List<CoinSighting> coins = VisibleCoins.Sightings();
-        if (coins.Count < _minimum || !VisibleCoins.AllResting() || coins.Any(coin => coin.Id == 0))
+        if (coins.Count < _minimum || !VisibleCoins.AllResting() || !VisibleCoins.AllPlaced() || coins.Any(coin => coin.Id == 0))
         {
             _still = -1;
             return StepResult.Waiting($"{coins.Count} coins, {coins.Count(coin => coin.Id == 0)} without a number: {VisibleCoins.Describe(coins)}");

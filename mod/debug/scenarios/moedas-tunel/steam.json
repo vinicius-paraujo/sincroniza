@@ -1,0 +1,1009 @@
+{
+ "name": "shared-coins-steam",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {},
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "waitForMenu",
+   "args": {},
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "coins-hosted"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "joinServer",
+   "args": {
+    "username": "Steam",
+    "address": "mc.markineo.com.br"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "coins-joined"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "traceModLog",
+   "args": {},
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "traceScenes",
+   "args": {},
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "keepInvincible",
+   "args": {},
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Town",
+    "gate": "bot1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "coins-in-town-steam"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "coins-in-town-gog"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "coins-t-gog-in"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Tutorial_01",
+    "gate": "top2"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "false"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "coins-t-steam-in"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "recordPlayerData",
+   "args": {
+    "fields": "geo"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "placeNear",
+   "args": {
+    "object": "Geo Rock 1",
+    "beside": "2"
+   },
+   "timeoutSeconds": 30,
+   "phase": "arrange"
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "coins-r1-ready-steam"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "coins-r1-ready-gog"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "walkStrikeGeoRock",
+   "args": {
+    "object": "Geo Rock 1"
+   },
+   "timeoutSeconds": 40,
+   "phase": "act"
+  },
+  {
+   "action": "shareCoins",
+   "args": {
+    "name": "r1"
+   },
+   "timeoutSeconds": 40
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "coins-r1-shared"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "coins-r1-compared-steam"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "coins-r1-compared-gog"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "coins-r1-half"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectSharedCoins",
+   "args": {
+    "name": "r1-rest"
+   },
+   "timeoutSeconds": 20
+  },
+  {
+   "action": "collectCoins",
+   "args": {
+    "part": "even"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "expectNoCoins",
+   "args": {},
+   "timeoutSeconds": 20
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "coins-r1-gone-steam"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "coins-r1-gone-gog"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "coins-r1-geo"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectSharedGeo",
+   "args": {
+    "name": "r1-geo"
+   },
+   "timeoutSeconds": 20
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "coins-r1-done-steam"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "coins-r1-done-gog"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "recordPlayerData",
+   "args": {
+    "fields": "geo"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "coins-r2-ready-steam"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "coins-r2-ready-gog"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "coins-r2-shared"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "expectSharedCoins",
+   "args": {
+    "name": "r2"
+   },
+   "timeoutSeconds": 20
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "coins-r2-compared-steam"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "coins-r2-compared-gog"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "collectCoins",
+   "args": {
+    "part": "odd"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "shareCoins",
+   "args": {
+    "name": "r2-rest",
+    "minimum": "0"
+   },
+   "timeoutSeconds": 20
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "coins-r2-half"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectNoCoins",
+   "args": {},
+   "timeoutSeconds": 20
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "coins-r2-gone-steam"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "coins-r2-gone-gog"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "coins-r2-geo"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectSharedGeo",
+   "args": {
+    "name": "r2-geo"
+   },
+   "timeoutSeconds": 20
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "coins-r2-done-steam"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "coins-r2-done-gog"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "coins-t-gog-out"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "coins-t-steam-host"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "coins-t-gog-back"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "recordPlayerData",
+   "args": {
+    "fields": "geo"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "coins-r3-ready-steam"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "coins-r3-ready-gog"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "coins-r3-shared"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "expectSharedCoins",
+   "args": {
+    "name": "r3"
+   },
+   "timeoutSeconds": 20
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "coins-r3-compared-steam"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "coins-r3-compared-gog"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "collectCoins",
+   "args": {
+    "part": "odd"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "shareCoins",
+   "args": {
+    "name": "r3-rest",
+    "minimum": "0"
+   },
+   "timeoutSeconds": 20
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "coins-r3-half"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectNoCoins",
+   "args": {},
+   "timeoutSeconds": 20
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "coins-r3-gone-steam"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "coins-r3-gone-gog"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "coins-r3-geo"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectSharedGeo",
+   "args": {
+    "name": "r3-geo"
+   },
+   "timeoutSeconds": 20
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "coins-r3-done-steam"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "coins-r3-done-gog"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "recordPlayerData",
+   "args": {
+    "fields": "geo"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "placeNear",
+   "args": {
+    "object": "Geo Rock 5",
+    "beside": "2"
+   },
+   "timeoutSeconds": 30,
+   "phase": "arrange"
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "coins-r4-ready-steam"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "coins-r4-ready-gog"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "walkStrikeGeoRock",
+   "args": {
+    "object": "Geo Rock 5"
+   },
+   "timeoutSeconds": 40,
+   "phase": "act"
+  },
+  {
+   "action": "shareCoins",
+   "args": {
+    "name": "r4"
+   },
+   "timeoutSeconds": 40
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "coins-r4-shared"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "coins-r4-compared-steam"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "coins-r4-compared-gog"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "coins-r4-half"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectSharedCoins",
+   "args": {
+    "name": "r4-rest"
+   },
+   "timeoutSeconds": 20
+  },
+  {
+   "action": "collectCoins",
+   "args": {
+    "part": "even"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "expectNoCoins",
+   "args": {},
+   "timeoutSeconds": 20
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "coins-r4-gone-steam"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "coins-r4-gone-gog"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "coins-r4-geo"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectSharedGeo",
+   "args": {
+    "name": "r4-geo"
+   },
+   "timeoutSeconds": 20
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "coins-r4-done-steam"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "coins-r4-done-gog"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "recordPlayerData",
+   "args": {
+    "fields": "geo"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "placeNear",
+   "args": {
+    "object": "Geo Rock 2",
+    "beside": "-2"
+   },
+   "timeoutSeconds": 30,
+   "phase": "arrange"
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "coins-r5-ready-steam"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "coins-r5-ready-gog"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "walkStrikeGeoRock",
+   "args": {
+    "object": "Geo Rock 2"
+   },
+   "timeoutSeconds": 40,
+   "phase": "act"
+  },
+  {
+   "action": "shareCoins",
+   "args": {
+    "name": "r5-steam"
+   },
+   "timeoutSeconds": 40
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "coins-r5-shared-steam"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "coins-r5-shared-gog"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "expectSharedCoins",
+   "args": {
+    "name": "r5-gog"
+   },
+   "timeoutSeconds": 20
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "coins-r5-compared-steam"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "coins-r5-compared-gog"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "coins-r5-half"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectSharedCoins",
+   "args": {
+    "name": "r5-rest"
+   },
+   "timeoutSeconds": 20
+  },
+  {
+   "action": "collectCoins",
+   "args": {
+    "part": "even"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "expectNoCoins",
+   "args": {},
+   "timeoutSeconds": 20
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "coins-r5-gone-steam"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "coins-r5-gone-gog"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "coins-r5-geo"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectSharedGeo",
+   "args": {
+    "name": "r5-geo"
+   },
+   "timeoutSeconds": 20
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "coins-r5-done-steam"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "coins-r5-done-gog"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus1_28",
+    "gate": "left2"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "coins-c-steam-in"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "coins-c-gog-in"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "recordPlayerData",
+   "args": {
+    "fields": "geo"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "placeNear",
+   "args": {
+    "object": "Chest",
+    "beside": "-2"
+   },
+   "timeoutSeconds": 30,
+   "phase": "arrange"
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "coins-c1-ready-steam"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "coins-c1-ready-gog"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "walkStrikeChest",
+   "args": {
+    "object": "Chest"
+   },
+   "timeoutSeconds": 40,
+   "phase": "act"
+  },
+  {
+   "action": "shareCoins",
+   "args": {
+    "name": "c1-steam"
+   },
+   "timeoutSeconds": 40
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "coins-c1-shared-steam"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "coins-c1-shared-gog"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "expectSharedCoins",
+   "args": {
+    "name": "c1-gog"
+   },
+   "timeoutSeconds": 20
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "coins-c1-compared-steam"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "coins-c1-compared-gog"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "collectCoins",
+   "args": {
+    "part": "odd"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "shareCoins",
+   "args": {
+    "name": "c1-rest",
+    "minimum": "0"
+   },
+   "timeoutSeconds": 20
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "coins-c1-half"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectNoCoins",
+   "args": {},
+   "timeoutSeconds": 20
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "coins-c1-gone-steam"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "coins-c1-gone-gog"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "coins-c1-geo"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectSharedGeo",
+   "args": {
+    "name": "c1-geo"
+   },
+   "timeoutSeconds": 20
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "coins-c1-done-steam"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "coins-c1-done-gog"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "coins-end-steam"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "coins-end-gog"
+   },
+   "timeoutSeconds": 300
+  }
+ ]
+}

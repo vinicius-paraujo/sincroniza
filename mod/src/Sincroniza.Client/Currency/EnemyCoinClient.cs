@@ -28,6 +28,7 @@ public sealed class EnemyCoinClient : MonoBehaviour
     private readonly Dictionary<uint, EnemyCoinPacket> _waiting = new Dictionary<uint, EnemyCoinPacket>();
     private readonly HashSet<uint> _seen = new HashSet<uint>();
     private readonly HashSet<uint> _collected = new HashSet<uint>();
+    private readonly HashSet<uint> _placed = new HashSet<uint>();
     private readonly Dictionary<int, GeoControl> _prefabs = new Dictionary<int, GeoControl>();
     private IClientAddonNetworkSender<PacketId> _sender;
     private INetClient _network;
@@ -90,7 +91,7 @@ public sealed class EnemyCoinClient : MonoBehaviour
             {
                 if (view.Current) view.Control.GetComponent<EnemyCoinBody>().View = null;
             }
-            _pending.Clear(); _views.Clear(); _waiting.Clear(); _seen.Clear(); _collected.Clear();
+            _pending.Clear(); _views.Clear(); _waiting.Clear(); _seen.Clear(); _collected.Clear(); _placed.Clear();
         };
         UnityEngine.SceneManagement.SceneManager.activeSceneChanged += (previous, _) =>
         {
@@ -290,11 +291,13 @@ public sealed class EnemyCoinClient : MonoBehaviour
         if (_waiting.TryGetValue(packet.Id, out EnemyCoinPacket waiting))
         {
             waiting.X = packet.X; waiting.Y = packet.Y; waiting.VelocityX = 0; waiting.VelocityY = 0;
+            _placed.Add(packet.Id);
             return;
         }
         if (!_views.TryGetValue(packet.Id, out EnemyCoinView view) || !view.Current) return;
         view.Control.transform.position = new Vector3(packet.X, packet.Y, view.Control.transform.position.z);
         view.Control.GetComponent<Rigidbody2D>().velocity = Vector2.zero;
+        view.Placed = true;
     }
 
     // Another game was paid this reward first, so the coins this game made for it go away unseen.
@@ -313,8 +316,51 @@ public sealed class EnemyCoinClient : MonoBehaviour
         {
             if (Source(machine.gameObject.name, machine.FsmName) != packet.Source) continue;
             HutongGames.PlayMaker.FsmInt hits = machine.FsmVariables.FindFsmInt(HitsLeft);
-            if (hits != null && hits.Value > packet.Left) hits.Value = packet.Left;
+            if (hits == null) continue;
+            if (hits.Value > packet.Left) hits.Value = packet.Left;
+            if (packet.Left == 0) BreakIfWhole(machine);
         }
+    }
+
+    /// <summary>
+    /// A copy that reached zero through the server or HKMP, not through its own last hit, never runs the break that
+    /// pays the final reward. Every copy still whole breaks now; the server pays that reward to one of them.
+    /// </summary>
+    private static void BreakIfWhole(PlayMakerFSM machine)
+    {
+        string broken = BreakState(machine);
+        if (broken == null || Reachable(machine, broken).Contains(machine.ActiveStateName)) return;
+        machine.SetState(broken);
+    }
+
+    // The state the counting state goes to when its count runs out.
+    private static string BreakState(PlayMakerFSM machine)
+    {
+        foreach (HutongGames.PlayMaker.FsmState state in machine.FsmStates)
+        {
+            HutongGames.PlayMaker.Actions.IntCompare compare = state.Actions.OfType<HutongGames.PlayMaker.Actions.IntCompare>()
+                .FirstOrDefault(action => action.integer1?.Name == HitsLeft && action.equal != null);
+            if (compare == null || !state.Actions.OfType<HutongGames.PlayMaker.Actions.IntOperator>().Any(action => action.storeResult?.Name == HitsLeft)) continue;
+            return state.Transitions.FirstOrDefault(transition => transition.EventName == compare.equal.Name)?.ToState;
+        }
+        return null;
+    }
+
+    private static HashSet<string> Reachable(PlayMakerFSM machine, string start)
+    {
+        var seen = new HashSet<string> { start };
+        var next = new Queue<string>(seen);
+        while (next.Count > 0)
+        {
+            string name = next.Dequeue();
+            HutongGames.PlayMaker.FsmState state = machine.FsmStates.FirstOrDefault(candidate => candidate.Name == name);
+            if (state == null) continue;
+            foreach (HutongGames.PlayMaker.FsmTransition transition in state.Transitions)
+            {
+                if (seen.Add(transition.ToState)) next.Enqueue(transition.ToState);
+            }
+        }
+        return seen;
     }
 
     private bool SpawnReplica(EnemyCoinPacket packet)
@@ -330,7 +376,7 @@ public sealed class EnemyCoinClient : MonoBehaviour
             GeoControl coin = Object.Instantiate(prefab, new Vector3(packet.X, packet.Y, 0), Quaternion.identity);
             coin.gameObject.SetActive(true);
             coin.GetComponent<Rigidbody2D>().velocity = new Vector2(packet.VelocityX, packet.VelocityY);
-            var view = new EnemyCoinView { Control = coin, Id = packet.Id, Scene = packet.Scene };
+            var view = new EnemyCoinView { Control = coin, Id = packet.Id, Scene = packet.Scene, Placed = _placed.Remove(packet.Id) };
             Bind(view);
             _views.Add(view.Id, view);
             return true;

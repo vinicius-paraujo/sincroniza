@@ -1,0 +1,11 @@
+{
+ "card": "shared-coins-tunnel",
+ "cases": [
+  {
+   "id": "world-coins",
+   "purpose": "Coins from geo rocks and a chest appear for both players at the same place, are picked up half by each, and the server announces and pays exactly what each source holds, whoever strikes, whoever hosts, and when both strike at once.",
+   "gog": "gog.json",
+   "steam": "steam.json"
+  }
+ ]
+}

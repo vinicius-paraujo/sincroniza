@@ -8,6 +8,9 @@ public sealed class EnemyCoinBody : MonoBehaviour
 
     /// <summary>The server's number for this coin, the same in every game; zero before the server answers or when not shared.</summary>
     public uint SharedId => View?.Id ?? 0;
+
+    /// <summary>True once the place this coin rests at is final: reported by this game, or received from the game that made it.</summary>
+    public bool Placed => View != null && (View.Made ? View.RestReported : View.Placed);
 }
 
 internal sealed class EnemyCoinView
@@ -20,6 +23,7 @@ internal sealed class EnemyCoinView
     // Only the game that made a coin reports where it came to rest, once; the others take that place.
     internal bool Made;
     internal bool RestReported;
+    internal bool Placed;
     internal float StillSince = -1;
     internal Reward Reward;
     internal bool Current => Control != null && Control.GetComponent<EnemyCoinBody>()?.View == this;
