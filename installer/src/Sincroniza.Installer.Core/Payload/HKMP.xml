@@ -2431,6 +2431,44 @@
             <param name="id">The ID of the player.</param>
             <param name="mayHost">Whether the player may host rooms.</param>
         </member>
+        <member name="M:Hkmp.Api.Server.IServerManager.IsSharedItemTaken(System.String,System.String)">
+            <summary>
+            Whether the room object with the given name was recorded as taken for every player, such as an item picked
+            up in a past session. Only objects whose state the server keeps for every player are recorded; for any other
+            object this is false. Call it from the server's own thread.
+            </summary>
+            <param name="id">The name of the object in its room.</param>
+            <param name="sceneName">The name of the room.</param>
+        </member>
+        <member name="M:Hkmp.Api.Server.IServerManager.TakeSharedItem(System.String,System.String,System.UInt16)">
+            <summary>
+            Record the room object with the given name as taken for every player, and send that to every other player,
+            as if the taker had reported it. The taker is left out because its own game records the change as it applies
+            the pickup; receiving it first would make its game treat the object as taken by someone else. Returns false,
+            and changes nothing, for an object whose state the server does not keep for every player. Call it from the
+            server's own thread.
+            </summary>
+            <param name="id">The name of the object in its room.</param>
+            <param name="sceneName">The name of the room.</param>
+            <param name="takerId">The ID of the player who takes the object.</param>
+        </member>
+        <member name="M:Hkmp.Api.Server.IServerManager.TryGetSharedInt(System.String,System.Int32@)">
+            <summary>
+            Read a player data integer that only the server decides, as stored for the whole world. Returns false when the
+            value is not one the server decides, or when no value was stored yet. Call it from the server's own thread.
+            </summary>
+            <param name="name">The name of the player data field.</param>
+            <param name="value">The stored value.</param>
+        </member>
+        <member name="M:Hkmp.Api.Server.IServerManager.SetSharedInt(System.String,System.Int32)">
+            <summary>
+            Store a player data integer that only the server decides, so it is saved and handed to joining players. It is
+            not sent to connected players: the caller tells them, in step with whatever else the change means. Returns
+            false, and changes nothing, for a value the server does not decide. Call it from the server's own thread.
+            </summary>
+            <param name="name">The name of the player data field.</param>
+            <param name="value">The new value.</param>
+        </member>
         <member name="E:Hkmp.Api.Server.IServerManager.PlayerConnectEvent">
             <summary>
             Event that is called when a player connects to the server.
@@ -3479,6 +3517,44 @@
             Resets the elapsed time to zero.
             </summary>
         </member>
+        <member name="T:Hkmp.Game.Client.AlertReach">
+            <summary>
+            Lets every player in the scene enter enemies' alert ranges, and not only the local knight.
+            </summary>
+            <remarks>
+            Enemies run their machines on the scene host, so a range that only sees the host's knight makes an enemy wake,
+            attack or shield itself for that player alone. A Baldur, for example, stayed open while another player stood
+            next to it. The two actions through which machines read a range are hooked rather than the range itself: its
+            property is a one-line getter the runtime may inline, which would leave a detour on it unseen.
+            </remarks>
+        </member>
+        <member name="F:Hkmp.Game.Client.AlertReach._bodies">
+            <summary>The colliders of the other players' bodies in this scene.</summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.AlertReach._reached">
+            <summary>The ranges another player is inside of, to log only when one is entered or left.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.AlertReach.Widen(HutongGames.PlayMaker.FsmBool,AlertRange,UnityEngine.GameObject)">
+            <summary>Turns the action's result true when another player's body is inside the range.</summary>
+        </member>
+        <member name="T:Hkmp.Game.Client.AlertReachRule">
+            <summary>
+            Decides whether another player's body counts as being inside an enemy's alert range.
+            </summary>
+            <remarks>
+            The game's alert ranges learn about the knight only through trigger contacts, and a contact needs a rigidbody on
+            one of the two sides. Neither the ranges nor the bodies of other players carry one, so on the scene host only its
+            own knight ever enters a range. The body is tested by overlap instead, under the same conditions a contact would
+            have: it must be present, solid and on a layer the range collides with.
+            </remarks>
+        </member>
+        <member name="M:Hkmp.Game.Client.AlertReachRule.Counts(System.Boolean,System.Boolean,System.Boolean,System.Boolean)">
+            <summary>Whether the body counts as inside the range.</summary>
+            <param name="bodyActive">Whether the body's object is active in the scene.</param>
+            <param name="colliderEnabled">Whether the body's collider is enabled.</param>
+            <param name="layersCollide">Whether the physics settings let the range's layer meet the body's layer.</param>
+            <param name="overlaps">Whether the body's collider overlaps one of the range's colliders.</param>
+        </member>
         <member name="T:Hkmp.Game.Client.ClientManager">
             <summary>
             Class that manages the client state (similar to ServerManager).
@@ -3622,9 +3698,20 @@
             Whether we have already determined whether we are scene host or not for the entity system.
             </summary>
         </member>
+        <member name="F:Hkmp.Game.Client.ClientManager._roomDescriptionWatch">
+            <summary>
+            Warns when the description of the room the player entered does not arrive.
+            </summary>
+        </member>
         <member name="F:Hkmp.Game.Client.ClientManager._roleOrder">
             <summary>
             Filters scene host decisions that arrive after a newer one.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.ClientManager._packetHandlersRegistered">
+            <summary>
+            Whether the packet handlers are registered. A connection that is replaced twice before the server answers
+            would otherwise remove handlers that the first replacement already removed.
             </summary>
         </member>
         <member name="F:Hkmp.Game.Client.ClientManager._pendingTransfer">
@@ -8512,6 +8599,11 @@
             The skin manager instance.
             </summary>
         </member>
+        <member name="F:Hkmp.Game.Client.PlayerManager._alertReach">
+            <summary>
+            Lets the other players' bodies enter enemies' alert ranges.
+            </summary>
+        </member>
         <member name="F:Hkmp.Game.Client.PlayerManager._playerData">
             <summary>
             Reference to the client player data dictionary (<see cref="F:Hkmp.Game.Client.ClientManager._playerData"/>)
@@ -8568,6 +8660,11 @@
             Create a new player container object from the <see cref="F:Hkmp.Game.Client.PlayerManager._playerContainerPrefab"/> prefab.
             </summary>
             <returns>A new GameObject representing the player container.</returns>
+        </member>
+        <member name="M:Hkmp.Game.Client.PlayerManager.BodiesInScene">
+            <summary>
+            The colliders of the other players' bodies in this room.
+            </summary>
         </member>
         <member name="M:Hkmp.Game.Client.PlayerManager.HeightsInScene">
             <summary>
@@ -8794,6 +8891,80 @@
         <member name="M:Hkmp.Game.Client.RoleOrder.Reset">
             <summary>
             Forget the decisions of the previous connection.
+            </summary>
+        </member>
+        <member name="T:Hkmp.Game.Client.RoomDescriptionWatch">
+            <summary>
+            Decides when to ask the server again for the description of the room the player entered. The server sends it once
+            on entry, and until it arrives the client shows no one already in the room and does not know who hosts it, which
+            looks like a working connection to the player. The first ask waits long enough for a description on its way, and
+            each next one waits twice as long, up to a limit, for as long as the player stays in the room. Each ask is logged
+            with the network's totals, to tell lost data from data never sent.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.RoomDescriptionWatch.Start">
+            <summary>The player entered a room and waits for its description.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.RoomDescriptionWatch.Stop">
+            <summary>The description arrived, or there is none to wait for.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.RoomDescriptionWatch.AskNow(System.String,Hkmp.Networking.NetworkStatistics)">
+            <summary>
+            Whether the description should be asked for again now. Called every frame while connected.
+            </summary>
+            <param name="scene">The room the player is in.</param>
+            <param name="statistics">The totals of the connection to the server.</param>
+            <returns>True when an ask is due.</returns>
+        </member>
+        <member name="T:Hkmp.Game.Client.Save.LiveBoolChange">
+            <summary>
+            Applies a persistent bool that another player changed to an object already loaded in the room. Setting the
+            object's field is not enough: the game shows the change only when the object breaks or activates itself, or when
+            the room loads and the saved value goes through the object's own load handler. Without this, a wall broken by
+            another player stays whole and solid for everyone already in the room, and can no longer be broken there.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Save.LiveBoolChange.FightMachines">
+            <summary>
+            State machines whose saved value belongs to a fight: arenas, boss camera locks and spawns that the fight
+            synchronisation drives. Moving them to their final state while a fight runs would end it for the players inside.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Save.LiveBoolChange.StateMachine(PlayMakerFSM,HutongGames.PlayMaker.FsmBool,System.Boolean)">
+            <summary>
+            Sets the "Activated" value of a state machine and, when it becomes true, moves the machine to the state it
+            would be in had the room loaded with the value already true. The machines read the value once, right after the
+            room starts, and go to that state; a machine that has passed that point ignores the value, so a floor broken
+            or a lever pulled by another player would stay as it was for everyone already in the room. A machine that has
+            not read the value yet is left to read it.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Save.LiveBoolChange.FindActivatedState(PlayMakerFSM,System.String@,System.String@)">
+            <summary>
+            Finds the state that tests "Activated" and the state it goes to when the value is true.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Save.LiveBoolChange.LeadsTo(PlayMakerFSM,System.String,System.String)">
+            <summary>
+            Whether the given state goes straight to the state that tests "Activated", as the pause at the start does.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Save.LiveBoolChange.Breakable(Breakable,System.Boolean)">
+            <summary>
+            Breaks the wall as if hit, with its debris, when the value becomes true. A wall that is broken already is left
+            as it is.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Save.LiveBoolChange.ThroughLoadHandler(PersistentBoolItem,System.Boolean)">
+            <summary>
+            Runs the object's own load handler, the same one the game runs when the room loads with the saved value, so
+            the object looks as it would to a player entering the room afterwards.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Save.LiveBoolChange.DreamPlantOrb(DreamPlantOrb,System.Boolean)">
+            <summary>
+            Hides a dream orb collected by another player and takes it off its plant's count, without the essence and
+            effects of collecting it. Its load handler applies only once per room load, so it cannot be used here.
             </summary>
         </member>
         <member name="T:Hkmp.Game.Client.Save.PersistentFsmData">
@@ -9047,6 +9218,13 @@
             Whether the value for this variable should be handled additively, i.e. by networking the delta of the
             value instead of the actual value. This is used for variables that can be modified by multiple players
             at once and thus can have incorrect values due to networking race conditions.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Game.Client.Save.SaveDataMapping.VarProperties.ServerOwned">
+            <summary>
+            Whether only the server decides this value. Clients never send it, and the server ignores it when a
+            client does; a server addon changes it through <see cref="M:Hkmp.Api.Server.IServerManager.SetSharedInt(System.String,System.Int32)"/>.
+            It is still stored, saved and handed to joining players like any other server value.
             </summary>
         </member>
         <member name="P:Hkmp.Game.Client.Save.SaveDataMapping.VarProperties.InitialValue">
@@ -11110,11 +11288,13 @@
             <param name="id">The ID of the player.</param>
             <param name="playerEnterScene">The ServerPlayerEnterScene packet data.</param>
         </member>
-        <member name="M:Hkmp.Game.Server.ServerManager.OnClientEnterScene(Hkmp.Game.Server.ServerPlayerData)">
+        <member name="M:Hkmp.Game.Server.ServerManager.OnClientEnterScene(Hkmp.Game.Server.ServerPlayerData,System.Boolean)">
             <summary>
             Method that handles a player entering a scene.
             </summary>
             <param name="playerData">The ServerPlayerData corresponding to the player.</param>
+            <param name="announce">Whether the others in the room are told the player entered; not when the player only
+            asks for the description again.</param>
         </member>
         <member name="M:Hkmp.Game.Server.ServerManager.OnClientLeaveScene(System.UInt16,Hkmp.Networking.Packet.Data.ServerPlayerLeaveScene)">
             <summary>
@@ -11122,6 +11302,14 @@
             </summary>
             <param name="id">The ID of the player.</param>
             <param name="playerLeaveScene">The leave scene data for the player.</param>
+        </member>
+        <member name="M:Hkmp.Game.Server.ServerManager.OnRoomDescriptionRequest(System.UInt16,Hkmp.Networking.Packet.Data.RoomDescriptionRequest)">
+            <summary>
+            Callback method for when a player asks again for the description of the room it is in, which it did not get.
+            Only that player hears the description; the others already learned that it entered.
+            </summary>
+            <param name="id">The ID of the player.</param>
+            <param name="request">The request.</param>
         </member>
         <member name="M:Hkmp.Game.Server.ServerManager.OnPlayerUpdate(System.UInt16,Hkmp.Networking.Packet.Data.PlayerUpdate)">
             <summary>
@@ -11405,6 +11593,28 @@
         <member name="M:Hkmp.Game.Server.ServerManager.ResetSemiPersistentItems">
             <inheritdoc />
         </member>
+        <member name="M:Hkmp.Game.Server.ServerManager.IsSharedItemTaken(System.String,System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:Hkmp.Game.Server.ServerManager.TakeSharedItem(System.String,System.String,System.UInt16)">
+            <inheritdoc />
+        </member>
+        <member name="M:Hkmp.Game.Server.ServerManager.TryGetSharedInt(System.String,System.Int32@)">
+            <inheritdoc />
+        </member>
+        <member name="M:Hkmp.Game.Server.ServerManager.SetSharedInt(System.String,System.Int32)">
+            <inheritdoc />
+        </member>
+        <member name="M:Hkmp.Game.Server.ServerManager.TryGetServerOwnedIndex(System.String,System.UInt16@)">
+            <summary>
+            Find the save index of a player data integer that only the server decides.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Server.ServerManager.TryGetSharedItemIndex(System.String,System.String,System.UInt16@)">
+            <summary>
+            Find the save index of a persistent bool that the server keeps for every player.
+            </summary>
+        </member>
         <member name="M:Hkmp.Game.Server.ServerManager.DisconnectPlayer(System.UInt16,Hkmp.Networking.Packet.Data.DisconnectReason)">
             <inheritdoc />
         </member>
@@ -11431,6 +11641,13 @@
         </member>
         <member name="P:Hkmp.Game.Server.ServerPlayerData.CurrentScene">
             <inheritdoc />
+        </member>
+        <member name="P:Hkmp.Game.Server.ServerPlayerData.UnleftScene">
+            <summary>
+            The scene the player was in when its entry into the current one arrived before its leave of this one. Only
+            then is a leave of a scene other than the current one genuine; any other such leave names a scene the server
+            never saw the player in, as after entering again under a new id.
+            </summary>
         </member>
         <member name="P:Hkmp.Game.Server.ServerPlayerData.Position">
             <inheritdoc />
@@ -13394,6 +13611,12 @@
             <param name="scale">The scale of the player.</param>
             <param name="animationClipId">The animation clip ID of the player.</param>
         </member>
+        <member name="M:Hkmp.Networking.Client.ClientUpdateManager.RequestRoomDescription(System.String)">
+            <summary>
+            Ask the server again for the description of the room the player is in.
+            </summary>
+            <param name="sceneName">The name of the room.</param>
+        </member>
         <member name="M:Hkmp.Networking.Client.ClientUpdateManager.SetLeftScene(System.String)">
             <summary>
             Set that the player has left the given scene in the current packet.
@@ -13903,10 +14126,10 @@
         <member name="T:Hkmp.Networking.Client.HeldUpdates`1">
             <summary>
             The update packets that arrive between the server accepting the connection and the client registering its packet
-            handlers. Those handlers are registered on the main thread a frame or more later, while the network thread
-            already reads and acknowledges every packet, so the server never resends one that finds no handler. Holding them
-            and handing them over in order, once the handlers exist, keeps a change made while someone joins, such as a door
-            opened in the same moment, from being lost for that player.
+            handlers. Those handlers, and the formats of the addons' data, are registered on the main thread a frame or more
+            later, so a packet read before then could neither be read whole nor reach a handler. Holding them unread and
+            handing them over in order, once the handlers exist, keeps a change made while someone joins, such as a door opened
+            in the same moment, from being lost for that player.
             </summary>
             <typeparam name="T">The type of the update packet.</typeparam>
         </member>
@@ -14042,7 +14265,7 @@
         </member>
         <member name="F:Hkmp.Networking.Client.NetClient._heldUpdates">
             <summary>
-            The update packets received after the connection was accepted and before the handlers for them exist.
+            The update packets received after the connection was accepted and before the handlers for them exist, unread.
             </summary>
         </member>
         <member name="F:Hkmp.Networking.Client.NetClient._accepted">
@@ -14124,11 +14347,17 @@
             <param name="buffer">Byte array containing the received bytes.</param>
             <param name="length">The number of bytes in the <paramref name="buffer"/>.</param>
         </member>
-        <member name="M:Hkmp.Networking.Client.NetClient.CarriesOnlyConnectionData(System.Collections.Generic.Dictionary{Hkmp.Networking.Packet.Update.ClientUpdatePacketId,Hkmp.Networking.Packet.IPacketData})">
+        <member name="M:Hkmp.Networking.Client.NetClient.HandlePacket(Hkmp.Networking.Packet.Packet)">
+            <summary>
+            Reads one update packet, confirms it when its data reaches a handler, and hands the data over.
+            </summary>
+            <param name="packet">The raw packet.</param>
+        </member>
+        <member name="M:Hkmp.Networking.Client.NetClient.CarriesOnlyConnectionData(Hkmp.Networking.Packet.Update.ClientUpdatePacket)">
             <summary>
             Whether the packet carries nothing but the slices of the connection phase and their acknowledgements.
             </summary>
-            <param name="packetData">The data of the packet.</param>
+            <param name="packet">The packet.</param>
             <returns>True if nothing else is in it.</returns>
         </member>
         <member name="M:Hkmp.Networking.Client.NetClient.OnServerInfoReceived(Hkmp.Networking.Packet.Data.ServerInfo)">
@@ -14143,6 +14372,31 @@
         </member>
         <member name="M:Hkmp.Networking.Client.NetClient.GetNetworkReceiver``1(Hkmp.Api.Client.ClientAddon,System.Func{``0,Hkmp.Networking.Packet.IPacketData})">
             <inheritdoc />
+        </member>
+        <member name="T:Hkmp.Networking.Client.RoomDescriptionTrace">
+            <summary>
+            Logs what happens to the server's description of a room on its way in. Without that description the client never
+            learns who else is in the room or who hosts it, and nothing later repairs it, so each arrival is worth a line:
+            whether it came as new data or as a resend, whether it was confirmed, whether it went to its handler, and which
+            resends the update manager marked as already received.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Networking.Client.RoomDescriptionTrace.#ctor(Hkmp.Networking.Packet.Update.ClientUpdatePacket)">
+            <summary>
+            Notes what the packet carries before the update manager marks resends it considers already received.
+            </summary>
+            <param name="packet">The packet just read.</param>
+        </member>
+        <member name="P:Hkmp.Networking.Client.RoomDescriptionTrace.Carried">
+            <summary>Whether the packet carries a description at all.</summary>
+        </member>
+        <member name="M:Hkmp.Networking.Client.RoomDescriptionTrace.Report(Hkmp.Networking.Packet.Update.ClientUpdatePacket,System.Boolean,System.Boolean)">
+            <summary>
+            Logs the fate of the description, once the packet went through the update manager and the client.
+            </summary>
+            <param name="packet">The packet.</param>
+            <param name="delivered">Whether the packet was confirmed to the server.</param>
+            <param name="accepted">Whether the connection was accepted when the packet arrived.</param>
         </member>
         <member name="T:Hkmp.Networking.ConnectionManager">
             <summary>
@@ -14274,6 +14528,12 @@
             <summary>
             Bytes sent per kind of data, keyed by the data's ID; addon data is keyed by the addon ID and the addon's own
             packet ID. What the keys do not cover is the packet's own framing: headers, ID flags and acknowledgements.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Networking.NetworkStatistics.Summary">
+            <summary>
+            One line with the totals that tell whether data is getting through: what arrived, what was lost or resent,
+            and what is still waiting. Meant for the log when something that should have arrived did not.
             </summary>
         </member>
         <member name="M:Hkmp.Networking.NetworkStatistics.CountPacketSent(System.Collections.Generic.IReadOnlyDictionary{System.String,System.Int32})">
@@ -15779,6 +16039,30 @@
             Construct the data collection.
             </summary>
         </member>
+        <member name="T:Hkmp.Networking.Packet.Data.RoomDescriptionRequest">
+            <summary>
+            Packet data for a client that entered a room and still has no description of it, asking the server for one again.
+            The description is sent once on entry, and without it the client sees no one already in the room and does not
+            know who hosts it.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Networking.Packet.Data.RoomDescriptionRequest.IsReliable">
+            <inheritdoc />
+        </member>
+        <member name="P:Hkmp.Networking.Packet.Data.RoomDescriptionRequest.DropReliableDataIfNewerExists">
+            <inheritdoc />
+        </member>
+        <member name="P:Hkmp.Networking.Packet.Data.RoomDescriptionRequest.SceneName">
+            <summary>
+            The name of the scene whose description the client is missing.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Networking.Packet.Data.RoomDescriptionRequest.WriteData(Hkmp.Networking.Packet.IPacket)">
+            <inheritdoc />
+        </member>
+        <member name="M:Hkmp.Networking.Packet.Data.RoomDescriptionRequest.ReadData(Hkmp.Networking.Packet.IPacket)">
+            <inheritdoc />
+        </member>
         <member name="T:Hkmp.Networking.Packet.Data.SaveUpdate">
             <summary>
             Packet data for when values in the save update.
@@ -17116,6 +17400,11 @@
             Player settings are update for the local player.
             </summary>
         </member>
+        <member name="F:Hkmp.Networking.Packet.Update.ServerUpdatePacketId.RoomDescriptionRequest">
+            <summary>
+            The player is missing the description of the room it entered and asks for it again.
+            </summary>
+        </member>
         <member name="T:Hkmp.Networking.Packet.Update.UpdatePacket`1">
             <summary>
             Abstract base class for the update packet.
@@ -17186,6 +17475,22 @@
             <summary>
             The sequence numbers of the lost packets whose data this packet carried.
             </summary>
+        </member>
+        <member name="M:Hkmp.Networking.Packet.Update.UpdatePacket`1.ResentSequencesWith(`0)">
+            <summary>
+            The sequence numbers of the lost packets whose data resent in this packet includes data with the given ID.
+            </summary>
+            <param name="packetId">The ID of the data.</param>
+            <returns>The sequence numbers, in no particular order.</returns>
+        </member>
+        <member name="M:Hkmp.Networking.Packet.Update.UpdatePacket`1.CarriesOnly(System.Collections.Generic.ICollection{`0})">
+            <summary>
+            Whether every piece of data in this packet, new or resent, has one of the given IDs. It looks at the data as
+            read, without merging the resent data into the new, because that merge must wait until the resent data
+            already handled was dropped.
+            </summary>
+            <param name="packetIds">The IDs allowed.</param>
+            <returns>True if nothing else is in the packet.</returns>
         </member>
         <member name="M:Hkmp.Networking.Packet.Update.UpdatePacket`1.SetLostReliableData(Hkmp.Networking.Packet.Update.UpdatePacket{`0})">
             <summary>
@@ -17748,11 +18053,11 @@
             <param name="client">The client.</param>
             <param name="packets">The list of packets to handle.</param>
         </member>
-        <member name="M:Hkmp.Networking.Server.NetServer.CarriesOnlyConnectionData(System.Collections.Generic.Dictionary{Hkmp.Networking.Packet.Update.ServerUpdatePacketId,Hkmp.Networking.Packet.IPacketData})">
+        <member name="M:Hkmp.Networking.Server.NetServer.CarriesOnlyConnectionData(Hkmp.Networking.Packet.Update.ServerUpdatePacket)">
             <summary>
             Whether the packet carries nothing but the slices of the connection phase and their acknowledgements.
             </summary>
-            <param name="packetData">The data of the packet.</param>
+            <param name="packet">The packet.</param>
             <returns>True if nothing else is in it.</returns>
         </member>
         <member name="M:Hkmp.Networking.Server.NetServer.OnConnectionRequest(System.UInt16,Hkmp.Networking.Packet.Data.ClientInfo,Hkmp.Networking.Packet.Data.ServerInfo)">
@@ -20154,6 +20459,18 @@
         <member name="M:Hkmp.Ui.Component.ButtonComponent.SetText(System.String)">
             <inheritdoc />
         </member>
+        <member name="M:Hkmp.Ui.Component.ButtonComponent.AddGameCursors">
+            <summary>
+            Shows the game's own menu cursors on both sides of the label, copied from a button of the main menu so the
+            mod ships none of the game's art. Without a main menu button to copy, the button stays without cursors.
+            </summary>
+        </member>
+        <member name="T:Hkmp.Ui.Component.ButtonComponent.ShownCursor">
+            <summary>
+            Keeps a copied cursor visible. Its animator forgets the trigger whenever the menu hides it, so the
+            trigger is set again each time it appears.
+            </summary>
+        </member>
         <member name="M:Hkmp.Ui.Component.ButtonComponent.SetTextColor(UnityEngine.Color)">
             <summary>
             Sets the color of the text, keeping its current opacity.
@@ -20529,9 +20846,12 @@
             </summary>
             <param name="alpha">The float alpha.</param>
         </member>
-        <member name="M:Hkmp.Ui.Component.InputComponent.SetLeftAligned">
+        <member name="M:Hkmp.Ui.Component.InputComponent.SetWidth(System.Single)">
             <summary>
             Aligns the typed text and the placeholder to the left.
+            </summary>
+            <summary>
+            Changes the width of the field, its line and its text, keeping its centre.
             </summary>
         </member>
         <member name="M:Hkmp.Ui.Component.InputComponent.SetLineColor(UnityEngine.Color)">
@@ -20710,6 +21030,11 @@
         <member name="F:Hkmp.Ui.Component.TextComponent._text">
             <summary>
             The text that is displayed.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Ui.Component.TextComponent.RemoveOutline">
+            <summary>
+            Removes the black outline, for menus drawn in the game's own style, whose texts have none.
             </summary>
         </member>
         <member name="M:Hkmp.Ui.Component.TextComponent.SetText(System.String)">
