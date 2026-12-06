@@ -2,7 +2,7 @@
 
 Every notable change to Sincroniza and to the HKMP build made for it, newest first.
 
-## 1.1.0b (unreleased)
+## 1.1.0b (2026-12-06)
 
 ### Changed
 
@@ -44,6 +44,12 @@ Every notable change to Sincroniza and to the HKMP build made for it, newest fir
 - A geo rock or a chest pays exactly what it holds, even when two players strike it at once. Before, a rock hit by
   both players could pay half again as much, and a rock could break a hit early.
 - Opening a chest with Geo inside drops its Geo again. Before, it could open without dropping anything.
+- If another player takes an item while you walk up to it or kneel to pick it up, you get your control back. Before,
+  you could stay stuck kneeling.
+- A vine platform in Greenpath cut by another player lands on the ground for everyone. Before, it could fall through
+  the floor and out of the room for the players who didn't cut it.
+- Enemies that wake only when they see you, like the Squits in Greenpath, now see every player in the room. Before,
+  they only woke for the player who controlled the room.
 
 ## 1.0.0b (2026-12-02)
 

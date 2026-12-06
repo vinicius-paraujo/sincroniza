@@ -3534,6 +3534,14 @@
         <member name="F:Hkmp.Game.Client.AlertReach._reached">
             <summary>The ranges another player is inside of, to log only when one is entered or left.</summary>
         </member>
+        <member name="M:Hkmp.Game.Client.AlertReach.WidenSight(HutongGames.PlayMaker.FsmBool,LineOfSightDetector)">
+            <summary>
+            Turns the action's result true when the enemy sees another player. The game's detector looks only at the
+            local knight: a Squit, which wakes only when a player is both in its range and in sight, stayed asleep for
+            everyone but the scene host. The same test is made here for the other bodies: inside one of the detector's
+            ranges, if it has any, and with no terrain between the enemy and the body.
+            </summary>
+        </member>
         <member name="M:Hkmp.Game.Client.AlertReach.Widen(HutongGames.PlayMaker.FsmBool,AlertRange,UnityEngine.GameObject)">
             <summary>Turns the action's result true when another player's body is inside the range.</summary>
         </member>
@@ -8959,6 +8967,26 @@
             <summary>
             Runs the object's own load handler, the same one the game runs when the room loads with the saved value, so
             the object looks as it would to a player entering the room afterwards.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Save.LiveBoolChange.VinePlatform(VinePlatform,PersistentBoolItem,System.Boolean)">
+            <summary>
+            Shows a vine platform as fallen when another player cut it. Another player's nail also cuts the vine in this
+            game, so the platform may already be falling here: it is left to land by itself, since the load handler turns
+            its collider off and a platform still falling would then drop through the floor and out of the room.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Save.LiveBoolChange.VineCut(VinePlatform)">
+            <summary>
+            Whether a vine platform is cut: landed, or falling since its vine was cut. The game marks it only when it
+            lands, so a value received while it falls would otherwise read as not cut yet and be sent back as false.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Save.LiveBoolChange.OnVineCut(On.VinePlatformCut.orig_Cut,VinePlatformCut)">
+            <summary>
+            Leaves a vine hanging on a platform already shown as fallen, because another player cut it, uncut. Another
+            player's nail still reaches the vine in this game, and cutting it would drop the fallen platform, its
+            collider already off, through the floor and out of the room.
             </summary>
         </member>
         <member name="M:Hkmp.Game.Client.Save.LiveBoolChange.DreamPlantOrb(DreamPlantOrb,System.Boolean)">
