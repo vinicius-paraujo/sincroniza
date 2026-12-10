@@ -1,0 +1,16 @@
+{
+  "name": "geo-counter-gog",
+  "steps": [
+    { "action": "waitForMenu", "timeoutSeconds": 120 },
+    { "action": "armNextLoad", "args": { "slot": "4", "scene": "Tutorial_01", "gate": "right1", "intFields": "geo=0,geoPool=0" } },
+    { "action": "hostServer", "args": { "slot": "4", "username": "Gog" }, "timeoutSeconds": 120 },
+    { "action": "wait", "timeoutSeconds": 20, "args": { "seconds": "3" } },
+    { "action": "expectGeoCounterShown", "timeoutSeconds": 10, "args": { "shown": "false" } },
+    { "action": "waitForSignal", "args": { "name": "geo-steam-ready" }, "timeoutSeconds": 240 },
+    { "action": "signal", "args": { "name": "geo-start" } },
+    { "action": "waitForSignal", "args": { "name": "geo-steam-gained" }, "timeoutSeconds": 240 },
+    { "action": "wait", "timeoutSeconds": 20, "args": { "seconds": "4" } },
+    { "action": "expectGeoCounterShown", "timeoutSeconds": 10, "args": { "shown": "true" } },
+    { "action": "signal", "args": { "name": "geo-finished" } }
+  ]
+}

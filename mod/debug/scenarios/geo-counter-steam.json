@@ -1,0 +1,15 @@
+{
+  "name": "geo-counter-steam",
+  "steps": [
+    { "action": "waitForMenu", "timeoutSeconds": 120 },
+    { "action": "joinServer", "args": { "username": "Steam" }, "timeoutSeconds": 120 },
+    { "action": "wait", "timeoutSeconds": 20, "args": { "seconds": "3" } },
+    { "action": "expectGeoCounterShown", "timeoutSeconds": 10, "args": { "shown": "false" } },
+    { "action": "signal", "args": { "name": "geo-steam-ready" } },
+    { "action": "waitForSignal", "args": { "name": "geo-start" }, "timeoutSeconds": 240 },
+    { "action": "changeCurrency", "args": { "field": "geo", "amount": "5" } },
+    { "action": "expectGeoCounterShown", "timeoutSeconds": 10, "args": { "shown": "true" } },
+    { "action": "signal", "args": { "name": "geo-steam-gained" } },
+    { "action": "waitForSignal", "args": { "name": "geo-finished" }, "timeoutSeconds": 240 }
+  ]
+}

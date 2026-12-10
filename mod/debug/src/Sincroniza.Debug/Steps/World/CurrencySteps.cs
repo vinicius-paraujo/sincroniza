@@ -36,3 +36,21 @@ public sealed class ExpectPlayerIntStep : IStep
             ? StepResult.Succeeded($"{_field} = {value}") : StepResult.Waiting($"{_field} = {value}");
     }
 }
+
+public sealed class ExpectGeoCounterShownStep : IStep
+{
+    private readonly bool _shown;
+    public ExpectGeoCounterShownStep(bool shown) { _shown = shown; }
+    public string Description => $"expect the HUD Geo counter {(_shown ? "shown" : "hidden")}";
+    public void Start() { }
+    public StepResult Poll()
+    {
+        GeoCounter counter = HeroController.instance?.geoCounter;
+        if (counter == null) return StepResult.Waiting("no Geo counter");
+        // The game reveals the counter by enabling the coin icon and raising the number's fader.
+        bool icon = counter.geoSprite.GetComponent<Renderer>().enabled;
+        string fader = counter.geoTextMesh.GetComponent<PlayMakerFSM>()?.ActiveStateName;
+        string detail = $"geo {PlayerData.instance.geo}, icon {icon}, number {fader}";
+        return (icon && fader == "Upped") == _shown ? StepResult.Succeeded(detail) : StepResult.Waiting(detail);
+    }
+}

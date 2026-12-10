@@ -141,6 +141,7 @@ public static class GameSteps
         .Add("dieToEnemy", spec => new DieToEnemyStep(spec.Arg("enemy")))
         .Add("fatalHit", _ => new FatalHitStep())
         .Add("fatalSpike", spec => new FatalSpikeStep(spec.Arg("target")))
+        .Add("expectGeoCounterShown", spec => new ExpectGeoCounterShownStep(Flag(spec, "shown")))
         .Add("expectGeoDisplay", spec => new ExpectGeoDisplayStep(Int(spec, "value")))
         .Add("defeatBoss", spec => new DefeatBossStep(spec.Arg("boss")))
         .Add("strikeUntilEnd", spec => new StrikeUntilEndStep(spec.Arg("bodies"), Optional(spec, "fsm"), Optional(spec, "resumeAfter"), Optional(spec, "forSeconds") == null ? 0f : (float)Number(spec, "forSeconds")))
@@ -257,8 +258,8 @@ public static class GameSteps
         .Add("surveyPersistentFsms", spec => new SurveyPersistentFsmsStep(outputFolder, Int(spec, "first"), Int(spec, "last")))
         .Add("countObjects", spec => new CountObjectsStep(outputFolder, spec.Arg("name")))
         .Add("observeFsm", spec => new ObserveFsmStep(spec.Arg("object"), spec.Arg("fsm")))
-        .Add("regressionHandover", spec => new RegressionHandoverStep(spec.Arg("fight"), outputFolder, Int(spec, "seed")))
         .Add("surveyTemplateMachines", spec => new SurveyTemplateMachinesStep(outputFolder))
+        .Add("regressionHandover", spec => new RegressionHandoverStep(spec.Arg("fight"), outputFolder, Int(spec, "seed")))
         .Add("regressionDialogue", _ => new RegressionDialogueStep(outputFolder))
         .Add("regressionPlace", spec => new RegressionPlaceStep(spec.Arg("fight"), spec.Arg("role"), Optional(spec, "trigger"),
             Optional(spec, "shiftX") == null ? 0f : (float)Number(spec, "shiftX")))

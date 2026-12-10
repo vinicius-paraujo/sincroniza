@@ -169,15 +169,25 @@ public sealed class WalletClient
     {
         PlayerData data = PlayerData.instance;
         int geo = _replica.Balance(CurrencyKind.Geo);
-        bool changedGeo = data.geo != geo;
+        int geoGain = geo - data.geo;
         bool changedEssence = data.dreamOrbs != _replica.Balance(CurrencyKind.Essence);
         // Internal writes bypass our hook. HKMP may still save each player's copy, but never decides the balance.
         data.geo = geo;
         data.dreamOrbs = _replica.Balance(CurrencyKind.Essence);
         data.dreamOrbsSpent = _replica.Balance(CurrencyKind.SpentEssence);
         data.bankerBalance = _replica.Balance(CurrencyKind.Bank);
-        if (changedGeo) HeroController.instance?.geoCounter?.NewSceneRefresh();
+        RefreshGeoCounter(geoGain);
         if (changedEssence) EventRegister.SendEvent("DREAM ORB COLLECT");
+    }
+
+    private static void RefreshGeoCounter(int gain)
+    {
+        GeoCounter counter = HeroController.instance?.geoCounter;
+        if (counter == null || gain == 0) return;
+        // The native gain path is what reveals the counter on the first geo of a save and plays the "+N" count-up;
+        // it only reads the balance, which is already written above.
+        if (gain > 0) counter.AddGeo(gain);
+        else counter.NewSceneRefresh();
     }
 
     private void SendNext()
