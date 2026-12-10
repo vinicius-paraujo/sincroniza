@@ -17,9 +17,16 @@ public sealed class WaitingIndicator : MonoBehaviour, IWaitingIndicator
     private const float FadeSpeed = 4f;
     private const float StartingPause = 1.1f;
     private const float FlashSeconds = 0.5f;
-    private const float MaskSpacing = 48f;
+    private const float MaskSpacing = 64f;
 
+    private static readonly Vector2 MistSize = new Vector2(1460, 410);
+    private static readonly Color MistColor = new Color(0.03f, 0.024f, 0.024f, 0.92f);
+    private static readonly Vector2 MaskSize = new Vector2(48, 63);
+
+    // The drawn masks stand in until the game's HUD exists to lend its own.
     private readonly List<Image> _masks = new List<Image>();
+    private readonly List<GameSpriteGraphic> _gameMasks = new List<GameSpriteGraphic>();
+    private readonly List<bool> _shownArrived = new List<bool>();
     private Localizer _texts;
     private CanvasGroup _group;
     private RectTransform _maskRow;
@@ -94,12 +101,12 @@ public sealed class WaitingIndicator : MonoBehaviour, IWaitingIndicator
         _group.alpha = 0f;
 
         var bottom = new Vector2(0.5f, 0f);
-        RectTransform panel = UiFactory.Node(root, "Band", bottom, new Vector2(0, 150), new Vector2(960, 170));
-        Image band = UiFactory.Image(panel, "Background", DrawnSprites.Band, Palette.DarkBrown * new Color(1, 1, 1, 0.66f), Vector2.zero, panel.sizeDelta);
-        band.type = Image.Type.Simple;
+        RectTransform panel = UiFactory.Node(root, "Band", bottom, new Vector2(0, 150), new Vector2(960, 200));
+        // The mist reaches well past the panel so its fade never shows an edge.
+        UiFactory.Image(panel, "Background", DrawnSprites.Mist, MistColor, Vector2.zero, MistSize);
 
-        _title = UiFactory.Text(panel, "Title", GameFonts.Title, 44, Palette.LilacWhite, new Vector2(0, 42), new Vector2(900, 56));
-        _maskRow = UiFactory.Node(panel, "Masks", new Vector2(0.5f, 0.5f), new Vector2(0, -8), new Vector2(400, 44));
+        _title = UiFactory.Text(panel, "Title", GameFonts.Title, 44, Palette.LilacWhite, new Vector2(0, 58), new Vector2(900, 56));
+        _maskRow = UiFactory.Node(panel, "Masks", new Vector2(0.5f, 0.5f), new Vector2(0, -14), new Vector2(400, 64));
         BuildHint(panel);
 
         _glow = UiFactory.Image(root, "Glow", DrawnSprites.Glow, Palette.Amber * new Color(1, 1, 1, 0.45f), Vector2.zero, new Vector2(190, 280));
@@ -111,7 +118,7 @@ public sealed class WaitingIndicator : MonoBehaviour, IWaitingIndicator
 
     private void BuildHint(Transform panel)
     {
-        _hint = UiFactory.Node(panel, "Leave", new Vector2(0.5f, 0.5f), new Vector2(0, -52), new Vector2(800, 44)).gameObject;
+        _hint = UiFactory.Node(panel, "Leave", new Vector2(0.5f, 0.5f), new Vector2(0, -72), new Vector2(800, 44)).gameObject;
         HorizontalLayoutGroup layout = _hint.AddComponent<HorizontalLayoutGroup>();
         layout.childAlignment = TextAnchor.MiddleCenter;
         layout.spacing = 10;
@@ -146,8 +153,19 @@ public sealed class WaitingIndicator : MonoBehaviour, IWaitingIndicator
     {
         while (_masks.Count < total)
         {
-            _masks.Add(UiFactory.Image(_maskRow, "Mask", DrawnSprites.MaskOutline, Palette.Amber, Vector2.zero, new Vector2(32, 42)));
+            Image drawn = UiFactory.Image(_maskRow, "Mask", DrawnSprites.MaskOutline, Palette.Amber, Vector2.zero, MaskSize);
+            GameSpriteGraphic game = new GameObject("Game Mask", typeof(RectTransform)).AddComponent<GameSpriteGraphic>();
+            game.rectTransform.SetParent(drawn.rectTransform, false);
+            game.raycastTarget = false;
+            _masks.Add(drawn);
+            _gameMasks.Add(game);
         }
+
+        tk2dSpriteDefinition full = GameMaskSprites.Full;
+        tk2dSpriteDefinition empty = GameMaskSprites.Empty;
+        bool fromGame = full != null && empty != null;
+        // One scale for both, so an empty slot keeps the size it has next to a full one in the HUD.
+        float unitsPerPixel = fromGame ? full.boundsData[1].y / MaskSize.y : 0f;
 
         for (int i = 0; i < _masks.Count; i++)
         {
@@ -155,9 +173,24 @@ public sealed class WaitingIndicator : MonoBehaviour, IWaitingIndicator
             mask.gameObject.SetActive(i < total);
             mask.rectTransform.anchoredPosition = new Vector2((i - (total - 1) / 2f) * MaskSpacing, 0);
             bool arrived = i < filled;
+            mask.enabled = !fromGame;
+            _gameMasks[i].enabled = fromGame;
+            if (fromGame) ShowGameMask(i, arrived, full, empty, unitsPerPixel);
             mask.sprite = arrived ? DrawnSprites.MaskFilled : DrawnSprites.MaskOutline;
             mask.color = arrived ? Palette.LilacWhite : Palette.Amber * new Color(1, 1, 1, 0.7f);
         }
+    }
+
+    // A mask that fills while the band is shown plays the HUD's refill, as when the knight heals.
+    private void ShowGameMask(int index, bool arrived, tk2dSpriteDefinition full, tk2dSpriteDefinition empty, float unitsPerPixel)
+    {
+        bool fills = arrived && _shownArrived.Count > index && !_shownArrived[index] && _targetAlpha > 0f;
+        tk2dSpriteAnimationClip refill = GameMaskSprites.Refill;
+        if (fills && refill != null && refill.frames.Length > 0) _gameMasks[index].Play(refill, full, unitsPerPixel);
+        else _gameMasks[index].Show(arrived ? full : empty, unitsPerPixel);
+
+        while (_shownArrived.Count <= index) _shownArrived.Add(false);
+        _shownArrived[index] = arrived;
     }
 
     private IEnumerator StartFight(float pause)

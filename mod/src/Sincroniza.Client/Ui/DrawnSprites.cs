@@ -9,6 +9,7 @@ namespace Sincroniza.Client.Ui;
 public static class DrawnSprites
 {
     private static Sprite s_band;
+    private static Sprite s_mist;
     private static Sprite s_glow;
     private static Sprite s_maskFilled;
     private static Sprite s_maskOutline;
@@ -23,6 +24,20 @@ public static class DrawnSprites
     {
         float edge = Math.Min(x, 1 - x);
         return Mathf.Clamp01(edge / 0.22f);
+    });
+
+    /// <summary>
+    /// A wide, soft patch of shadow that is darkest in the centre and fades to nothing at the rim, so text
+    /// stays legible over any room without a hard band edge.
+    /// </summary>
+    public static Sprite Mist => s_mist ? s_mist : s_mist = Draw(256, 128, (x, y) =>
+    {
+        float distance = Vector2.Distance(new Vector2(x, y), new Vector2(0.5f, 0.5f)) * 2f;
+        const float core = 0.45f;
+        const float coreRim = 0.65f;
+        return distance < core
+            ? Mathf.Lerp(1f, coreRim, distance / core)
+            : Mathf.Lerp(coreRim, 0f, (distance - core) / (1f - core));
     });
 
     /// <summary>A soft round glow, brightest in the centre.</summary>

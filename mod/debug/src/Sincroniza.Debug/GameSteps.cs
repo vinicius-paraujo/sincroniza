@@ -242,6 +242,7 @@ public static class GameSteps
         .Add("watchHandovers", spec => new HandoverWatchStep(outputFolder, List(spec, "bosses"), Optional(spec, "stopAfter") == null ? 0f : (float)Number(spec, "stopAfter")))
         .Add("handoverVerdict", spec => new HandoverVerdictStep(Flag(spec, "fail"), List(spec, "require")))
         .Add("measureFrames", spec => new MeasureFramesStep((float)Number(spec, "seconds")))
+        .Add("recordFrames", spec => new RecordFramesStep(outputFolder, spec.Arg("name"), (float)Number(spec, "seconds"), Optional(spec, "fps") == null ? 30 : Int(spec, "fps")))
         .Add("surveyEnemies", spec => new SurveyEnemiesStep(List(spec, "kinds"), List(spec, "parts"), (float)Number(spec, "seconds"),
             SignalPath(outputFolder, spec.Arg("name")), Optional(spec, "reference")))
         .Add("compareEnemies", spec => new CompareEnemiesStep(SignalPath(outputFolder, spec.Arg("mine")),

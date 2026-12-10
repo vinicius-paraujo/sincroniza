@@ -39,6 +39,7 @@ A scenario is a JSON file with a name and a list of steps. Each step has an `act
 | `goToScene` | `scene`, `gate` | Moves the knight to a room through one of its gates and waits until it can move. |
 | `wait` | `seconds` | Waits a fixed time. |
 | `screenshot` | `name` | Saves `<name>.png` and records the room it shows. |
+| `recordFrames` | `name`, `seconds`, optional `fps` (30) | Saves one numbered screenshot per frame into `<name>/` while the next steps run, for a video. The game runs at a fixed capture rate meanwhile. |
 | `setSpectator` | `keepLayer` (optional, `true`) | Puts the knight in the state the game uses after death: invisible, not hittable, without physics or input, on the Ignore Raycast layer unless `keepLayer` is set. |
 | `moveHeroTo` | `target` | Places the knight at the centre of a named object in the room. |
 | `driveCameraLocks` | | From now on, applies camera lock areas from the knight's position instead of from collisions. |
