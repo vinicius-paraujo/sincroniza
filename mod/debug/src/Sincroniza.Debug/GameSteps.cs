@@ -258,6 +258,7 @@ public static class GameSteps
         .Add("countObjects", spec => new CountObjectsStep(outputFolder, spec.Arg("name")))
         .Add("observeFsm", spec => new ObserveFsmStep(spec.Arg("object"), spec.Arg("fsm")))
         .Add("regressionHandover", spec => new RegressionHandoverStep(spec.Arg("fight"), outputFolder, Int(spec, "seed")))
+        .Add("surveyTemplateMachines", spec => new SurveyTemplateMachinesStep(outputFolder))
         .Add("regressionDialogue", _ => new RegressionDialogueStep(outputFolder))
         .Add("regressionPlace", spec => new RegressionPlaceStep(spec.Arg("fight"), spec.Arg("role"), Optional(spec, "trigger"),
             Optional(spec, "shiftX") == null ? 0f : (float)Number(spec, "shiftX")))

@@ -73,10 +73,17 @@ public class PlayMakerFSM
         this.gameObject = gameObject; FsmName = name; Fsm = new HutongGames.PlayMaker.Fsm { Owner = this };
         gameObject.Machines.Add(this);
     }
-    public void Preprocess() => Fsm.Preprocessed = true;
+    public FsmTemplate FsmTemplate;
+    // As in PlayMaker, a component made from a template replaces its machine with a fresh copy that has no state.
+    public void Preprocess()
+    {
+        if (FsmTemplate != null) Fsm = new HutongGames.PlayMaker.Fsm { Owner = this, States = Fsm.States };
+        Fsm.Preprocessed = true;
+    }
     public void SetState(string state) => Fsm.SetState(state);
     public void SendEvent(string name) => Fsm.Event(HutongGames.PlayMaker.FsmEvent.GetFsmEvent(name));
 }
+public class FsmTemplate { }
 public class HealthManager { public UnityEngine.GameObject gameObject; public UnityEngine.GameObject battleScene; }
 public class HeroController
 {
@@ -107,6 +114,7 @@ namespace HutongGames.PlayMaker
         public PlayMakerFSM Owner; public UnityEngine.GameObject GameObject => Owner.gameObject;
         public string ActiveStateName => ActiveState?.Name;
         public bool Preprocessed; public FsmState ActiveState; public FsmState[] States = new FsmState[0];
+        public void Preprocess(PlayMakerFSM owner) => Preprocessed = true;
         public FsmTransition[] GlobalTransitions = new FsmTransition[0];
         public FsmState GetState(string name) => States.FirstOrDefault(s => s.Name == name);
         public void Event(FsmEvent evt)

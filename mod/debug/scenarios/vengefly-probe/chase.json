@@ -1,0 +1,12 @@
+{"name":"vengefly-chase","steps":[
+{"action":"waitForMenu","timeoutSeconds":120},
+{"action":"traceModLog"},
+{"action":"traceFsmStates","args":{"objects":"Buzzer, Buzzer 1, Buzzer 2"}},
+{"action":"armNextLoad","args":{"slot":"4","scene":"Tutorial_01","gate":"top2"}},
+{"action":"hostServer","args":{"slot":"4","username":"Gog"},"timeoutSeconds":120},
+{"action":"keepInvincible"},
+{"action":"goToScene","args":{"scene":"Tutorial_01","gate":"right1"},"timeoutSeconds":60},
+{"action":"wait","args":{"seconds":"4"}},
+{"action":"recordFrames","args":{"name":"chase","seconds":"10","fps":"15"},"timeoutSeconds":40},
+{"action":"placeKnight","args":{"x":"74","y":"28"},"timeoutSeconds":12}
+]}

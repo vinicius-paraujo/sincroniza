@@ -90,7 +90,7 @@ public sealed class WalletPayments
             && fsm.FsmName != "Hero Death Anim" && fsm.FsmName != "Menu Control"
             && (fsm.FsmName != "Conversation Control" || fsm.gameObject.name != "Fountain Donation")) return;
         // Sleeping menus have not resolved their serialized action variables yet.
-        if (!fsm.Fsm.Preprocessed) fsm.Preprocess();
+        MachinePreprocessing.EnsurePreprocessed(fsm);
         switch (fsm.FsmName)
         {
             case "Dialogue Page Control":

@@ -1,0 +1,9 @@
+{"name":"vengefly-probe-solo","steps":[
+{"action":"waitForMenu","timeoutSeconds":120},
+{"action":"traceModLog"},
+{"action":"traceFsmStates","args":{"objects":"Buzzer, Buzzer 1, Buzzer 2"}},
+{"action":"armNextLoad","args":{"slot":"4","scene":"Tutorial_01","gate":"top2"}},{"action":"loadSave","args":{"slot":"4"},"timeoutSeconds":120},
+{"action":"keepInvincible"},
+{"action":"goToScene","args":{"scene":"Tutorial_01","gate":"right1"},"timeoutSeconds":60},
+{"action":"wait","args":{"seconds":"10"},"timeoutSeconds":20}
+]}

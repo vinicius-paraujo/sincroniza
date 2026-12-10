@@ -174,7 +174,7 @@ public sealed class FightStarts
         if (_held.Any(entry => entry.Machine == fsm.Fsm && entry.FromState == start.FromState && entry.Event == start.Event)) return;
         try
         {
-            if (!fsm.Fsm.Preprocessed) fsm.Preprocess();
+            MachinePreprocessing.EnsurePreprocessed(fsm);
             // A start begun by Sincroniza itself is not the game reporting that a player reached it.
             HeldStart entry = null;
             var hold = FsmHold.Install(fsm, start.FromState, start.Event, () =>

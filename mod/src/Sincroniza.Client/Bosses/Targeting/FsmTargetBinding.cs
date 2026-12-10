@@ -1,3 +1,4 @@
+using Sincroniza.Client.StateMachines;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -45,7 +46,7 @@ public sealed class FsmTargetBinding
     public bool Install(PlayMakerFSM fsm, BossTarget description, Func<GameObject> choose)
     {
         // Sleeping bosses may not have resolved their serialized action parameters yet.
-        if (!fsm.Fsm.Preprocessed) fsm.Preprocess();
+        MachinePreprocessing.EnsurePreprocessed(fsm);
         FsmGameObject target = fsm.FsmVariables.FindFsmGameObject(VariableName)
             ?? new FsmGameObject { Name = VariableName, Value = HeroController.instance?.gameObject };
         var references = new HashSet<string>(description.Variables, StringComparer.Ordinal);

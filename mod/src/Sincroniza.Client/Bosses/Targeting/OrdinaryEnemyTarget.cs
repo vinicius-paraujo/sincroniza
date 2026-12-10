@@ -1,3 +1,4 @@
+using Sincroniza.Client.StateMachines;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -25,7 +26,7 @@ public static class OrdinaryEnemyTarget
         // Projectiles hurt the knight without having health. One aimed by an enemy that now chases the nearest
         // player must aim at that player too, or a boomerang waits to reach a knight it was never thrown at.
         if (fsm.GetComponent<HealthManager>() == null && fsm.GetComponent<DamageHero>() == null) return null;
-        if (!fsm.Fsm.Preprocessed) fsm.Preprocess();
+        MachinePreprocessing.EnsurePreprocessed(fsm);
         // Many enemies read the knight through a global variable, which is not among the machine's own, so the
         // names are taken from what the actions actually reference.
         var variables = fsm.Fsm.States.SelectMany(state => state.Actions).SelectMany(ReferencedNames)

@@ -1,0 +1,218 @@
+{
+ "name": "template-survey-before",
+ "steps": [
+  {
+   "action": "waitForMenu",
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "traceModLog"
+  },
+  {
+   "action": "armNextLoad",
+   "args": {
+    "slot": "4",
+    "scene": "Tutorial_01",
+    "gate": "top2"
+   }
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "keepInvincible"
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Tutorial_01",
+    "gate": "right1"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "surveyTemplateMachines"
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Crossroads_01",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "surveyTemplateMachines"
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Crossroads_19",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "surveyTemplateMachines"
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Ruins1_03",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "surveyTemplateMachines"
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus1_22",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "surveyTemplateMachines"
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus3_04",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "surveyTemplateMachines"
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus3_archive_02",
+    "gate": "top1"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "surveyTemplateMachines"
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Deepnest_33",
+    "gate": "top1"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "surveyTemplateMachines"
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Deepnest_39",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "surveyTemplateMachines"
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Deepnest_East_14b",
+    "gate": "right1"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "surveyTemplateMachines"
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Hive_01",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "surveyTemplateMachines"
+  }
+ ]
+}

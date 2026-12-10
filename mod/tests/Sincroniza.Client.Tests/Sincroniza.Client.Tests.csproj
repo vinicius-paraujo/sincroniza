@@ -10,6 +10,7 @@
     <Compile Include="..\..\src\Sincroniza.Client\Spectating\SpectatorShades.cs" Link="Production\SpectatorShades.cs" />
     <Compile Include="..\..\src\Sincroniza.Client\Session\CombatPlayers.cs" Link="Production\CombatPlayers.cs" />
     <Compile Include="..\..\src\Sincroniza.Client\StateMachines\FsmHold.cs" Link="Production\FsmHold.cs" />
+    <Compile Include="..\..\src\Sincroniza.Client\StateMachines\MachinePreprocessing.cs" Link="Production\MachinePreprocessing.cs" />
     <Compile Include="..\..\src\Sincroniza.Client\Barrier\FightStarts.cs" Link="Production\FightStarts.cs" />
     <Compile Include="..\..\src\Sincroniza.Client\Barrier\RoomLock.cs" Link="Production\RoomLock.cs" />
     <Compile Include="..\..\src\Sincroniza.Client\Barrier\HeldStart.cs" Link="Production\HeldStart.cs" />
