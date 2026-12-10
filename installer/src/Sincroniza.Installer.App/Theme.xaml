@@ -26,9 +26,10 @@
   <Color x:Key="AccentColor">#EBB23C</Color>
   <Color x:Key="AccentHighColor">#F5C76A</Color>
 
-  <!-- Fonts that ship with Windows, so the installer carries no font files. -->
+  <!-- The title and body fonts are embedded, so every player sees the same text as on the documentation site. -->
   <FontFamily x:Key="BrandFont">Georgia</FontFamily>
-  <FontFamily x:Key="BodyFont">Segoe UI Variable Text, Segoe UI</FontFamily>
+  <FontFamily x:Key="TitleFont">pack://application:,,,/Fonts/#Cinzel, Georgia</FontFamily>
+  <FontFamily x:Key="BodyFont">pack://application:,,,/Fonts/#Cormorant Garamond, Segoe UI</FontFamily>
 
   <!-- One easing for every transition keeps the motion consistent across controls. -->
   <CubicEase x:Key="Ease" EasingMode="EaseOut" />
@@ -36,22 +37,23 @@
   <BooleanToVisibilityConverter x:Key="Visible" />
 
   <Style x:Key="Title" TargetType="TextBlock">
-    <Setter Property="FontSize" Value="22" />
-    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontSize" Value="30" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="FontFamily" Value="{StaticResource TitleFont}" />
     <Setter Property="Foreground" Value="{StaticResource Text}" />
   </Style>
 
   <Style x:Key="Lead" TargetType="TextBlock">
-    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontSize" Value="18" />
     <Setter Property="Foreground" Value="{StaticResource Muted}" />
     <Setter Property="TextWrapping" Value="Wrap" />
-    <Setter Property="LineHeight" Value="21" />
+    <Setter Property="LineHeight" Value="25" />
     <Setter Property="Margin" Value="0,6,0,22" />
   </Style>
 
   <Style x:Key="Caption" TargetType="TextBlock">
     <Setter Property="Foreground" Value="{StaticResource Faint}" />
-    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontSize" Value="16" />
   </Style>
 
   <Style x:Key="CardCaption" TargetType="TextBlock" BasedOn="{StaticResource Caption}">
@@ -63,7 +65,7 @@
     <Setter Property="Foreground" Value="{StaticResource Text}" />
     <Setter Property="CaretBrush" Value="{StaticResource Text}" />
     <Setter Property="BorderBrush" Value="{StaticResource Divider}" />
-    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontSize" Value="18" />
     <Setter Property="Height" Value="44" />
     <Setter Property="Padding" Value="0,0,44,0" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -127,7 +129,7 @@
   <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource Pressable}">
     <Setter Property="Foreground" Value="{StaticResource Text}" />
     <Setter Property="BorderBrush" Value="{StaticResource ControlBorder}" />
-    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontSize" Value="18" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="Height" Value="44" />
     <Setter Property="Padding" Value="20,0" />
@@ -168,7 +170,7 @@
   <Style x:Key="QuietButton" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
     <Setter Property="Foreground" Value="{StaticResource Muted}" />
     <Setter Property="BorderBrush" Value="{StaticResource Divider}" />
-    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontSize" Value="16" />
     <Setter Property="FontWeight" Value="Normal" />
     <Setter Property="Height" Value="36" />
     <Setter Property="Padding" Value="14,0" />
@@ -183,7 +185,7 @@
   <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource Pressable}">
     <Setter Property="Background" Value="{StaticResource Accent}" />
     <Setter Property="Foreground" Value="{StaticResource OnAccent}" />
-    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontSize" Value="18" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="Height" Value="44" />
     <Setter Property="MinWidth" Value="180" />
@@ -266,7 +268,7 @@
     <Setter Property="Height" Value="36" />
     <Setter Property="MinWidth" Value="0" />
     <Setter Property="Padding" Value="16,0" />
-    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontSize" Value="16" />
   </Style>
 
   <!-- Square button that sits inside a field, such as the folder picker in the path box. -->
@@ -374,7 +376,7 @@
 
   <Style x:Key="BackupCheck" TargetType="CheckBox">
     <Setter Property="Foreground" Value="{StaticResource Text}" />
-    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontSize" Value="18" />
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="Template">
       <Setter.Value>

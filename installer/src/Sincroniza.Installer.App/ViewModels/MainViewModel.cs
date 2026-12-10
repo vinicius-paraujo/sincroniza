@@ -37,6 +37,9 @@ public sealed class MainViewModel : ObservableObject
         // Hashing the Modding API takes a moment; doing it while the welcome screen is read hides that wait.
         _initialDiagnosis = Task.Run(() => services.Diagnostician.Diagnose(folder));
 
+        Update = new UpdateViewModel(services, CurrentGameFolder, () => (Screen as InstallViewModel)?.IsLocked == true, shutdown);
+        Update.Start();
+
         Language saved = preference.Load();
         if (saved == null)
         {
@@ -54,6 +57,9 @@ public sealed class MainViewModel : ObservableObject
 
     public ICommand ShowLogCommand { get; }
     public IReadOnlyList<Language> Languages => Language.Supported;
+
+    /// <summary>The welcome screen does not show it: the language comes first.</summary>
+    public UpdateViewModel Update { get; }
 
     public Language CurrentLanguage
     {
@@ -107,9 +113,13 @@ public sealed class MainViewModel : ObservableObject
             () => ShowInstall(_services.Diagnostician.Replan(diagnosis, reinstall: true)));
     }
 
+    private string CurrentGameFolder() =>
+        (Screen as ManageViewModel)?.GameFolder ?? (Screen as InstallViewModel)?.Path;
+
     private void OnLanguageChanged()
     {
         (Screen as ILocalizedScreen)?.RefreshTexts();
+        Update.RefreshTexts();
         Raise(nameof(CurrentLanguage));
     }
 }

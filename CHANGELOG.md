@@ -2,6 +2,23 @@
 
 Every notable change to Sincroniza and to the HKMP build made for it, newest first.
 
+## Unreleased
+
+### Added
+
+- The installer checks GitHub for a newer version each time it opens, pre-releases included. When there is one, a
+  card offers to update, links to the release notes and lets you say "Not now". Nothing is downloaded until you
+  press Update. The installer then checks every file against the SHA-256 published with the release, replaces
+  itself and opens the new version. If anything fails, its files stay as they were.
+- If the installer's folder can't be changed, for example when it runs from inside the zip, the card links to the
+  release on GitHub instead.
+
+### Changed
+
+- The installer uses the fonts of the documentation site: Cinzel for titles and Cormorant Garamond for the rest of
+  the text. Both are embedded and use the SIL Open Font License 1.1.
+- The installer no longer mentions the old Skin Pack in the update step. It still deletes the pack if it finds one.
+
 ## 1.1.0b (2026-12-06)
 
 ### Changed

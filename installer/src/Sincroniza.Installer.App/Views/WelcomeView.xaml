@@ -30,8 +30,8 @@
           </views:Wordmark.Effect>
         </views:Wordmark>
       </StackPanel>
-      <TextBlock Grid.Row="1" Text="{loc:Tr ui.disclaimer}" Foreground="{StaticResource OnAccent}" Opacity="0.75" FontSize="11"
-                 TextAlignment="Center" TextWrapping="Wrap" LineHeight="16" Margin="32,0,32,26" />
+      <TextBlock Grid.Row="1" Text="{loc:Tr ui.disclaimer}" Foreground="{StaticResource OnAccent}" Opacity="0.75" FontSize="13"
+                 TextAlignment="Center" TextWrapping="Wrap" LineHeight="18" Margin="32,0,32,26" />
     </Grid>
 
     <Grid Grid.Column="1">
@@ -44,7 +44,7 @@
         <TextBlock FontFamily="{StaticResource BrandFont}" FontStyle="Italic" FontSize="24" LineHeight="35" TextWrapping="Wrap">
           <Run Text="“" /><Run Text="{loc:Tr ui.welcome.quote}" /><Run Text="”" />
         </TextBlock>
-        <TextBlock Foreground="{StaticResource Muted}" FontSize="13" Margin="0,16,0,0">
+        <TextBlock Foreground="{StaticResource Muted}" FontSize="15" Margin="0,16,0,0">
           <Run Text="— " /><Run Text="{loc:Tr ui.welcome.author}" />
         </TextBlock>
       </StackPanel>

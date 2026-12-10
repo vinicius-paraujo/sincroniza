@@ -1,7 +1,8 @@
 <UserControl x:Class="Sincroniza.Installer.App.Views.InstallView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:loc="clr-namespace:Sincroniza.Installer.App.Localization">
+             xmlns:loc="clr-namespace:Sincroniza.Installer.App.Localization"
+             xmlns:views="clr-namespace:Sincroniza.Installer.App.Views">
   <UserControl.Resources>
     <Style TargetType="Ellipse" x:Key="Dot">
       <Setter Property="Fill" Value="{StaticResource Success}" />
@@ -21,8 +22,8 @@
 
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,48,0,0">
       <StackPanel Margin="44,12,44,8">
-        <TextBlock Text="{loc:Tr ui.install.title}" Style="{StaticResource Title}" />
-        <TextBlock Text="{loc:Tr ui.install.lead}" Style="{StaticResource Lead}" />
+        <TextBlock Text="{loc:Tr ui.install.title}" Style="{StaticResource Title}" Margin="0,0,0,22" />
+        <views:UpdateNotice DataContext="{Binding DataContext.Update, RelativeSource={RelativeSource AncestorType=Window}}" />
 
         <TextBlock Text="{loc:Tr ui.folder.title}" Style="{StaticResource CardCaption}" />
         <Grid>
@@ -35,14 +36,14 @@
                   Width="17" Height="14" Stretch="Uniform" />
           </Button>
         </Grid>
-        <TextBlock Text="{loc:Tr ui.folder.found}" Foreground="{StaticResource Success}" FontSize="12" Margin="0,6,0,0"
+        <TextBlock Text="{loc:Tr ui.folder.found}" Foreground="{StaticResource Success}" FontSize="16" Margin="0,6,0,0"
                    Visibility="{Binding ShowFoundChip, Converter={StaticResource Visible}}" />
-        <TextBlock Text="{loc:Tr ui.folder.notfound}" Foreground="{StaticResource Warning}" FontSize="12" Margin="0,6,0,0"
+        <TextBlock Text="{loc:Tr ui.folder.notfound}" Foreground="{StaticResource Warning}" FontSize="16" Margin="0,6,0,0"
                    Visibility="{Binding ShowNotFoundChip, Converter={StaticResource Visible}}" />
 
         <StackPanel Orientation="Horizontal" Margin="0,22,0,10">
           <Ellipse Style="{StaticResource Dot}" Width="8" Height="8" VerticalAlignment="Center" />
-          <TextBlock Text="{Binding Situation}" FontWeight="SemiBold" Margin="10,0,0,0" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding Situation}" Margin="10,0,0,0" TextWrapping="Wrap" />
         </StackPanel>
 
         <StackPanel Visibility="{Binding ShowActions, Converter={StaticResource Visible}}">
@@ -60,7 +61,7 @@
               <DockPanel Margin="0,0,0,10">
                 <Border DockPanel.Dock="Left" Width="24" Height="24" CornerRadius="12" Background="{StaticResource WarningFill}" VerticalAlignment="Top">
                   <TextBlock Text="{Binding (ItemsControl.AlternationIndex), RelativeSource={RelativeSource AncestorType=ContentPresenter}, Converter={StaticResource OneBased}}"
-                             Foreground="{StaticResource Warning}" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                             Foreground="{StaticResource Warning}" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
                 <TextBlock Text="{Binding}" Foreground="{StaticResource Text}" TextWrapping="Wrap" Margin="14,3,0,0" />
               </DockPanel>
@@ -86,7 +87,12 @@
           <TextBlock Text="{loc:Tr ui.log.link}" VerticalAlignment="Center" />
         </StackPanel>
       </Button>
-      <Button DockPanel.Dock="Right" Style="{StaticResource LookButton}" Command="{Binding PrimaryCommand}" Content="{Binding Primary.Label}" />
+      <TextBlock DockPanel.Dock="Left" Text="{loc:Tr ui.update.checking}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="16,0,0,0"
+                 Visibility="{Binding DataContext.Update.IsChecking, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Visible}}" />
+      <Border DockPanel.Dock="Right" Style="{StaticResource DimWhileUpdating}">
+        <Button Style="{StaticResource LookButton}" Command="{Binding PrimaryCommand}" Content="{Binding Primary.Label}"
+                IsEnabled="{Binding DataContext.Update.IsBusy, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Not}}" />
+      </Border>
       <TextBlock Text="{Binding FooterNote}" Style="{StaticResource Caption}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="16,0" />
     </DockPanel>
   </Grid>

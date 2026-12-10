@@ -13,6 +13,8 @@
         Background="{StaticResource Ground}"
         Foreground="{StaticResource Text}"
         FontFamily="{StaticResource BodyFont}"
+        FontSize="16"
+        Typography.NumeralStyle="Lining"
         UseLayoutRounding="True"
         TextOptions.TextFormattingMode="Display">
 
@@ -47,7 +49,7 @@
       </ContentControl>
 
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Height="48" Margin="0,0,8,0">
-        <views:LanguagePicker VerticalAlignment="Center" Height="32" FontSize="13" Padding="12,0" Margin="0,0,8,0"
+        <views:LanguagePicker VerticalAlignment="Center" Height="32" FontSize="16" Padding="12,0" Margin="0,0,8,0"
                               AlignMenuRight="True" WindowChrome.IsHitTestVisibleInChrome="True"
                               Languages="{Binding Languages}" SelectedLanguage="{Binding CurrentLanguage}" />
         <Button Style="{StaticResource CaptionButton}" Click="OnMinimize" WindowChrome.IsHitTestVisibleInChrome="True"

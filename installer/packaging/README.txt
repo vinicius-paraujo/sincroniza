@@ -36,4 +36,5 @@ The executable is not signed yet. Windows SmartScreen may show a warning.
 
 HKMP is licensed under LGPL-2.1; its upstream source is available at
 https://github.com/Extremelyd1/HKMP. BouncyCastle and Mono.Cecil use the MIT
-license. License texts are in the licencas folder.
+license. The Cinzel and Cormorant Garamond fonts use the SIL Open Font License 1.1.
+License texts are in the licencas folder.

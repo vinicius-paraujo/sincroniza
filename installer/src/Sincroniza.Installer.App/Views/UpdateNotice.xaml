@@ -1,0 +1,88 @@
+<UserControl x:Class="Sincroniza.Installer.App.Views.UpdateNotice"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:Sincroniza.Installer.App.Localization"
+             Visibility="{Binding ShowNotice, Converter={StaticResource Visible}}">
+  <UserControl.Resources>
+    <!-- An underlined text that opens the release page, quieter than a button. -->
+    <Style x:Key="Link" TargetType="Button">
+      <Setter Property="Foreground" Value="{StaticResource Muted}" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="FontSize" Value="16" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <TextBlock Text="{TemplateBinding Content}" TextDecorations="Underline" Background="Transparent" />
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+      <Style.Triggers>
+        <Trigger Property="IsMouseOver" Value="True">
+          <Setter Property="Foreground" Value="{StaticResource Text}" />
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+
+    <Style x:Key="Track" TargetType="ProgressBar">
+      <Setter Property="Height" Value="4" />
+      <Setter Property="Width" Value="160" />
+      <Setter Property="Minimum" Value="0" />
+      <Setter Property="Maximum" Value="1" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ProgressBar">
+            <Grid>
+              <Border x:Name="PART_Track" CornerRadius="2" Background="{StaticResource Divider}" />
+              <Border x:Name="PART_Indicator" CornerRadius="2" Background="{StaticResource Accent}" HorizontalAlignment="Left" />
+            </Grid>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="Card" TargetType="Border">
+      <Setter Property="Background" Value="{StaticResource Card}" />
+      <Setter Property="BorderBrush" Value="{StaticResource ControlBorder}" />
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding IsWarning}" Value="True">
+          <Setter Property="Background" Value="{StaticResource WarningFill}" />
+          <Setter Property="BorderBrush" Value="{StaticResource WarningBorder}" />
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+
+    <Style x:Key="Headline" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="18" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{StaticResource Text}" />
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding IsWarning}" Value="True">
+          <Setter Property="Foreground" Value="{StaticResource Warning}" />
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+  </UserControl.Resources>
+
+  <Border Style="{StaticResource Card}" BorderThickness="1" CornerRadius="10" Padding="16,12,12,12" Margin="0,0,0,16" MinHeight="62">
+    <DockPanel>
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"
+                  Visibility="{Binding ShowChoice, Converter={StaticResource Visible}}">
+        <Button Style="{StaticResource QuietButton}" Content="{loc:Tr ui.update.later}" Command="{Binding LaterCommand}" Margin="0,0,8,0" />
+        <Button Style="{StaticResource SmallPrimaryButton}" Content="{Binding ChoiceLabel}" Command="{Binding ChoiceCommand}" />
+      </StackPanel>
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,4,0"
+                  Visibility="{Binding ShowProgress, Converter={StaticResource Visible}}">
+        <TextBlock Text="{Binding Percent}" Style="{StaticResource Caption}" FontSize="16" VerticalAlignment="Center" Margin="0,0,12,0" />
+        <ProgressBar Style="{StaticResource Track}" Value="{Binding Progress, Mode=OneWay}" VerticalAlignment="Center" />
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+        <Ellipse Width="7" Height="7" Fill="{StaticResource Accent}" VerticalAlignment="Center" Margin="0,0,10,0"
+                 Visibility="{Binding ShowDot, Converter={StaticResource Visible}}" />
+        <TextBlock Text="{Binding Text}" Style="{StaticResource Headline}" VerticalAlignment="Center" TextWrapping="Wrap" />
+        <Button Style="{StaticResource Link}" Content="{loc:Tr ui.update.notes}" Command="{Binding NotesCommand}"
+                Margin="16,0,0,0" VerticalAlignment="Center"
+                Visibility="{Binding ShowNotesLink, Converter={StaticResource Visible}}" />
+      </StackPanel>
+    </DockPanel>
+  </Border>
+</UserControl>

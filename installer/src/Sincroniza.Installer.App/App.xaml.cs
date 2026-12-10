@@ -11,6 +11,7 @@ public partial class App : Application
     private void OnStartup(object sender, StartupEventArgs e)
     {
         var services = Core.InstallerServices.CreateDefault();
+        _ = SelfRestart.CleanUpAsync(e.Args, services.SelfUpdate.Cleanup);
         var preference = Core.Localization.LanguagePreference.CreateDefault(services.Log);
         var main = new MainViewModel(services, preference, FolderArgument(e.Args), Shutdown);
         var window = new MainWindow { DataContext = main };

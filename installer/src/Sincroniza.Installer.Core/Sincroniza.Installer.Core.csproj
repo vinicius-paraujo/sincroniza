@@ -13,7 +13,16 @@
     <Copyright>Sincroniza, projeto de fã sem relação com a Team Cherry. Hollow Knight é uma marca da Team Cherry.</Copyright>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <ShouldUnsetParentConfigurationAndPlatform>false</ShouldUnsetParentConfigurationAndPlatform>
+    <!-- Only a test build passes another repository; the release workflow never sets this property. -->
+    <UpdateRepository Condition="'$(UpdateRepository)' == ''">vinicius-paraujo/sincroniza</UpdateRepository>
   </PropertyGroup>
+
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>UpdateRepository</_Parameter1>
+      <_Parameter2>$(UpdateRepository)</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
 
   <ItemGroup>
     <Reference Include="System.IO.Compression" />

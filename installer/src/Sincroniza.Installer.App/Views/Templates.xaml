@@ -6,17 +6,26 @@
   <conv:OneBasedConverter x:Key="OneBased" />
   <conv:FlipAngleConverter x:Key="FlipAngle" />
 
+  <!-- The gold buttons have no disabled look of their own, so the wrapper shows that they wait for the update. -->
+  <Style x:Key="DimWhileUpdating" TargetType="Border">
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding DataContext.Update.IsBusy, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
+        <Setter Property="Opacity" Value="0.5" />
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+
   <DataTemplate x:Key="ActionRow">
     <Border BorderBrush="{StaticResource Row}" BorderThickness="0,1,0,0" Padding="0,8">
       <DockPanel>
         <Border x:Name="Badge" DockPanel.Dock="Left" Width="24" Height="24" CornerRadius="12" VerticalAlignment="Top"
                 Background="{StaticResource Control}">
-          <TextBlock x:Name="BadgeText" Text="{Binding Number}" FontSize="12" Foreground="{StaticResource Faint}"
+          <TextBlock x:Name="BadgeText" Text="{Binding Number}" FontSize="15" Foreground="{StaticResource Faint}"
                      HorizontalAlignment="Center" VerticalAlignment="Center" />
         </Border>
         <StackPanel Margin="12,0,0,0">
-          <TextBlock x:Name="Label" Text="{Binding Label}" FontSize="14" TextWrapping="Wrap" />
-          <TextBlock Text="{Binding Detail}" FontSize="12" Foreground="{StaticResource Faint}" TextWrapping="Wrap" Margin="0,3,0,0" />
+          <TextBlock x:Name="Label" Text="{Binding Label}" FontSize="18" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding Detail}" FontSize="16" Foreground="{StaticResource Faint}" TextWrapping="Wrap" Margin="0,3,0,0" />
         </StackPanel>
       </DockPanel>
     </Border>
