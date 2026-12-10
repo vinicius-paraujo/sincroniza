@@ -12,8 +12,8 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <Product>Sincroniza</Product>
     <AssemblyTitle>Sincroniza</AssemblyTitle>
-    <Version>1.1.0</Version>
-    <InformationalVersion>1.1.0b</InformationalVersion>
+    <Version>1.1.1</Version>
+    <InformationalVersion>1.1.1b</InformationalVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Company>Sincroniza</Company>
     <Authors>Sincroniza</Authors>

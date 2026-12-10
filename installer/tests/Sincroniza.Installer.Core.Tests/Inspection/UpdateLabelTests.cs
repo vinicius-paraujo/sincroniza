@@ -66,6 +66,6 @@ public sealed class UpdateLabelTests : IDisposable
     [Fact]
     public void The_installer_payload_reports_the_requested_release()
     {
-        Assert.Equal("1.1.0b", new ModPackage().Version);
+        Assert.Equal("1.1.1b", new ModPackage().Version);
     }
 }

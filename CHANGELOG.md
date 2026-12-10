@@ -2,22 +2,20 @@
 
 Every notable change to Sincroniza and to the HKMP build made for it, newest first.
 
-## Unreleased
-
-### Added
-
-- The installer checks GitHub for a newer version each time it opens, pre-releases included. When there is one, a
-  card offers to update, links to the release notes and lets you say "Not now". Nothing is downloaded until you
-  press Update. The installer then checks every file against the SHA-256 published with the release, replaces
-  itself and opens the new version. If anything fails, its files stay as they were.
-- If the installer's folder can't be changed, for example when it runs from inside the zip, the card links to the
-  release on GitHub instead.
+## 1.1.1b (2026-12-10)
 
 ### Changed
 
-- The installer uses the fonts of the documentation site: Cinzel for titles and Cormorant Garamond for the rest of
-  the text. Both are embedded and use the SIL Open Font License 1.1.
-- The installer no longer mentions the old Skin Pack in the update step. It still deletes the pack if it finds one.
+- The installer checks for updates automatically.
+- The installer uses the same fonts as the documentation: Cinzel for titles and Cormorant Garamond for the rest.
+- The installer doesn't mention the old Skin Pack anymore. It still deletes the pack if it finds one.
+- The waiting indicator before a fight shows the game's own masks, larger, and one fills up when a player arrives.
+
+### Fixed
+
+- Vengeflies, husks, Mosquitos and other enemies don't stand still anymore.
+- The Geo counter shows up with the first Geo of a new save. Before, it stayed hidden until you went to another
+  room.
 
 ## 1.1.0b (2026-12-06)
 
