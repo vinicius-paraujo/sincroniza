@@ -68,6 +68,9 @@ public sealed class VisualSheets
     /// <summary>Whether the skin is downloaded but its sheets could not be decoded.</summary>
     public bool IsBroken(SkinChoice choice) => _broken.Contains(choice);
 
+    /// <summary>Whether the skin draws its own sprint; without it the sprint keeps the game's sheet.</summary>
+    public bool HasSprint(SkinChoice choice) => !choice.IsDefault && Catalog.Find(choice)?.HasSprint == true;
+
     public Texture Texture(SkinChoice choice, bool sprint)
     {
         if (choice.IsDefault || !Has(choice)) return null;
@@ -111,10 +114,10 @@ public sealed class VisualSheets
         if (_sheets.ContainsKey(choice) || _broken.Contains(choice)) return;
         CatalogVariant variant = Catalog.Find(choice);
         Texture2D knight = TryLoad(() => Open(variant.File(CatalogFile.Knight)), "Knight", 4096, 4096, choice.ToString());
-        Texture2D sprint = knight == null ? null : TryLoad(() => Open(variant.File(CatalogFile.Sprint)), "Sprint", 512, 1024, choice.ToString());
-        // Both atlases are required so changing collection cannot expose a missing sheet; a skin that fails
-        // to decode keeps the default look.
-        if (knight == null || sprint == null)
+        Texture2D sprint = knight == null || !variant.HasSprint ? null : TryLoad(() => Open(variant.File(CatalogFile.Sprint)), "Sprint", 512, 1024, choice.ToString());
+        // A skin that fails to decode keeps the default look. One without its own sprint has no sprint sheet
+        // here: the body then shows the game's sprint, as it does for collections no skin replaces.
+        if (knight == null || (variant.HasSprint && sprint == null))
         {
             if (knight != null) UnityEngine.Object.Destroy(knight);
             _broken.Add(choice);

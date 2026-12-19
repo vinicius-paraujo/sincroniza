@@ -37,6 +37,11 @@ public sealed class VisualNetworkStep : IStep
             && trace.DashSamples > 0 && trace.SprintSamples > 0 && trace.Entries >= 2
             ? StepResult.Succeeded($"{trace.RemoteSamples} remote samples; {trace.Entries} body entries; {trace.PendingSamples} samples awaiting a choice; no texture or material isolation failures")
             : StepResult.Failed($"remote samples {trace?.RemoteSamples}, failures {trace?.Failures}, entries {trace?.Entries}, dash {trace?.DashSamples}, sprint {trace?.SprintSamples}");
+        // A pair that only plays the clips once: no reentry, so one body entry is enough. It judges the rendered
+        // frames; the sample taken as the body enters the scene comes before any skin reaches it.
+        if (_kind == "assertSprint") return trace != null && trace.RemoteSamples > 0 && trace.RenderFailures == 0 && trace.SprintSamples > 0
+            ? StepResult.Succeeded($"{trace.RemoteSamples} remote samples, {trace.SprintSamples} of them sprinting; no rendered texture or material isolation failures ({trace.Failures - trace.RenderFailures} on entry)")
+            : StepResult.Failed($"remote samples {trace?.RemoteSamples}, rendered failures {trace?.RenderFailures}, sprint {trace?.SprintSamples}");
         if (_probe == null)
         {
             if (HeroController.instance == null) return StepResult.Waiting("waiting for the knight");
@@ -91,6 +96,7 @@ public sealed class VisualNetworkTrace : MonoBehaviour
     private string _folder;
     private readonly HashSet<string> _captured = new HashSet<string>();
     public int Failures { get; private set; }
+    public int RenderFailures { get; private set; }
     public int RemoteSamples { get; private set; }
     public int PendingSamples { get; private set; }
     public int Entries { get; private set; }
@@ -150,7 +156,11 @@ public sealed class VisualNetworkTrace : MonoBehaviour
             RemoteSamples++;
             if (animator.CurrentClip?.name == "Dash") DashSamples++;
             if (animator.CurrentClip?.name == "Sprint") SprintSamples++;
-            if (!matches || !isolated) Failures++;
+            if (!matches || !isolated)
+            {
+                Failures++;
+                if (phase == "render") RenderFailures++;
+            }
         }
         string capture = $"remote-{player.Username}-{choice}-{animator.CurrentClip?.name}";
         if (known && animator.CurrentClip?.name == "Dash" && _captured.Add(capture))

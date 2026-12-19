@@ -51,6 +51,10 @@ public sealed class VisualBody : MonoBehaviour
     /// <summary>Whether the current frame belongs to a sprite collection other than the knight's and the sprint's.</summary>
     public bool InOtherCollection => Collection() != _knight && Collection() != _sprint;
 
+    /// <summary>Whether the current frame keeps the game's sheet with this skin: another collection, or the sprint of a skin that did not draw it.</summary>
+    public bool KeepsGameSheet(VisualSheets sheets, SkinChoice skin) =>
+        InOtherCollection || (Collection() == _sprint && !sheets.HasSprint(skin));
+
     /// <summary>Whether the renderer uses this body's own material with the given skin's texture.</summary>
     public bool Shows(VisualSheets sheets, SkinChoice skin)
     {

@@ -1,0 +1,15 @@
+{
+  "name": "visuals-sprint-fallback",
+  "steps": [
+    { "action": "waitForMenu", "timeoutSeconds": 120 },
+    { "action": "loadSave", "args": { "slot": "4" }, "timeoutSeconds": 90 },
+    { "action": "wait", "args": { "seconds": "3" } },
+    { "action": "getUp" },
+    { "action": "visualNetwork", "args": { "kind": "choose", "visual": "1" } },
+    { "action": "skinDownloaded", "args": { "visual": "1" }, "timeoutSeconds": 120 },
+    { "action": "dropSprint", "args": { "visual": "1" }, "timeoutSeconds": 60 },
+    { "action": "assertSprintFallback", "args": { "visual": "1" }, "timeoutSeconds": 60 },
+    { "action": "visualNetwork", "args": { "kind": "choose", "visual": "0" } },
+    { "action": "handOver" }
+  ]
+}

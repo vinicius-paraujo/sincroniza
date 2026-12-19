@@ -32,6 +32,18 @@ public sealed class SkinFilesTests : IDisposable
     }
 
     [Fact]
+    public void A_skin_without_its_own_sprint_is_ready_with_its_two_images()
+    {
+        var cache = new SkinCache(_root);
+        CatalogVariant variant = Variant(1, "b");
+        variant.Files.RemoveAll(file => file.Name == CatalogFile.Sprint);
+        Store(cache, "bk");
+        Assert.False(SkinFiles.Ready(variant, cache));
+        Store(cache, "bp");
+        Assert.True(SkinFiles.Ready(variant, cache));
+    }
+
+    [Fact]
     public void Only_the_missing_images_are_asked_for_and_counted()
     {
         var cache = new SkinCache(_root);

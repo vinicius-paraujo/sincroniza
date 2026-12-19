@@ -94,6 +94,9 @@ namespace Sincroniza.Client.Visuals
     {
         private readonly Dictionary<Sincroniza.Core.Visuals.SkinChoice, UnityEngine.Texture[]> _textures = new Dictionary<Sincroniza.Core.Visuals.SkinChoice, UnityEngine.Texture[]>();
         public void Add(Sincroniza.Core.Visuals.SkinChoice id) => _textures.Add(id, new[] { new UnityEngine.Texture(), new UnityEngine.Texture() });
+        // A skin published without Sprint.png: no sprint sheet of its own.
+        public void AddWithoutSprint(Sincroniza.Core.Visuals.SkinChoice id) => _textures.Add(id, new[] { new UnityEngine.Texture(), null });
+        public bool HasSprint(Sincroniza.Core.Visuals.SkinChoice id) => _textures.TryGetValue(id, out UnityEngine.Texture[] textures) && textures[1] != null;
         public Sincroniza.Core.Visuals.SkinChoice Resolve(Sincroniza.Core.Visuals.SkinChoice id) => _textures.ContainsKey(id) ? id : Sincroniza.Core.Visuals.SkinChoice.Default;
         public UnityEngine.Texture Texture(Sincroniza.Core.Visuals.SkinChoice id, bool sprint) => _textures.TryGetValue(id, out UnityEngine.Texture[] textures) ? textures[sprint ? 1 : 0] : null;
     }

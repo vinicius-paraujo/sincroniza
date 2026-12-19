@@ -1,0 +1,24 @@
+{
+  "name": "visuals-sprint-steam",
+  "steps": [
+    { "action": "waitForMenu", "timeoutSeconds": 120 },
+    { "action": "visualNetwork", "args": { "kind": "choose", "visual": "1" } },
+    { "action": "skinDownloaded", "args": { "visual": "1" }, "timeoutSeconds": 120 },
+    { "action": "dropSprint", "args": { "visual": "1" }, "timeoutSeconds": 60 },
+    { "action": "visualNetwork", "args": { "kind": "choose", "visual": "1" } },
+    { "action": "visualNetwork", "args": { "kind": "trace" } },
+    { "action": "waitForSignal", "args": { "name": "vs-prepared" }, "timeoutSeconds": 120 },
+    { "action": "joinServer", "args": { "username": "Steam" }, "timeoutSeconds": 120 },
+    { "action": "goToScene", "args": { "scene": "Town", "gate": "left1" } },
+    { "action": "expectVisual", "args": { "visual": "1", "username": "Gog" } },
+    { "action": "signal", "args": { "name": "vs-joined" } },
+    { "action": "waitForSignal", "args": { "name": "vs-gog-sequence" }, "timeoutSeconds": 120 },
+    { "action": "visualNetwork", "args": { "kind": "sequence" } },
+    { "action": "signal", "args": { "name": "vs-steam-sequence" } },
+    { "action": "waitForSignal", "args": { "name": "vs-gog-done" }, "timeoutSeconds": 120 },
+    { "action": "visualNetwork", "args": { "kind": "assertSprint" } },
+    { "action": "visualNetwork", "args": { "kind": "stop" } },
+    { "action": "visualNetwork", "args": { "kind": "choose", "visual": "0" } },
+    { "action": "signal", "args": { "name": "vs-steam-done" } }
+  ]
+}

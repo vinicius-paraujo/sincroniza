@@ -1,0 +1,143 @@
+{
+  "name": "skins-pilot",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "loadSave",
+      "args": {
+        "slot": "4"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "3"
+      }
+    },
+    {
+      "action": "getUp"
+    },
+    {
+      "action": "visualNetwork",
+      "args": {
+        "kind": "choose",
+        "visual": "92"
+      }
+    },
+    {
+      "action": "skinDownloaded",
+      "args": {
+        "visual": "92"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "expectVisual",
+      "args": {
+        "visual": "92"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "pilot-92"
+      }
+    },
+    {
+      "action": "visualNetwork",
+      "args": {
+        "kind": "choose",
+        "visual": "93"
+      }
+    },
+    {
+      "action": "skinDownloaded",
+      "args": {
+        "visual": "93"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "expectVisual",
+      "args": {
+        "visual": "93"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "pilot-93"
+      }
+    },
+    {
+      "action": "visualNetwork",
+      "args": {
+        "kind": "choose",
+        "visual": "94/1"
+      }
+    },
+    {
+      "action": "skinDownloaded",
+      "args": {
+        "visual": "94/1"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "expectVisual",
+      "args": {
+        "visual": "94/1"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "pilot-94-1"
+      }
+    },
+    {
+      "action": "visualNetwork",
+      "args": {
+        "kind": "choose",
+        "visual": "94/2"
+      }
+    },
+    {
+      "action": "skinDownloaded",
+      "args": {
+        "visual": "94/2"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "expectVisual",
+      "args": {
+        "visual": "94/2"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "pilot-94-2"
+      }
+    },
+    {
+      "action": "visualNetwork",
+      "args": {
+        "kind": "choose",
+        "visual": "0"
+      }
+    },
+    {
+      "action": "handOver"
+    }
+  ]
+}

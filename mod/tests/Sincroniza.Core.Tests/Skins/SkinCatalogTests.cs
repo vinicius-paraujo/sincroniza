@@ -64,6 +64,32 @@ public class SkinCatalogTests
     }
 
     [Fact]
+    public void A_skin_without_its_own_sprint_is_listed_and_keeps_the_games_sprint()
+    {
+        CatalogVariant noSprint = Variant(1, "a");
+        noSprint.Files.RemoveAll(file => file.Name == CatalogFile.Sprint);
+
+        SkinCatalog usable = Catalog(Skin(1, noSprint), Skin(2, Variant(1, "b"))).Usable();
+
+        Assert.Equal(new[] { 1, 2 }, usable.Skins.ConvertAll(skin => skin.Id));
+        Assert.False(usable.Find(new SkinChoice(1, 1)).HasSprint);
+        Assert.True(usable.Find(new SkinChoice(2, 1)).HasSprint);
+    }
+
+    [Fact]
+    public void A_variant_with_a_second_sprint_or_an_unknown_image_is_left_out()
+    {
+        CatalogVariant twoSprints = Variant(1, "a");
+        twoSprints.Files.Add(File(CatalogFile.Sprint, "a2"));
+        CatalogVariant extra = Variant(1, "b");
+        extra.Files.Add(File("Hud.png", "bh"));
+
+        SkinCatalog usable = Catalog(Skin(1, twoSprints), Skin(2, extra), Skin(3, Variant(1, "c"))).Usable();
+
+        Assert.Equal(new[] { 3 }, usable.Skins.ConvertAll(skin => skin.Id));
+    }
+
+    [Fact]
     public void A_number_listed_twice_is_dropped_rather_than_guessed()
     {
         SkinCatalog usable = Catalog(Skin(1, Variant(1, "a")), Skin(1, Variant(1, "b")), Skin(2, Variant(1, "c"))).Usable();

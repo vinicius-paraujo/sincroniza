@@ -150,6 +150,27 @@ public sealed class BodyContinuityTests
         Assert.False(visual.Shows(_sheets, S(1)));
     }
 
+    [Fact]
+    public void A_skin_without_its_own_sprint_shows_the_games_sprint_and_counts_it_as_shown()
+    {
+        _sheets.AddWithoutSprint(S(3));
+        GameObject body = Body();
+        var visual = VisualBody.Of(body);
+        visual.Show(_sheets, S(3));
+        tk2dSprite sprite = body.GetComponent<tk2dSprite>();
+        tk2dSpriteAnimator animator = body.GetComponent<tk2dSpriteAnimator>();
+        Assert.Same(_sheets.Texture(S(3), false), body.GetComponent<Renderer>().Effective);
+        Assert.False(visual.KeepsGameSheet(_sheets, S(3)));
+
+        sprite.SetFrame(animator.GetClipByName("Sprint").frames[0].spriteCollection);
+        Assert.Same(sprite.GetCurrentSpriteDef().materialInst, body.GetComponent<Renderer>().sharedMaterial);
+        Assert.True(visual.KeepsGameSheet(_sheets, S(3)));
+        Assert.False(visual.KeepsGameSheet(_sheets, S(1)));
+
+        sprite.SetFrame(animator.GetClipByName("Idle").frames[0].spriteCollection);
+        Assert.Same(_sheets.Texture(S(3), false), body.GetComponent<Renderer>().Effective);
+    }
+
     private static tk2dSpriteCollectionData Collection() => new tk2dSpriteCollectionData
     {
         Definition = new tk2dSpriteDefinition { materialInst = new Material { mainTexture = new Texture() } }

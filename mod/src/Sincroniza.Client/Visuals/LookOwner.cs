@@ -83,7 +83,7 @@ internal sealed class LookOwner : IVisualOwner
         if (skin.IsDefault) return LookEvent.Native(NativeReason.ChoseDefault);
         if (!_sheets.Has(skin)) return LookEvent.Native(_library.IsDownloading(skin) ? NativeReason.Downloading : NativeReason.SkinNotInstalled);
         if (_sheets.IsBroken(skin)) return LookEvent.Native(NativeReason.InvalidSheet);
-        if (body.InOtherCollection) return LookEvent.OtherCollection;
+        if (body.KeepsGameSheet(_sheets, skin)) return LookEvent.OtherCollection;
         return body.Shows(_sheets, skin) ? LookEvent.Shown(skin) : LookEvent.Missing(skin);
     }
 

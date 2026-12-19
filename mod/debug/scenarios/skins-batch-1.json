@@ -1,0 +1,164 @@
+{
+  "name": "skins-batch-1",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "loadSave",
+      "args": {
+        "slot": "4"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "3"
+      }
+    },
+    {
+      "action": "getUp"
+    },
+    {
+      "action": "visualNetwork",
+      "args": {
+        "kind": "choose",
+        "visual": "96"
+      }
+    },
+    {
+      "action": "skinDownloaded",
+      "args": {
+        "visual": "96"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "expectVisual",
+      "args": {
+        "visual": "96"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "batch1-96"
+      }
+    },
+    {
+      "action": "assertSprintFallback",
+      "args": {
+        "visual": "96"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "visualNetwork",
+      "args": {
+        "kind": "choose",
+        "visual": "150"
+      }
+    },
+    {
+      "action": "skinDownloaded",
+      "args": {
+        "visual": "150"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "expectVisual",
+      "args": {
+        "visual": "150"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "batch1-150"
+      }
+    },
+    {
+      "action": "visualNetwork",
+      "args": {
+        "kind": "choose",
+        "visual": "196/3"
+      }
+    },
+    {
+      "action": "skinDownloaded",
+      "args": {
+        "visual": "196/3"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "expectVisual",
+      "args": {
+        "visual": "196/3"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "batch1-196-3"
+      }
+    },
+    {
+      "action": "assertSprintFallback",
+      "args": {
+        "visual": "196/3"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "visualNetwork",
+      "args": {
+        "kind": "choose",
+        "visual": "197/2"
+      }
+    },
+    {
+      "action": "skinDownloaded",
+      "args": {
+        "visual": "197/2"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "expectVisual",
+      "args": {
+        "visual": "197/2"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "batch1-197-2"
+      }
+    },
+    {
+      "action": "assertSprintFallback",
+      "args": {
+        "visual": "197/2"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "action": "visualNetwork",
+      "args": {
+        "kind": "choose",
+        "visual": "0"
+      }
+    },
+    {
+      "action": "handOver"
+    }
+  ]
+}
