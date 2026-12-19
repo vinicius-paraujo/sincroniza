@@ -123,6 +123,9 @@ internal sealed class MenuOwner : IVisualOwner
             if (actions.left.WasPressed) view.Cycle(-1);
             else if (actions.right.WasPressed) view.Cycle(1);
         }
+        // The game's menus ignore the mouse wheel, so the list reads it here.
+        float wheel = Input.mouseScrollDelta.y;
+        if (wheel != 0) view.Wheel(wheel);
         // The menu's own shortcut for the author's source; controllers reach the same button by navigation.
         if (view.BrowsingWithSource && Input.GetKeyDown(KeyCode.F)) ShowSource(view, view.Browsed);
     }

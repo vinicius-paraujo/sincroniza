@@ -70,6 +70,10 @@ internal static class VisualMenuLayout
         return Math.Max(0, Math.Min(MaxScroll(slots), scroll));
     }
 
+    /// <summary>The scroll after the mouse wheel turned by the given notches; positive notches move up the list.</summary>
+    public static float ScrollBy(int slots, float scroll, float notches) =>
+        Math.Max(0, Math.Min(MaxScroll(slots), scroll - notches * (SlotHeight + SlotGap)));
+
     public static MenuBox PauseRow(int index)
     {
         if (index < 0 || index >= 4) throw new ArgumentOutOfRangeException(nameof(index));

@@ -31,6 +31,19 @@ public class VisualMenuLayoutTests
     }
 
     [Fact]
+    public void The_mouse_wheel_moves_a_long_list_one_slot_per_notch_and_stops_at_both_ends()
+    {
+        const int slots = 92;
+        float max = VisualMenuLayout.MaxScroll(slots);
+        float down = VisualMenuLayout.ScrollBy(slots, 0, -1);
+        Assert.True(down > 0);
+        Assert.Equal(down * 2, VisualMenuLayout.ScrollBy(slots, down, -1), 2);
+        Assert.Equal(0, VisualMenuLayout.ScrollBy(slots, down, 3), 2);
+        Assert.Equal(max, VisualMenuLayout.ScrollBy(slots, max, -1), 2);
+        Assert.Equal(0, VisualMenuLayout.ScrollBy(4, 0, -1), 2);
+    }
+
+    [Fact]
     public void A_long_list_scrolls_to_show_every_slot_whole_inside_the_list()
     {
         const int slots = 16;

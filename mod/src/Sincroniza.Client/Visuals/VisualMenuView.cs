@@ -267,6 +267,13 @@ internal sealed class VisualMenuView
         _rows.Add(row); _highlights.Add(highlight); _shown.Add(shown);
     }
 
+    /// <summary>Scrolls the list by the mouse wheel's notches, without changing the browsed skin.</summary>
+    public void Wheel(float notches)
+    {
+        _scroll = VisualMenuLayout.ScrollBy(_slots.Count, _scroll, notches);
+        Layout();
+    }
+
     /// <summary>Scrolls the list so the thumb's centre follows the pointer on the track.</summary>
     private void DragTo(float position)
     {
