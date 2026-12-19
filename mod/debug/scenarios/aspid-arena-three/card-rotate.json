@@ -1,0 +1,11 @@
+{
+ "card": "aspid-arena-three-rotate",
+ "cases": [
+  {
+   "id": "rotate",
+   "gog": "rotate-gog.json",
+   "steam": "rotate-steam.json",
+   "third": "rotate-third.json"
+  }
+ ]
+}

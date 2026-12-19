@@ -1,0 +1,11 @@
+{
+ "card": "spawn-target",
+ "cases": [
+  {
+   "id": "spawn-target",
+   "purpose": "Enemies that appear during play are replicated and aim as the target policy says, before and after a change of scene host",
+   "gog": "spawn-target-gog.json",
+   "steam": "spawn-target-steam.json"
+  }
+ ]
+}

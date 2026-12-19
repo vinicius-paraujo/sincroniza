@@ -1,0 +1,324 @@
+{
+ "name": "registry-target-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "traceModLog",
+   "args": {}
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "getUp",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "rt-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "rt-joined"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "showHitboxes",
+   "args": {}
+  },
+  {
+   "action": "keepInvincible",
+   "args": {}
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus2_05",
+    "gate": "right1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "rt-Fungus2_05-host-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "rt-Fungus2_05-guest-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "5"
+   }
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "gog",
+    "phase": "before",
+    "policy": "true",
+    "within": "5",
+    "registered": "Mushroom Baby"
+   },
+   "timeoutSeconds": 25
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Fungus2_05-before-gog"
+   }
+  },
+  {
+   "action": "forceHandover",
+   "args": {
+    "seed": "1",
+    "min": "0.2",
+    "max": "0.3",
+    "count": "1"
+   }
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "false"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "stopHandovers",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "rt-Fungus2_05-handed-over"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "rt-Fungus2_05-done"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus3_39",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "rt-Fungus3_39-host-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "rt-Fungus3_39-guest-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "5"
+   }
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "gog",
+    "phase": "before",
+    "policy": "true",
+    "within": "5",
+    "registered": "Moss Knight Fat"
+   },
+   "timeoutSeconds": 25
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Fungus3_39-before-gog"
+   }
+  },
+  {
+   "action": "forceHandover",
+   "args": {
+    "seed": "1",
+    "min": "0.2",
+    "max": "0.3",
+    "count": "1"
+   }
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "false"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "stopHandovers",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "rt-Fungus3_39-handed-over"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "rt-Fungus3_39-done"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "RestingGrounds_10",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "rt-RestingGrounds_10-host-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "rt-RestingGrounds_10-guest-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "5"
+   }
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "gog",
+    "phase": "before",
+    "policy": "true",
+    "within": "5",
+    "registered": "Grave Zombie"
+   },
+   "timeoutSeconds": 25
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "RestingGrounds_10-before-gog"
+   }
+  },
+  {
+   "action": "forceHandover",
+   "args": {
+    "seed": "1",
+    "min": "0.2",
+    "max": "0.3",
+    "count": "1"
+   }
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "false"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "stopHandovers",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "rt-RestingGrounds_10-handed-over"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "rt-RestingGrounds_10-done"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "keepInvincible",
+   "args": {
+    "value": "false"
+   }
+  }
+ ]
+}

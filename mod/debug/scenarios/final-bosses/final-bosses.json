@@ -1,0 +1,11 @@
+{
+ "card": "final-bosses",
+ "cases": [
+  {
+   "id": "final-bosses",
+   "purpose": "Observe the Hollow Knight and the Radiance with a player arriving after the fight starts, before and after a change of scene host",
+   "gog": "final-bosses-gog.json",
+   "steam": "final-bosses-steam.json"
+  }
+ ]
+}

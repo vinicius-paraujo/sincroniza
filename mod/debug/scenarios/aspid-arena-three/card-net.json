@@ -1,0 +1,11 @@
+{
+ "card": "aspid-arena-three-net",
+ "cases": [
+  {
+   "id": "net",
+   "gog": "net-gog.json",
+   "steam": "net-steam.json",
+   "third": "net-third.json"
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+{
+ "card": "registry-target",
+ "cases": [
+  {
+   "id": "registry-target",
+   "purpose": "Each kind once outside the registry is replicated and aims as the target policy says, before and after a change of scene host",
+   "gog": "registry-target-gog.json",
+   "steam": "registry-target-steam.json"
+  }
+ ]
+}

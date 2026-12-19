@@ -1,0 +1,654 @@
+{
+ "name": "alert-target-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "traceModLog",
+   "args": {}
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "getUp",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "at-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "at-joined"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "showHitboxes",
+   "args": {}
+  },
+  {
+   "action": "keepInvincible",
+   "args": {}
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Crossroads_01",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "expectFsmState",
+   "args": {
+    "object": "Zombie Runner",
+    "fsm": "Zombie Swipe",
+    "states": "Ready"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "at-Crossroads_01-host-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "at-Crossroads_01-near"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "expectFsmLeaves",
+   "args": {
+    "object": "Zombie Runner",
+    "fsm": "Zombie Swipe",
+    "states": "Ready"
+   },
+   "timeoutSeconds": 5
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Crossroads_01-woken-gog"
+   }
+  },
+  {
+   "action": "expectEnemyTarget",
+   "args": {
+    "enemy": "Zombie Runner",
+    "expected": "remote",
+    "hold": "4"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "forceHandover",
+   "args": {
+    "seed": "1",
+    "min": "0.2",
+    "max": "0.3",
+    "count": "1"
+   }
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "false"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "stopHandovers",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "at-Crossroads_01-handed-over"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "at-Crossroads_01-done"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Crossroads_19",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "expectFsmState",
+   "args": {
+    "object": "Spitter",
+    "fsm": "spitter",
+    "states": "Idle"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "at-Crossroads_19-host-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "at-Crossroads_19-near"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "expectFsmLeaves",
+   "args": {
+    "object": "Spitter",
+    "fsm": "spitter",
+    "states": "Idle"
+   },
+   "timeoutSeconds": 5
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Crossroads_19-woken-gog"
+   }
+  },
+  {
+   "action": "expectEnemyTarget",
+   "args": {
+    "enemy": "Spitter",
+    "expected": "remote",
+    "hold": "4"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "forceHandover",
+   "args": {
+    "seed": "1",
+    "min": "0.2",
+    "max": "0.3",
+    "count": "1"
+   }
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "false"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "stopHandovers",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "at-Crossroads_19-handed-over"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "at-Crossroads_19-done"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus1_22",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "expectFsmState",
+   "args": {
+    "object": "Mosquito",
+    "fsm": "Mozzie",
+    "states": "Idle"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "at-Fungus1_22-host-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "at-Fungus1_22-near"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "expectFsmLeaves",
+   "args": {
+    "object": "Mosquito",
+    "fsm": "Mozzie",
+    "states": "Idle"
+   },
+   "timeoutSeconds": 5
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Fungus1_22-woken-gog"
+   }
+  },
+  {
+   "action": "expectEnemyTarget",
+   "args": {
+    "enemy": "Mosquito",
+    "expected": "remote",
+    "hold": "4"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "forceHandover",
+   "args": {
+    "seed": "1",
+    "min": "0.2",
+    "max": "0.3",
+    "count": "1"
+   }
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "false"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "stopHandovers",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "at-Fungus1_22-handed-over"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "at-Fungus1_22-done"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus1_10",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "expectFsmState",
+   "args": {
+    "object": "Moss Charger",
+    "fsm": "Mossy Control",
+    "states": "Hidden"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "at-Fungus1_10-host-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "at-Fungus1_10-near"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "expectFsmLeaves",
+   "args": {
+    "object": "Moss Charger",
+    "fsm": "Mossy Control",
+    "states": "Hidden"
+   },
+   "timeoutSeconds": 5
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Fungus1_10-woken-gog"
+   }
+  },
+  {
+   "action": "expectEnemyTarget",
+   "args": {
+    "enemy": "Moss Charger",
+    "expected": "remote",
+    "hold": "4"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "forceHandover",
+   "args": {
+    "seed": "1",
+    "min": "0.2",
+    "max": "0.3",
+    "count": "1"
+   }
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "false"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "stopHandovers",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "at-Fungus1_10-handed-over"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "at-Fungus1_10-done"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus2_11",
+    "gate": "top1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "expectFsmState",
+   "args": {
+    "object": "Mushroom Turret",
+    "fsm": "Shroom Turret",
+    "states": "Dormant"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "at-Fungus2_11-host-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "at-Fungus2_11-near"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "expectFsmLeaves",
+   "args": {
+    "object": "Mushroom Turret",
+    "fsm": "Shroom Turret",
+    "states": "Dormant"
+   },
+   "timeoutSeconds": 5
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Fungus2_11-woken-gog"
+   }
+  },
+  {
+   "action": "forceHandover",
+   "args": {
+    "seed": "1",
+    "min": "0.2",
+    "max": "0.3",
+    "count": "1"
+   }
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "false"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "stopHandovers",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "at-Fungus2_11-handed-over"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "at-Fungus2_11-done"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Abyss_20",
+    "gate": "top1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "expectFsmState",
+   "args": {
+    "object": "Mawlek Turret Ceiling",
+    "fsm": "Mawlek Turret",
+    "states": "Idle"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "at-Abyss_20-host-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "at-Abyss_20-near"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "expectFsmLeaves",
+   "args": {
+    "object": "Mawlek Turret Ceiling",
+    "fsm": "Mawlek Turret",
+    "states": "Idle"
+   },
+   "timeoutSeconds": 5
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Abyss_20-woken-gog"
+   }
+  },
+  {
+   "action": "forceHandover",
+   "args": {
+    "seed": "1",
+    "min": "0.2",
+    "max": "0.3",
+    "count": "1"
+   }
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "false"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "stopHandovers",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "at-Abyss_20-handed-over"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "at-Abyss_20-done"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "keepInvincible",
+   "args": {
+    "value": "false"
+   }
+  }
+ ]
+}

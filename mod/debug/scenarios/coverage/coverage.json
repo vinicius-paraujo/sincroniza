@@ -1,0 +1,11 @@
+{
+ "card": "coverage",
+ "cases": [
+  {
+   "id": "coverage",
+   "purpose": "Family, replication and aim of every enemy in a sample of rooms that holds every family",
+   "gog": "coverage-gog.json",
+   "steam": "coverage-steam.json"
+  }
+ ]
+}

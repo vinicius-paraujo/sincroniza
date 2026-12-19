@@ -1,0 +1,303 @@
+{
+ "name": "registry-target-steam",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {}
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "traceModLog",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "rt-hosted"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "joinServer",
+   "args": {
+    "username": "Steam"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "getUp",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "rt-joined"
+   }
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "showHitboxes",
+   "args": {}
+  },
+  {
+   "action": "keepInvincible",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "rt-Fungus2_05-host-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus2_05",
+    "gate": "right1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "joinPeer",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "moveToFarthestEnemy",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "rt-Fungus2_05-guest-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "rt-Fungus2_05-handed-over"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "steam",
+    "phase": "after",
+    "policy": "true",
+    "within": "5",
+    "registered": "Mushroom Baby"
+   },
+   "timeoutSeconds": 25
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Fungus2_05-after-steam"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "rt-Fungus2_05-done"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "rt-Fungus3_39-host-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus3_39",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "joinPeer",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "moveToFarthestEnemy",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "rt-Fungus3_39-guest-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "rt-Fungus3_39-handed-over"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "steam",
+    "phase": "after",
+    "policy": "true",
+    "within": "5",
+    "registered": "Moss Knight Fat"
+   },
+   "timeoutSeconds": 25
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Fungus3_39-after-steam"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "rt-Fungus3_39-done"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "rt-RestingGrounds_10-host-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "RestingGrounds_10",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "joinPeer",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "moveToFarthestEnemy",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "rt-RestingGrounds_10-guest-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "rt-RestingGrounds_10-handed-over"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "steam",
+    "phase": "after",
+    "policy": "true",
+    "within": "5",
+    "registered": "Grave Zombie"
+   },
+   "timeoutSeconds": 25
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "RestingGrounds_10-after-steam"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "rt-RestingGrounds_10-done"
+   }
+  },
+  {
+   "action": "keepInvincible",
+   "args": {
+    "value": "false"
+   }
+  }
+ ]
+}

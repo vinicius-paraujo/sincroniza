@@ -1,0 +1,456 @@
+{
+ "name": "spawn-target-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "traceModLog",
+   "args": {}
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "getUp",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "st-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "st-joined"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "showHitboxes",
+   "args": {}
+  },
+  {
+   "action": "keepInvincible",
+   "args": {}
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Crossroads_19",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "placeNear",
+   "args": {
+    "object": "Hatcher"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "st-Crossroads_19-host-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "st-Crossroads_19-guest-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "8"
+   }
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "gog",
+    "phase": "before",
+    "policy": "true",
+    "within": "5",
+    "registered": "Hatcher Baby Spawner"
+   },
+   "timeoutSeconds": 25
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Crossroads_19-before-gog"
+   }
+  },
+  {
+   "action": "forceHandover",
+   "args": {
+    "seed": "1",
+    "min": "0.2",
+    "max": "0.3",
+    "count": "1"
+   }
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "false"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "stopHandovers",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "st-Crossroads_19-handed-over"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "st-Crossroads_19-done"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Deepnest_26",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "placeNear",
+   "args": {
+    "object": "Centipede Hatcher"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "st-Deepnest_26-host-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "st-Deepnest_26-guest-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "8"
+   }
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "gog",
+    "phase": "before",
+    "policy": "true",
+    "within": "5",
+    "registered": "Baby Centipede Spawner"
+   },
+   "timeoutSeconds": 25
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Deepnest_26-before-gog"
+   }
+  },
+  {
+   "action": "forceHandover",
+   "args": {
+    "seed": "1",
+    "min": "0.2",
+    "max": "0.3",
+    "count": "1"
+   }
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "false"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "stopHandovers",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "st-Deepnest_26-handed-over"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "st-Deepnest_26-done"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Waterways_08",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "placeNear",
+   "args": {
+    "object": "Flukeman"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "st-Waterways_08-host-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "st-Waterways_08-guest-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "killEnemies",
+   "args": {
+    "prefix": "Flukeman",
+    "seconds": "0.2",
+    "controller": "none",
+    "watched": "none"
+   },
+   "timeoutSeconds": 20
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "8"
+   }
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "gog",
+    "phase": "before",
+    "policy": "true",
+    "within": "5",
+    "registered": "Flukeman Top,Flukeman Bot"
+   },
+   "timeoutSeconds": 25
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Waterways_08-before-gog"
+   }
+  },
+  {
+   "action": "forceHandover",
+   "args": {
+    "seed": "1",
+    "min": "0.2",
+    "max": "0.3",
+    "count": "1"
+   }
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "false"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "stopHandovers",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "st-Waterways_08-handed-over"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "st-Waterways_08-done"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus3_01",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "placeNear",
+   "args": {
+    "object": "Jellyfish"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "st-Fungus3_01-host-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "st-Fungus3_01-guest-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "killEnemies",
+   "args": {
+    "prefix": "Jellyfish",
+    "seconds": "0.2",
+    "controller": "none",
+    "watched": "none"
+   },
+   "timeoutSeconds": 20
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "8"
+   }
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "gog",
+    "phase": "before",
+    "policy": "true",
+    "within": "5",
+    "registered": "Lil Jellyfish"
+   },
+   "timeoutSeconds": 25
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Fungus3_01-before-gog"
+   }
+  },
+  {
+   "action": "forceHandover",
+   "args": {
+    "seed": "1",
+    "min": "0.2",
+    "max": "0.3",
+    "count": "1"
+   }
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "false"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "stopHandovers",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "st-Fungus3_01-handed-over"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "st-Fungus3_01-done"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "keepInvincible",
+   "args": {
+    "value": "false"
+   }
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+{
+ "card": "aspid-arena-three-handover",
+ "cases": [
+  {
+   "id": "handover",
+   "gog": "handover-gog.json",
+   "steam": "handover-steam.json",
+   "third": "handover-third.json"
+  }
+ ]
+}

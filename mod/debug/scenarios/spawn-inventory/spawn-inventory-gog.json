@@ -1,0 +1,532 @@
+{
+ "name": "spawn-inventory-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "traceModLog",
+   "args": {}
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "getUp",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "si-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "si-joined"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "keepInvincible",
+   "args": {}
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Crossroads_19",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "si-Crossroads_19-host-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "si-Crossroads_19-guest-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "placeNear",
+   "args": {
+    "object": "Hatcher"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "traceFsmStates",
+   "args": {
+    "objects": "Hatcher"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "si-Crossroads_19-watch"
+   }
+  },
+  {
+   "action": "surveySpawns",
+   "args": {
+    "copy": "gog",
+    "seconds": "15"
+   },
+   "timeoutSeconds": 45
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "si-Crossroads_19-done-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "si-Crossroads_19-done"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Deepnest_26",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "si-Deepnest_26-host-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "si-Deepnest_26-guest-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "placeNear",
+   "args": {
+    "object": "Centipede Hatcher"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "traceFsmStates",
+   "args": {
+    "objects": "Centipede Hatcher"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "si-Deepnest_26-watch"
+   }
+  },
+  {
+   "action": "surveySpawns",
+   "args": {
+    "copy": "gog",
+    "seconds": "15"
+   },
+   "timeoutSeconds": 45
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "si-Deepnest_26-done-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "si-Deepnest_26-done"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Hive_01",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "si-Hive_01-host-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "si-Hive_01-guest-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "placeNear",
+   "args": {
+    "object": "Hiveling Spawner"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "traceFsmStates",
+   "args": {
+    "objects": "Hiveling Spawner"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "si-Hive_01-watch"
+   }
+  },
+  {
+   "action": "surveySpawns",
+   "args": {
+    "copy": "gog",
+    "seconds": "15"
+   },
+   "timeoutSeconds": 45
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "si-Hive_01-done-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "si-Hive_01-done"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Waterways_08",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "si-Waterways_08-host-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "si-Waterways_08-guest-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "placeNear",
+   "args": {
+    "object": "Flukeman"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "traceFsmStates",
+   "args": {
+    "objects": "Flukeman"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "si-Waterways_08-watch"
+   }
+  },
+  {
+   "action": "surveySpawns",
+   "args": {
+    "copy": "gog",
+    "seconds": "15"
+   },
+   "timeoutSeconds": 45
+  },
+  {
+   "action": "markSpawnBaseline",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "si-Waterways_08-kill"
+   }
+  },
+  {
+   "action": "killEnemies",
+   "args": {
+    "prefix": "Flukeman",
+    "seconds": "3",
+    "controller": "none",
+    "watched": "none"
+   },
+   "timeoutSeconds": 20
+  },
+  {
+   "action": "surveySpawns",
+   "args": {
+    "copy": "gog-after-kill",
+    "seconds": "10"
+   },
+   "timeoutSeconds": 40
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "si-Waterways_08-done-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "si-Waterways_08-done"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus3_01",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "si-Fungus3_01-host-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "si-Fungus3_01-guest-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "placeNear",
+   "args": {
+    "object": "Jellyfish"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "traceFsmStates",
+   "args": {
+    "objects": "Jellyfish"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "si-Fungus3_01-watch"
+   }
+  },
+  {
+   "action": "surveySpawns",
+   "args": {
+    "copy": "gog",
+    "seconds": "15"
+   },
+   "timeoutSeconds": 45
+  },
+  {
+   "action": "markSpawnBaseline",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "si-Fungus3_01-kill"
+   }
+  },
+  {
+   "action": "killEnemies",
+   "args": {
+    "prefix": "Jellyfish",
+    "seconds": "3",
+    "controller": "none",
+    "watched": "none"
+   },
+   "timeoutSeconds": 20
+  },
+  {
+   "action": "surveySpawns",
+   "args": {
+    "copy": "gog-after-kill",
+    "seconds": "10"
+   },
+   "timeoutSeconds": 40
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "si-Fungus3_01-done-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "si-Fungus3_01-done"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Ruins1_31b",
+    "gate": "right2"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "si-Ruins1_31b-host-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "si-Ruins1_31b-guest-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "placeNear",
+   "args": {
+    "object": "Mage Balloon Spawner"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "traceFsmStates",
+   "args": {
+    "objects": "Mage Balloon Spawner"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "si-Ruins1_31b-watch"
+   }
+  },
+  {
+   "action": "surveySpawns",
+   "args": {
+    "copy": "gog",
+    "seconds": "15"
+   },
+   "timeoutSeconds": 45
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "si-Ruins1_31b-done-gog"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "si-Ruins1_31b-done"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "keepInvincible",
+   "args": {
+    "value": "false"
+   }
+  }
+ ]
+}

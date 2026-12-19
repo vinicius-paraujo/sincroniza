@@ -1,0 +1,11 @@
+{
+ "card": "alert-target",
+ "cases": [
+  {
+   "id": "alert-target",
+   "purpose": "An enemy woken by a player who is not the scene host chases that player, also after a change of scene host",
+   "gog": "alert-target-gog.json",
+   "steam": "alert-target-steam.json"
+  }
+ ]
+}

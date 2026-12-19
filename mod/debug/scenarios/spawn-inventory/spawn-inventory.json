@@ -1,0 +1,11 @@
+{
+ "card": "spawn-inventory",
+ "cases": [
+  {
+   "id": "spawn-inventory",
+   "purpose": "Record every enemy that appears during play in rooms with a source of young, and whether HKMP tracks it",
+   "gog": "spawn-inventory-gog.json",
+   "steam": "spawn-inventory-steam.json"
+  }
+ ]
+}

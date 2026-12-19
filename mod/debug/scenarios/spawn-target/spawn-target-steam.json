@@ -1,0 +1,383 @@
+{
+ "name": "spawn-target-steam",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {}
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "traceModLog",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "st-hosted"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "joinServer",
+   "args": {
+    "username": "Steam"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "getUp",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "st-joined"
+   }
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "showHitboxes",
+   "args": {}
+  },
+  {
+   "action": "keepInvincible",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "st-Crossroads_19-host-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Crossroads_19",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "joinPeer",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "moveToFarthestEnemy",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "st-Crossroads_19-guest-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "st-Crossroads_19-handed-over"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "steam",
+    "phase": "after",
+    "policy": "true",
+    "within": "5",
+    "registered": "Hatcher Baby Spawner"
+   },
+   "timeoutSeconds": 25
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Crossroads_19-after-steam"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "st-Crossroads_19-done"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "st-Deepnest_26-host-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Deepnest_26",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "joinPeer",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "moveToFarthestEnemy",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "st-Deepnest_26-guest-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "st-Deepnest_26-handed-over"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "steam",
+    "phase": "after",
+    "policy": "true",
+    "within": "5",
+    "registered": "Baby Centipede Spawner"
+   },
+   "timeoutSeconds": 25
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Deepnest_26-after-steam"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "st-Deepnest_26-done"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "st-Waterways_08-host-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Waterways_08",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "joinPeer",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "moveToFarthestEnemy",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "st-Waterways_08-guest-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "st-Waterways_08-handed-over"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "steam",
+    "phase": "after",
+    "policy": "true",
+    "within": "5",
+    "registered": "Flukeman Top,Flukeman Bot"
+   },
+   "timeoutSeconds": 25
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Waterways_08-after-steam"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "st-Waterways_08-done"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "st-Fungus3_01-host-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus3_01",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "joinPeer",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "moveToFarthestEnemy",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "st-Fungus3_01-guest-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "st-Fungus3_01-handed-over"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "steam",
+    "phase": "after",
+    "policy": "true",
+    "within": "5",
+    "registered": "Lil Jellyfish"
+   },
+   "timeoutSeconds": 25
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Fungus3_01-after-steam"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "st-Fungus3_01-done"
+   }
+  },
+  {
+   "action": "keepInvincible",
+   "args": {
+    "value": "false"
+   }
+  }
+ ]
+}

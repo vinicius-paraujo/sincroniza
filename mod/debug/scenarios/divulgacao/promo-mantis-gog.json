@@ -1,0 +1,127 @@
+﻿{
+    "name":  "promo-mantis-gog",
+    "steps":  [
+                  {
+                      "action":  "resetSession",
+                      "args":  {
+                                   "host":  "true"
+                               }
+                  },
+                  {
+                      "action":  "waitForMenu",
+                      "args":  {
+
+                               }
+                  },
+                  {
+                      "action":  "wait",
+                      "args":  {
+                                   "seconds":  "3"
+                               }
+                  },
+                  {
+                      "action":  "armNextLoad",
+                      "args":  {
+                                   "slot":  "4",
+                                   "scene":  "Town",
+                                   "gate":  "bot1",
+                                   "falseFields":  "defeatedMantisLords, killedMantisLord",
+                                   "forget":  "Fungus2_15/*"
+                               },
+                      "phase":  "arrange"
+                  },
+                  {
+                      "action":  "hostServer",
+                      "args":  {
+                                   "slot":  "4",
+                                   "username":  "Markineo"
+                               },
+                      "phase":  "arrange",
+                      "timeoutSeconds":  90
+                  },
+                  {
+                      "action":  "getUp",
+                      "args":  {
+
+                               },
+                      "phase":  "arrange"
+                  },
+                  {
+                      "action":  "wait",
+                      "args":  {
+                                   "seconds":  "1"
+                               }
+                  },
+                  {
+                      "action":  "signal",
+                      "args":  {
+                                   "name":  "s69-mantis-hosted"
+                               }
+                  },
+                  {
+                      "action":  "waitForSignal",
+                      "args":  {
+                                   "name":  "s69-mantis-joined"
+                               },
+                      "timeoutSeconds":  300
+                  },
+                  {
+                      "action":  "expectConnected",
+                      "args":  {
+                                   "others":  "1"
+                               }
+                  },
+                  {
+                      "action":  "prepareBossWorld",
+                      "args":  {
+                                   "scenes":  "Fungus2_15, Fungus2_15_boss",
+                                   "falseFields":  "defeatedMantisLords, killedMantisLord",
+                                   "server":  "true"
+                               },
+                      "phase":  "arrange",
+                      "timeoutSeconds":  60
+                  },
+                  {
+                      "action":  "expectFightActive",
+                      "args":  {
+                                   "fight":  "mantis-lords",
+                                   "active":  "false"
+                               }
+                  },
+                  {
+                      "action":  "signal",
+                      "args":  {
+                                   "name":  "s69-mantis-clean"
+                               }
+                  },
+                  {
+                      "action":  "goToScene",
+                      "args":  {
+                                   "scene":  "Fungus2_15",
+                                   "gate":  "top1",
+                                   "anchor":  "Challenge Prompt"
+                               },
+                      "phase":  "arrange",
+                      "timeoutSeconds":  90
+                  },
+                  {
+                      "action":  "signal",
+                      "args":  {
+                                   "name":  "s69-mantis-g-in"
+                               }
+                  },
+                  {
+                      "action":  "cleanCapture",
+                      "args":  {
+
+                               }
+                  },
+                  {
+                      "action":  "handOver",
+                      "args":  {
+
+                               },
+                      "timeoutSeconds":  30
+                  }
+              ]
+}

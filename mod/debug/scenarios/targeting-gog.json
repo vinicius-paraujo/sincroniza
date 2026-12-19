@@ -26,6 +26,11 @@
       "action": "hostServer"
     },
     {
+      "args": {},
+      "timeoutSeconds": 60,
+      "action": "getUp"
+    },
+    {
       "args": {
         "name": "far"
       },
@@ -167,56 +172,6 @@
     },
     {
       "args": {
-        "name": "spectating"
-      },
-      "timeoutSeconds": 120,
-      "action": "waitForSignal"
-    },
-    {
-      "args": {
-        "expected": "local",
-        "remoteStatus": "Spectating",
-        "fsm": "FalseyControl",
-        "state": "Idle",
-        "object": "False Knight New"
-      },
-      "timeoutSeconds": 30,
-      "action": "assertBossTarget"
-    },
-    {
-      "args": {
-        "status": "Spectating"
-      },
-      "timeoutSeconds": 30,
-      "action": "combatStatus"
-    },
-    {
-      "args": {
-        "expected": "local",
-        "remoteStatus": "Spectating",
-        "fsm": "FalseyControl",
-        "state": "Move Choice",
-        "object": "False Knight New"
-      },
-      "timeoutSeconds": 30,
-      "action": "assertBossTarget"
-    },
-    {
-      "args": {
-        "status": "Alive"
-      },
-      "timeoutSeconds": 30,
-      "action": "combatStatus"
-    },
-    {
-      "args": {
-        "name": "spectator-checked"
-      },
-      "timeoutSeconds": 30,
-      "action": "signal"
-    },
-    {
-      "args": {
         "name": "dead"
       },
       "timeoutSeconds": 120,
@@ -261,6 +216,56 @@
     {
       "args": {
         "name": "alive-checked"
+      },
+      "timeoutSeconds": 30,
+      "action": "signal"
+    },
+    {
+      "args": {
+        "name": "spectating"
+      },
+      "timeoutSeconds": 120,
+      "action": "waitForSignal"
+    },
+    {
+      "args": {
+        "expected": "local",
+        "remoteStatus": "Spectating",
+        "fsm": "FalseyControl",
+        "state": "Idle",
+        "object": "False Knight New"
+      },
+      "timeoutSeconds": 30,
+      "action": "assertBossTarget"
+    },
+    {
+      "args": {
+        "status": "Spectating"
+      },
+      "timeoutSeconds": 30,
+      "action": "combatStatus"
+    },
+    {
+      "args": {
+        "expected": "local",
+        "remoteStatus": "Spectating",
+        "fsm": "FalseyControl",
+        "state": "Move Choice",
+        "object": "False Knight New"
+      },
+      "timeoutSeconds": 30,
+      "action": "assertBossTarget"
+    },
+    {
+      "args": {
+        "status": "Alive"
+      },
+      "timeoutSeconds": 30,
+      "action": "combatStatus"
+    },
+    {
+      "args": {
+        "name": "spectator-checked"
       },
       "timeoutSeconds": 30,
       "action": "signal"

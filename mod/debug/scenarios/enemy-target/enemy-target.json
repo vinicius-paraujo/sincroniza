@@ -1,0 +1,29 @@
+{
+ "card": "enemy-target",
+ "cases": [
+  {
+   "id": "enemy-target",
+   "purpose": "Zombie Runner keeps its target between players at similar distances and after a change of scene host",
+   "gog": "enemy-target-gog.json",
+   "steam": "enemy-target-steam.json"
+  },
+  {
+   "id": "enemy-target-spitter",
+   "purpose": "Spitter keeps its target between players at similar distances and after a change of scene host",
+   "gog": "enemy-target-spitter-gog.json",
+   "steam": "enemy-target-spitter-steam.json"
+  },
+  {
+   "id": "enemy-target-mosquito",
+   "purpose": "Mosquito keeps its target between players at similar distances and after a change of scene host",
+   "gog": "enemy-target-mosquito-gog.json",
+   "steam": "enemy-target-mosquito-steam.json"
+  },
+  {
+   "id": "enemy-target-death",
+   "purpose": "An ordinary enemy leaves the target of a scene host that died, as soon as the room is taken over",
+   "gog": "enemy-target-death-gog.json",
+   "steam": "enemy-target-death-steam.json"
+  }
+ ]
+}

@@ -1,0 +1,165 @@
+{
+ "name": "enemy-target-spitter-steam",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {}
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "traceModLog",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "es-hosted"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "joinServer",
+   "args": {
+    "username": "Steam"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "getUp",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "es-joined"
+   }
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "showHitboxes",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "es-host-chased"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Crossroads_19",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "joinPeer",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "keepInvincible",
+   "args": {}
+  },
+  {
+   "action": "moveHeroTo",
+   "args": {
+    "target": "Player Prefab"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "es-guest-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "es-handed-over"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectEnemyTarget",
+   "args": {
+    "enemy": "Spitter",
+    "expected": "remote",
+    "hold": "4"
+   },
+   "timeoutSeconds": 6
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "continued-steam"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "es-continued"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "es-left"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "expectEnemyTarget",
+   "args": {
+    "enemy": "Spitter",
+    "expected": "local",
+    "hold": "4"
+   },
+   "timeoutSeconds": 20
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "switched-steam"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "es-switched"
+   }
+  },
+  {
+   "action": "keepInvincible",
+   "args": {
+    "value": "false"
+   }
+  }
+ ]
+}

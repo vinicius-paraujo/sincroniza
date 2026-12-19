@@ -10,7 +10,8 @@
           AfterTargets="Build"
           Condition="'$(MSBuildProjectName)' == 'Sincroniza.Client' and '$(SincronizaGameDirs)' != ''">
     <ItemGroup>
-      <_SincronizaGameFile Include="$(OutDir)Sincroniza.*.dll" />
+      <!-- The development mod has its own folder; a copy here would load first and hide the current one. -->
+      <_SincronizaGameFile Include="$(OutDir)Sincroniza.*.dll" Exclude="$(OutDir)Sincroniza.Debug*.dll" />
       <_SincronizaGameDir Include="$(SincronizaGameDirs)" />
     </ItemGroup>
     <Copy SourceFiles="@(_SincronizaGameFile)" DestinationFolder="%(_SincronizaGameDir.Identity)\Mods\Sincroniza" SkipUnchangedFiles="true" />

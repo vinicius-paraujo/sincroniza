@@ -1,0 +1,11 @@
+{
+ "card": "aspid-arena-three-death",
+ "cases": [
+  {
+   "id": "death",
+   "gog": "death-gog.json",
+   "steam": "death-steam.json",
+   "third": "death-third.json"
+  }
+ ]
+}

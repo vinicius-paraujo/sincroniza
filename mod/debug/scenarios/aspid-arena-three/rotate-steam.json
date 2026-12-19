@@ -1,0 +1,156 @@
+{
+ "name": "b003t-steam",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {}
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "b003t-hosted"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "b003t-third-joined"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "joinServer",
+   "args": {
+    "username": "Steam"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "b003t-steam-joined"
+   }
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "2"
+   }
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "prepareBossWorld",
+   "args": {
+    "scenes": "Crossroads_08",
+    "falseFields": "crossroadsInfected",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+    "server": "true"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "b003t-steam-prepared"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "b003t-prepared"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "b003t-waiting"
+   },
+   "timeoutSeconds": 360
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Crossroads_08",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "keepInvincible",
+   "args": {}
+  },
+  {
+   "action": "regressionDialogue",
+   "args": {}
+  },
+  {
+   "action": "traceEvents",
+   "args": {
+    "names": "Battle Scene"
+   }
+  },
+  {
+   "action": "countObjects",
+   "args": {
+    "name": "Spitter"
+   }
+  },
+  {
+   "action": "regressionPlace",
+   "args": {
+    "fight": "crossroads-aspid-arena",
+    "role": "area"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectFightActive",
+   "args": {
+    "fight": "crossroads-aspid-arena",
+    "active": "true"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "regressionFight",
+   "args": {
+    "fight": "crossroads-aspid-arena",
+    "limit": "900",
+    "bosses": ""
+   },
+   "timeoutSeconds": 960
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "b003t-ended"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Town",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  }
+ ]
+}

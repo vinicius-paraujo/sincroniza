@@ -26,8 +26,10 @@ public sealed class ExpectFsmStateStep : IStep
         PlayMakerFSM fsm = Object.FindObjectsOfType<PlayMakerFSM>()
             .FirstOrDefault(machine => machine.gameObject.name == _object && machine.FsmName == _fsm);
         if (fsm == null) return StepResult.Waiting($"waiting for {_object} / {_fsm}");
-        return _states.Contains(fsm.ActiveStateName)
-            ? StepResult.Succeeded($"state {fsm.ActiveStateName}")
-            : StepResult.Waiting($"state {fsm.ActiveStateName}");
+        // A machine that is switched off has no state yet; "off" names it among the states.
+        string state = fsm.enabled && !string.IsNullOrEmpty(fsm.ActiveStateName) ? fsm.ActiveStateName : "off";
+        return _states.Contains(state)
+            ? StepResult.Succeeded($"state {state}")
+            : StepResult.Waiting($"state {state}");
     }
 }

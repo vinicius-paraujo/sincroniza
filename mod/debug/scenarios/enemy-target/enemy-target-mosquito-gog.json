@@ -1,0 +1,186 @@
+{
+ "name": "enemy-target-mosquito-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "traceModLog",
+   "args": {}
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "getUp",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "em-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "em-joined"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "showHitboxes",
+   "args": {}
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus1_22",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "keepInvincible",
+   "args": {}
+  },
+  {
+   "action": "moveHeroTo",
+   "args": {
+    "target": "Mosquito",
+    "offsetX": "3"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectEnemyTarget",
+   "args": {
+    "enemy": "Mosquito",
+    "expected": "local",
+    "hold": "4"
+   },
+   "timeoutSeconds": 20
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "em-host-chased"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "em-guest-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "expectEnemyTarget",
+   "args": {
+    "enemy": "Mosquito",
+    "expected": "local",
+    "hold": "4"
+   },
+   "timeoutSeconds": 6
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "kept-gog"
+   }
+  },
+  {
+   "action": "forceHandover",
+   "args": {
+    "seed": "1",
+    "min": "0.2",
+    "max": "0.3",
+    "count": "1"
+   }
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "false"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "stopHandovers",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "em-handed-over"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "em-continued"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "moveHeroTo",
+   "args": {
+    "target": "Mosquito",
+    "offsetX": "25"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "em-left"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "em-switched"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "keepInvincible",
+   "args": {
+    "value": "false"
+   }
+  }
+ ]
+}

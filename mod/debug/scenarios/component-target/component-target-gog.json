@@ -1,0 +1,189 @@
+{
+ "name": "component-target-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "traceModLog",
+   "args": {}
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "getUp",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ct-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ct-joined"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "showHitboxes",
+   "args": {}
+  },
+  {
+   "action": "keepInvincible",
+   "args": {}
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Crossroads_01",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ct-walker-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ct-walker-behind"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "expectWalkerFacesRemote",
+   "args": {
+    "walker": "Zombie Runner"
+   },
+   "timeoutSeconds": 3
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "walker-turned-gog"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ct-walker-done"
+   }
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Crossroads_25",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "expectFsmState",
+   "args": {
+    "object": "Fly",
+    "fsm": "Bouncer Control",
+    "states": "off, Initialise"
+   },
+   "timeoutSeconds": 10
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ct-camera-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ct-camera-near"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "expectFsmLeaves",
+   "args": {
+    "object": "Fly",
+    "fsm": "Bouncer Control",
+    "states": "off, Initialise"
+   },
+   "timeoutSeconds": 5
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "gruzzer-woken-gog"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ct-camera-done"
+   }
+  },
+  {
+   "action": "keepInvincible",
+   "args": {
+    "value": "false"
+   }
+  }
+ ]
+}

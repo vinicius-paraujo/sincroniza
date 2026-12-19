@@ -1,0 +1,1011 @@
+{
+ "name": "coverage-target-steam",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {}
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "traceModLog",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ct-hosted"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "joinServer",
+   "args": {
+    "username": "Steam"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "getUp",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ct-joined"
+   }
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "showHitboxes",
+   "args": {}
+  },
+  {
+   "action": "keepInvincible",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ct-Crossroads_01-host-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Crossroads_01",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "joinPeer",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "moveToFarthestEnemy",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ct-Crossroads_01-guest-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ct-Crossroads_01-handed-over"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "steam",
+    "phase": "after",
+    "policy": "true",
+    "within": "5"
+   },
+   "timeoutSeconds": 25
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Crossroads_01-after-steam"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ct-Crossroads_01-done"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ct-Crossroads_19-host-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Crossroads_19",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "joinPeer",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "moveToFarthestEnemy",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ct-Crossroads_19-guest-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ct-Crossroads_19-handed-over"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "steam",
+    "phase": "after",
+    "policy": "true",
+    "within": "5"
+   },
+   "timeoutSeconds": 25
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Crossroads_19-after-steam"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ct-Crossroads_19-done"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ct-Fungus2_11-host-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus2_11",
+    "gate": "top1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "joinPeer",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "moveToFarthestEnemy",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ct-Fungus2_11-guest-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ct-Fungus2_11-handed-over"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "steam",
+    "phase": "after",
+    "policy": "true",
+    "within": "5"
+   },
+   "timeoutSeconds": 25
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Fungus2_11-after-steam"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ct-Fungus2_11-done"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ct-Fungus1_22-host-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus1_22",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "joinPeer",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "moveToFarthestEnemy",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ct-Fungus1_22-guest-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ct-Fungus1_22-handed-over"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "steam",
+    "phase": "after",
+    "policy": "true",
+    "within": "5"
+   },
+   "timeoutSeconds": 25
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Fungus1_22-after-steam"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ct-Fungus1_22-done"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ct-Abyss_20-host-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Abyss_20",
+    "gate": "top1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "joinPeer",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "moveToFarthestEnemy",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ct-Abyss_20-guest-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ct-Abyss_20-handed-over"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "steam",
+    "phase": "after",
+    "policy": "true",
+    "within": "5"
+   },
+   "timeoutSeconds": 25
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Abyss_20-after-steam"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ct-Abyss_20-done"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ct-Fungus1_12-host-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus1_12",
+    "gate": "right1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "joinPeer",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "moveToFarthestEnemy",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ct-Fungus1_12-guest-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ct-Fungus1_12-handed-over"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "steam",
+    "phase": "after",
+    "policy": "true",
+    "within": "5"
+   },
+   "timeoutSeconds": 25
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Fungus1_12-after-steam"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ct-Fungus1_12-done"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ct-Deepnest_East_04-host-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Deepnest_East_04",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "joinPeer",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "moveToFarthestEnemy",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ct-Deepnest_East_04-guest-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ct-Deepnest_East_04-handed-over"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "steam",
+    "phase": "after",
+    "policy": "true",
+    "within": "5"
+   },
+   "timeoutSeconds": 25
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Deepnest_East_04-after-steam"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ct-Deepnest_East_04-done"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ct-Fungus2_14-host-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus2_14",
+    "gate": "right1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "joinPeer",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "moveToFarthestEnemy",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ct-Fungus2_14-guest-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ct-Fungus2_14-handed-over"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "steam",
+    "phase": "after",
+    "policy": "true",
+    "within": "5"
+   },
+   "timeoutSeconds": 25
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Fungus2_14-after-steam"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ct-Fungus2_14-done"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ct-Crossroads_45-host-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Crossroads_45",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "joinPeer",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "moveToFarthestEnemy",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ct-Crossroads_45-guest-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ct-Crossroads_45-handed-over"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "steam",
+    "phase": "after",
+    "policy": "true",
+    "within": "5"
+   },
+   "timeoutSeconds": 25
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Crossroads_45-after-steam"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ct-Crossroads_45-done"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ct-RestingGrounds_10-host-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "RestingGrounds_10",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "joinPeer",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "moveToFarthestEnemy",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ct-RestingGrounds_10-guest-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ct-RestingGrounds_10-handed-over"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "steam",
+    "phase": "after",
+    "policy": "true",
+    "within": "5"
+   },
+   "timeoutSeconds": 25
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "RestingGrounds_10-after-steam"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ct-RestingGrounds_10-done"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ct-Waterways_08-host-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Waterways_08",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "joinPeer",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "moveToFarthestEnemy",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ct-Waterways_08-guest-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ct-Waterways_08-handed-over"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "steam",
+    "phase": "after",
+    "policy": "true",
+    "within": "5"
+   },
+   "timeoutSeconds": 25
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Waterways_08-after-steam"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ct-Waterways_08-done"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ct-Fungus3_26-host-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus3_26",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "joinPeer",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "moveToFarthestEnemy",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ct-Fungus3_26-guest-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "ct-Fungus3_26-handed-over"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "steam",
+    "phase": "after",
+    "policy": "true",
+    "within": "5"
+   },
+   "timeoutSeconds": 25
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Fungus3_26-after-steam"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "ct-Fungus3_26-done"
+   }
+  },
+  {
+   "action": "keepInvincible",
+   "args": {
+    "value": "false"
+   }
+  }
+ ]
+}

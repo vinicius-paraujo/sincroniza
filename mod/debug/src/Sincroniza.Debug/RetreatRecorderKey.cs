@@ -471,13 +471,13 @@ public sealed class RetreatRecorderKey : MonoBehaviour
     private GUIStyle _tab, _tabChosen;
 
     // Arenas and abilities each get the whole panel, so nothing is squeezed and every button is large enough to hit.
-    private enum Tab { Arenas, Abilities }
+    private enum Tab { Arenas, Abilities, Hitboxes }
     private Tab _shown = Tab.Arenas;
 
     private void Tabs()
     {
         GUILayout.BeginHorizontal();
-        foreach (Tab tab in new[] { Tab.Arenas, Tab.Abilities })
+        foreach (Tab tab in new[] { Tab.Arenas, Tab.Abilities, Tab.Hitboxes })
         {
             if (GUILayout.Button(tab.ToString(), tab == _shown ? _tabChosen : _tab, GUILayout.Width(110))) _shown = tab;
         }
@@ -511,6 +511,7 @@ public sealed class RetreatRecorderKey : MonoBehaviour
         Tabs();
         float height = area.height - 8 - 30;
         if (_shown == Tab.Abilities) _abilities.Draw(_head, _label, _dim, _button, _chosen);
+        else if (_shown == Tab.Hitboxes) HitboxOverlay.DrawTab(_head, _label, _dim, _button, _chosen);
         else if (Following) Copies(hero);
         else
         {

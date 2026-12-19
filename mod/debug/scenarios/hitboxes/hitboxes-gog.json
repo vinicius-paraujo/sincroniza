@@ -1,0 +1,252 @@
+{
+ "name": "hitboxes-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "traceScenes",
+   "args": {}
+  },
+  {
+   "action": "traceModLog",
+   "args": {}
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "getUp",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "hb-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "hb-joined"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "showHitboxes",
+   "args": {}
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Town",
+    "gate": "bot1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "prepareBossWorld",
+   "args": {
+    "scenes": "Fungus3_10",
+    "falseFields": "",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9",
+    "server": "true"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "hb-ready-h"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "hb-ready-g"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus3_10",
+    "gate": "bot1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "hb-host-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "hb-guest-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "touchStart",
+   "args": {
+    "how": "area",
+    "target": "Battle Scene"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "hb-touched"
+   }
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "10"
+   }
+  },
+  {
+   "action": "expectHitboxes",
+   "args": {
+    "host": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "gog-host"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "hb-first"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "hb-first-g"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Town",
+    "gate": "bot1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "hb-gog-out"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "hb-steam-host"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus3_10",
+    "gate": "bot1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "joinPeer",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "false"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectHitboxes",
+   "args": {
+    "host": "false"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "gog-guest"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "hb-back"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "hb-done"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Town",
+    "gate": "bot1"
+   },
+   "timeoutSeconds": 90
+  }
+ ]
+}

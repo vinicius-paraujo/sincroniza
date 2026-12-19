@@ -1,0 +1,330 @@
+{
+ "name": "final-bosses-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "traceModLog",
+   "args": {}
+  },
+  {
+   "action": "traceScreen",
+   "args": {}
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "getUp",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "fb-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "fb-joined"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "showHitboxes",
+   "args": {}
+  },
+  {
+   "action": "keepInvincible",
+   "args": {}
+  },
+  {
+   "action": "setPlayerBool",
+   "args": {
+    "field": "unchainedHollowKnight",
+    "value": "true"
+   }
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Room_Final_Boss_Core",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "traceFsmStates",
+   "args": {
+    "objects": "Hollow Knight Boss,Boss Control"
+   }
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "walk",
+   "args": {
+    "direction": "right",
+    "seconds": "5",
+    "through": "true"
+   },
+   "timeoutSeconds": 15
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "12"
+   }
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Room_Final_Boss_Core-alone-gog"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "fb-Room_Final_Boss_Core-host-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "fb-Room_Final_Boss_Core-guest-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "4"
+   }
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "gog",
+    "phase": "before",
+    "policy": "true",
+    "within": "5"
+   },
+   "timeoutSeconds": 40
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Room_Final_Boss_Core-both-gog"
+   }
+  },
+  {
+   "action": "forceHandover",
+   "args": {
+    "seed": "1",
+    "min": "0.2",
+    "max": "0.3",
+    "count": "1"
+   }
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "false"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "stopHandovers",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "fb-Room_Final_Boss_Core-handed-over"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "fb-Room_Final_Boss_Core-done"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Room_Final_Boss_Core-end-gog"
+   }
+  },
+  {
+   "action": "driveFsm",
+   "args": {
+    "object": "Dream Enter",
+    "fsm": "Control",
+    "state": "Take Control",
+    "variables": "To Scene=Dream_Final_Boss;Return Scene=Room_Final_Boss_Core"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "8"
+   }
+  },
+  {
+   "action": "traceFsmStates",
+   "args": {
+    "objects": "Radiance,Absolute Radiance,Boss Control"
+   }
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "placeNear",
+   "args": {
+    "object": "Challenge Prompt Radiant"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "driveFsm",
+   "args": {
+    "object": "Challenge Prompt Radiant",
+    "fsm": "Challenge Start",
+    "state": "Can Talk?"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "20"
+   }
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Dream_Final_Boss-alone-gog"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "fb-Dream_Final_Boss-host-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "fb-Dream_Final_Boss-guest-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "4"
+   }
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "gog",
+    "phase": "before",
+    "policy": "true",
+    "within": "5"
+   },
+   "timeoutSeconds": 40
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Dream_Final_Boss-both-gog"
+   }
+  },
+  {
+   "action": "forceHandover",
+   "args": {
+    "seed": "1",
+    "min": "0.2",
+    "max": "0.3",
+    "count": "1"
+   }
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "false"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "stopHandovers",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "fb-Dream_Final_Boss-handed-over"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "fb-Dream_Final_Boss-done"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Dream_Final_Boss-end-gog"
+   }
+  },
+  {
+   "action": "keepInvincible",
+   "args": {
+    "value": "false"
+   }
+  }
+ ]
+}

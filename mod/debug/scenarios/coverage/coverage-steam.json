@@ -1,0 +1,753 @@
+{
+ "name": "coverage-steam",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {}
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "traceScenes",
+   "args": {}
+  },
+  {
+   "action": "traceModLog",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-hosted"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "joinServer",
+   "args": {
+    "username": "Steam"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "getUp",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-joined"
+   }
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "showHitboxes",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-Crossroads_01-host-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Crossroads_01",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "joinPeer",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-Crossroads_01-guest-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-Crossroads_01-surveyed"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "steam"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Crossroads_01-steam"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-Crossroads_01-done"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-Crossroads_19-host-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Crossroads_19",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "joinPeer",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-Crossroads_19-guest-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-Crossroads_19-surveyed"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "steam"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Crossroads_19-steam"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-Crossroads_19-done"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-Fungus2_11-host-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus2_11",
+    "gate": "top1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "joinPeer",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-Fungus2_11-guest-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-Fungus2_11-surveyed"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "steam"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Fungus2_11-steam"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-Fungus2_11-done"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-Fungus1_22-host-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus1_22",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "joinPeer",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-Fungus1_22-guest-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-Fungus1_22-surveyed"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "steam"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Fungus1_22-steam"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-Fungus1_22-done"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-Abyss_20-host-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Abyss_20",
+    "gate": "top1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "joinPeer",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-Abyss_20-guest-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-Abyss_20-surveyed"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "steam"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Abyss_20-steam"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-Abyss_20-done"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-Fungus1_12-host-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus1_12",
+    "gate": "right1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "joinPeer",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-Fungus1_12-guest-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-Fungus1_12-surveyed"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "steam"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Fungus1_12-steam"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-Fungus1_12-done"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-Deepnest_East_04-host-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Deepnest_East_04",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "joinPeer",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-Deepnest_East_04-guest-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-Deepnest_East_04-surveyed"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "steam"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Deepnest_East_04-steam"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-Deepnest_East_04-done"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-Fungus2_14-host-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus2_14",
+    "gate": "right1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "joinPeer",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-Fungus2_14-guest-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-Fungus2_14-surveyed"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "steam"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Fungus2_14-steam"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-Fungus2_14-done"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-Crossroads_45-host-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Crossroads_45",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "joinPeer",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-Crossroads_45-guest-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-Crossroads_45-surveyed"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "steam"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Crossroads_45-steam"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-Crossroads_45-done"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-RestingGrounds_10-host-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "RestingGrounds_10",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "joinPeer",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-RestingGrounds_10-guest-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-RestingGrounds_10-surveyed"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "steam"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "RestingGrounds_10-steam"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-RestingGrounds_10-done"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-Waterways_08-host-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Waterways_08",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "joinPeer",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-Waterways_08-guest-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-Waterways_08-surveyed"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "steam"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Waterways_08-steam"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-Waterways_08-done"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-Fungus3_26-host-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus3_26",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "joinPeer",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-Fungus3_26-guest-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-Fungus3_26-surveyed"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "steam"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Fungus3_26-steam"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-Fungus3_26-done"
+   }
+  }
+ ]
+}

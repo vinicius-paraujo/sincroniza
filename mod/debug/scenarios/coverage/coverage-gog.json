@@ -1,0 +1,802 @@
+{
+ "name": "coverage-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "traceScenes",
+   "args": {}
+  },
+  {
+   "action": "traceModLog",
+   "args": {}
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "getUp",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-joined"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "showHitboxes",
+   "args": {}
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Crossroads_01",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-Crossroads_01-host-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-Crossroads_01-guest-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "5"
+   }
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "gog"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Crossroads_01-gog"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-Crossroads_01-surveyed"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-Crossroads_01-done"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Crossroads_19",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-Crossroads_19-host-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-Crossroads_19-guest-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "5"
+   }
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "gog"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Crossroads_19-gog"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-Crossroads_19-surveyed"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-Crossroads_19-done"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus2_11",
+    "gate": "top1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-Fungus2_11-host-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-Fungus2_11-guest-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "5"
+   }
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "gog"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Fungus2_11-gog"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-Fungus2_11-surveyed"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-Fungus2_11-done"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus1_22",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-Fungus1_22-host-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-Fungus1_22-guest-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "5"
+   }
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "gog"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Fungus1_22-gog"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-Fungus1_22-surveyed"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-Fungus1_22-done"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Abyss_20",
+    "gate": "top1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-Abyss_20-host-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-Abyss_20-guest-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "5"
+   }
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "gog"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Abyss_20-gog"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-Abyss_20-surveyed"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-Abyss_20-done"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus1_12",
+    "gate": "right1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-Fungus1_12-host-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-Fungus1_12-guest-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "5"
+   }
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "gog"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Fungus1_12-gog"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-Fungus1_12-surveyed"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-Fungus1_12-done"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Deepnest_East_04",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-Deepnest_East_04-host-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-Deepnest_East_04-guest-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "5"
+   }
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "gog"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Deepnest_East_04-gog"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-Deepnest_East_04-surveyed"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-Deepnest_East_04-done"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus2_14",
+    "gate": "right1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-Fungus2_14-host-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-Fungus2_14-guest-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "5"
+   }
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "gog"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Fungus2_14-gog"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-Fungus2_14-surveyed"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-Fungus2_14-done"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Crossroads_45",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-Crossroads_45-host-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-Crossroads_45-guest-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "5"
+   }
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "gog"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Crossroads_45-gog"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-Crossroads_45-surveyed"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-Crossroads_45-done"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "RestingGrounds_10",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-RestingGrounds_10-host-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-RestingGrounds_10-guest-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "5"
+   }
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "gog"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "RestingGrounds_10-gog"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-RestingGrounds_10-surveyed"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-RestingGrounds_10-done"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Waterways_08",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-Waterways_08-host-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-Waterways_08-guest-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "5"
+   }
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "gog"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Waterways_08-gog"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-Waterways_08-surveyed"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-Waterways_08-done"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus3_26",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-Fungus3_26-host-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-Fungus3_26-guest-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "5"
+   }
+  },
+  {
+   "action": "killEnemies",
+   "args": {
+    "prefix": "Jellyfish",
+    "seconds": "1",
+    "controller": "none",
+    "watched": "none"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "surveyCoverage",
+   "args": {
+    "copy": "gog"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "Fungus3_26-gog"
+   }
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "cv-Fungus3_26-surveyed"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "cv-Fungus3_26-done"
+   },
+   "timeoutSeconds": 120
+  }
+ ]
+}

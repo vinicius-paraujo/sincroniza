@@ -1,0 +1,457 @@
+{
+ "name": "spawn-inventory-steam",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {}
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "traceModLog",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "si-hosted"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "joinServer",
+   "args": {
+    "username": "Steam"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "getUp",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "si-joined"
+   }
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "keepInvincible",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "si-Crossroads_19-host-in"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Crossroads_19",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "joinPeer",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "si-Crossroads_19-guest-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "si-Crossroads_19-watch"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "surveySpawns",
+   "args": {
+    "copy": "steam",
+    "seconds": "15"
+   },
+   "timeoutSeconds": 45
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "si-Crossroads_19-done"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "si-Crossroads_19-done-gog"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "si-Deepnest_26-host-in"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Deepnest_26",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "joinPeer",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "si-Deepnest_26-guest-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "si-Deepnest_26-watch"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "surveySpawns",
+   "args": {
+    "copy": "steam",
+    "seconds": "15"
+   },
+   "timeoutSeconds": 45
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "si-Deepnest_26-done"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "si-Deepnest_26-done-gog"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "si-Hive_01-host-in"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Hive_01",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "joinPeer",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "si-Hive_01-guest-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "si-Hive_01-watch"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "surveySpawns",
+   "args": {
+    "copy": "steam",
+    "seconds": "15"
+   },
+   "timeoutSeconds": 45
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "si-Hive_01-done"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "si-Hive_01-done-gog"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "si-Waterways_08-host-in"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Waterways_08",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "joinPeer",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "si-Waterways_08-guest-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "si-Waterways_08-watch"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "surveySpawns",
+   "args": {
+    "copy": "steam",
+    "seconds": "15"
+   },
+   "timeoutSeconds": 45
+  },
+  {
+   "action": "markSpawnBaseline",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "si-Waterways_08-kill"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "surveySpawns",
+   "args": {
+    "copy": "steam-after-kill",
+    "seconds": "13"
+   },
+   "timeoutSeconds": 40
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "si-Waterways_08-done"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "si-Waterways_08-done-gog"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "si-Fungus3_01-host-in"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Fungus3_01",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "joinPeer",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "si-Fungus3_01-guest-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "si-Fungus3_01-watch"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "surveySpawns",
+   "args": {
+    "copy": "steam",
+    "seconds": "15"
+   },
+   "timeoutSeconds": 45
+  },
+  {
+   "action": "markSpawnBaseline",
+   "args": {}
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "si-Fungus3_01-kill"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "surveySpawns",
+   "args": {
+    "copy": "steam-after-kill",
+    "seconds": "13"
+   },
+   "timeoutSeconds": 40
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "si-Fungus3_01-done"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "si-Fungus3_01-done-gog"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "si-Ruins1_31b-host-in"
+   },
+   "timeoutSeconds": 240
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Ruins1_31b",
+    "gate": "right2"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   }
+  },
+  {
+   "action": "joinPeer",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "si-Ruins1_31b-guest-in"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "si-Ruins1_31b-watch"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "surveySpawns",
+   "args": {
+    "copy": "steam",
+    "seconds": "15"
+   },
+   "timeoutSeconds": 45
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "si-Ruins1_31b-done"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "si-Ruins1_31b-done-gog"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "keepInvincible",
+   "args": {
+    "value": "false"
+   }
+  }
+ ]
+}

@@ -22,8 +22,45 @@ public sealed class TargetPlayers
     public GameObject Nearest(Vector2 origin)
     {
         int? id = NearestTarget.Choose(origin.x, origin.y, Candidates());
+        return ObjectOf(id);
+    }
+
+    /// <summary>The nearest player, unless the current target is still eligible and nobody is clearly nearer.</summary>
+    public GameObject KeepingCurrent(Vector2 origin, GameObject current)
+    {
+        int? id = StickyTarget.Choose(origin.x, origin.y, Candidates(), IdOf(current));
+        return ObjectOf(id);
+    }
+
+    /// <summary>Whether an enemy at this origin that aims at this knight would keep it under the target policy.</summary>
+    public bool Keeps(Vector2 origin, GameObject current) => current != null && KeepingCurrent(origin, current) == current;
+
+    /// <summary>The knights of the other players that an enemy may notice: alive, in this room and not spectating.</summary>
+    public IEnumerable<GameObject> OtherKnights()
+    {
+        foreach (IClientPlayer player in _manager.Players)
+        {
+            if (player.PlayerObject == null || !player.IsInLocalScene || !player.PlayerObject.activeInHierarchy) continue;
+            if (_combat.StatusOf(player.Id) != CombatStatus.Alive) continue;
+            yield return player.PlayerObject;
+        }
+    }
+
+    private GameObject ObjectOf(int? id)
+    {
         if (!id.HasValue) return null;
         return id == LocalId ? HeroController.instance.gameObject : _manager.GetPlayer((ushort)id.Value)?.PlayerObject;
+    }
+
+    private int? IdOf(GameObject knight)
+    {
+        if (knight == null) return null;
+        if (HeroController.instance != null && knight == HeroController.instance.gameObject) return LocalId;
+        foreach (IClientPlayer player in _manager.Players)
+        {
+            if (player.PlayerObject == knight) return player.Id;
+        }
+        return null;
     }
 
     private IEnumerable<TargetCandidate> Candidates()

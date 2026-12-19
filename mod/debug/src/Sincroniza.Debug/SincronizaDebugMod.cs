@@ -23,6 +23,7 @@ public sealed class SincronizaDebugMod : Mod
         DeathWatch.Install();
         CopyLog.Install();
         RetreatRecorderKey.Install();
+        HitboxOverlay.Install();
         // A scenario never answers the welcome; the feedback step shows it when a capture needs it.
         bool scenario = ScenarioArguments.TryFindSession(Environment.GetCommandLineArgs(), out _)
             || ScenarioArguments.TryFind(Environment.GetCommandLineArgs(), out _);

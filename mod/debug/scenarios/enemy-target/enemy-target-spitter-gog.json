@@ -1,0 +1,186 @@
+{
+ "name": "enemy-target-spitter-gog",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   }
+  },
+  {
+   "action": "waitForMenu",
+   "args": {}
+  },
+  {
+   "action": "traceModLog",
+   "args": {}
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   }
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "getUp",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "es-hosted"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "es-joined"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "showHitboxes",
+   "args": {}
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Crossroads_19",
+    "gate": "left1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "keepInvincible",
+   "args": {}
+  },
+  {
+   "action": "moveHeroTo",
+   "args": {
+    "target": "Spitter",
+    "offsetX": "3"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectEnemyTarget",
+   "args": {
+    "enemy": "Spitter",
+    "expected": "local",
+    "hold": "4"
+   },
+   "timeoutSeconds": 20
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "es-host-chased"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "es-guest-in"
+   },
+   "timeoutSeconds": 180
+  },
+  {
+   "action": "expectEnemyTarget",
+   "args": {
+    "enemy": "Spitter",
+    "expected": "local",
+    "hold": "4"
+   },
+   "timeoutSeconds": 6
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "kept-gog"
+   }
+  },
+  {
+   "action": "forceHandover",
+   "args": {
+    "seed": "1",
+    "min": "0.2",
+    "max": "0.3",
+    "count": "1"
+   }
+  },
+  {
+   "action": "expectSceneHost",
+   "args": {
+    "value": "false"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "stopHandovers",
+   "args": {}
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "es-handed-over"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "es-continued"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "moveHeroTo",
+   "args": {
+    "target": "Spitter",
+    "offsetX": "25"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "es-left"
+   }
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "es-switched"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "keepInvincible",
+   "args": {
+    "value": "false"
+   }
+  }
+ ]
+}

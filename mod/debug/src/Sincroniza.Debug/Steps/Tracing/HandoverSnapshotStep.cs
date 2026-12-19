@@ -89,7 +89,7 @@ public sealed class HandoverSnapshotStep : IStep
             .Where(body => body.scene.name == Game.Scene || body.name.StartsWith("Shot Mantis"))
             .Distinct();
 
-    private static IDictionary Entities(object manager)
+    internal static IDictionary Entities(object manager)
     {
         object entityManager = Field(manager.GetType(), "_entityManager").GetValue(manager);
         return (IDictionary)Field(entityManager.GetType(), "_entities").GetValue(entityManager);

@@ -1,0 +1,11 @@
+{
+ "card": "hitboxes",
+ "cases": [
+  {
+   "id": "hitboxes",
+   "purpose": "Hitbox colours follow the scene host through a host change",
+   "gog": "hitboxes-gog.json",
+   "steam": "hitboxes-steam.json"
+  }
+ ]
+}

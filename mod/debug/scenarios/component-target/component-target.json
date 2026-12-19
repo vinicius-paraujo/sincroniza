@@ -1,0 +1,11 @@
+{
+ "card": "component-target",
+ "cases": [
+  {
+   "id": "component-target",
+   "purpose": "A walker turns to and a camera-woken enemy wakes for a player who is not the scene host",
+   "gog": "component-target-gog.json",
+   "steam": "component-target-steam.json"
+  }
+ ]
+}

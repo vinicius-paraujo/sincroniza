@@ -1,0 +1,11 @@
+{
+ "card": "spawn-target-flukemarm",
+ "cases": [
+  {
+   "id": "flukemarm",
+   "purpose": "The Flukemarm's flies are replicated and aim as the target policy says, before and after a change of scene host",
+   "gog": "flukemarm-gog.json",
+   "steam": "flukemarm-steam.json"
+  }
+ ]
+}

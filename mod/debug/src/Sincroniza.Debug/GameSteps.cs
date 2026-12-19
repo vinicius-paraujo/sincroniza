@@ -1,4 +1,4 @@
-using Sincroniza.Core.Visuals;
+﻿using Sincroniza.Core.Visuals;
 using System;
 using System.Globalization;
 using System.Linq;
@@ -103,6 +103,9 @@ public static class GameSteps
         .Add("expectVineLanded", spec => new ExpectVineLandedStep(spec.Arg("object")))
         .Add("expectModLog", spec => new ExpectModLogStep(spec.Arg("text"), Flag(spec, "absent")))
         .Add("expectFsmState", spec => new ExpectFsmStateStep(spec.Arg("object"), spec.Arg("fsm"), List(spec, "states")))
+        .Add("moveBehindWalker", spec => new MoveBehindWalkerStep(spec.Arg("walker"), (float)Number(spec, "distance")))
+        .Add("expectWalkerFacesRemote", spec => new ExpectWalkerFacesRemoteStep(spec.Arg("walker")))
+        .Add("expectFsmLeaves", spec => new ExpectFsmLeavesStep(spec.Arg("object"), spec.Arg("fsm"), List(spec, "states")))
         .Add("hitBoss", spec => new HitBossStep(spec.Arg("boss"), Flag(spec, "held"), spec.Arg("fsm"), spec.Arg("readyState")))
         .Add("challengeBoss", spec => new ChallengeBossStep(Flag(spec, "reject")))
         .Add("dreamNailBoss", spec => new DreamNailBossStep(spec.Arg("object")))
@@ -115,6 +118,9 @@ public static class GameSteps
         .Add("expectSceneHost", spec => new ExpectSceneHostStep(Flag(spec, "value")))
         .Add("serverRooms", _ => new ServerRoomsStep())
         .Add("clientRoom", _ => new ClientRoomStep())
+        .Add("expectEnemyTarget", spec => new ExpectEnemyTargetStep(spec.Arg("enemy"), spec.Arg("expected"),
+            Optional(spec, "hold") == null ? 0 : (float)Number(spec, "hold"),
+            Optional(spec, "within") == null ? 0 : (float)Number(spec, "within")))
         .Add("assertBossTarget", spec => new AssertBossTargetStep(spec.Arg("object"), spec.Arg("fsm"),
             spec.Arg("state"), spec.Arg("expected"), Optional(spec, "remoteStatus")));
 
@@ -217,6 +223,8 @@ public static class GameSteps
         .Add("holdQuickMap", spec => new HoldQuickMapStep(Flag(spec, "hold")))
         .Add("skinOption", spec => new SkinOptionStep(Flag(spec, "automatic")))
         .Add("forgetSkin", spec => new ForgetSkinStep(Skin(spec, "visual")))
+        .Add("dropSprint", spec => new DropSprintStep(Skin(spec, "visual")))
+        .Add("assertSprintFallback", spec => new SprintFallbackStep(Skin(spec, "visual")))
         .Add("skinRequests", spec => new SkinRequestsStep(spec.Arg("kind")))
         .Add("skinDownloaded", spec => new SkinDownloadedStep(Skin(spec, "visual")))
         .Add("menuStyle", spec => new MenuStyleStep(int.Parse(spec.Arg("index"), System.Globalization.CultureInfo.InvariantCulture)))
@@ -249,15 +257,24 @@ public static class GameSteps
         .Add("compareEnemies", spec => new CompareEnemiesStep(SignalPath(outputFolder, spec.Arg("mine")),
             SignalPath(outputFolder, spec.Arg("theirs")), Optional(spec, "reference"), List(spec, "parts"), List(spec, "logicParts"),
             List(spec, "require"), (float)Number(spec, "tolerance")))
+        .Add("showHitboxes", spec => new ShowHitboxesStep(!Flag(spec, "hide")))
+        .Add("expectHitboxes", spec => new ExpectHitboxesStep(Flag(spec, "host")))
         .Add("handoverSnapshot", spec => new HandoverSnapshotStep(outputFolder, spec.Arg("case"), spec.Arg("phase"), Flag(spec, "probe")))
         .Add("traceModLog", _ => new TraceModLogStep(outputFolder))
         .Add("traceScenes", _ => new TraceScenesStep(outputFolder))
         .Add("traceFsmStates", spec => new TraceFsmStatesStep(outputFolder, List(spec, "objects")))
+        .Add("traceScreen", _ => new TraceScreenStep(outputFolder))
+        .Add("markSpawnBaseline", _ => new MarkSpawnBaselineStep())
+        .Add("surveySpawns", spec => new SurveySpawnsStep(outputFolder, spec.Arg("copy"), (float)Number(spec, "seconds")))
         .Add("traceDeaths", _ => new TraceDeathsStep(outputFolder))
         .Add("traceEvents", spec => new TraceEventsStep(outputFolder, Optional(spec, "names")))
         .Add("surveyPersistentFsms", spec => new SurveyPersistentFsmsStep(outputFolder, Int(spec, "first"), Int(spec, "last")))
         .Add("countObjects", spec => new CountObjectsStep(outputFolder, spec.Arg("name")))
         .Add("observeFsm", spec => new ObserveFsmStep(spec.Arg("object"), spec.Arg("fsm")))
+        .Add("surveyCoverage", spec => new SurveyCoverageStep(outputFolder, spec.Arg("copy"), Optional(spec, "phase"), Flag(spec, "policy"),
+            Optional(spec, "within") == null ? 3f : (float)Number(spec, "within"),
+            Optional(spec, "registered")?.Split(',').Select(kind => kind.Trim()).ToArray()))
+        .Add("moveToFarthestEnemy", _ => new MoveToFarthestEnemyStep())
         .Add("surveyTemplateMachines", spec => new SurveyTemplateMachinesStep(outputFolder))
         .Add("regressionHandover", spec => new RegressionHandoverStep(spec.Arg("fight"), outputFolder, Int(spec, "seed")))
         .Add("regressionDialogue", _ => new RegressionDialogueStep(outputFolder))

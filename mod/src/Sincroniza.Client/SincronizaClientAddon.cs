@@ -88,8 +88,13 @@ public sealed class SincronizaClientAddon : ClientAddon
         new DifficultyScaler(Bosses, scene => fight.BalancedPlayers(scene, PlayerCount.Count), log).Register();
         new TraitorLordLanding(log).Register();
         new SoulMasterDescent(sender, receiver, clientApi.ClientManager, CombatPlayers, log).Register();
-        var targeting = new BossTargeting(Bosses, new TargetPlayers(clientApi.ClientManager, CombatPlayers), clientApi.NetClient, log);
+        var targeting = new BossTargeting(Bosses, new TargetPlayers(clientApi.ClientManager, CombatPlayers), clientApi.NetClient,
+            () => clientApi.ClientManager.IsSceneHost, log);
         targeting.Register();
+        var targetPlayers = new TargetPlayers(clientApi.ClientManager, CombatPlayers);
+        new WalkerReach(targetPlayers, log).Register();
+        new CameraReach(targetPlayers, log).Register();
+        new ActiveRegionReach(targetPlayers, log).Register();
         fight.RosterChanged += targeting.Refresh;
         CombatPlayers.Changed += targeting.Refresh;
         clientApi.ClientManager.PlayerLeaveSceneEvent += _ => targeting.Refresh();

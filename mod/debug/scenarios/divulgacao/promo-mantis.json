@@ -1,0 +1,11 @@
+﻿{
+    "card":  "divulgacao",
+    "cases":  [
+                  {
+                      "steam":  "promo-mantis-steam.json",
+                      "purpose":  "Promotional capture: Steam waits invincible in the arena, GOG is handed to the player.",
+                      "id":  "promo-mantis",
+                      "gog":  "promo-mantis-gog.json"
+                  }
+              ]
+}

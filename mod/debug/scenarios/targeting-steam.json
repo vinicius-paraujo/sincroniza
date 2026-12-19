@@ -13,6 +13,11 @@
       "action": "joinServer"
     },
     {
+      "args": {},
+      "timeoutSeconds": 60,
+      "action": "getUp"
+    },
+    {
       "args": {
         "gate": "right1",
         "scene": "Crossroads_10"
@@ -110,27 +115,6 @@
     },
     {
       "args": {
-        "status": "Spectating"
-      },
-      "timeoutSeconds": 30,
-      "action": "combatStatus"
-    },
-    {
-      "args": {
-        "name": "spectating"
-      },
-      "timeoutSeconds": 30,
-      "action": "signal"
-    },
-    {
-      "args": {
-        "name": "spectator-checked"
-      },
-      "timeoutSeconds": 120,
-      "action": "waitForSignal"
-    },
-    {
-      "args": {
         "status": "Dead"
       },
       "timeoutSeconds": 30,
@@ -170,6 +154,34 @@
       },
       "timeoutSeconds": 120,
       "action": "waitForSignal"
+    },
+    {
+      "args": {
+        "status": "Spectating"
+      },
+      "timeoutSeconds": 30,
+      "action": "combatStatus"
+    },
+    {
+      "args": {
+        "name": "spectating"
+      },
+      "timeoutSeconds": 30,
+      "action": "signal"
+    },
+    {
+      "args": {
+        "name": "spectator-checked"
+      },
+      "timeoutSeconds": 120,
+      "action": "waitForSignal"
+    },
+    {
+      "args": {
+        "status": "Alive"
+      },
+      "timeoutSeconds": 30,
+      "action": "combatStatus"
     },
     {
       "args": {
