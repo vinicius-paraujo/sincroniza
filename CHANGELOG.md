@@ -2,6 +2,36 @@
 
 Every notable change to Sincroniza and to the HKMP build made for it, newest first.
 
+## 1.2.0b (unreleased)
+
+### Full enemy sync
+
+**All entities are shared between all players.** Regular enemies, bosses and anything spawned mid-fight have the
+same position and health for everyone, and every player's hits count.
+
+- Enemies go after the closest living player, final bosses and fights outside the list included.
+- If the player running the room leaves, someone else takes over and the fight goes on.
+- Spawned enemies, like Aspid Mother's young, Ooma's cores, Flukeman halves and Flukemarm's flies, are synced too.
+- Fights outside the list still start without the wait and keep the boss's solo health.
+
+### Added
+
+- HUD skins, in a new HUD tab of the skin menu. Your HUD is only yours. 60 to start with, some with a variant.
+- HUD submissions on the site: Hud.png, OrbFull.png or both.
+- SincronizaServer.zip, a standalone server published with each release, with Full Synchronisation on.
+
+### Changed
+
+- Each mask in the pre-fight waiting indicator now uses that player's HUD.
+- Skin lists are sorted alphabetically.
+- Confirm, Author's source and Back moved below the skin list.
+- The skin list scrolls with the mouse wheel.
+- Skins without a sprint animation use the original one, which unlocks 23 more skins.
+
+### Fixed
+
+- Enemies that spawn objects when the room loads, like Mawlek Turrets, now do it for every player.
+
 ## 1.1.1b (2026-12-10)
 
 ### Changed

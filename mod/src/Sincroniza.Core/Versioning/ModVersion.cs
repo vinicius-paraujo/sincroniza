@@ -6,8 +6,8 @@ namespace Sincroniza.Core.Versioning;
 public static class ModVersion
 {
     public const int Major = 1;
-    public const int Minor = 1;
-    public const int Patch = 1;
+    public const int Minor = 2;
+    public const int Patch = 0;
 
     /// <summary>The stage of the release: b while Sincroniza is in beta.</summary>
     public const string Label = "b";
