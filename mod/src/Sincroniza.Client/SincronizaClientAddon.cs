@@ -100,7 +100,9 @@ public sealed class SincronizaClientAddon : ClientAddon
         clientApi.ClientManager.PlayerLeaveSceneEvent += _ => targeting.Refresh();
         clientApi.ClientManager.PlayerDisconnectEvent += _ => targeting.Refresh();
 
-        var barrier = new BarrierClient(new FightStarts(Bosses, log), WaitingIndicator.Create(Texts), sender,
+        var indicator = WaitingIndicator.Create(Texts);
+        if (visuals != null) indicator.AtlasOf = visuals.MaskAtlas;
+        var barrier = new BarrierClient(new FightStarts(Bosses, log), indicator, sender,
             clientApi.ClientManager, clientApi.NetClient, () => PlayerCount.Count, log,
             () => CombatPlayers.LocalSpectates, fight.ActiveHere);
         barrier.Register(receiver);

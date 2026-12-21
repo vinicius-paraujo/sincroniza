@@ -31,9 +31,14 @@ internal sealed class SkinLibrary : IVisualOwner, IDisposable
         _downloads = new DownloadThread(_queue, new DownloadWorker(_queue, new HttpFileTransport(), cache, () => DateTime.UtcNow), log);
         State = _source.Saved();
         Sheets = new VisualSheets(cache, log) { Catalog = State.Catalog };
+        HudSheets = new VisualSheets(cache, log) { Catalog = State.Huds };
     }
 
+    /// <summary>The knight skins this game can draw.</summary>
     public VisualSheets Sheets { get; }
+
+    /// <summary>The HUDs this game can draw.</summary>
+    public VisualSheets HudSheets { get; }
 
     public string Name => "skins";
 
@@ -69,7 +74,7 @@ internal sealed class SkinLibrary : IVisualOwner, IDisposable
             catch (Exception error)
             {
                 _log.Error($"Skins catalog refresh failed: {error}");
-                Volatile.Write(ref _arrived, new CatalogState(State.Catalog, false));
+                Volatile.Write(ref _arrived, new CatalogState(State.All, false));
             }
             finally
             {
@@ -89,6 +94,8 @@ internal sealed class SkinLibrary : IVisualOwner, IDisposable
             Answered = true;
             Sheets.Catalog = arrived.Catalog;
             Sheets.Forget(arrived.Catalog.Lists);
+            HudSheets.Catalog = arrived.Huds;
+            HudSheets.Forget(arrived.Huds.Lists);
             CatalogChanged?.Invoke(arrived);
         }
         IList<KeyValuePair<string, DownloadOutcome>> finished = _queue.DrainFinished();
@@ -96,27 +103,31 @@ internal sealed class SkinLibrary : IVisualOwner, IDisposable
         foreach (KeyValuePair<string, DownloadOutcome> failed in finished.Where(download => download.Value != DownloadOutcome.Stored))
             _log.Warn($"Skin file {failed.Key} not downloaded: {failed.Value}.");
         Sheets.FilesChanged();
+        HudSheets.FilesChanged();
         FilesArrived?.Invoke(finished.Where(download => download.Value == DownloadOutcome.Stored).Select(download => download.Key).ToList());
     }
 
-    /// <summary>Asks for the images of a skin still missing.</summary>
+    // Entry numbers are unique across kinds, so a knight or a HUD is found in the whole catalog.
+    private CatalogVariant Find(SkinChoice choice) => State.All.Find(choice);
+
+    /// <summary>Asks for the images of a skin or a HUD still missing.</summary>
     /// <returns>Whether any was missing.</returns>
     public bool Want(SkinChoice choice, DownloadPriority priority)
     {
-        CatalogVariant variant = State.Catalog.Find(choice);
+        CatalogVariant variant = Find(choice);
         return variant != null && SkinFiles.Request(variant, _cache, _queue, priority);
     }
 
     /// <summary>The bytes still to download for a skin, for the request dialog.</summary>
     public long MissingBytes(SkinChoice choice)
     {
-        CatalogVariant variant = State.Catalog.Find(choice);
+        CatalogVariant variant = Find(choice);
         return variant == null ? 0 : SkinFiles.MissingBytes(variant, _cache);
     }
 
     public bool IsDownloading(SkinChoice choice)
     {
-        CatalogVariant variant = State.Catalog.Find(choice);
+        CatalogVariant variant = Find(choice);
         return variant != null && variant.Files.Any(file => _queue.IsPending(file.Sha256));
     }
 
@@ -124,17 +135,17 @@ internal sealed class SkinLibrary : IVisualOwner, IDisposable
     /// Fetches the preview in focus first and those around it next, and drops the waiting previews of rows the
     /// player has scrolled past. Only these previews, and those of skins in use, stay decoded.
     /// </summary>
-    public void Browse(SkinChoice focused, IReadOnlyList<SkinChoice> around, ICollection<SkinChoice> inUse)
+    public void Browse(VisualSheets sheets, SkinChoice focused, IReadOnlyList<SkinChoice> around, ICollection<SkinChoice> inUse)
     {
         var wanted = new HashSet<string>();
         WantPreview(focused, DownloadPriority.FocusedPreview, wanted);
         foreach (SkinChoice choice in around) WantPreview(choice, DownloadPriority.NeighbourPreview, wanted);
         _queue.KeepPreviews(wanted);
-        Sheets.KeepPreviews(new HashSet<SkinChoice>(around.Concat(inUse)) { focused });
+        sheets.KeepPreviews(new HashSet<SkinChoice>(around.Concat(inUse)) { focused });
     }
 
     /// <summary>Whether a digest is the preview of a skin, for the menu to redraw when it arrives.</summary>
-    public string PreviewOf(SkinChoice choice) => State.Catalog.Find(choice)?.File(CatalogFile.Preview)?.Sha256;
+    public string PreviewOf(SkinChoice choice) => Find(choice)?.File(CatalogFile.Preview)?.Sha256;
 
     private void WantPreview(SkinChoice choice, DownloadPriority priority, HashSet<string> wanted)
     {

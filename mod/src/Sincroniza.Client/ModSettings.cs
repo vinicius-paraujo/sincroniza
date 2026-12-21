@@ -17,6 +17,8 @@ public sealed class ModSettings
     public bool WelcomeSeen { get; set; }
     /// <summary>Whether skins other players wear are downloaded without asking; off unless the player turns it on.</summary>
     public bool AutoDownloadOthers { get; set; }
+    public ushort HudSkin { get; set; }
+    public byte HudVariant { get; set; }
 
     /// <summary>The skin this copy wears, or the game's knight when the stored pair cannot exist.</summary>
     [Newtonsoft.Json.JsonIgnore]
@@ -31,6 +33,22 @@ public sealed class ModSettings
         {
             SelectedSkin = value.Skin;
             SelectedVariant = value.Variant;
+        }
+    }
+
+    /// <summary>The HUD this copy shows, or the game's own when the stored pair cannot exist.</summary>
+    [Newtonsoft.Json.JsonIgnore]
+    public SkinChoice Hud
+    {
+        get
+        {
+            var choice = new SkinChoice(HudSkin, HudVariant);
+            return choice.IsValid ? choice : SkinChoice.Default;
+        }
+        set
+        {
+            HudSkin = value.Skin;
+            HudVariant = value.Variant;
         }
     }
 

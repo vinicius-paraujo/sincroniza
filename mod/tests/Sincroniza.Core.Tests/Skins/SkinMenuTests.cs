@@ -31,6 +31,21 @@ public class SkinMenuTests
     }
 
     [Fact]
+    public void Entries_follow_their_names_in_the_language_and_not_their_numbers()
+    {
+        CatalogSkin Named(int id, string english, string portuguese = null)
+        {
+            CatalogSkin skin = Skin(id, Variant(1, "v" + id));
+            skin.Name["en"] = english;
+            if (portuguese != null) skin.Name["pt-BR"] = portuguese;
+            return skin;
+        }
+        SkinCatalog catalog = Catalog(Named(1, "void"), Named(2, "Aspid"), Named(3, "Crimson"), Named(4, "Bird", "Pássaro"));
+        Assert.Equal(new ushort[] { 0, 2, 4, 3, 1 }, SkinMenu.Entries(catalog, true, _ => false, "en").Select(entry => entry.Skin));
+        Assert.Equal(new ushort[] { 0, 2, 3, 4, 1 }, SkinMenu.Entries(catalog, true, _ => false, "pt-BR").Select(entry => entry.Skin));
+    }
+
+    [Fact]
     public void Without_the_site_only_downloaded_variants_are_listed()
     {
         var downloaded = new HashSet<SkinChoice> { new SkinChoice(3, 2), new SkinChoice(6, 1) };

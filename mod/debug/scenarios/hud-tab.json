@@ -1,0 +1,195 @@
+{
+  "name": "hud-tab",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "loadSave",
+      "args": {
+        "slot": "4"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "4"
+      }
+    },
+    {
+      "action": "expectHud",
+      "args": {
+        "hud": "0"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "open",
+        "visual": "0"
+      },
+      "timeoutSeconds": 15
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "3"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "tab-knight"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "tab",
+        "visual": "1"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "tab-hud-original"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "tab",
+        "visual": "0"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "tab-knight-again"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "tab",
+        "visual": "1"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "apply",
+        "visual": "200"
+      }
+    },
+    {
+      "action": "skinDownloaded",
+      "args": {
+        "visual": "0"
+      }
+    },
+    {
+      "action": "expectHud",
+      "args": {
+        "hud": "200"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "hud-200-menu"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "close",
+        "visual": "0"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "hud-200-game"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "open",
+        "visual": "0"
+      },
+      "timeoutSeconds": 15
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "tab",
+        "visual": "1"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "apply",
+        "visual": "201"
+      }
+    },
+    {
+      "action": "expectHud",
+      "args": {
+        "hud": "201"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "apply",
+        "visual": "0"
+      }
+    },
+    {
+      "action": "expectHud",
+      "args": {
+        "hud": "0"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "close",
+        "visual": "0"
+      }
+    }
+  ]
+}

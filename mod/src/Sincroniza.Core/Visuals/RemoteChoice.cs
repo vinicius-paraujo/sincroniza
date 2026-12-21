@@ -34,6 +34,7 @@ public sealed class RemoteChoice
 
     public ChoiceState State { get; private set; } = ChoiceState.Unknown;
     public SkinChoice Visual { get; private set; }
+    public SkinChoice Hud { get; private set; }
     public uint Sequence { get; private set; }
 
     /// <summary>The player is connected; a choice still unknown is requested.</summary>
@@ -55,16 +56,18 @@ public sealed class RemoteChoice
         return ChoiceAction.RequestAgain;
     }
 
-    public ChoiceAction Received(SkinChoice visual, uint sequence)
+    public ChoiceAction Received(SkinChoice visual, uint sequence) => Received(visual, SkinChoice.Default, sequence);
+
+    public ChoiceAction Received(SkinChoice visual, SkinChoice hud, uint sequence)
     {
         switch (State)
         {
             case ChoiceState.Unknown:
             case ChoiceState.Requested:
-                return Store(visual, sequence);
+                return Store(visual, hud, sequence);
             case ChoiceState.Known:
                 // Reliable delivery can still reorder an older state behind a newer one.
-                return (int)(sequence - Sequence) > 0 ? Store(visual, sequence) : ChoiceAction.None;
+                return (int)(sequence - Sequence) > 0 ? Store(visual, hud, sequence) : ChoiceAction.None;
             default:
                 return ChoiceAction.None;
         }
@@ -83,15 +86,16 @@ public sealed class RemoteChoice
     {
         if (State == ChoiceState.Unknown || State == ChoiceState.Ended) return ChoiceAction.None;
         State = ChoiceState.Unknown;
-        Visual = SkinChoice.Default;
+        Visual = Hud = SkinChoice.Default;
         Sequence = 0;
         return ChoiceAction.Forget;
     }
 
-    private ChoiceAction Store(SkinChoice visual, uint sequence)
+    private ChoiceAction Store(SkinChoice visual, SkinChoice hud, uint sequence)
     {
         State = ChoiceState.Known;
         Visual = visual;
+        Hud = hud;
         Sequence = sequence;
         return ChoiceAction.Store;
     }

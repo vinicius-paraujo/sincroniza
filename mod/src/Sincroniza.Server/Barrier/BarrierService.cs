@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Linq;
 using Hkmp.Api.Server;
 using Hkmp.Api.Server.Networking;
 using Sincroniza.Core.Barrier;
@@ -91,6 +92,7 @@ public sealed class BarrierService
             FightId = fightId,
             Waiting = (ushort)_room.Waiting(fightId),
             Required = (ushort)_playerCount.Count,
+            Arrived = _room.Players(fightId).ToList(),
             HasPoint = point.HasValue,
             X = point?.X ?? 0f,
             Y = point?.Y ?? 0f,

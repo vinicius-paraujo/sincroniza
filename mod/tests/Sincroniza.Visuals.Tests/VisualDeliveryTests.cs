@@ -28,7 +28,7 @@ public sealed class VisualDeliveryTests
         fixture.Service.SendTo(3);
         fixture.Choose(2, 0, 2);
         var received = new VisualRoster();
-        foreach (VisualStatePacket state in fixture.Flush()) received.Set(state.Player, state.Visual, state.Sequence);
+        foreach (VisualStatePacket state in fixture.Flush()) received.Set(state.Player, state.Visual, state.Hud, state.Sequence);
         Assert.Equal(new SkinChoice(1, 1), received.Get(1));
         Assert.Equal(SkinChoice.Default, received.Get(2));
         Assert.Equal(2, received.Players.Count);
@@ -105,7 +105,7 @@ public sealed class VisualDeliveryTests
         var writer = (IPacket)Activator.CreateInstance(packetType, true);
         outgoing.WriteData(writer);
         byte[] bytes = (byte[])packetType.GetMethod("ToArray").Invoke(writer, null);
-        Assert.Equal(20, bytes.Length); // Count plus two (player, skin, variant, sequence) entries; no image data.
+        Assert.Equal(26, bytes.Length); // Count plus two (player, skin, variant, HUD, sequence) entries; no image data.
         var reader = (IPacket)Activator.CreateInstance(packetType, new object[] { bytes });
         IPacketData incoming = PacketFactory.Create(PacketId.VisualState);
         incoming.ReadData(reader);
@@ -125,11 +125,14 @@ public sealed class VisualDeliveryTests
         var writer = (IPacket)Activator.CreateInstance(packetType, true);
         writer.Write((ushort)skin);
         writer.Write((byte)variant);
+        writer.Write((ushort)skin);
+        writer.Write((byte)variant);
         writer.Write(5u);
         byte[] bytes = (byte[])packetType.GetMethod("ToArray").Invoke(writer, null);
         var choice = new VisualChoicePacket();
         choice.ReadData((IPacket)Activator.CreateInstance(packetType, new object[] { bytes }));
         Assert.Equal(SkinChoice.Default, choice.Visual);
+        Assert.Equal(SkinChoice.Default, choice.Hud);
         Assert.Equal(5u, choice.Sequence);
     }
 

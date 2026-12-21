@@ -1,3 +1,6 @@
+using System.Collections.Generic;
+using Sincroniza.Core.Barrier;
+
 namespace Sincroniza.Client.Barrier;
 
 /// <summary>
@@ -5,7 +8,8 @@ namespace Sincroniza.Client.Barrier;
 /// </summary>
 public interface IWaitingIndicator
 {
-    void Show(int waiting, int required);
+    /// <summary>One mask per player, the first <paramref name="filled"/> full.</summary>
+    void Show(IReadOnlyList<MaskOwner> masks, int filled);
 
     /// <summary>Everyone arrived: the fight starts in this many seconds.</summary>
     void Countdown(float seconds);

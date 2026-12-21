@@ -24,6 +24,7 @@ public sealed class VisualDriver : MonoBehaviour
     private ChoiceOwner _choices;
     private LookOwner _looks;
     private MenuOwner _menu;
+    private HudOwner _hud;
     private RequestOwner _requests;
     private SkinLibrary _library;
     private uint _sequence;
@@ -44,6 +45,9 @@ public sealed class VisualDriver : MonoBehaviour
 
     internal SkinLibrary Library => _library;
 
+    /// <summary>The atlas each mask of the waiting band is drawn from.</summary>
+    public Texture MaskAtlas(Sincroniza.Core.Barrier.MaskOwner owner) => _hud.MaskAtlas(owner);
+
     /// <summary>Asks for a skin's missing images, for the development scenarios; true once all are here.</summary>
     public bool EnsureDownloaded(SkinChoice visual)
     {
@@ -53,7 +57,7 @@ public sealed class VisualDriver : MonoBehaviour
     }
 
     internal void Initialize(IClientManager manager, INetClient network, IClientAddonNetworkSender<PacketId> sender,
-        SkinLibrary library, ModSettings settings, Localizer texts, FrameBoundary boundary, ChoiceOwner choices, LookOwner looks, RequestOwner requests, MenuOwner menu)
+        SkinLibrary library, ModSettings settings, Localizer texts, FrameBoundary boundary, ChoiceOwner choices, LookOwner looks, RequestOwner requests, HudOwner hud, MenuOwner menu)
     {
         _manager = manager;
         _network = network;
@@ -65,6 +69,7 @@ public sealed class VisualDriver : MonoBehaviour
         _choices = choices;
         _looks = looks;
         _menu = menu;
+        _hud = hud;
         _requests = requests;
     }
 
@@ -77,12 +82,27 @@ public sealed class VisualDriver : MonoBehaviour
         SendChoice();
     }
 
+    /// <summary>Shows a confirmed HUD. Only the waiting band shows it to the others, so they are told too.</summary>
+    public void ChooseHud(SkinChoice hud)
+    {
+        if (!hud.IsDefault && _library.State.Huds.Find(hud) == null) return;
+        Settings.Hud = hud;
+        _library.Want(hud, DownloadPriority.OwnSkin);
+        SendChoice();
+    }
+
     /// <summary>
     /// The site answered: a skin it no longer lists goes back to the game's knight, with a notice; otherwise the
     /// chosen skin is fetched if any of its files is missing.
     /// </summary>
     internal void CatalogArrived(CatalogState state)
     {
+        // A HUD the site withdrew goes back to the game's without a notice: only this player sees it.
+        if (state.Online && !state.Huds.Lists(Settings.Hud))
+        {
+            Settings.Hud = SkinChoice.Default;
+            SendChoice();
+        }
         if (SkinMenu.Withdrawn(Selected, state))
         {
             Settings.Choice = SkinChoice.Default;
@@ -96,7 +116,7 @@ public sealed class VisualDriver : MonoBehaviour
 
     internal void SendChoice()
     {
-        if (_network.IsConnected) _sender.SendEvent(PacketId.VisualChoice, new VisualChoicePacket { Visual = Selected, Sequence = ++_sequence });
+        if (_network.IsConnected) _sender.SendEvent(PacketId.VisualChoice, new VisualChoicePacket { Visual = Selected, Hud = Settings.Hud, Sequence = ++_sequence });
     }
 
     internal void Received(VisualStatePacket state) => _boundary.Run(_choices, () => _choices.Received(state));
@@ -107,6 +127,7 @@ public sealed class VisualDriver : MonoBehaviour
         _boundary.Run(_choices, () => _choices.Tick(_manager.Players.Select(player => player.Id).ToList(), Time.unscaledDeltaTime));
         _boundary.Run(_looks, _looks.Tick);
         _boundary.Run(_requests, _requests.Tick);
+        _boundary.Run(_hud, _hud.Tick);
     }
 
     private void LateUpdate() => _boundary.Run(_menu, _menu.Tick);

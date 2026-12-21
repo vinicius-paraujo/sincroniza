@@ -15,7 +15,10 @@ public sealed class GameSpriteGraphic : MaskableGraphic
     private tk2dSpriteDefinition _rest;
     private float _clipStart;
 
-    public override Texture mainTexture => _definition?.material.mainTexture ?? base.mainTexture;
+    /// <summary>Another atlas laid out like the sprite's own, drawn in its place; null draws the sprite's own.</summary>
+    public Texture Atlas { get; set; }
+
+    public override Texture mainTexture => Atlas != null ? Atlas : _definition?.material.mainTexture ?? base.mainTexture;
 
     /// <summary>
     /// Shows a sprite centred in the box. Sprites given the same <paramref name="unitsPerPixel"/> keep the

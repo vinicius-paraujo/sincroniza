@@ -12,13 +12,17 @@ public static class SkinMenu
     public const int Reach = 2;
 
     /// <summary>
-    /// The game's knight first, then each catalog entry in order. Without the site only what is already
-    /// downloaded can be chosen, so entries and variants that are not are left out.
+    /// The game's knight first, then the catalog's entries by name in the player's language. Without the site
+    /// only what is already downloaded can be chosen, so entries and variants that are not are left out.
     /// </summary>
-    public static IReadOnlyList<SkinMenuEntry> Entries(SkinCatalog catalog, bool online, Func<SkinChoice, bool> downloaded)
+    public static IReadOnlyList<SkinMenuEntry> Entries(SkinCatalog catalog, bool online, Func<SkinChoice, bool> downloaded, string language = null)
     {
         var entries = new List<SkinMenuEntry> { new SkinMenuEntry(0, new byte[] { 0 }) };
-        foreach (CatalogSkin skin in catalog.Skins)
+        // Catalog numbers follow publication, so families and late additions would land out of place.
+        IEnumerable<CatalogSkin> byName = catalog.Skins
+            .OrderBy(skin => CatalogText.In(skin.Name, language) ?? string.Empty, StringComparer.InvariantCultureIgnoreCase)
+            .ThenBy(skin => skin.Id);
+        foreach (CatalogSkin skin in byName)
         {
             byte[] variants = skin.Variants.OrderBy(variant => variant.Number).Select(variant => (byte)variant.Number)
                 .Where(number => online || downloaded(new SkinChoice((ushort)skin.Id, number))).ToArray();

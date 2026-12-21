@@ -15,14 +15,16 @@ using UnityEngine.UI;
 namespace Sincroniza.Client.Visuals;
 
 /// <summary>
-/// The visuals screen: one row per catalog entry, the variant of a family on the arrows, the preview and the
-/// credit of the browsed skin, and the option to download other players' skins. The rows are rebuilt whenever
-/// the site sends a new catalog; the rest of the screen is built once.
+/// The visuals screen: a tab for the knight skins and one for the HUD, one row per catalog entry of the tab, the
+/// variant of a family on the arrows, the preview and the credit of the browsed entry, and the option to download
+/// other players' skins. The rows are rebuilt whenever the site sends a new catalog or the tab changes; the rest of
+/// the screen is built once.
 /// </summary>
 internal sealed class VisualMenuView
 {
     private readonly Localizer _texts;
-    private readonly VisualSheets _sheets;
+    private readonly VisualSheets _knights, _huds;
+    private readonly HudOwner _hud;
     private readonly Action<SkinChoice> _browse, _onConfirm;
     private readonly Action _onBack;
     private readonly List<MenuButton> _rows = new List<MenuButton>();
@@ -38,6 +40,8 @@ internal sealed class VisualMenuView
     private readonly RectTransform _variantLeft, _variantRight;
     private bool _autoOn;
     private readonly VisualPreview _preview;
+    private readonly HudPreview _hudPreview;
+    private readonly VisualTab _knightTab, _hudTab;
     private readonly Image _flash;
     private IReadOnlyList<SkinMenuEntry> _entries = new SkinMenuEntry[0];
     private SkinChoice _applied;
@@ -47,10 +51,10 @@ internal sealed class VisualMenuView
     public VisualDialog Dialog { get; }
     public IReadOnlyList<SkinMenuEntry> Entries => _entries;
 
-    public VisualMenuView(VisualSheets sheets, Localizer texts, Action<SkinChoice> browse, Action<SkinChoice> confirm,
-        Action<SkinChoice> source, Action toggleAuto, Action back)
+    public VisualMenuView(VisualSheets knights, VisualSheets huds, HudOwner hud, Localizer texts, Action<SkinChoice> browse, Action<SkinChoice> confirm,
+        Action<SkinChoice> source, Action toggleAuto, Action<MenuTab> showTab, Action back)
     {
-        _texts = texts; _sheets = sheets; _browse = browse; _onConfirm = confirm; _onBack = back;
+        _texts = texts; _knights = knights; _huds = huds; _hud = hud; _browse = browse; _onConfirm = confirm; _onBack = back;
         // The convenience builder applies vanilla menu scaling and anchors; this screen owns one reference frame.
         var builder = new MenuBuilder("SincronizaVisualsScreen");
         Screen = builder.Screen;
@@ -60,11 +64,14 @@ internal sealed class VisualMenuView
         Screen.controls = Group(Screen.transform, "Controls");
         _title = Text(Screen.title.transform, "Title", 72, VisualMenuLayout.Title);
         _title.color = Palette.Amber;
+        _knightTab = VisualTab.Create(Screen.title.transform, "KnightTab", VisualMenuLayout.KnightTab, false, () => showTab(MenuTab.Knight));
+        _hudTab = VisualTab.Create(Screen.title.transform, "HudTab", VisualMenuLayout.HudTab, true, () => showTab(MenuTab.Hud));
 
         Transform root = Screen.content.transform;
         _preview = UiFactory.Node(root, "Preview", Vector2.one / 2, Vector2.zero, Vector2.one).gameObject.AddComponent<VisualPreview>();
         Place(_preview.rectTransform, VisualMenuLayout.Preview);
         _preview.raycastTarget = false;
+        _hudPreview = HudPreview.Create(root, VisualMenuLayout.Preview);
         _name = Text(root, "Name", 52, VisualMenuLayout.Name);
         _variant = Text(root, "Variant", 34, VisualMenuLayout.Variant, GameFonts.Body);
         _variant.color = Palette.Amber;
@@ -120,12 +127,18 @@ internal sealed class VisualMenuView
         Dialog = new VisualDialog(Screen.transform, Screen.content, Screen.controls);
         _flash = UiFactory.Image(Screen.transform, "Applied", null, new Color(1, 1, 1, 0), Vector2.zero, new Vector2(1920, 1080));
         _flash.gameObject.AddComponent<VisualFlash>();
-        SetEntries(new[] { new SkinMenuEntry(0, new byte[] { 0 }) }, false);
+        SetEntries(MenuTab.Knight, new[] { new SkinMenuEntry(0, new byte[] { 0 }) }, false);
         builder.Build();
         Layout();
     }
 
     public SkinChoice Browsed { get; private set; }
+
+    /// <summary>The tab the rows belong to; it changes only with the rows, in <see cref="SetEntries"/>.</summary>
+    public MenuTab Tab { get; private set; }
+
+    /// <summary>The images of what the current tab lists.</summary>
+    public VisualSheets Sheets => Tab == MenuTab.Hud ? _huds : _knights;
 
     /// <summary>Whether the browsed skin names a page of its author.</summary>
     public bool BrowsingWithSource => Source(Browsed) != null;
@@ -134,9 +147,12 @@ internal sealed class VisualMenuView
     /// Replaces the rows. Each row keeps the variant it showed when its entry is still listed with it, and the
     /// note about the site is shown when it did not answer.
     /// </summary>
-    public void SetEntries(IReadOnlyList<SkinMenuEntry> entries, bool offline)
+    public void SetEntries(MenuTab tab, IReadOnlyList<SkinMenuEntry> entries, bool offline)
     {
-        var shown = _entries.Select((entry, i) => _shown[i]).ToList();
+        // Another tab lists other entries, so no row keeps its variant and the browsed entry starts over.
+        List<SkinChoice> shown = tab != Tab ? new List<SkinChoice>() : _entries.Select((entry, i) => _shown[i]).ToList();
+        if (tab != Tab) { Browsed = SkinChoice.Default; _scroll = 0; }
+        Tab = tab;
         foreach (MenuButton row in _rows) UnityEngine.Object.Destroy(row.gameObject);
         _rows.Clear(); _highlights.Clear(); _shown.Clear(); _slots.Clear();
         _entries = entries;
@@ -161,6 +177,10 @@ internal sealed class VisualMenuView
         _sourceLabel.text = _texts.Get("visuals.source");
         _backLabel.text = _texts.Get("visuals.back");
         _autoLabel.text = _texts.Get("visuals.autoDownload");
+        _knightTab.Text = _texts.Get("visuals.tab.knight");
+        _hudTab.Text = _texts.Get("visuals.tab.hud");
+        _knightTab.SetActive(Tab == MenuTab.Knight);
+        _hudTab.SetActive(Tab == MenuTab.Hud);
         PlaceLantern();
         _offline.text = _texts.Get("visuals.offline");
         for (int i = 0; i < _rows.Count; i++)
@@ -208,10 +228,10 @@ internal sealed class VisualMenuView
             _variantRight.anchoredPosition = new Vector2(offset, 0);
         }
         Place(_description.rectTransform, entry.IsFamily ? VisualMenuLayout.DescriptionWithVariant : VisualMenuLayout.Description);
-        CatalogSkin skin = visual.IsDefault ? null : _sheets.Catalog.Skin(visual.Skin);
+        CatalogSkin skin = visual.IsDefault ? null : Sheets.Catalog.Skin(visual.Skin);
         _description.fontStyle = skin == null ? FontStyle.Italic : FontStyle.Normal;
         _description.text = skin == null
-            ? _texts.Get("visuals.default.description")
+            ? _texts.Get(Tab == MenuTab.Hud ? "visuals.hud.original.description" : "visuals.default.description")
             : _texts.Get("visuals.community.credit", "<color=#EBB23C>" + skin.Author.Name + "</color>");
         ShowPreview();
         _scroll = VisualMenuLayout.ScrollTo(row, _slots.Count, _scroll);
@@ -219,7 +239,15 @@ internal sealed class VisualMenuView
     }
 
     /// <summary>Draws the browsed skin's preview again, after its file arrived.</summary>
-    public void ShowPreview() => _preview.Show(_sheets, Browsed);
+    public void ShowPreview()
+    {
+        // The game's HUD is drawn from the game itself, as the HUD lays it out.
+        bool originalHud = Tab == MenuTab.Hud && Browsed.IsDefault;
+        _preview.gameObject.SetActive(!originalHud);
+        _hudPreview.gameObject.SetActive(originalHud);
+        if (originalHud) _hudPreview.Show(_hud.OriginalAtlas, _hud.OriginalOrb);
+        else _preview.Show(Sheets, Browsed);
+    }
 
     public void Highlight(SkinChoice visual) => Screen.defaultHighlight = RowOf(visual);
 
@@ -239,14 +267,14 @@ internal sealed class VisualMenuView
     public void Flash() => _flash.color = new Color(1, 1, 1, 0.6f);
 
     /// <summary>The author's page of a skin, or null for the game's knight and skins without one.</summary>
-    public string Source(SkinChoice visual) => visual.IsDefault ? null : _sheets.Catalog.Skin(visual.Skin)?.SourceUrl;
+    public string Source(SkinChoice visual) => visual.IsDefault ? null : Sheets.Catalog.Skin(visual.Skin)?.SourceUrl;
 
     private string EntryName(SkinMenuEntry entry) => entry.Skin == 0
-        ? _texts.Get("visuals.default.name")
-        : CatalogText.In(_sheets.Catalog.Skin(entry.Skin)?.Name, GameLanguage.Current()) ?? entry.Skin.ToString();
+        ? _texts.Get(Tab == MenuTab.Hud ? "visuals.hud.original.name" : "visuals.default.name")
+        : CatalogText.In(Sheets.Catalog.Skin(entry.Skin)?.Name, GameLanguage.Current()) ?? entry.Skin.ToString();
 
     private string VariantName(SkinChoice visual) =>
-        CatalogText.In(_sheets.Catalog.Find(visual)?.Name, GameLanguage.Current()) ?? visual.Variant.ToString();
+        CatalogText.In(Sheets.Catalog.Find(visual)?.Name, GameLanguage.Current()) ?? visual.Variant.ToString();
 
     private void AddRow(SkinMenuEntry entry, SkinChoice shown)
     {
@@ -317,17 +345,16 @@ internal sealed class VisualMenuView
         for (int i = 0; i < _rows.Count; i++) _rows[i].navigation = new Navigation
         {
             mode = Navigation.Mode.Explicit,
-            // The option above the list is one step up from the first row and closes the loop after the last.
+            // Left and right switch tabs, so the list is left only upwards to the option above it and downwards to
+            // the buttons, which lead back to the option above the list.
             selectOnUp = i == 0 ? _auto : _rows[i - 1],
-            selectOnDown = i == _rows.Count - 1 ? _auto : _rows[i + 1],
-            // Left and right choose the variant on a family, so they cannot also leave the row.
-            selectOnRight = _entries[i].IsFamily ? null : _confirm,
+            selectOnDown = i == _rows.Count - 1 ? _confirm : _rows[i + 1],
         };
-        _auto.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnUp = _rows[_rows.Count - 1], selectOnDown = _rows[0], selectOnRight = _confirm };
+        _auto.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnUp = _confirm, selectOnDown = _rows[0] };
         MenuButton afterConfirm = source ? _source : _back;
-        _confirm.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnLeft = current, selectOnRight = afterConfirm, selectOnUp = current };
-        _source.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnLeft = _confirm, selectOnRight = _back, selectOnUp = current };
-        _back.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnLeft = afterConfirm, selectOnRight = current, selectOnUp = current };
+        _confirm.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnLeft = _back, selectOnRight = afterConfirm, selectOnUp = current, selectOnDown = _auto };
+        _source.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnLeft = _confirm, selectOnRight = _back, selectOnUp = current, selectOnDown = _auto };
+        _back.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnLeft = afterConfirm, selectOnRight = _confirm, selectOnUp = current, selectOnDown = _auto };
     }
 
     internal static void Fit(MenuScreen screen)
@@ -399,7 +426,7 @@ internal sealed class VisualMenuView
     private static Sprite Sliced(Sprite sprite, float border) => sprite == null ? null
         : Sprite.Create(sprite.texture, sprite.rect, Vector2.one / 2, 100, 0, SpriteMeshType.FullRect, new Vector4(border, border, border, border));
 
-    private static RectTransform Cursor(Transform parent, string name, int direction)
+    internal static RectTransform Cursor(Transform parent, string name, int direction)
     {
         Image cursor = UiFactory.Image(parent, name, DrawnSprites.Arrow, Palette.Amber, Vector2.zero, new Vector2(34, 34));
         cursor.rectTransform.localScale = new Vector3(direction, 1, 1);

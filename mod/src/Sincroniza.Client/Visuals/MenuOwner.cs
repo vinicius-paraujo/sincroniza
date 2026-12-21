@@ -27,16 +27,23 @@ internal sealed class MenuOwner : IVisualOwner
     private readonly ModSettings _settings;
     private readonly Localizer _texts;
     private readonly VisualTrace _trace;
-    private readonly Action<SkinChoice> _choose;
+    private readonly Action<SkinChoice> _choose, _chooseHud;
+    private readonly HudOwner _hud;
+    // The tab shown when the menu opens again: the last one the player saw.
+    private MenuTab _tab = MenuTab.Knight;
     private readonly Action<Action> _guard;
     private readonly Func<bool> _inFight;
     private bool _entering;
 
     /// <param name="choose">Wears and announces a confirmed skin.</param>
+    /// <param name="chooseHud">Shows a confirmed HUD.</param>
     /// <param name="guard">Runs a menu event, such as a click, inside the visuals' boundary with the game.</param>
     /// <param name="inFight">Whether a boss fight is running in the local player's room.</param>
-    public MenuOwner(SkinLibrary library, ModSettings settings, Localizer texts, VisualTrace trace, Action<SkinChoice> choose, Action<Action> guard, Func<bool> inFight)
+    public MenuOwner(SkinLibrary library, HudOwner hud, ModSettings settings, Localizer texts, VisualTrace trace, Action<SkinChoice> choose,
+        Action<SkinChoice> chooseHud, Action<Action> guard, Func<bool> inFight)
     {
+        _hud = hud;
+        _chooseHud = chooseHud;
         _library = library;
         _settings = settings;
         _texts = texts;
@@ -115,14 +122,20 @@ internal sealed class MenuOwner : IVisualOwner
         }
         VisualMenuView.Fit(view.Screen);
         if (view.Dialog.IsOpen) return;
-        // Left and right on a family row pick the variant, from the keyboard or a controller.
         HeroActions actions = LiveObject.Exists(InputHandler.Instance) ? InputHandler.Instance.inputActions : null;
+        // On the list and the option above it, left and right switch tabs; the buttons below keep them to move
+        // between each other.
         EventSystem events = EventSystem.current;
-        if (actions != null && LiveObject.Exists(events) && events.currentSelectedGameObject == view.RowOf(view.Browsed).gameObject)
+        GameObject selected = LiveObject.Exists(events) ? events.currentSelectedGameObject : null;
+        bool listed = selected != null && (selected == view.RowOf(view.Browsed).gameObject || selected == view.AutoDownloadButton.gameObject);
+        if (actions != null && listed)
         {
-            if (actions.left.WasPressed) view.Cycle(-1);
-            else if (actions.right.WasPressed) view.Cycle(1);
+            if (actions.left.WasPressed) ShowTab(view, MenuTab.Knight);
+            else if (actions.right.WasPressed) ShowTab(view, MenuTab.Hud);
         }
+        // A family's variant steps with Q and E, or the controller's bumpers.
+        if (Input.GetKeyDown(KeyCode.Q) || actions?.paneLeft.WasPressed == true) view.Cycle(-1);
+        else if (Input.GetKeyDown(KeyCode.E) || actions?.paneRight.WasPressed == true) view.Cycle(1);
         // The game's menus ignore the mouse wheel, so the list reads it here.
         float wheel = Input.mouseScrollDelta.y;
         if (wheel != 0) view.Wheel(wheel);
@@ -155,8 +168,7 @@ internal sealed class MenuOwner : IVisualOwner
         VisualMenuView view = _screens.Current(ui, Build);
         _library.Refresh();
         Fill(view);
-        SkinChoice selected = _settings.Choice;
-        Browse(view, selected);
+        Browse(view, Applied);
         view.Highlight(view.Browsed);
         bool notice = !_settings.CommunityNoticeSeen && _library.State.Catalog.Skins.Count > 0;
         // The menu selects its default highlight when the transition ends, so the notice must be that highlight.
@@ -170,28 +182,46 @@ internal sealed class MenuOwner : IVisualOwner
     {
         VisualMenuView view = null;
         // The screen's buttons are game events too; they run inside the boundary like a frame does.
-        view = new VisualMenuView(_library.Sheets, _texts,
+        view = new VisualMenuView(_library.Sheets, _library.HudSheets, _hud, _texts,
             visual => _guard(() => Browse(view, visual)),
             visual => _guard(() => Confirm(view, visual)),
             visual => _guard(() => ShowSource(view, visual)),
             () => _guard(() => ToggleAutoDownload(view)),
+            tab => _guard(() => ShowTab(view, tab)),
             () => _guard(Back));
         return view;
     }
 
-    /// <summary>Lists the catalog; the note about the site shows only once it has answered that it is out of reach.</summary>
+    /// <summary>What the current tab has in use: the skin this copy wears, or its HUD.</summary>
+    private SkinChoice Applied => _tab == MenuTab.Hud ? _settings.Hud : _settings.Choice;
+
+    /// <summary>
+    /// Lists the current tab's part of the catalog; the note about the site shows only once it has answered that it
+    /// is out of reach.
+    /// </summary>
     private void Fill(VisualMenuView view)
     {
         CatalogState state = _library.State;
-        view.SetEntries(SkinMenu.Entries(state.Catalog, state.Online, _library.Sheets.Has), _library.Answered && !state.Online);
-        view.Refresh(_settings.Choice, _library.IsDownloading);
+        bool hud = _tab == MenuTab.Hud;
+        VisualSheets sheets = hud ? _library.HudSheets : _library.Sheets;
+        view.SetEntries(_tab, SkinMenu.Entries(hud ? state.Huds : state.Catalog, state.Online, sheets.Has, GameLanguage.Current()), _library.Answered && !state.Online);
+        view.Refresh(Applied, _library.IsDownloading);
         view.SetAutoDownload(_settings.AutoDownloadOthers);
     }
 
     private void Browse(VisualMenuView view, SkinChoice visual)
     {
         view.Browse(visual);
-        _library.Browse(view.Browsed, SkinMenu.Around(view.Entries, view.Browsed), new[] { _settings.Choice });
+        _library.Browse(view.Sheets, view.Browsed, SkinMenu.Around(view.Entries, view.Browsed), new[] { Applied });
+    }
+
+    private void ShowTab(VisualMenuView view, MenuTab tab)
+    {
+        if (tab == view.Tab) return;
+        _tab = tab;
+        Fill(view);
+        Browse(view, Applied);
+        Reselect(view);
     }
 
     private void CatalogChanged()
@@ -207,14 +237,14 @@ internal sealed class MenuOwner : IVisualOwner
     private void FilesArrived(ICollection<string> files)
     {
         if (!(OpenView is VisualMenuView view)) return;
-        view.Refresh(_settings.Choice, _library.IsDownloading);
+        view.Refresh(Applied, _library.IsDownloading);
         if (files.Contains(_library.PreviewOf(view.Browsed))) view.ShowPreview();
     }
 
-    /// <summary>A change in the middle of a fight asks first; the others take effect at once.</summary>
+    /// <summary>A change of skin in the middle of a fight asks first; the others, and every HUD, take effect at once.</summary>
     private void Confirm(VisualMenuView view, SkinChoice visual)
     {
-        if (visual == _settings.Choice || !_inFight())
+        if (_tab == MenuTab.Hud || visual == _settings.Choice || !_inFight())
         {
             Wear(view, visual);
             return;
@@ -226,8 +256,9 @@ internal sealed class MenuOwner : IVisualOwner
 
     private void Wear(VisualMenuView view, SkinChoice visual)
     {
-        _choose(visual);
-        view.Refresh(_settings.Choice, _library.IsDownloading);
+        if (_tab == MenuTab.Hud) _chooseHud(visual);
+        else _choose(visual);
+        view.Refresh(Applied, _library.IsDownloading);
         view.Flash();
     }
 
@@ -250,7 +281,7 @@ internal sealed class MenuOwner : IVisualOwner
     private void ShowSource(VisualMenuView view, SkinChoice visual)
     {
         string source = view.Source(visual);
-        CatalogSkin skin = _library.State.Catalog.Skin(visual.Skin);
+        CatalogSkin skin = _library.State.All.Skin(visual.Skin);
         if (source == null || skin == null) return;
         string name = CatalogText.In(skin.Name, GameLanguage.Current());
         string body = _texts.Get(OnDiscord(source) ? "visuals.sourceDialog.discord" : "visuals.sourceDialog.web", name, skin.Author.Name);

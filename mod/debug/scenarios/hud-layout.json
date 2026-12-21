@@ -1,0 +1,11 @@
+{
+  "name": "hud-layout",
+  "steps": [
+    { "action": "waitForMenu", "timeoutSeconds": 120 },
+    { "action": "loadSave", "args": { "slot": "4" }, "timeoutSeconds": 90 },
+    { "action": "wait", "args": { "seconds": "3" } },
+    { "action": "hudLayout", "timeoutSeconds": 30 },
+    { "action": "screenshot", "args": { "name": "hud" } },
+    { "action": "handOver" }
+  ]
+}

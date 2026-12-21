@@ -21,6 +21,13 @@ public sealed class SkinCatalog
             .OrderBy(skin => skin.Id).ToList(),
     };
 
+    /// <summary>Only the entries of one kind, which number their choices on their own.</summary>
+    public SkinCatalog OfKind(string kind) => new SkinCatalog
+    {
+        Revision = Revision,
+        Skins = Skins.Where(skin => skin.Kind == kind).ToList(),
+    };
+
     public CatalogSkin Skin(int id) => Skins.FirstOrDefault(skin => skin.Id == id);
 
     /// <summary>The variant a choice names, or null for the game's knight and for what the catalog lacks.</summary>

@@ -3,12 +3,14 @@ using Sincroniza.Core.Visuals;
 
 namespace Sincroniza.Protocol;
 
+// The HUD travels with the skin: nobody sees it on the player, but the waiting band draws each player's mask from it.
 public sealed class VisualChoicePacket : ReliablePacket
 {
     public SkinChoice Visual { get; set; }
+    public SkinChoice Hud { get; set; }
     public uint Sequence { get; set; }
-    public override void WriteData(IPacket packet) { SkinChoiceCodec.Write(packet, Visual); packet.Write(Sequence); }
-    public override void ReadData(IPacket packet) { Visual = SkinChoiceCodec.Read(packet); Sequence = packet.ReadUInt(); }
+    public override void WriteData(IPacket packet) { SkinChoiceCodec.Write(packet, Visual); SkinChoiceCodec.Write(packet, Hud); packet.Write(Sequence); }
+    public override void ReadData(IPacket packet) { Visual = SkinChoiceCodec.Read(packet); Hud = SkinChoiceCodec.Read(packet); Sequence = packet.ReadUInt(); }
 }
 
 // A lost collection must still be resent even when another player's choice is queued.
@@ -16,9 +18,10 @@ public sealed class VisualStatePacket : ReliablePacket
 {
     public ushort Player { get; set; }
     public SkinChoice Visual { get; set; }
+    public SkinChoice Hud { get; set; }
     public uint Sequence { get; set; }
-    public override void WriteData(IPacket packet) { packet.Write(Player); SkinChoiceCodec.Write(packet, Visual); packet.Write(Sequence); }
-    public override void ReadData(IPacket packet) { Player = packet.ReadUShort(); Visual = SkinChoiceCodec.Read(packet); Sequence = packet.ReadUInt(); }
+    public override void WriteData(IPacket packet) { packet.Write(Player); SkinChoiceCodec.Write(packet, Visual); SkinChoiceCodec.Write(packet, Hud); packet.Write(Sequence); }
+    public override void ReadData(IPacket packet) { Player = packet.ReadUShort(); Visual = SkinChoiceCodec.Read(packet); Hud = SkinChoiceCodec.Read(packet); Sequence = packet.ReadUInt(); }
 }
 
 // Asks the server for one player's choice; several players can be asked in the same tick, hence a collection.

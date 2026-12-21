@@ -280,7 +280,7 @@ public class ActionConfirmationTests
     }
     private sealed class Indicator : IWaitingIndicator
     {
-        public void Show(int waiting, int required) { }
+        public void Show(System.Collections.Generic.IReadOnlyList<Sincroniza.Core.Barrier.MaskOwner> masks, int filled) { }
         public void Countdown(float seconds) { }
         public void FightStarting() { }
         public void Hide() { }

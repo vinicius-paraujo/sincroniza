@@ -7,8 +7,6 @@ namespace Sincroniza.Core.Skins;
 /// <summary>A numbered entry of the skins site catalog, with one to twelve variants.</summary>
 public sealed class CatalogSkin
 {
-    public const string KnightKind = "knight";
-
     public int Id { get; set; }
     public string Kind { get; set; }
     public Dictionary<string, string> Name { get; set; }
@@ -24,13 +22,13 @@ public sealed class CatalogSkin
     /// </summary>
     public bool IsUsable =>
         Id >= 1 && Id <= ushort.MaxValue
-        && Kind == KnightKind
+        && CatalogKind.Named(Kind) != null
         && CatalogText.HasEnglish(Name)
         && Author != null && !string.IsNullOrWhiteSpace(Author.Name)
         && (SourceUrl == null || IsHttps(SourceUrl))
         && (Author.Url == null || IsHttps(Author.Url))
         && Variants != null && Variants.Count > 0
-        && Variants.All(variant => variant.IsValid)
+        && Variants.All(variant => variant.IsValidFor(CatalogKind.Named(Kind)))
         && Variants.Select(variant => variant.Number).Distinct().Count() == Variants.Count;
 
     private static bool IsHttps(string url) =>

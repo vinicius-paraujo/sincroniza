@@ -108,6 +108,17 @@ public sealed class VisualSheets
         _broken.RemoveWhere(choice => !listed(choice));
     }
 
+    /// <summary>
+    /// Decodes one image of a downloaded variant, or null when it lacks the image or the image is invalid. A
+    /// non-zero native size is checked as an atlas: the native proportion, at most that size. The caller owns
+    /// the texture.
+    /// </summary>
+    public Texture2D Decode(SkinChoice choice, string name, int nativeWidth, int nativeHeight)
+    {
+        CatalogFile file = Has(choice) ? Catalog.Find(choice)?.File(name) : null;
+        return file == null ? null : TryLoad(() => Open(file), name, nativeWidth, nativeHeight, choice.ToString());
+    }
+
     private void Resident(SkinChoice choice)
     {
         _residency.Touch(choice);

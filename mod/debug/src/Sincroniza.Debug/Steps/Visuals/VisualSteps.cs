@@ -1,4 +1,4 @@
-using System.Linq;
+﻿using System.Linq;
 using Sincroniza.Client.Visuals;
 using Sincroniza.Core.Visuals;
 using Sincroniza.Debug.Core;
@@ -20,6 +20,7 @@ public sealed class VisualMenuStep : IStep
     private readonly SkinChoice _visual;
     private int _phase;
     private SkinChoice _before;
+    private string _path = string.Empty;
     public VisualMenuStep(string action, SkinChoice visual) { _action = action; _visual = visual; }
     public string Description => $"visuals menu: {_action}, visual {_visual}";
     public void Start() { }
@@ -107,6 +108,35 @@ public sealed class VisualMenuStep : IStep
             return client.Selected != before ? StepResult.Failed("changing the variant applied it")
                 : StepResult.Succeeded($"name: {Shown("Name")} | variant: {Shown("Variant")} | browsed: {view.GetType().GetProperty("Browsed").GetValue(view, null)}");
         }
+        if (_action == "autoDownload")
+        {
+            // Lets other players' skins and HUDs download without asking, as the menu's lantern does.
+            client.Settings.AutoDownloadOthers = _visual.Skin != 0;
+            return StepResult.Succeeded($"auto download {client.Settings.AutoDownloadOthers}");
+        }
+        if (_action == "tab")
+        {
+            // Skin 0 is the knight tab, 1 the HUD tab, as the tab keys would switch them.
+            object view = client.OpenMenuView;
+            if (view == null) return StepResult.Failed("the skins menu is not open");
+            object menu = typeof(VisualDriver).GetField("_menu", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(client);
+            System.Reflection.MethodInfo show = menu.GetType().GetMethod("ShowTab", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            show.Invoke(menu, new[] { view, System.Enum.ToObject(show.GetParameters()[1].ParameterType, (int)_visual.Skin) });
+            int rows = ((System.Collections.ICollection)view.GetType().GetProperty("Entries").GetValue(view, null)).Count;
+            return StepResult.Succeeded($"tab {view.GetType().GetProperty("Tab").GetValue(view, null)}, {rows} rows, browsing {view.GetType().GetProperty("Browsed").GetValue(view, null)}");
+        }
+        if (_action == "down")
+        {
+            // Moves the selection down the rows one step per frame, as the down arrow would; the skin number is the steps.
+            if (_phase >= _visual.Skin) return StepResult.Succeeded($"path {_path} -> {EventSystem.current.currentSelectedGameObject?.name}");
+            Selectable current = EventSystem.current.currentSelectedGameObject?.GetComponent<Selectable>();
+            Selectable next = current?.navigation.selectOnDown;
+            if (next == null) return StepResult.Failed($"nothing below {current?.name}");
+            _path += current.name + " ";
+            next.Select();
+            _phase++;
+            return StepResult.Waiting("moving down");
+        }
         if (_action == "missingNotice")
         {
             var notice = GameObject.Find("Sincroniza Skin Notice");
@@ -128,7 +158,7 @@ public sealed class VisualMenuStep : IStep
             if (!_visual.Equals(view.GetType().GetProperty("Browsed").GetValue(view, null))) return StepResult.Failed($"the menu does not list {_visual}");
             choice.OnSubmit(data);
             if (_action == "submit") return StepResult.Succeeded($"submitted; wearing {client.Selected}");
-            return client.Selected == _visual ? StepResult.Succeeded() : StepResult.Failed("confirmation did not apply the visual");
+            return client.Selected == _visual || client.Settings.Hud == _visual ? StepResult.Succeeded() : StepResult.Failed("confirmation did not apply the visual");
         }
         if (_action == "preview")
         {
@@ -185,5 +215,37 @@ public sealed class SkinDownloadedStep : IStep
         if (client == null) return StepResult.Waiting("waiting for the visuals client");
         if (!client.Sheets.Catalog.Lists(_visual)) return StepResult.Waiting($"waiting for a catalog that lists {_visual}");
         return client.EnsureDownloaded(_visual) ? StepResult.Succeeded() : StepResult.Waiting($"downloading {_visual}");
+    }
+}
+
+/// <summary>
+/// Waits until the HUD shows the chosen HUD: the game's atlas and orb for the original, and for a catalog HUD at least
+/// one of them replaced, steady for a second.
+/// </summary>
+public sealed class ExpectHudStep : IStep
+{
+    private readonly SkinChoice _hud;
+    private float _since = -1f;
+    public ExpectHudStep(SkinChoice hud) => _hud = hud;
+    public string Description => $"expect HUD {_hud}";
+    public void Start() { }
+    public StepResult Poll()
+    {
+        VisualDriver client = Object.FindObjectOfType<VisualDriver>();
+        GameObject hud = GameCameras.instance?.hudCanvas;
+        if (client == null || hud == null) return StepResult.Waiting("waiting for the HUD");
+        object owner = typeof(VisualDriver).GetField("_hud", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(client);
+        var originalAtlas = (Texture)owner.GetType().GetProperty("OriginalAtlas").GetValue(owner, null);
+        var originalOrb = (Sprite)owner.GetType().GetProperty("OriginalOrb").GetValue(owner, null);
+        tk2dSprite frame = hud.GetComponentsInChildren<tk2dSprite>(true).FirstOrDefault(sprite => sprite.name == "HUD_frame");
+        SpriteRenderer orb = hud.GetComponentsInChildren<SpriteRenderer>(true).FirstOrDefault(sprite => sprite.name == "Orb Full");
+        if (frame == null || orb == null || originalAtlas == null || originalOrb == null) return StepResult.Waiting("waiting for the HUD parts");
+        Texture atlas = frame.GetComponent<Renderer>().sharedMaterial.mainTexture;
+        bool ownAtlas = atlas != originalAtlas, ownOrb = orb.sprite != originalOrb;
+        string state = $"atlas {(ownAtlas ? atlas.width + "x" + atlas.height + " own" : "game's")}, orb {(ownOrb ? orb.sprite.texture.width + "x" + orb.sprite.texture.height + " own" : "game's")}";
+        bool shown = client.Settings.Hud == _hud && (_hud.IsDefault ? !ownAtlas && !ownOrb : ownAtlas || ownOrb);
+        if (!shown) { _since = -1f; return StepResult.Waiting(state); }
+        if (_since < 0f) _since = Time.unscaledTime;
+        return Time.unscaledTime - _since >= 1f ? StepResult.Succeeded(state) : StepResult.Waiting("checking stability");
     }
 }

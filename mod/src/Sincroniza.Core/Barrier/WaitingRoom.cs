@@ -38,6 +38,10 @@ public sealed class WaitingRoom
 
     public int Waiting(string fightId) => _waiting.TryGetValue(fightId, out HashSet<ushort> players) ? players.Count : 0;
 
+    /// <summary>The players waiting at a fight.</summary>
+    public IReadOnlyCollection<ushort> Players(string fightId) =>
+        _waiting.TryGetValue(fightId, out HashSet<ushort> players) ? players.ToList() : new List<ushort>();
+
     public bool IsWaiting(string fightId, ushort playerId) =>
         _waiting.TryGetValue(fightId, out HashSet<ushort> players) && players.Contains(playerId);
 

@@ -36,7 +36,7 @@ public sealed class VisualService
     /// </summary>
     public void OnChoice(ushort player, VisualChoicePacket choice)
     {
-        if (!_manager.TryGetPlayer(player, out _) || !_roster.Set(player, choice.Visual, choice.Sequence)) return;
+        if (!_manager.TryGetPlayer(player, out _) || !_roster.Set(player, choice.Visual, choice.Hud, choice.Sequence)) return;
         _sender.BroadcastEvent(PacketId.VisualState, Packet(player, _roster.Players[player]));
     }
 
@@ -47,7 +47,7 @@ public sealed class VisualService
     public void OnRequest(ushort asker, VisualStateRequestPacket request)
     {
         if (!_manager.TryGetPlayer(request.Player, out _)) return;
-        VisualState state = _roster.Players.TryGetValue(request.Player, out VisualState known) ? known : new VisualState(SkinChoice.Default, 0);
+        VisualState state = _roster.Players.TryGetValue(request.Player, out VisualState known) ? known : new VisualState(SkinChoice.Default, SkinChoice.Default, 0);
         _sender.SendEvent(PacketId.VisualState, Packet(request.Player, state), asker);
     }
 
@@ -67,6 +67,7 @@ public sealed class VisualService
     {
         Player = player,
         Visual = state.Visual,
+        Hud = state.Hud,
         Sequence = state.Sequence,
     };
 }

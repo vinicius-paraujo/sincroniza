@@ -1,6 +1,8 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using Sincroniza.Client.Ui;
+using Sincroniza.Core.Barrier;
 using Sincroniza.Core.Localization;
 using UnityEngine;
 using UnityEngine.UI;
@@ -41,6 +43,13 @@ public sealed class WaitingIndicator : MonoBehaviour, IWaitingIndicator
     private Text _number;
     private float _targetAlpha;
     private float _countdownEnd = -1f;
+    private IReadOnlyList<MaskOwner> _owners = new MaskOwner[0];
+
+    /// <summary>
+    /// The atlas each player's mask is drawn from, so it shows that player's HUD; without it every mask is the
+    /// HUD's own.
+    /// </summary>
+    public Func<MaskOwner, Texture> AtlasOf { get; set; }
 
     public static WaitingIndicator Create(Localizer texts)
     {
@@ -50,13 +59,14 @@ public sealed class WaitingIndicator : MonoBehaviour, IWaitingIndicator
         return indicator;
     }
 
-    public void Show(int waiting, int required)
+    public void Show(IReadOnlyList<MaskOwner> masks, int filled)
     {
+        _owners = masks;
         StopCountdown();
         _title.text = _texts.Get("barrier.waiting");
         _hint.SetActive(true);
         RefreshButton();
-        SetMasks(waiting, required);
+        SetMasks(filled, masks.Count);
         _targetAlpha = 1f;
     }
 
@@ -175,7 +185,11 @@ public sealed class WaitingIndicator : MonoBehaviour, IWaitingIndicator
             bool arrived = i < filled;
             mask.enabled = !fromGame;
             _gameMasks[i].enabled = fromGame;
-            if (fromGame) ShowGameMask(i, arrived, full, empty, unitsPerPixel);
+            if (fromGame)
+            {
+                _gameMasks[i].Atlas = i < _owners.Count ? AtlasOf?.Invoke(_owners[i]) : null;
+                ShowGameMask(i, arrived, full, empty, unitsPerPixel);
+            }
             mask.sprite = arrived ? DrawnSprites.MaskFilled : DrawnSprites.MaskOutline;
             mask.color = arrived ? Palette.LilacWhite : Palette.Amber * new Color(1, 1, 1, 0.7f);
         }

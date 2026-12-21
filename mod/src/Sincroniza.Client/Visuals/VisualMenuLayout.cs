@@ -21,7 +21,10 @@ internal static class VisualMenuLayout
 
     // One reference frame keeps the API's default anchors and scaling out of the layout calculations.
     public static readonly MenuBox Screen = new MenuBox(0, 0, 1920, 1080);
-    public static readonly MenuBox Title = new MenuBox(0, 80, 1920, 80);
+    public static readonly MenuBox Title = new MenuBox(0, 40, 1920, 80);
+    // The tabs sit under the title: the knight skins and the HUD.
+    public static readonly MenuBox KnightTab = new MenuBox(640, 132, 320, 56);
+    public static readonly MenuBox HudTab = new MenuBox(960, 132, 320, 56);
     // Left column: the list, with its scroll bar on the column's right edge.
     public static readonly MenuBox List = new MenuBox(250, 300, 620, 560);
     public static readonly MenuBox ScrollTrack = new MenuBox(886, 300, 3, 560);
@@ -32,8 +35,8 @@ internal static class VisualMenuLayout
     public static readonly MenuBox Count = new MenuBox(1030, 788, 640, 32);
     public static readonly MenuBox Description = new MenuBox(1030, 740, 640, 44);
     public static readonly MenuBox DescriptionWithVariant = new MenuBox(1030, 826, 640, 44);
-    // The option to download other players' skins sits under the title, one step up from the first row.
-    public static readonly MenuBox AutoDownload = new MenuBox(260, 190, 1400, 70);
+    // The option to download other players' skins sits under the tabs, one step up from the first row.
+    public static readonly MenuBox AutoDownload = new MenuBox(260, 206, 1400, 70);
     public static readonly MenuBox Confirm = new MenuBox(641.6f, 995, 320, 48);
     public static readonly MenuBox Back = new MenuBox(1038.4f, 995, 240, 48);
     // With a skin that names its source, the author's source sits between the two usual actions.

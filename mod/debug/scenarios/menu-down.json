@@ -1,0 +1,328 @@
+{
+  "name": "menu-down",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "loadSave",
+      "args": {
+        "slot": "4"
+      },
+      "timeoutSeconds": 90
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "4"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "open",
+        "visual": "0"
+      },
+      "timeoutSeconds": 15
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "3"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "down-00"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "down",
+        "visual": "3"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.3"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "down-01"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "down",
+        "visual": "3"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.3"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "down-02"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "down",
+        "visual": "3"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.3"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "down-03"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "down",
+        "visual": "3"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.3"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "down-04"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "down",
+        "visual": "3"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.3"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "down-05"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "down",
+        "visual": "3"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.3"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "down-06"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "down",
+        "visual": "3"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.3"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "down-07"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "down",
+        "visual": "3"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.3"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "down-08"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "tab",
+        "visual": "1"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "1"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "down",
+        "visual": "3"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.3"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "down-09"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "down",
+        "visual": "3"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.3"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "down-10"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "down",
+        "visual": "3"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.3"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "down-11"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "down",
+        "visual": "3"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.3"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "down-12"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "down",
+        "visual": "3"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.3"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "down-13"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "down",
+        "visual": "3"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.3"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "down-14"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "close",
+        "visual": "0"
+      }
+    }
+  ]
+}

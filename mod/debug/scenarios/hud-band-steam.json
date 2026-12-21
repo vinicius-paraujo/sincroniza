@@ -1,0 +1,178 @@
+{
+  "name": "hud-band-steam",
+  "steps": [
+    {
+      "action": "waitForMenu",
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "armNextLoad",
+      "args": {
+        "slot": "4",
+        "scene": "Town",
+        "gate": "bot1",
+        "falseFields": "giantFlyDefeated",
+        "intFields": "nailDamage=5, health=5, maxHealth=5, maxHealthBase=5",
+        "forget": "Crossroads_04/*"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "joinServer",
+      "args": {
+        "username": "Steam"
+      },
+      "timeoutSeconds": 180
+    },
+    {
+      "action": "getUp",
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "expectConnected",
+      "args": {
+        "others": "1"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "prepareBossWorld",
+      "args": {
+        "falseFields": "giantFlyDefeated",
+        "intFields": "nailDamage=5, health=5, maxHealth=5, maxHealthBase=5",
+        "scenes": "Crossroads_04",
+        "server": "false"
+      },
+      "timeoutSeconds": 30
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "autoDownload",
+        "visual": "1"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "open",
+        "visual": "0"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "tab",
+        "visual": "1"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "apply",
+        "visual": "201"
+      }
+    },
+    {
+      "action": "visualMenu",
+      "args": {
+        "kind": "close",
+        "visual": "0"
+      }
+    },
+    {
+      "action": "expectHud",
+      "args": {
+        "hud": "201"
+      },
+      "timeoutSeconds": 120
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "hb-steam-ready"
+      }
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "hb-gog-waiting"
+      }
+    },
+    {
+      "action": "goToScene",
+      "args": {
+        "scene": "Crossroads_04",
+        "gate": "left1"
+      }
+    },
+    {
+      "action": "hitBoss",
+      "args": {
+        "boss": "Giant Fly",
+        "fsm": "Big Fly Control",
+        "readyState": "Sleep"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "hb-steam-in-room"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.4"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "steam-refill"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "0.8"
+      }
+    },
+    {
+      "action": "screenshot",
+      "args": {
+        "name": "steam-countdown"
+      }
+    },
+    {
+      "action": "expectFightWait",
+      "args": {
+        "fight": "gruz-mother",
+        "boss": "Giant Fly",
+        "fsm": "Big Fly Control",
+        "kind": "running",
+        "moves": "true"
+      },
+      "timeoutSeconds": 20
+    },
+    {
+      "action": "waitForSignal",
+      "args": {
+        "name": "hb-gog-done"
+      }
+    },
+    {
+      "action": "signal",
+      "args": {
+        "name": "hb-steam-done"
+      }
+    },
+    {
+      "action": "wait",
+      "args": {
+        "seconds": "2"
+      }
+    }
+  ]
+}

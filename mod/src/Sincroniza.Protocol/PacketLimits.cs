@@ -7,6 +7,8 @@ namespace Sincroniza.Protocol;
 internal static class PacketLimits
 {
     public const int FightId = 64;
+    /// <summary>The most player IDs one packet lists.</summary>
+    public const int Players = 256;
     public const int Scene = 128;
     // The flight recorder has always read scenes with a shorter limit; raising it would change what it accepts.
     public const int FlightScene = 100;

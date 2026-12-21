@@ -407,7 +407,7 @@ public sealed class BarrierClient
             RetryArrival(packet.FightId);
         if (_session.WaitingAt == packet.FightId)
         {
-            ShowIndicator(packet.Waiting, packet.Required);
+            ShowIndicator(packet.Arrived, packet.Required);
         }
         if (Gate(packet.FightId) != null && Here(packet.FightId))
         {
@@ -424,10 +424,12 @@ public sealed class BarrierClient
         }
     }
 
-    private void ShowIndicator(int waiting, int required)
+    private void ShowIndicator(IEnumerable<ushort> arrived, int required)
     {
         _indicatorShown = true;
-        _indicator.Show(waiting, required);
+        var remote = new HashSet<ushort>((_clientManager.Players ?? new IClientPlayer[0]).Select(player => player.Id));
+        IReadOnlyList<MaskOwner> masks = WaitingMasks.Order(arrived, remote, required, localWaiting: true, out int filled);
+        _indicator.Show(masks, filled);
     }
 
     private void HideIndicator()
@@ -451,7 +453,7 @@ public sealed class BarrierClient
                 // Someone already waits: this knight walks to them before it is held in place.
                 _freeze.Freeze(walking: _points.ContainsKey(fightId));
                 // Shown at once with the known N; the server's count follows a moment later.
-                ShowIndicator(1, _playerCount());
+                ShowIndicator(new ushort[0], _playerCount());
                 if (Gate(fightId) != null)
                 {
                     _gate.Show(fightId, Gate(fightId));

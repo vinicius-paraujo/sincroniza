@@ -8,6 +8,8 @@ public sealed class CatalogFile
     public const string Knight = "Knight.png";
     public const string Sprint = "Sprint.png";
     public const string Preview = "Preview.png";
+    public const string Hud = "Hud.png";
+    public const string OrbFull = "OrbFull.png";
 
     private static readonly Regex Digest = new Regex("^[0-9a-f]{64}$");
 

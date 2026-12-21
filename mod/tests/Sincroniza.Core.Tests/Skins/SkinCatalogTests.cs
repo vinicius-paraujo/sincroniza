@@ -46,8 +46,8 @@ public class SkinCatalogTests
     [Fact]
     public void Entries_the_mod_cannot_use_are_left_out()
     {
-        CatalogSkin hud = Skin(2, Variant(1, "b"));
-        hud.Kind = "hud";
+        CatalogSkin unknownKind = Skin(2, Variant(1, "b"));
+        unknownKind.Kind = "enemy";
         CatalogSkin unsafeSource = Skin(3, Variant(1, "c"));
         unsafeSource.SourceUrl = "file:///C:/Windows/System32/calc.exe";
         CatalogVariant missingPreview = Variant(1, "d");
@@ -57,7 +57,7 @@ public class SkinCatalogTests
         CatalogSkin unnamed = Skin(7, Variant(1, "f"));
         unnamed.Name = new Dictionary<string, string> { ["pt-BR"] = "Sem nome" };
 
-        SkinCatalog usable = Catalog(Skin(1, Variant(1, "a")), hud, unsafeSource, Skin(4, missingPreview),
+        SkinCatalog usable = Catalog(Skin(1, Variant(1, "a")), unknownKind, unsafeSource, Skin(4, missingPreview),
             Skin(5, badDigest), Skin(6, Variant(13, "g")), unnamed).Usable();
 
         Assert.Equal(new[] { 1 }, usable.Skins.ConvertAll(skin => skin.Id));
@@ -101,5 +101,32 @@ public class SkinCatalogTests
     {
         SkinCatalog usable = Catalog(Skin(9, Variant(1, "a")), Skin(2, Variant(1, "b"))).Usable();
         Assert.Equal(new[] { 2, 9 }, usable.Skins.ConvertAll(skin => skin.Id));
+    }
+
+    [Fact]
+    public void A_hud_brings_its_frame_its_orb_or_both()
+    {
+        CatalogVariant orbOnly = HudVariant(1, "o", hud: false);
+        CatalogVariant frameOnly = HudVariant(1, "f", orb: false);
+        CatalogVariant nothing = HudVariant(1, "n", hud: false, orb: false);
+        CatalogVariant withKnight = HudVariant(1, "k");
+        withKnight.Files.Add(File(CatalogFile.Knight, "kk"));
+
+        SkinCatalog usable = Catalog(HudSkin(1, HudVariant(1, "a")), HudSkin(2, orbOnly), HudSkin(3, frameOnly),
+            HudSkin(4, nothing), HudSkin(5, withKnight)).Usable();
+
+        Assert.Equal(new[] { 1, 2, 3 }, usable.Skins.ConvertAll(skin => skin.Id));
+    }
+
+    [Fact]
+    public void Knights_and_huds_are_kept_apart_while_the_cache_keeps_both()
+    {
+        SkinCatalog all = Catalog(Skin(1, Variant(1, "a")), HudSkin(2, HudVariant(1, "b"))).Usable();
+        var state = new CatalogState(all, true);
+
+        Assert.Equal(new[] { 1 }, state.Catalog.Skins.ConvertAll(skin => skin.Id));
+        Assert.Equal(new[] { 2 }, state.Huds.Skins.ConvertAll(skin => skin.Id));
+        Assert.Null(state.Catalog.Find(new SkinChoice(2, 1)));
+        Assert.Contains(state.Huds.Find(new SkinChoice(2, 1)).File(CatalogFile.Hud).Sha256, state.All.Digests());
     }
 }

@@ -120,33 +120,33 @@
       "action": "visualNetwork",
       "args": {
         "kind": "choose",
-        "visual": "197/2"
+        "visual": "197/1"
       }
     },
     {
       "action": "skinDownloaded",
       "args": {
-        "visual": "197/2"
+        "visual": "197/1"
       },
       "timeoutSeconds": 120
     },
     {
       "action": "expectVisual",
       "args": {
-        "visual": "197/2"
+        "visual": "197/1"
       },
       "timeoutSeconds": 60
     },
     {
       "action": "screenshot",
       "args": {
-        "name": "batch1-197-2"
+        "name": "batch1-197-1"
       }
     },
     {
       "action": "assertSprintFallback",
       "args": {
-        "visual": "197/2"
+        "visual": "197/1"
       },
       "timeoutSeconds": 60
     },

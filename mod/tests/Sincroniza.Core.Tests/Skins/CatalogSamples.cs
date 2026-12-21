@@ -32,11 +32,26 @@ internal static class CatalogSamples
     public static CatalogSkin Skin(int id, params CatalogVariant[] variants) => new CatalogSkin
     {
         Id = id,
-        Kind = CatalogSkin.KnightKind,
+        Kind = CatalogKind.KnightName,
         Name = new Dictionary<string, string> { ["en"] = "Skin " + id },
         Author = new CatalogAuthor { Name = "someone" },
         Variants = variants.ToList(),
     };
+
+    public static CatalogVariant HudVariant(int number, string seed, bool hud = true, bool orb = true)
+    {
+        var files = new List<CatalogFile> { File(CatalogFile.Preview, seed + "p") };
+        if (hud) files.Add(File(CatalogFile.Hud, seed + "h"));
+        if (orb) files.Add(File(CatalogFile.OrbFull, seed + "o"));
+        return new CatalogVariant { Number = number, Files = files };
+    }
+
+    public static CatalogSkin HudSkin(int id, params CatalogVariant[] variants)
+    {
+        CatalogSkin skin = Skin(id, variants);
+        skin.Kind = CatalogKind.HudName;
+        return skin;
+    }
 
     public static SkinCatalog Catalog(params CatalogSkin[] skins) => new SkinCatalog { Revision = 1, Skins = skins.ToList() };
 

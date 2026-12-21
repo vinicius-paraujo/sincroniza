@@ -33,6 +33,13 @@ internal sealed class ChoiceOwner : IVisualOwner
     public IEnumerable<KeyValuePair<ushort, SkinChoice>> Known =>
         _choices.Where(pair => pair.Value.State == ChoiceState.Known).Select(pair => new KeyValuePair<ushort, SkinChoice>(pair.Key, pair.Value.Visual));
 
+    /// <summary>The HUDs the connected players chose, for the masks of the waiting band.</summary>
+    public IEnumerable<SkinChoice> Huds => _choices.Values.Where(choice => choice.State == ChoiceState.Known).Select(choice => choice.Hud);
+
+    /// <summary>A remote player's HUD, or the game's own while it is not known.</summary>
+    public SkinChoice HudOf(ushort player) =>
+        _choices.TryGetValue(player, out RemoteChoice choice) && choice.State == ChoiceState.Known ? choice.Hud : SkinChoice.Default;
+
     public bool TryGetVisual(ushort player, out SkinChoice visual)
     {
         bool known = _choices.TryGetValue(player, out RemoteChoice choice) && choice.State == ChoiceState.Known;
@@ -59,7 +66,7 @@ internal sealed class ChoiceOwner : IVisualOwner
 
     public void Received(VisualStatePacket state)
     {
-        if (Choice(state.Player).Received(state.Visual, state.Sequence) == ChoiceAction.Store)
+        if (Choice(state.Player).Received(state.Visual, state.Hud, state.Sequence) == ChoiceAction.Store)
             _trace.ChoiceStored(state.Player, state.Visual.ToString(), state.Sequence);
     }
 
