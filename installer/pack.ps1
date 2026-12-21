@@ -1,5 +1,6 @@
-# Builds the installer and assembles the distribution package in dist/.
-# -Stage Assemble builds and writes dist/Sincroniza/. -Stage Archive zips that folder and writes SHA256SUMS.txt.
+# Builds the installer and assembles the distribution packages in dist/: the installer and the standalone server.
+# -Stage Assemble builds and writes dist/Sincroniza/ and dist/SincronizaServer/. -Stage Archive zips both folders
+# and writes SHA256SUMS.txt.
 # The default runs both. The release workflow signs the assembled files between the two stages.
 # Local packages are for testing only and are never committed or distributed.
 param(
@@ -13,6 +14,9 @@ $output = Join-Path $root 'src\Sincroniza.Installer.App\bin\Release\net472'
 $dist = Join-Path $root 'dist'
 $package = Join-Path $dist 'Sincroniza'
 $zip = Join-Path $dist 'Sincroniza.zip'
+$server = Join-Path $dist 'SincronizaServer'
+$serverZip = Join-Path $dist 'SincronizaServer.zip'
+$serverFiles = Join-Path $root 'server'
 $sums = Join-Path $dist 'SHA256SUMS.txt'
 
 function Assemble {
@@ -43,17 +47,35 @@ function Assemble {
         Copy-Item (Join-Path $payload $file) (Join-Path $package 'payload')
     }
     Copy-Item (Join-Path $root 'packaging\*') $package -Recurse
+
+    # The standalone server: HKMP's console server from the fork, the HKMP build the installer pins, and the
+    # Sincroniza server addon, which the server loads from its own folder.
+    New-Item -ItemType Directory -Force $server | Out-Null
+    Copy-Item (Join-Path $serverFiles 'payload\*') $server
+    foreach ($file in @([Sincroniza.Installer.Core.Packages.HkmpPackage]::Files) + @('Sincroniza.Core.dll', 'Sincroniza.Protocol.dll', 'Sincroniza.Server.dll')) {
+        Copy-Item (Join-Path $payload $file) $server
+    }
+    Copy-Item (Join-Path $serverFiles 'packaging\*') $server -Recurse
 }
 
 function Archive {
     if (-not (Test-Path -LiteralPath $package)) { throw 'Run the Assemble stage first.' }
     if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip }
     Compress-Archive -Path $package -DestinationPath $zip
+    if (-not (Test-Path -LiteralPath $server)) { throw 'Run the Assemble stage first.' }
+    if (Test-Path -LiteralPath $serverZip) { Remove-Item -LiteralPath $serverZip }
+    Compress-Archive -Path $server -DestinationPath $serverZip
 
-    $lines = @(Get-ChildItem $package -Recurse -File | Sort-Object FullName | ForEach-Object {
-        '{0}  Sincroniza/{1}' -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.FullName.Substring($package.Length + 1).Replace('\', '/')
-    })
-    $lines += '{0}  {1}' -f (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower(), (Split-Path $zip -Leaf)
+    $lines = @()
+    foreach ($folder in $package, $server) {
+        $name = Split-Path $folder -Leaf
+        $lines += @(Get-ChildItem $folder -Recurse -File | Sort-Object FullName | ForEach-Object {
+            '{0}  {1}/{2}' -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $name, $_.FullName.Substring($folder.Length + 1).Replace('\', '/')
+        })
+    }
+    foreach ($archive in $zip, $serverZip) {
+        $lines += '{0}  {1}' -f (Get-FileHash $archive -Algorithm SHA256).Hash.ToLower(), (Split-Path $archive -Leaf)
+    }
     [IO.File]::WriteAllLines($sums, $lines)
     $lines
 }
