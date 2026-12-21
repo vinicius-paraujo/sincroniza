@@ -2,7 +2,7 @@
 
 Every notable change to Sincroniza and to the HKMP build made for it, newest first.
 
-## 1.2.0b (unreleased)
+## 1.2.0b (2026-12-20)
 
 ### Full enemy sync
 
