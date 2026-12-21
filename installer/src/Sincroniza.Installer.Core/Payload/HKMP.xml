@@ -4982,6 +4982,54 @@
         <member name="M:Hkmp.Game.Client.Entity.Component.EnemySpawnerComponent.Destroy">
             <inheritdoc />
         </member>
+        <member name="T:Hkmp.Game.Client.Entity.Component.EnemyTargetComponent">
+            <inheritdoc />
+            This component carries the player an enemy is chasing to the clients that follow it.
+            <remarks>
+            The mod that chooses targets keeps the chosen knight in a machine variable with a fixed name. References to
+            objects cannot be sent, so the knight travels as its player's username. A client that takes the enemy over puts
+            that knight back in the variable, and the enemy keeps chasing the same player instead of choosing again from
+            scratch.
+            </remarks>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.Component.EnemyTargetComponent.VariableName">
+            <summary>
+            The name of the machine variable that holds the chosen knight.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.Component.EnemyTargetComponent.Interval">
+            <summary>
+            How often, in seconds, the scene host looks for a new target.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.Component.EnemyTargetComponent._target">
+            <summary>
+            The last target sent, or received from the scene host.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Game.Client.Entity.Component.EnemyTargetComponent.IsControlled">
+            <inheritdoc />
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Component.EnemyTargetComponent.ResumeTarget">
+            <summary>
+            Puts the previous scene host's target in the machines of the original that aim through the variable, before
+            they choose again.
+            </summary>
+            <remarks>
+            Only machines that already hold the variable aim through it. Giving it to the others, such as a machine that
+            only relays messages, would leave there a target that nothing ever changes, and the scene host would keep
+            sending it.
+            </remarks>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Component.EnemyTargetComponent.InitializeHost">
+            <inheritdoc />
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Component.EnemyTargetComponent.Update(Hkmp.Networking.Packet.Data.EntityNetworkData,System.Boolean)">
+            <inheritdoc />
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Component.EnemyTargetComponent.Destroy">
+            <inheritdoc />
+        </member>
         <member name="T:Hkmp.Game.Client.Entity.Component.EntityComponent">
             <summary>
             Class for a generalizable part of an entity that requires networking for a specific feature.
@@ -5053,6 +5101,9 @@
         </member>
         <member name="F:Hkmp.Game.Client.Entity.Component.EntityComponentType.Body">
             <summary>Everything the machines can set on the body, sent whole; see BodyState.</summary>
+        </member>
+        <member name="F:Hkmp.Game.Client.Entity.Component.EntityComponentType.EnemyTarget">
+            <summary>The player an enemy is chasing, so the next scene host resumes the chase; see EnemyTargetComponent.</summary>
         </member>
         <member name="T:Hkmp.Game.Client.Entity.Component.FlipPlatformComponent">
             <inheritdoc />
@@ -8097,6 +8148,21 @@
         </member>
         <member name="M:Hkmp.Game.Client.Hosting.LocalHostClient.Disconnect">
             <inheritdoc />
+        </member>
+        <member name="T:Hkmp.Game.Client.KnightNames">
+            <summary>
+            Names the knights of the room by their players' usernames, which the server keeps unique.
+            </summary>
+            <remarks>
+            A client does not know its own player id, so a knight is sent by username: every client knows its own and the
+            other players'.
+            </remarks>
+        </member>
+        <member name="M:Hkmp.Game.Client.KnightNames.NameOf(UnityEngine.GameObject)">
+            <summary>The username of the player whose knight this is, or null when it is not a knight.</summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.KnightNames.KnightOf(System.String)">
+            <summary>The knight of the player with this username in the local room, or null.</summary>
         </member>
         <member name="T:Hkmp.Game.Client.Lifts.LiftCalls">
             <summary>
