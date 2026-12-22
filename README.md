@@ -23,6 +23,10 @@ Sincroniza lets you play Hollow Knight in multiplayer. Unlike plain HKMP, every 
 
 If you're interested in the mod, see the **[documentation](https://sincroniza.markineo.com.br)**. It covers installation, how to play and how to get past CGNAT so other players can reach you over UDP, the protocol the game's multiplayer uses. Developers may find it useful too, but it's written for players.
 
+## One World for Everyone
+
+Every enemy is shared. Bosses, regular enemies and anything that spawns mid-fight have the same position and health for everyone, and every player's hits count. One player's game runs the room; if that player leaves, someone else takes over and the fight goes on.
+
 ## Wait for Everyone
 
 Boss fights and enemy arenas don't start until everyone taking part is there. If you arrive first, your knight waits at the entrance and can't take damage. When the last player walks in, a three-second countdown starts, and everyone gets control back at the same moment.
@@ -33,7 +37,7 @@ The fight is balanced for the size of the group. Every hit the boss takes is div
 
 ## Keep Watching
 
-If you die during a fight, you come back to the arena as a spectator and watch through the eyes of a player who's still fighting. Left and right switch between players. When the fight ends, you return to your bench.
+If you die during a fight, you come back to the arena as a spectator and watch through the eyes of a player who's still fighting. The screen shows a mask for each living player, and left and right switch between them. When the fight ends, you return to your bench.
 
 <p align="center"><img src="assets/readme/spectator.gif" alt="A dead player watching the rest of the boss fight through another player" width="640"></p>
 
@@ -59,13 +63,15 @@ Players can also connect from inside a save. The game re-enters the current room
 
 ## Skins
 
-The pause menu has a skin selector, and the other players see the skin you pick. The skins are made by artists from the Hollow Knight community and listed on [skins.markineo.com.br](https://skins.markineo.com.br); the game downloads each one the first time it is needed. Each skin shows its author and a link to the original source. If you made one of them and want it removed, tell us on the [Sincroniza Discord](https://discord.gg/HVKdkHvQ9t).
+The pause menu has a skin selector, and the other players see the skin you pick. The skins are made by artists from the Hollow Knight community and kept on skins.markineo.com.br; the game downloads each one the first time it is needed. Each skin shows its author and a link to the original source. If you made one of them and want it removed, tell us on the [Sincroniza Discord](https://discord.gg/HVKdkHvQ9t).
+
+The menu also has a HUD tab, with community HUDs for your health and soul. Your HUD is only yours; the others only see its mask, in the wait before a fight and when they spectate you.
 
 When another player wears a skin you don't have, the game asks you to pause and offers to download it. The skin menu has an option to download them automatically.
 
 If you use another skin mod, turn off Sincroniza's skins under **Settings** in the installer.
 
-<p align="center"><img src="assets/readme/skins.gif" alt="The welcome message, then the skin selector with the community skins notice, going through Sincroniza's own skins and the Skin Pack before applying one" width="640"></p>
+<p align="center"><img src="assets/readme/skins.gif" alt="The skin menu opened from the pause menu, going through community skins and applying one, then choosing a HUD in the HUD tab" width="640"></p>
 
 ## Installation
 
@@ -80,17 +86,19 @@ Sincroniza runs on Windows, with the Steam or GOG version of Hollow Knight. Ever
 
 To play, one player picks **Host** and chooses a save, and everyone else picks **Connect** and types the host's address. Whoever connects gets the host's save, so the whole group plays the same game. The [documentation](https://sincroniza.markineo.com.br) covers opening the network port and playing over the internet.
 
-Run the installer again to start the game, change HKMP's options under **Settings** or repair the installation. Damage between players is off by default and can be turned on there.
+Run the installer again to start the game, change HKMP's options under **Settings** or repair the installation. It checks for a new version when it opens and updates itself when you click **Update**. Damage between players is off by default and can be turned on there.
 
-Players on the same major version can always play together. If versions don't match, the game tells you before connecting; updating to the latest release fixes it.
+Players need the same minor version to play together: 1.2.0 plays with 1.2.1, but not with 1.1.0. If versions don't match, the game tells you before connecting; updating to the latest release fixes it.
+
+Each release also includes `SincronizaServer.zip`, a [standalone server](https://sincroniza.markineo.com.br/play/standalone-server/) that keeps the room open without anyone hosting from the game.
 
 ## Safety
 
 - **Open source.** The mod and the installer are both in this repository. Each release lists the SHA-256 hash of every file, so you can check that your download is the published one.
-- **Official sources.** The installer downloads the Modding API from its official source and checks the file before using it. The HKMP version it installs is fixed and checked by its hash.
+- **Official sources.** The installer downloads the Modding API from its official source and checks the file before using it. The HKMP version it installs is fixed and checked by its hash. Updates come only from this repository's releases and are checked against the published hashes.
 - **Limited changes.** The installer only writes to the game folder and to the settings files of HKMP and Sincroniza, and backs them up before changing them. It never reads or shows your HKMP authentication key.
 - **Save backups.** The first time a save loads in each session, Sincroniza copies it to a backup folder before anything writes to it. It keeps the five newest copies of each slot.
-- **No data collection.** The mod only talks to the HKMP server you're playing on. It doesn't collect or send anything else.
+- **No data collection.** The mod talks to the HKMP server you're playing on and to skins.markineo.com.br, where it reads the skin list and downloads skins. It doesn't collect or send anything else.
 
 The installer isn't digitally signed yet, so Windows SmartScreen may warn you before it opens. Choose **More info** and then **Run anyway**, or compare the file's hash with the one in the release first.
 

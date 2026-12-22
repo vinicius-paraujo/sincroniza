@@ -35,7 +35,7 @@ Optionally, `SincronizaGameDirs` lists the `Managed` folders of local game copie
 
 ## Versions
 
-The mod follows semantic versioning, and the version is defined once in `Sincroniza.Core/Versioning/ModVersion.cs`. HKMP only accepts a client whose addon version matches the server's exactly, so the addons report only the major number to HKMP. Players with the same major version can therefore play together with different minor and patch versions. The full version is exchanged right after connecting and appears in the log.
+The mod follows semantic versioning, and the version is defined once in `Sincroniza.Core/Versioning/ModVersion.cs`. HKMP only accepts a client whose addon version matches the server's exactly, so the addons report only the major and minor numbers to HKMP. Players on the same minor version can therefore play together with different patch versions. The full version is exchanged right after connecting and appears in the log.
 
 ## Boss fights
 
@@ -43,13 +43,15 @@ Each boss fight is described by one JSON file in `src/Sincroniza.Client/Bosses/D
 
 The `targets` entries name each boss FSM, its target variables and the states that prepare an attack. At those states the scene host selects the nearest living player in the room, excluding spectators. With nobody eligible, the boss keeps its previous target, or the local knight if it has none. The target stays with that attack; the game's own actions still determine its direction, trajectory and limits. Each boss has a private target reference, leaving the global `Hero` and other FSMs untouched. State-entry interception preserves action indexes used by HKMP and reapplies the binding when HKMP creates a new FSM from a template.
 
-Player positions and room presence come from HKMP. Sincroniza reports combat status only when it changes and relays it through the server, including a snapshot for a newly connected client. An unreported player is ineligible until its status arrives. Spectating is an explicit Sincroniza state, independent of visibility; it does not implement the spectator camera or respawn flow.
+Player positions and room presence come from HKMP. Sincroniza reports combat status only when it changes and relays it through the server, including a snapshot for a newly connected client. An unreported player is ineligible until its status arrives. Spectating is an explicit Sincroniza state, independent of visibility.
 
-## Knight skins
+## Skins and HUDs
 
-The pause menu's Skins screen follows the game's menu navigation and lists the installed skins: Default, Silly Knight and Patriot Knight. Browsing shows a static frontal portrait; confirming applies the choice, which is kept in global settings between sessions. Keyboard and controller use the native menu actions and binding icons. The server relays each player's choice and supplies existing choices to late joiners. No images travel over the network.
+The pause menu's Skins screen has two tabs, Knight and HUD, and follows the game's menu navigation. Both list the catalog of `skins.markineo.com.br`, read when the game starts and when the menu opens. The images are downloaded when someone wears or browses a skin, checked against the catalog's SHA-256 and kept in the `SkinCache` folder next to the mod. When the site does not answer, the saved catalog is used and only downloaded skins can be chosen.
 
-The default Knight uses the game assets already installed. The bundled Silly Knight and Patriot Knight replace only the Knight and Sprint textures, preserving native animation and collision geometry. Their sheets follow [the art delivery contract](src/Sincroniza.Client/Visuals/Art/README.md), are embedded in the client library and are delivered by the installer's existing mod package. Without a complete valid pair, that custom look is unavailable and remote references to it use the default Knight.
+A skin replaces the Knight texture and, when it has one, the Sprint texture, preserving native animation and collision geometry. A HUD replaces the HUD atlas, the soul orb or both. The formats are described in [the art notes](src/Sincroniza.Client/Visuals/Art/README.md). Only the default Knight's portrait is embedded in the client library.
+
+Choices are kept in global settings between sessions. The server relays each player's skin and HUD numbers and supplies existing choices to late joiners; no images travel over the network. A player's HUD is drawn only in their own game, except for its mask, which the others see in the waiting indicator and the spectator screen.
 
 Each body owns its skin materials. The tk2d material-selection hook supplies the chosen atlas before a frame's material is assigned, so native flash blocks can be replaced or cleared without removing the look. Other sprite collections retain their native materials. Remote bodies are bound on room entry and on receipt of a newer choice. Server states use HKMP collections so multiple players' choices survive the same pending network update.
 
