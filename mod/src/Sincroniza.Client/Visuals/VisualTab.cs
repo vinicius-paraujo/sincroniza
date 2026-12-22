@@ -54,7 +54,6 @@ internal sealed class VisualTab : MonoBehaviour, IPointerClickHandler
     public void SetActive(bool active)
     {
         _label.color = active ? Palette.Amber : Idle;
-        _arrow.GetComponent<Image>().color = Idle;
     }
 
     public void OnPointerClick(PointerEventData data)

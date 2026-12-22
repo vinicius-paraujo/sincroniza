@@ -1,5 +1,9 @@
+using System;
+using System.Collections.Generic;
 using Hkmp.Api.Client;
+using Sincroniza.Core.Barrier;
 using Sincroniza.Core.Localization;
+using UnityEngine;
 
 namespace Sincroniza.Client.Spectating.Presentation;
 
@@ -9,15 +13,17 @@ public sealed class SpectatorPresentation
     private const float EntrySeconds = 0.9f;
     private const float FarSwitchSeconds = 0.45f;
 
+    private readonly Localizer _texts;
     private readonly SpectatorIndicator _indicator;
     private readonly DreamVignette _vignette;
     private readonly WhiteFade _white;
     private readonly DreamNailSound _sound = new DreamNailSound();
     private readonly SpectatorScreenClutter _clutter;
 
-    public SpectatorPresentation(IClientManager manager, Localizer texts)
+    public SpectatorPresentation(IClientManager manager, Localizer texts, Func<MaskOwner, Texture> maskAtlas)
     {
-        _indicator = SpectatorIndicator.Create(texts.Get("spectator.watching"));
+        _texts = texts;
+        _indicator = SpectatorIndicator.Create(maskAtlas);
         _vignette = DreamVignette.Create();
         _white = WhiteFade.Create();
         _clutter = new SpectatorScreenClutter(manager);
@@ -30,7 +36,8 @@ public sealed class SpectatorPresentation
         _sound.Play();
         _white.ClearFromWhite(EntrySeconds);
         _vignette.Show();
-        _indicator.Show(watched);
+        // Read on every entry, so the label follows a change of the game's language.
+        _indicator.Show(_texts.Get("spectator.watching"), watched);
         _clutter.Hide();
     }
 
@@ -40,6 +47,8 @@ public sealed class SpectatorPresentation
         if (far) _white.ClearFromWhite(FarSwitchSeconds);
         _indicator.Switch(watched, direction);
     }
+
+    public void ShowPlayers(IReadOnlyList<ushort> living, ushort? watched) => _indicator.ShowPlayers(living, watched);
 
     public void Keep() => _clutter.Keep();
 

@@ -1,37 +1,47 @@
+using System;
+using System.Collections.Generic;
 using Sincroniza.Client.Ui;
+using Sincroniza.Core.Barrier;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace Sincroniza.Client.Spectating.Presentation;
 
-// The fixed band at the bottom centre: "Spectating", the watched player's name and the switch arrows.
+/// <summary>
+/// The fixed text at the bottom centre: "Spectating", the watched player's name between the switch arrows, and
+/// a mask per living player. It has no panel, so the fight stays visible behind it.
+/// </summary>
 public sealed class SpectatorIndicator : MonoBehaviour
 {
-    private const float Bottom = 80f;
-    private const float ArrowSize = 46f;
-    private const float ArrowGap = 42f;
-    private const float MinBlockWidth = 307f;
+    private const float CentreHeight = 165f;
+    private const float ArrowWidth = 34f;
+    private const float ArrowGap = 34f;
+    private const float NameHeight = 17f;
     private const float PulseSeconds = 0.3f;
 
     private CanvasGroup _group;
-    private RectTransform _band;
-    private SpacedText _name;
-    private RectTransform _left;
-    private RectTransform _right;
+    private Text _label;
+    private Text _name;
+    private LivingMasks _masks;
+    private Image _left;
+    private Image _right;
     private RectTransform _pulsing;
     private float _pulse;
     private float _targetAlpha;
 
-    public static SpectatorIndicator Create(string label)
+    public static SpectatorIndicator Create(Func<MaskOwner, Texture> atlasOf)
     {
         Canvas canvas = UiFactory.Canvas("Sincroniza Spectator Indicator", sortingOrder: 52);
         SpectatorIndicator indicator = canvas.gameObject.AddComponent<SpectatorIndicator>();
-        indicator.Build(canvas.transform, label);
+        indicator.Build(canvas.transform, atlasOf);
         return indicator;
     }
 
-    public void Show(string name)
+    public void Show(string label, string name)
     {
+        _label.text = label;
+        MenuPointer.Load(_left);
+        MenuPointer.Load(_right);
         SetName(name);
         _targetAlpha = 1f;
     }
@@ -39,50 +49,54 @@ public sealed class SpectatorIndicator : MonoBehaviour
     public void Switch(string name, int direction)
     {
         SetName(name);
-        _pulsing = direction < 0 ? _left : _right;
+        _pulsing = (direction < 0 ? _left : _right).rectTransform;
         _pulse = PulseSeconds;
+    }
+
+    /// <summary>The players that can be watched. With a single one there is nobody to switch to, so the arrows go.</summary>
+    public void ShowPlayers(IReadOnlyList<ushort> living, ushort? watched)
+    {
+        _masks.Show(living, watched);
+        bool canSwitch = living.Count > 1;
+        _left.gameObject.SetActive(canSwitch);
+        _right.gameObject.SetActive(canSwitch);
     }
 
     public void Hide() => _targetAlpha = 0f;
 
     public bool Hidden => _group.alpha <= 0f;
 
-    private void Build(Transform root, string label)
+    private void Build(Transform root, Func<MaskOwner, Texture> atlasOf)
     {
         _group = root.GetComponent<CanvasGroup>();
         _group.alpha = 0f;
         _group.blocksRaycasts = false;
 
-        _band = UiFactory.Node(root, "Band", new Vector2(0.5f, 0f), new Vector2(0, Bottom + 50f), new Vector2(900, 100));
-        Image background = UiFactory.Image(_band, "Background", DrawnSprites.Band, Palette.DarkBrown * new Color(1, 1, 1, 0.62f),
-            Vector2.zero, _band.sizeDelta);
-        background.type = Image.Type.Simple;
+        RectTransform panel = UiFactory.Node(root, "Panel", new Vector2(0.5f, 0f), new Vector2(0, CentreHeight), new Vector2(900, 200));
+        _label = UiFactory.Text(panel, "Label", GameFonts.Body, 32, Palette.LilacWhite, new Vector2(0, 59), new Vector2(600, 40));
+        _label.fontStyle = FontStyle.Italic;
+        SoftOutline.Add(_label);
+        _name = UiFactory.Text(panel, "Name", GameFonts.Title, 44, Palette.LilacWhite, new Vector2(0, NameHeight), new Vector2(900, 56));
+        SoftOutline.Add(_name);
 
-        Text caption = UiFactory.Text(_band, "Label", GameFonts.Body, 24, Palette.Amber, new Vector2(0, 26), new Vector2(600, 30));
-        caption.fontStyle = FontStyle.Italic;
-        caption.text = label;
-        _name = new SpacedText(_band, "Name", GameFonts.Title, 40, Palette.LilacWhite, new Vector2(0, -12), 5f);
-
-        _left = Arrow(_band, "Left", -1);
-        _right = Arrow(_band, "Right", 1);
+        _left = Arrow(panel, "Left", -1);
+        _right = Arrow(panel, "Right", 1);
+        _masks = new LivingMasks(panel, new Vector2(0, -58), atlasOf);
     }
 
-    private static RectTransform Arrow(Transform parent, string name, int direction)
+    private static Image Arrow(Transform parent, string name, int direction)
     {
-        Image arrow = UiFactory.Image(parent, name, DrawnSprites.Arrow, Palette.Amber, new Vector2(0, -12), new Vector2(ArrowSize, ArrowSize));
-        arrow.rectTransform.localScale = new Vector3(direction, 1, 1);
-        return arrow.rectTransform;
+        Image arrow = MenuPointer.Create(parent, name, direction, ArrowWidth, new Vector2(0, NameHeight));
+        SoftOutline.Add(arrow);
+        return arrow;
     }
 
     private void SetName(string name)
     {
-        _name.Set(name.ToUpperInvariant());
-        float block = Mathf.Max(MinBlockWidth, _name.Rect.sizeDelta.x);
-        float offset = block / 2f + ArrowGap + ArrowSize / 2f;
-        _left.anchoredPosition = new Vector2(-offset, _left.anchoredPosition.y);
-        _right.anchoredPosition = new Vector2(offset, _right.anchoredPosition.y);
-        _band.sizeDelta = new Vector2(2 * offset + ArrowSize + 230f, _band.sizeDelta.y);
-        _band.GetChild(0).GetComponent<RectTransform>().sizeDelta = _band.sizeDelta;
+        _name.text = name.ToUpperInvariant();
+        float offset = _name.preferredWidth / 2f + ArrowGap + ArrowWidth / 2f;
+        _left.rectTransform.anchoredPosition = new Vector2(-offset, NameHeight);
+        _right.rectTransform.anchoredPosition = new Vector2(offset, NameHeight);
     }
 
     private void Update()

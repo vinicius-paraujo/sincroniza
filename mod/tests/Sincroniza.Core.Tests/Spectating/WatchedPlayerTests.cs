@@ -22,6 +22,16 @@ public class WatchedPlayerTests
     }
 
     [Fact]
+    public void Lists_the_living_players_in_the_order_the_switch_follows()
+    {
+        var watched = new WatchedPlayer();
+        watched.Update(new ushort[] { 9, 2, 5 });
+        Assert.Equal(new ushort[] { 2, 5, 9 }, watched.Players);
+        watched.Update(new ushort[] { 9 });
+        Assert.Equal(new ushort[] { 9 }, watched.Players);
+    }
+
+    [Fact]
     public void A_dead_or_disconnected_target_is_replaced_by_the_next_survivor()
     {
         var watched = new WatchedPlayer();

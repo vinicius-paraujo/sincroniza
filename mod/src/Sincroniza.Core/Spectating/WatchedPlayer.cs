@@ -7,6 +7,9 @@ public sealed class WatchedPlayer
     private readonly List<ushort> _players = new List<ushort>();
     public ushort? Current { get; private set; }
 
+    /// <summary>The living players in the order the switch goes through them.</summary>
+    public IReadOnlyList<ushort> Players => _players;
+
     public void Update(IEnumerable<ushort> living)
     {
         _players.Clear();

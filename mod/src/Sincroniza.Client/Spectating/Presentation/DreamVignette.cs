@@ -5,13 +5,15 @@ using UnityEngine.UI;
 
 namespace Sincroniza.Client.Spectating.Presentation;
 
-// The dream border: a still light rim, with particles rising only inside it so the arena stays clear.
+// The dream border: the edges of the screen darken softly, with particles rising only there so the arena stays clear.
 public sealed class DreamVignette : MonoBehaviour
 {
     private const int ParticleCount = 36;
     private const float Edge = 110f;
     private const float Width = 1920f;
     private const float Height = 1080f;
+
+    private static readonly Color EdgeColor = new Color(0.02f, 0.016f, 0.04f, 1f);
 
     private readonly List<Particle> _particles = new List<Particle>();
     private CanvasGroup _group;
@@ -37,7 +39,7 @@ public sealed class DreamVignette : MonoBehaviour
         _group.alpha = 0f;
         _group.blocksRaycasts = false;
 
-        Image rim = UiFactory.Image(root, "Rim", DrawnSprites.DreamRim, Palette.LilacWhite, Vector2.zero, Vector2.zero);
+        Image rim = UiFactory.Image(root, "Rim", DrawnSprites.EdgeShade, EdgeColor, Vector2.zero, Vector2.zero);
         RectTransform rect = rim.rectTransform;
         rect.anchorMin = Vector2.zero;
         rect.anchorMax = Vector2.one;

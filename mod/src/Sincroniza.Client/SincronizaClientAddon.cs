@@ -1,3 +1,4 @@
+using System;
 using Hkmp.Api.Client;
 using Hkmp.Api.Client.Networking;
 using Sincroniza.Client.Barrier;
@@ -15,10 +16,12 @@ using Sincroniza.Client.Saves;
 using Sincroniza.Client.Session;
 using Sincroniza.Client.Spectating;
 using Sincroniza.Client.Visuals;
+using Sincroniza.Core.Barrier;
 using Sincroniza.Core.Localization;
 using Sincroniza.Core.Logging;
 using Sincroniza.Core.Versioning;
 using Sincroniza.Protocol;
+using UnityEngine;
 
 namespace Sincroniza.Client;
 
@@ -101,13 +104,15 @@ public sealed class SincronizaClientAddon : ClientAddon
         clientApi.ClientManager.PlayerDisconnectEvent += _ => targeting.Refresh();
 
         var indicator = WaitingIndicator.Create(Texts);
-        if (visuals != null) indicator.AtlasOf = visuals.MaskAtlas;
+        Func<MaskOwner, Texture> maskAtlas = null;
+        if (visuals != null) maskAtlas = visuals.MaskAtlas;
+        indicator.AtlasOf = maskAtlas;
         var barrier = new BarrierClient(new FightStarts(Bosses, log), indicator, sender,
             clientApi.ClientManager, clientApi.NetClient, () => PlayerCount.Count, log,
             () => CombatPlayers.LocalSpectates, fight.ActiveHere);
         barrier.Register(receiver);
         new FightEndObserver(fight, () => clientApi.ClientManager.IsSceneHost, log).Register();
-        SpectatorClient.Attach(clientApi.ClientManager, CombatPlayers, fight, Texts, log);
+        SpectatorClient.Attach(clientApi.ClientManager, CombatPlayers, fight, Texts, maskAtlas, log);
         ReconnectionClient.Attach(clientApi.ClientManager, Texts, log);
 
         log.Info($"Client addon {ModVersion.Current} initialized.");

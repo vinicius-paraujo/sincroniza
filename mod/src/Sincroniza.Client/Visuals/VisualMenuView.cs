@@ -417,6 +417,7 @@ internal sealed class VisualMenuView
         return button;
     }
 
+    private const float CursorWidth = 27f;
     private const string LanternSprite = "Lumafly_Lantern0000";
     private static Sprite s_selection;
 
@@ -426,13 +427,8 @@ internal sealed class VisualMenuView
     private static Sprite Sliced(Sprite sprite, float border) => sprite == null ? null
         : Sprite.Create(sprite.texture, sprite.rect, Vector2.one / 2, 100, 0, SpriteMeshType.FullRect, new Vector4(border, border, border, border));
 
-    internal static RectTransform Cursor(Transform parent, string name, int direction)
-    {
-        Image cursor = UiFactory.Image(parent, name, DrawnSprites.Arrow, Palette.Amber, Vector2.zero, new Vector2(34, 34));
-        cursor.rectTransform.localScale = new Vector3(direction, 1, 1);
-        cursor.raycastTarget = false;
-        return cursor.rectTransform;
-    }
+    internal static RectTransform Cursor(Transform parent, string name, int direction) =>
+        MenuPointer.Create(parent, name, direction, CursorWidth, Vector2.zero).rectTransform;
 
     private static GameObject Selection(Transform parent, float width, float height)
     {

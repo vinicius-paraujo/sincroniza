@@ -2,6 +2,18 @@
 
 Every notable change to Sincroniza and to the HKMP build made for it, newest first.
 
+## Unreleased
+
+### Changed
+
+- The spectator screen has a new look, with a mask for each living player from that player's HUD.
+- The spectator screen and the skins menu use the game's own menu arrows.
+
+### Fixed
+
+- The chosen HUD is kept when the game is reopened.
+- The spectator screen follows a change of the game's language.
+
 ## 1.2.0b (2026-12-20)
 
 ### Full enemy sync

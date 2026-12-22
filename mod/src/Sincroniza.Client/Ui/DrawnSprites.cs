@@ -14,7 +14,7 @@ public static class DrawnSprites
     private static Sprite s_maskFilled;
     private static Sprite s_maskOutline;
     private static Sprite s_fadeIn;
-    private static Sprite s_arrow;
+    private static Sprite s_edgeShade;
     private static Sprite s_dreamRim;
     private static Sprite s_dot;
     private static Sprite s_bug;
@@ -53,9 +53,6 @@ public static class DrawnSprites
     /// <summary>A mask shape, outlined, for a player still on the way.</summary>
     public static Sprite MaskOutline => s_maskOutline ? s_maskOutline : s_maskOutline = Draw(48, 62, (x, y) => Mask(x, y, filled: false));
 
-    /// <summary>The menu-style arrow pointing right: a blade with a short stem and an open tip.</summary>
-    public static Sprite Arrow => s_arrow ? s_arrow : s_arrow = Draw(48, 48, (x, y) => ArrowShape(x * 24, (1 - y) * 24));
-
     /// <summary>A light rim around a 16:9 screen: a thin bright edge over a wider, faint one.</summary>
     public static Sprite DreamRim => s_dreamRim ? s_dreamRim : s_dreamRim = Draw(320, 180, (x, y) =>
     {
@@ -63,6 +60,15 @@ public static class DrawnSprites
         float thin = 0.85f * Mathf.Pow(Mathf.Clamp01(1 - edge / 0.014f), 2f);
         float wide = 0.28f * Mathf.Clamp01(1 - edge / 0.06f);
         return Math.Max(thin, wide);
+    });
+
+    /// <summary>A shade over the edges of the screen, clear across the middle and darkest in the corners.</summary>
+    public static Sprite EdgeShade => s_edgeShade ? s_edgeShade : s_edgeShade = Draw(320, 180, (x, y) =>
+    {
+        float distance = new Vector2((x - 0.5f) / 0.62f, (y - 0.5f) / 0.64f).magnitude;
+        return distance < 0.86f
+            ? 0.42f * Mathf.InverseLerp(0.66f, 0.86f, distance)
+            : Mathf.Lerp(0.42f, 0.85f, Mathf.InverseLerp(0.86f, 1f, distance));
     });
 
     /// <summary>A small soft dot, for particles.</summary>
@@ -74,32 +80,6 @@ public static class DrawnSprites
 
     /// <summary>A horizontal line that is transparent on the left and solid on the right.</summary>
     public static Sprite FadeIn => s_fadeIn ? s_fadeIn : s_fadeIn = Draw(256, 4, (x, y) => x);
-
-    // The arrow in a 24-unit box, y pointing down: a filled blade, a stem and a chevron at the tip.
-    private static float ArrowShape(float x, float y)
-    {
-        if (InTriangle(x, y, 5f, 4.5f, 15.5f, 12f, 7.2f, 12f) || InTriangle(x, y, 5f, 19.5f, 15.5f, 12f, 7.2f, 12f)) return 1f;
-        if (NearSegment(x, y, 15.5f, 12f, 20f, 12f) || NearSegment(x, y, 18f, 9.6f, 20.4f, 12f)
-            || NearSegment(x, y, 20.4f, 12f, 18f, 14.4f)) return 1f;
-        return 0f;
-    }
-
-    private static bool InTriangle(float px, float py, float ax, float ay, float bx, float by, float cx, float cy)
-    {
-        float d1 = (px - bx) * (ay - by) - (ax - bx) * (py - by);
-        float d2 = (px - cx) * (by - cy) - (bx - cx) * (py - cy);
-        float d3 = (px - ax) * (cy - ay) - (cx - ax) * (py - ay);
-        bool negative = d1 < 0 || d2 < 0 || d3 < 0;
-        bool positive = d1 > 0 || d2 > 0 || d3 > 0;
-        return !(negative && positive);
-    }
-
-    private static bool NearSegment(float px, float py, float ax, float ay, float bx, float by)
-    {
-        var segment = new Vector2(bx - ax, by - ay);
-        float t = Mathf.Clamp01(Vector2.Dot(new Vector2(px - ax, py - ay), segment) / segment.sqrMagnitude);
-        return Vector2.Distance(new Vector2(px, py), new Vector2(ax, ay) + segment * t) <= 0.6f;
-    }
 
     // An egg shape, wider at the top like the game's masks.
     private static float Mask(float x, float y, bool filled)

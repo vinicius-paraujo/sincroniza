@@ -1,4 +1,5 @@
-﻿using System.Collections;
+﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using GlobalEnums;
@@ -7,6 +8,7 @@ using Modding;
 using Sincroniza.Client.Bosses;
 using Sincroniza.Client.Session;
 using Sincroniza.Client.Spectating.Presentation;
+using Sincroniza.Core.Barrier;
 using Sincroniza.Core.Bosses;
 using Sincroniza.Core.Localization;
 using Sincroniza.Core.Logging;
@@ -53,7 +55,8 @@ public sealed class SpectatorClient : MonoBehaviour
         || (Phase == SpectatorPhase.Leaving && !_leaving);
     private bool HoldFade => !_revealed && !_leaving && Phase != SpectatorPhase.None;
 
-    public static SpectatorClient Attach(IClientManager manager, CombatPlayers combat, FightClient fight, Localizer texts, ILog log)
+    public static SpectatorClient Attach(IClientManager manager, CombatPlayers combat, FightClient fight, Localizer texts,
+        Func<MaskOwner, Texture> maskAtlas, ILog log)
     {
         var host = new GameObject("Sincroniza Spectator");
         DontDestroyOnLoad(host);
@@ -63,7 +66,7 @@ public sealed class SpectatorClient : MonoBehaviour
         client._fight = fight;
         client._log = log;
         client._visibility = new SpectatorVisibility(manager, combat);
-        client._presentation = new SpectatorPresentation(manager, texts);
+        client._presentation = new SpectatorPresentation(manager, texts, maskAtlas);
         client.Register();
         return client;
     }
@@ -89,7 +92,7 @@ public sealed class SpectatorClient : MonoBehaviour
         {
             if (!_fight.Roster.Active) _session.End(_session.FightId, _session.Instance);
             else if (HeroController.instance != null && !HeroController.instance.cState.transitioning)
-                BeginVoluntary(Object.FindObjectsOfType<TransitionPoint>(true)
+                BeginVoluntary(UnityEngine.Object.FindObjectsOfType<TransitionPoint>(true)
                     .FirstOrDefault(gate => gate.name == GameManager.instance.entryGateName));
         };
         _fight.Changed += state =>
@@ -221,6 +224,7 @@ public sealed class SpectatorClient : MonoBehaviour
             return;
         }
         if (_revealed && _watched.Current.HasValue && _watched.Current != before) Switched(before, 1);
+        _presentation.ShowPlayers(_watched.Players, _watched.Current);
         InputHandler input = InputHandler.Instance;
         if (input != null && input.inputActions.left.WasPressed) Move(-1);
         if (input != null && input.inputActions.right.WasPressed) Move(1);
@@ -271,7 +275,7 @@ public sealed class SpectatorClient : MonoBehaviour
                 && (_combat.StatusOf(player.Id) == CombatStatus.Dead
                     || _combat.StatusOf(player.Id) == CombatStatus.Spectating)));
         _shades.Apply(hideShades
-            ? Object.FindObjectsOfType<HealthManager>().Where(health => SpectatorShades.IsShade(health.name)).Select(health => health.gameObject)
+            ? UnityEngine.Object.FindObjectsOfType<HealthManager>().Where(health => SpectatorShades.IsShade(health.name)).Select(health => health.gameObject)
             : Enumerable.Empty<GameObject>(), hideShades);
         if (!HoldingBody) return;
         _body.Keep();
