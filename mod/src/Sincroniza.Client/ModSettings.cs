@@ -52,6 +52,25 @@ public sealed class ModSettings
         }
     }
 
+    /// <summary>
+    /// Takes over what the settings file held, or the defaults when there was none. This instance is kept, since the
+    /// rest of the mod already refers to it.
+    /// </summary>
+    public void Load(ModSettings saved)
+    {
+        saved = saved ?? new ModSettings();
+        Selected = saved.Selected;
+        SelectedSkin = saved.SelectedSkin;
+        SelectedVariant = saved.SelectedVariant;
+        SkinsEnabled = saved.SkinsEnabled;
+        CommunityNoticeSeen = saved.CommunityNoticeSeen;
+        WelcomeSeen = saved.WelcomeSeen;
+        AutoDownloadOthers = saved.AutoDownloadOthers;
+        HudSkin = saved.HudSkin;
+        HudVariant = saved.HudVariant;
+        MigrateLegacyChoice();
+    }
+
     /// <summary>Carries the choice of an older settings file over, once, unless a newer choice is already stored.</summary>
     public void MigrateLegacyChoice()
     {

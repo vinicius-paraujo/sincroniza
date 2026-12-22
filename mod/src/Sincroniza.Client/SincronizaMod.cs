@@ -18,17 +18,7 @@ namespace Sincroniza.Client;
 public sealed class SincronizaMod : Mod, IGlobalSettings<ModSettings>
 {
     internal static ModSettings Settings { get; } = new ModSettings();
-    public void OnLoadGlobal(ModSettings settings)
-    {
-        Settings.Selected = settings?.Selected ?? 0;
-        Settings.SelectedSkin = settings?.SelectedSkin ?? 0;
-        Settings.SelectedVariant = settings?.SelectedVariant ?? 0;
-        Settings.AutoDownloadOthers = settings?.AutoDownloadOthers ?? false;
-        Settings.MigrateLegacyChoice();
-        Settings.SkinsEnabled = settings?.SkinsEnabled ?? true;
-        Settings.CommunityNoticeSeen = settings?.CommunityNoticeSeen ?? false;
-        Settings.WelcomeSeen = settings?.WelcomeSeen ?? false;
-    }
+    public void OnLoadGlobal(ModSettings settings) => Settings.Load(settings);
     public ModSettings OnSaveGlobal() => Settings;
 
     public SincronizaMod() : base("Sincroniza")

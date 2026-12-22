@@ -20,6 +20,7 @@
     <Compile Include="..\..\src\Sincroniza.Client\Barrier\WaitDamageGuard.cs" Link="Production\WaitDamageGuard.cs" />
     <Compile Include="..\..\src\Sincroniza.Client\Barrier\WaitSettling.cs" Link="Production\WaitSettling.cs" />
     <Compile Include="..\..\src\Sincroniza.Client\Barrier\IWaitingIndicator.cs" Link="Production\IWaitingIndicator.cs" />
+    <Compile Include="..\..\src\Sincroniza.Client\ModSettings.cs" Link="Production\ModSettings.cs" />
     <None Include="..\..\src\Sincroniza.Client\Bosses\Data\*.json" Link="Bosses\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
