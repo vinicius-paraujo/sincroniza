@@ -17,7 +17,7 @@ public sealed class CombatPlayers : MonoBehaviour
 
     // The spectator flow sets this before returning to the arena; visibility does not determine eligibility.
     public bool Spectating { get; set; }
-    public Sincroniza.Core.Bosses.FightRoster Fight { get; set; }
+    public Sincroniza.Core.Bosses.FightRosters Fights { get; set; }
     public event System.Action Changed;
 
     public CombatStatus LocalStatus
@@ -28,7 +28,7 @@ public sealed class CombatPlayers : MonoBehaviour
             HeroController hero = HeroController.instance;
             if (hero == null) return CombatStatus.Unknown;
             if (hero.cState.dead || PlayerData.instance.health <= 0) return CombatStatus.Dead;
-            return Fight?.LocalCanFight(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name) == false
+            return Fights?.LocalCanFight(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name) == false
                 ? CombatStatus.Spectating : CombatStatus.Alive;
         }
     }
@@ -39,8 +39,8 @@ public sealed class CombatPlayers : MonoBehaviour
     public CombatStatus StatusOf(ushort id)
     {
         CombatStatus status = _remote.StatusOf(id);
-        if (status != CombatStatus.Dead && Fight?.Active == true
-            && !Fight.CanFight(id, UnityEngine.SceneManagement.SceneManager.GetActiveScene().name)) return CombatStatus.Spectating;
+        if (status != CombatStatus.Dead
+            && Fights?.CanFight(id, UnityEngine.SceneManagement.SceneManager.GetActiveScene().name) == false) return CombatStatus.Spectating;
         return status;
     }
 

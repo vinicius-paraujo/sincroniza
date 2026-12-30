@@ -35,9 +35,18 @@ public class WaitingRoomTests
     private readonly List<string> _cancelled = new List<string>();
     private readonly List<string> _ready = new List<string>();
 
+    private int _required;
+
+    private void Require(WaitingRoom room, int players)
+    {
+        _required = players;
+        room.Recount();
+    }
+
     private WaitingRoom Room(int players)
     {
-        var room = new WaitingRoom(players);
+        _required = players;
+        var room = new WaitingRoom(_ => _required);
         room.CountdownStarted += _started.Add;
         room.CountdownCancelled += _cancelled.Add;
         room.FightReady += _ready.Add;
@@ -49,9 +58,9 @@ public class WaitingRoomTests
     public void Increasing_n_announces_the_new_requirement_without_changing_arrivals()
     {
         WaitingRoom room = Room(2); room.Arrive("xero", 1); _changed.Clear();
-        room.SetPlayerCount(3);
+        Require(room, 3);
         Assert.Equal(new[] { "xero" }, _changed); Assert.Equal(1, room.Waiting("xero")); Assert.Empty(_started);
-        room.SetPlayerCount(3); Assert.Single(_changed);
+        Require(room, 3); Assert.Single(_changed);
     }
 
     [Fact]
@@ -133,7 +142,7 @@ public class WaitingRoomTests
         WaitingRoom room = Room(3);
         foreach (ushort player in new ushort[] { 1, 2, 3 }) room.Arrive("hornet-1", player);
         room.Remove(3);
-        room.SetPlayerCount(2);
+        Require(room, 2);
 
         Assert.Equal(new[] { "hornet-1", "hornet-1" }, _started);
         Assert.True(room.Finish("hornet-1"));
@@ -145,7 +154,7 @@ public class WaitingRoomTests
         WaitingRoom room = Room(2);
         room.Arrive("hornet-1", 1);
         room.Arrive("hornet-1", 2);
-        room.SetPlayerCount(3);
+        Require(room, 3);
 
         Assert.Equal(new[] { "hornet-1" }, _cancelled);
         Assert.False(room.IsCounting("hornet-1"));
@@ -213,7 +222,7 @@ public class WaitingRoomTests
         room.Arrive("mantis-lords", 2);
 
         room.Remove(3);
-        room.SetPlayerCount(2);
+        Require(room, 2);
 
         Assert.Equal(new[] { "mantis-lords" }, _started);
     }
@@ -242,7 +251,35 @@ public class WaitingRoomTests
     public void Without_players_nothing_starts()
     {
         WaitingRoom room = Room(0);
-        room.SetPlayerCount(0);
+        Require(room, 0);
         Assert.Empty(_started);
+    }
+
+    [Fact]
+    public void Each_fight_waits_only_for_its_own_players()
+    {
+        var required = new Dictionary<string, int> { ["false-knight"] = 1, ["hornet-1"] = 2 };
+        var room = new WaitingRoom(fightId => required[fightId]);
+        room.CountdownStarted += _started.Add;
+        room.CountdownCancelled += _cancelled.Add;
+        room.Arrive("hornet-1", 2);
+        room.Arrive("false-knight", 1);
+        Assert.Equal(new[] { "false-knight" }, _started);
+
+        required["hornet-1"] = 1;
+        room.Recount();
+        Assert.Equal(new[] { "false-knight", "hornet-1" }, _started);
+        Assert.Empty(_cancelled);
+    }
+
+    [Fact]
+    public void A_player_entering_the_room_during_the_countdown_cancels_it()
+    {
+        WaitingRoom room = Room(1);
+        room.Arrive("hornet-1", 1);
+        Require(room, 2);
+        Assert.Equal(new[] { "hornet-1" }, _cancelled);
+        room.Arrive("hornet-1", 2);
+        Assert.True(room.Finish("hornet-1"));
     }
 }

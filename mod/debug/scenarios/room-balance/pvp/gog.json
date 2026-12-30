@@ -1,0 +1,275 @@
+{
+ "name": "pvp-gog",
+ "steps": [
+  {
+   "action": "waitForMenu",
+   "args": {},
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "traceModLog",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "previewMultiplayerMenu",
+   "args": {
+    "state": "open"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "previewMultiplayerMenu",
+   "args": {
+    "state": "host"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "chooseHosting",
+   "args": {
+    "byRoom": "true",
+    "pvp": "true"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "choice-1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "armNextLoad",
+   "args": {
+    "slot": "4",
+    "scene": "Town",
+    "gate": "bot1",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog",
+    "keepChoices": "true"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "steam-placed-1"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "strike-1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "strikePlayer",
+   "args": {
+    "seconds": "6"
+   },
+   "timeoutSeconds": 40
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "struck-1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "checked-1"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "steam-menu"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "resetSession",
+   "args": {
+    "host": "true"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "closed"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "previewMultiplayerMenu",
+   "args": {
+    "state": "open"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "3"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "previewMultiplayerMenu",
+   "args": {
+    "state": "host"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "chooseHosting",
+   "args": {
+    "byRoom": "false",
+    "pvp": "false"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "choice-2"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "armNextLoad",
+   "args": {
+    "slot": "4",
+    "scene": "Town",
+    "gate": "bot1",
+    "intFields": "nailDamage=5, health=9, maxHealth=9, maxHealthBase=9"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "hostServer",
+   "args": {
+    "slot": "4",
+    "username": "Gog",
+    "keepChoices": "true"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "1"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "steam-placed-2"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "1"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "strike-2"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "strikePlayer",
+   "args": {
+    "seconds": "6"
+   },
+   "timeoutSeconds": 40
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "struck-2"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "checked-2"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "gog-done"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "steam-done"
+   },
+   "timeoutSeconds": 180
+  }
+ ]
+}

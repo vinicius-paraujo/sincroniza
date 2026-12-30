@@ -4,8 +4,16 @@ Every notable change to Sincroniza and to the HKMP build made for it, newest fir
 
 ## Unreleased
 
+### Added
+
+- The host chooses how bosses are balanced. **Global** waits for every connected player and counts all of them.
+  **Room only** waits for and counts only who is in the room, so a group can split up and fight in several rooms at
+  once. The number is fixed when the fight starts.
+- Damage between players (PvP) is chosen when hosting, without restarting the game. It left HKMP's mod menu.
+
 ### Changed
 
+- The multiplayer menu has a new layout.
 - The spectator screen has a new look, with a mask for each living player from that player's HUD.
 - The spectator screen and the skins menu use the game's own menu arrows.
 

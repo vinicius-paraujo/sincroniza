@@ -17,8 +17,8 @@ public sealed class FightEndObserver
     private readonly FightClient _fight;
     private readonly ILog _log;
     private readonly Func<bool> _isSceneHost;
-    private readonly HashSet<string> _defeated = new HashSet<string>();
-    private uint _instance;
+    // The bosses already defeated in each fight, by its instance; rooms can have fights at the same time.
+    private readonly Dictionary<uint, HashSet<string>> _defeated = new Dictionary<uint, HashSet<string>>();
     private Hook _stateHook;
 
     public FightEndObserver(FightClient fight, Func<bool> isSceneHost, ILog log)
@@ -28,13 +28,11 @@ public sealed class FightEndObserver
 
     public void Register()
     {
-        // Every death is announced too; only a new fight forgets the bosses already defeated.
+        // Every death is announced too; a fight's defeated bosses are only forgotten with its end.
         _fight.Changed += state =>
         {
             if (state.Victory) FollowVictory(state);
-            if (state.Instance == _instance) return;
-            _instance = state.Instance;
-            _defeated.Clear();
+            if (!state.Active) _defeated.Remove(state.Instance);
         };
         try
         {
@@ -53,9 +51,8 @@ public sealed class FightEndObserver
     {
         try
         {
-            FightEnd end = _fight.State?.Active == true ? _fight.Description?.End : null;
+            FightEnd end = _fight.Describe(_fight.Here)?.End;
             if (end != null && end.Kind == FightEndKind.FsmState && state.Fsm.Owner != null
-                && _fight.ActiveIn(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name)
                 && Matches(state.Fsm.GameObjectName, end.Object) && state.Fsm.Name == end.Fsm && state.Name == end.State)
             {
                 // The previous state tells a native victory from a jump caused by a restored or replayed state.
@@ -76,14 +73,16 @@ public sealed class FightEndObserver
     {
         try
         {
-            BossFight fight = _fight.Description;
-            if (fight?.End == null || _fight.State?.Active != true || !fight.Scenes.Contains(death.Scene)) return;
+            BossFight fight = _fight.Describe(_fight.In(death.Scene));
+            if (fight?.End == null) return;
             string boss = fight.Bosses.FirstOrDefault(expected => Matches(death.EntityName, expected));
             if (boss == null) return;
-            _defeated.Add(boss);
-            if (_defeated.Count != fight.Bosses.Count) return;
+            if (!_defeated.TryGetValue(death.Instance, out HashSet<string> defeated)) _defeated[death.Instance] = defeated = new HashSet<string>();
+            defeated.Add(boss);
+            // Only a player in the room can tell its fight ended.
+            if (defeated.Count != fight.Bosses.Count || _fight.Here?.Instance != death.Instance) return;
             if (fight.End.Kind == FightEndKind.BossesDefeated) _fight.ReportEnd();
-            else GameManager.instance.StartCoroutine(FinishEncounter(fight.End, _fight.State.Instance));
+            else GameManager.instance.StartCoroutine(FinishEncounter(fight.End, death.Instance));
         }
         catch (Exception e)
         {
@@ -99,7 +98,7 @@ public sealed class FightEndObserver
     private IEnumerator FinishEncounter(FightEnd end, uint instance)
     {
         yield return new WaitForSeconds(NativeEndSeconds);
-        if (_fight.State?.Active != true || _fight.State.Instance != instance) yield break;
+        if (_fight.Here?.Instance != instance) yield break;
         if (!_isSceneHost()) yield break;
         PlayMakerFSM machine = EndMachine(end);
         if (machine != null && !Unstarted(machine)) yield break;
@@ -120,8 +119,8 @@ public sealed class FightEndObserver
     {
         try
         {
-            BossFight fight = _fight.Description;
-            if (fight?.End?.Kind != FightEndKind.FsmState || state.FightId != fight.Id || _isSceneHost()) return;
+            BossFight fight = _fight.Describe(state);
+            if (fight?.End?.Kind != FightEndKind.FsmState || _isSceneHost()) return;
             if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != state.Scene) return;
             PlayMakerFSM machine = EndMachine(fight.End);
             if (machine == null || machine.ActiveStateName == fight.End.State) return;

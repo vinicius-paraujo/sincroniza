@@ -26,6 +26,7 @@ public sealed class BarrierClient
     private readonly IClientManager _clientManager;
     private readonly INetClient _netClient;
     private readonly System.Func<int> _playerCount;
+    private readonly System.Func<IClientPlayer, bool> _counts;
     private readonly ILog _log;
     private readonly System.Func<bool> _spectating;
     private bool _indicatorShown;
@@ -42,9 +43,12 @@ public sealed class BarrierClient
     private readonly WaitRetreat _retreat = new WaitRetreat();
     private readonly HashSet<HeldStart> _sensed = new HashSet<HeldStart>();
 
+    /// <param name="playerCount">How many players a fight in the local room waits for.</param>
+    /// <param name="counts">Whether such a fight waits for another player; without it, it waits for all of them.</param>
     public BarrierClient(FightStarts starts, IWaitingIndicator indicator, IClientAddonNetworkSender<PacketId> sender,
         IClientManager clientManager, INetClient netClient, System.Func<int> playerCount, ILog log,
-        System.Func<bool> spectating = null, System.Func<string, bool> activeFight = null)
+        System.Func<bool> spectating = null, System.Func<string, bool> activeFight = null,
+        System.Func<IClientPlayer, bool> counts = null)
     {
         _starts = starts;
         _hitStarts = new HitStartGate(starts, IsPreparing, ConfirmHit, spectating);
@@ -53,6 +57,7 @@ public sealed class BarrierClient
         _clientManager = clientManager;
         _netClient = netClient;
         _playerCount = playerCount;
+        _counts = counts ?? (_ => true);
         _log = log;
         _spectating = spectating;
         _activeFight = activeFight;
@@ -427,8 +432,11 @@ public sealed class BarrierClient
     private void ShowIndicator(IEnumerable<ushort> arrived, int required)
     {
         _indicatorShown = true;
-        var remote = new HashSet<ushort>((_clientManager.Players ?? new IClientPlayer[0]).Select(player => player.Id));
-        IReadOnlyList<MaskOwner> masks = WaitingMasks.Order(arrived, remote, required, localWaiting: true, out int filled);
+        var waiting = new HashSet<ushort>(arrived);
+        // The server can count an arrival before this copy sees that player in the room.
+        var remote = new HashSet<ushort>((_clientManager.Players ?? new IClientPlayer[0])
+            .Where(player => _counts(player) || waiting.Contains(player.Id)).Select(player => player.Id));
+        IReadOnlyList<MaskOwner> masks = WaitingMasks.Order(waiting, remote, required, localWaiting: true, out int filled);
         _indicator.Show(masks, filled);
     }
 

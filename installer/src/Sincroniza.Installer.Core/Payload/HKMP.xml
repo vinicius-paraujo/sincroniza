@@ -1561,6 +1561,11 @@
             A read-only collection of all connected players.
             </summary>
         </member>
+        <member name="P:Hkmp.Api.Client.IClientManager.ServerSettings">
+            <summary>
+            The settings of the server the client is connected to, or was last connected to.
+            </summary>
+        </member>
         <member name="M:Hkmp.Api.Client.IClientManager.Disconnect">
             <summary>
             Disconnect the local client from the server.
@@ -2577,6 +2582,12 @@
         <member name="P:Hkmp.Api.Server.IServerSettings.IsPvpEnabled">
             <summary>
             Whether player vs. player damage is enabled.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Api.Server.IServerSettings.BalanceFightsByRoom">
+            <summary>
+            Whether fights are meant to be balanced for the players in their room instead of everyone connected. HKMP only
+            keeps and shares the choice; the addons that balance fights apply it.
             </summary>
         </member>
         <member name="P:Hkmp.Api.Server.IServerSettings.IsBodyDamageEnabled">
@@ -3778,6 +3789,9 @@
             <inheritdoc />
         </member>
         <member name="P:Hkmp.Game.Client.ClientManager.IsSceneHost">
+            <inheritdoc />
+        </member>
+        <member name="P:Hkmp.Game.Client.ClientManager.Hkmp#Api#Client#IClientManager#ServerSettings">
             <inheritdoc />
         </member>
         <member name="E:Hkmp.Game.Client.ClientManager.PlayerConnectEvent">
@@ -12362,6 +12376,9 @@
         <member name="P:Hkmp.Game.Settings.ServerSettings.IsPvpEnabled">
             <inheritdoc />
         </member>
+        <member name="P:Hkmp.Game.Settings.ServerSettings.BalanceFightsByRoom">
+            <inheritdoc />
+        </member>
         <member name="P:Hkmp.Game.Settings.ServerSettings.IsBodyDamageEnabled">
             <inheritdoc />
         </member>
@@ -13033,6 +13050,12 @@
             of time.</param>
             <param name="coroutine">The coroutine containing the previous delayed execution of the action. This variable
             will be used to store the new coroutine.</param>
+        </member>
+        <member name="M:Hkmp.Menu.ModMenu.TakeHostChoices(Hkmp.Game.Settings.ServerSettings)">
+            <summary>
+            Takes over the settings this menu does not show, so changing one of the others never sends an old choice back.
+            </summary>
+            <param name="serverSettings">The settings that hold the current choices.</param>
         </member>
         <member name="M:Hkmp.Menu.ModMenu.HandleUpdateServerSettings">
             <summary>
@@ -20760,6 +20783,57 @@
             <param name="type">The type of the event trigger.</param>
             <param name="action">The action that is executed on the event.</param>
         </member>
+        <member name="T:Hkmp.Ui.Component.FormPartComponent">
+            <summary>
+            A part of the multiplayer form made of several images and texts that reacts to the mouse as one.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Ui.Component.FormPartComponent.IsHover">
+            <summary>
+            Whether the mouse is over the part.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Ui.Component.FormPartComponent._onPress">
+            <summary>
+            The action that is executed when the part is pressed.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Ui.Component.FormPartComponent.SetOnPress(System.Action)">
+            <summary>
+            Sets the action that is executed when the part is pressed.
+            </summary>
+            <param name="action">The action.</param>
+        </member>
+        <member name="M:Hkmp.Ui.Component.FormPartComponent.SetGroupActive(System.Boolean)">
+            <inheritdoc />
+        </member>
+        <member name="M:Hkmp.Ui.Component.FormPartComponent.SetActive(System.Boolean)">
+            <inheritdoc />
+        </member>
+        <member name="M:Hkmp.Ui.Component.FormPartComponent.Refresh">
+            <summary>
+            Applies the colors and images of the current state.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Ui.Component.FormPartComponent.AddImage(UnityEngine.Vector2,UnityEngine.Vector2,UnityEngine.Sprite)">
+            <summary>
+            Adds an image to the part.
+            </summary>
+            <param name="offset">The centre of the image, from the centre of the part.</param>
+            <param name="size">The size of the image.</param>
+            <param name="sprite">The sprite.</param>
+        </member>
+        <member name="M:Hkmp.Ui.Component.FormPartComponent.AddText(System.Single,System.Single,UnityEngine.Vector2,UnityEngine.Font,System.Int32,UnityEngine.TextAnchor)">
+            <summary>
+            Adds a text to the part.
+            </summary>
+            <param name="left">The left edge of the text, from the left edge of the part.</param>
+            <param name="top">The top edge of the text, from the top edge of the part.</param>
+            <param name="size">The size of the text's area.</param>
+            <param name="font">The font.</param>
+            <param name="fontSize">The font size.</param>
+            <param name="alignment">The alignment in the area.</param>
+        </member>
         <member name="T:Hkmp.Ui.Component.HiddenInputComponent">
             <summary>
             An input component that is hidden until the user clicks on it.
@@ -20967,11 +21041,14 @@
         </member>
         <member name="M:Hkmp.Ui.Component.InputComponent.SetWidth(System.Single)">
             <summary>
-            Aligns the typed text and the placeholder to the left.
-            </summary>
-            <summary>
             Changes the width of the field, its line and its text, keeping its centre.
             </summary>
+        </member>
+        <member name="M:Hkmp.Ui.Component.InputComponent.SetAlignment(UnityEngine.TextAnchor)">
+            <summary>
+            Aligns the typed text and the placeholder to one side.
+            </summary>
+            <param name="alignment">The alignment.</param>
         </member>
         <member name="M:Hkmp.Ui.Component.InputComponent.SetLineColor(UnityEngine.Color)">
             <summary>
@@ -21051,6 +21128,24 @@
             Set the color of the text.
             </summary>
             <param name="color">The color.</param>
+        </member>
+        <member name="T:Hkmp.Ui.Component.OptionCardComponent">
+            <summary>
+            One of the options of a choice: a card with the option's name and what it does, marked when it is the chosen one.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Ui.Component.OptionCardComponent.SetTexts(System.String,System.String)">
+            <summary>
+            Sets the option's name and what it does.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Ui.Component.OptionCardComponent.SetChosen(System.Boolean)">
+            <summary>
+            Sets whether this is the chosen option.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Ui.Component.OptionCardComponent.Refresh">
+            <inheritdoc />
         </member>
         <member name="T:Hkmp.Ui.Component.PortInputComponent">
             <summary>
@@ -21138,6 +21233,29 @@
         <member name="M:Hkmp.Ui.Component.RadioButtonBoxComponent.Reset(System.Boolean)">
             <inheritdoc />
         </member>
+        <member name="T:Hkmp.Ui.Component.SwitchComponent">
+            <summary>
+            An on and off switch at the right end of its area, with its state in words beside it.
+            </summary>
+        </member>
+        <member name="E:Hkmp.Ui.Component.SwitchComponent.Toggled">
+            <summary>
+            Event that is executed when the player turns the switch, with its new state.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Ui.Component.SwitchComponent.SetTexts(System.String,System.String)">
+            <summary>
+            Sets the words for each state.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Ui.Component.SwitchComponent.SetOn(System.Boolean)">
+            <summary>
+            Sets the state of the switch.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Ui.Component.SwitchComponent.Refresh">
+            <inheritdoc />
+        </member>
         <member name="T:Hkmp.Ui.Component.TextComponent">
             <inheritdoc cref="T:Hkmp.Ui.Component.ITextComponent" />
         </member>
@@ -21190,9 +21308,29 @@
             The width of the form and the widths of the address and port fields on its row.
             </summary>
         </member>
+        <member name="F:Hkmp.Ui.ConnectInterface.PortHostWidth">
+            <summary>
+            The width of the port field in the host mode, at the end of its own row.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Ui.ConnectInterface.FeedbackWidth">
+            <summary>
+            The width of the feedback, wider than the form so its short messages fit on one line.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Ui.ConnectInterface.DefaultPort">
+            <summary>
+            The port offered to a host that never chose one.
+            </summary>
+        </member>
         <member name="F:Hkmp.Ui.ConnectInterface.FeedbackTextHideTime">
             <summary>
             The time in seconds to hide the feedback text after it appeared.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Ui.ConnectInterface._joinOnly">
+            <summary>
+            What only one of the modes shows.
             </summary>
         </member>
         <member name="F:Hkmp.Ui.ConnectInterface._connectionButton">
@@ -21240,7 +21378,23 @@
         </member>
         <member name="M:Hkmp.Ui.ConnectInterface.CreateConnectUi">
             <summary>
-            Create the connection UI.
+            Create the connection UI. Both modes share the title, the tabs and the name; joining then asks for the address
+            and port, and hosting for the options of the server.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Ui.ConnectInterface.CreateJoinForm">
+            <summary>
+            Creates what only joining shows, and the port field, which hosting shows too.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Ui.ConnectInterface.CreateHostForm">
+            <summary>
+            Creates what only hosting shows: the options of the server, one per row.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Ui.ConnectInterface.ChooseBalance(System.Boolean)">
+            <summary>
+            Keeps how the hosted server balances its fights and marks the chosen card.
             </summary>
         </member>
         <member name="M:Hkmp.Ui.ConnectInterface.SetHostMode(System.Boolean)">
@@ -21275,11 +21429,6 @@
             Coroutine for hiding the feedback text after a delay.
             </summary>
             <returns>An enumerator for the coroutine.</returns>
-        </member>
-        <member name="T:Hkmp.Ui.ConnectInterface.LineSprites">
-            <summary>
-            Sprites of the form, drawn here because they are plain shapes that take their color from the image.
-            </summary>
         </member>
         <member name="T:Hkmp.Ui.ConnectionFeedback">
             <summary>
@@ -21345,6 +21494,24 @@
             <param name="rowHeight">The height of one row.</param>
             <returns>The number of rows.</returns>
         </member>
+        <member name="T:Hkmp.Ui.QuietBackButton">
+            <summary>
+            Keeps the back button of the multiplayer menu behind the form's own action: smaller, dimmer and without the menu
+            cursors. The button stays selected, as the only one of its screen, so the cancel key still leaves the menu.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Ui.QuietBackButton.Attach(UnityEngine.UI.MenuButton)">
+            <summary>
+            Applies the look to a button.
+            </summary>
+            <param name="button">The button of the menu.</param>
+        </member>
+        <member name="M:Hkmp.Ui.QuietBackButton.OnPointerEnter(UnityEngine.EventSystems.PointerEventData)">
+            <inheritdoc />
+        </member>
+        <member name="M:Hkmp.Ui.QuietBackButton.OnPointerExit(UnityEngine.EventSystems.PointerEventData)">
+            <inheritdoc />
+        </member>
         <member name="T:Hkmp.Ui.Resources.FontManager">
             <summary>
             The font manager that stores fonts that are used in-game.
@@ -21368,6 +21535,45 @@
         <member name="M:Hkmp.Ui.Resources.FontManager.LoadFonts">
             <summary>
             Load the fonts by trying to find them in the game through Unity.
+            </summary>
+        </member>
+        <member name="T:Hkmp.Ui.Resources.FormSprites">
+            <summary>
+            Sprites of the multiplayer form, drawn in code because they are plain shapes that take their color from the image.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Ui.Resources.FormSprites.Detail">
+            <summary>
+            How many pixels are drawn for each unit of the interface, so the shapes stay sharp above 1080p.
+            </summary>
+        </member>
+        <member name="F:Hkmp.Ui.Resources.FormSprites.Solid">
+            <summary>A plain white block.</summary>
+        </member>
+        <member name="F:Hkmp.Ui.Resources.FormSprites.CardFill">
+            <summary>A card with rounded corners, stretched to any size.</summary>
+        </member>
+        <member name="F:Hkmp.Ui.Resources.FormSprites.CardLine">
+            <summary>The thin outline of a card.</summary>
+        </member>
+        <member name="F:Hkmp.Ui.Resources.FormSprites.CardSelectedLine">
+            <summary>The outline of the selected card.</summary>
+        </member>
+        <member name="F:Hkmp.Ui.Resources.FormSprites.DiamondLine">
+            <summary>The mark of an option not chosen.</summary>
+        </member>
+        <member name="F:Hkmp.Ui.Resources.FormSprites.DiamondChosen">
+            <summary>The mark of the chosen option.</summary>
+        </member>
+        <member name="F:Hkmp.Ui.Resources.FormSprites.Knob">
+            <summary>The knob of a switch.</summary>
+        </member>
+        <member name="F:Hkmp.Ui.Resources.FormSprites.SwitchLine">
+            <summary>The frame of a switch, a block with pointed ends.</summary>
+        </member>
+        <member name="M:Hkmp.Ui.Resources.FormSprites.Shape(System.Int32,System.Int32,System.Int32,System.Func{System.Single,System.Single,System.Single})">
+            <summary>
+            Draws a white shape from how much of each point it covers, measured from the shape's centre.
             </summary>
         </member>
         <member name="T:Hkmp.Ui.Resources.MultiStateSprite">

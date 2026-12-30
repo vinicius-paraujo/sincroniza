@@ -39,7 +39,8 @@ public sealed class ExpectConnectedStep : IStep
 
         int others = menu.ClientManager.Players.Count(player => !_inRoom || player.IsInLocalScene);
         int required = BarrierProbe.Client.RequiredPlayers;
-        if (required != _others + 1) { _since = Time.unscaledTime; return StepResult.Waiting($"network has {others} other player(s), but Sincroniza N={required}"); }
+        // Balancing by room, the game counts only the players in this one.
+        if (!menu.ClientManager.ServerSettings.BalanceFightsByRoom && required != _others + 1) { _since = Time.unscaledTime; return StepResult.Waiting($"network has {others} other player(s), but Sincroniza N={required}"); }
         if (others != _others) _since = Time.unscaledTime;
         return others == _others && Time.unscaledTime - _since >= Seconds
             ? StepResult.Succeeded($"connected with {others} other player(s)")

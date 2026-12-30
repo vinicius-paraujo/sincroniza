@@ -32,7 +32,7 @@ public class ArrivalTests
     [Fact]
     public void Departing_player_cannot_rejoin_the_active_attempt_and_the_last_departure_ends_it()
     {
-        var session = new Session(); session.Fights.Start("test");
+        var session = new Session(); session.Fights.Start("test", "room");
         session.LeaveScene(1);
         Assert.True(session.Sent.OfType<FightStatePacket>().Last().Active);
         FightRosterPacket roster = session.Sent.OfType<FightRosterPacket>().Last();
@@ -44,13 +44,14 @@ public class ArrivalTests
         session.LeaveScene(2);
         Assert.False(session.Sent.OfType<FightStatePacket>().Last().Active);
         Assert.False(session.Sent.OfType<FightStatePacket>().Last().Victory);
-        session.Fights.Start("test");
+        session.EnterScene(1, "room"); session.EnterScene(2, "room");
+        session.Fights.Start("test", "room");
         Assert.True(session.Sent.OfType<FightRosterPacket>().Last().LocalEligible);
     }
     [Fact]
     public void Native_death_travel_preserves_the_remaining_combatant()
     {
-        var session = new Session(); session.Fights.Start("test");
+        var session = new Session(); session.Fights.Start("test", "room");
         session.Fights.Report(1, Sincroniza.Core.Session.CombatStatus.Dead); session.LeaveScene(1);
         Assert.True(session.Sent.OfType<FightStatePacket>().Last().Active);
         Assert.Single(session.Sent.OfType<FightRosterPacket>().Last().Eligible);
@@ -60,13 +61,13 @@ public class ArrivalTests
     [Fact]
     public void Victory_then_exit_preserves_victory()
     {
-        var session = new Session(); session.Fights.Start("test"); session.End(); session.LeaveScene(1);
+        var session = new Session(); session.Fights.Start("test", "room"); session.End(); session.LeaveScene(1);
         Assert.True(session.Sent.OfType<FightStatePacket>().Last().Victory);
     }
     [Fact]
     public void An_enter_packet_before_the_leave_packet_withdraws_exactly_once()
     {
-        var session = new Session(); session.Fights.Start("test");
+        var session = new Session(); session.Fights.Start("test", "room");
         session.EnterScene(1, "outside");
         uint sequence = session.Sent.OfType<FightStatePacket>().Last().Sequence;
         session.LeaveScene(1);
@@ -191,7 +192,7 @@ public class ArrivalTests
     [Fact]
     public void Reconciled_disconnects_end_the_previous_sessions_fight_before_hello_can_restore_it()
     {
-        var session = new Session(); session.Fights.Start("old");
+        var session = new Session(); session.Fights.Start("old", "room");
         Assert.True(session.Sent.OfType<FightStatePacket>().Last().Active);
         session.RestartWithoutDisconnectCallbacks(); session.Connect(3);
         Assert.False(session.Sent.OfType<FightStatePacket>().Last().Active);
@@ -219,6 +220,7 @@ public class ArrivalTests
             }
             IServerManager manager = Proxy<IServerManager>.Create(call =>
             {
+                if (call.MethodName == "get_ServerSettings") return Proxy<IServerSettings>.Create(_ => false);
                 if (call.MethodName == "get_Players") return _players.Values.ToArray();
                 if (call.MethodName == "GetPlayer") return _players.TryGetValue((ushort)call.Args[0], out IServerPlayer p) ? p : null;
                 if (call.MethodName == "add_PlayerConnectEvent") _connect += (Action<IServerPlayer>)call.Args[0];

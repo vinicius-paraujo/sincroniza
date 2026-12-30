@@ -46,9 +46,21 @@ public sealed class HkmpMenu
     /// <summary>Opens the multiplayer screen from the main menu, as its button does, for a screenshot.</summary>
     public void Open() => UIManager.instance.StartCoroutine((System.Collections.IEnumerator)_uiManager.GetType().GetMethod("GoToMultiplayerMenu", Instance).Invoke(_uiManager, null));
 
-    /// <summary>Shows the host mode, or the error of pressing Connect with no address, for a screenshot.</summary>
+    /// <summary>
+    /// Shows a mode of the menu for a screenshot, presses one of the host's options, or shows the error of pressing
+    /// Connect with no address.
+    /// </summary>
     public void Preview(string state)
     {
+        switch (state)
+        {
+            case "defaultPort": Type("_portInput", "26950"); return;
+            case "global": Press("_globalCard"); return;
+            case "room": Press("_roomCard"); return;
+            case "pvp": Press("_pvpSwitch"); return;
+            case "portInUse": ShowHostingFailure("hostPortInUse"); return;
+            case "localFailed": ShowHostingFailure("hostLocalFailed"); return;
+        }
         if (state == "host")
         {
             _connectInterface.GetType().GetMethod("SetHostMode", Instance).Invoke(_connectInterface, new object[] { true });
@@ -56,6 +68,17 @@ public sealed class HkmpMenu
         }
         Field(_connectInterface, "_addressInput").GetType().GetMethod("SetInput", Instance).Invoke(Field(_connectInterface, "_addressInput"), new object[] { "" });
         _connectInterface.GetType().GetMethod("OnConnectButtonPressed", Instance).Invoke(_connectInterface, null);
+    }
+
+    // Shows a reason hosting ended, as the host mode does.
+    private void ShowHostingFailure(string key) =>
+        _connectInterface.GetType().GetMethod("ShowHostingFailure", Instance).Invoke(_connectInterface, new object[] { key });
+
+    // Presses an option of the host mode as a click does.
+    private void Press(string part)
+    {
+        object pressed = Field(_connectInterface, part);
+        ((System.Action)Field(pressed, "_onPress", pressed.GetType().BaseType)).Invoke();
     }
 
     public string Status => Property(_netClient, "ConnectionStatus").ToString();
@@ -96,15 +119,22 @@ public sealed class HkmpMenu
     }
 
     /// <summary>
-    /// Turns off damage between players on the server about to be hosted. HKMP keeps the last host's
-    /// choice in its settings, and a test fight must not depend on it.
+    /// Sets the host's choices on the server about to be hosted: no damage between players, and the given balance.
+    /// HKMP keeps the last host's choices in its settings, and a test fight must not depend on them.
     /// </summary>
-    public void DisablePvp()
+    public void SetHostChoices(bool balanceByRoom)
     {
-        PropertyInfo property = _serverSettings.GetType().GetProperty("IsPvpEnabled", Instance)
-                       ?? throw new ScenarioException("HKMP's server settings have no IsPvpEnabled.");
-        property.SetValue(_serverSettings, false, null);
+        Set("IsPvpEnabled", false);
+        Set("BalanceFightsByRoom", balanceByRoom);
     }
+
+    /// <summary>One of the host's choices as the server about to be hosted will use it.</summary>
+    public bool HostChoice(string setting) => (bool)Setting(setting).GetValue(_serverSettings, null);
+
+    private void Set(string setting, bool value) => Setting(setting).SetValue(_serverSettings, value, null);
+
+    private PropertyInfo Setting(string name) => _serverSettings.GetType().GetProperty(name, Instance)
+        ?? throw new ScenarioException($"HKMP's server settings have no {name}.");
 
     /// <summary>Types the username and presses "Host", which opens the save selection; loading a slot then starts the server.</summary>
     public void PressHost(string username, string port = null)
@@ -145,9 +175,9 @@ public sealed class HkmpMenu
         info.Invoke(_connectInterface, null);
     }
 
-    private static object Field(object owner, string name)
+    private static object Field(object owner, string name, System.Type declaring = null)
     {
-        FieldInfo field = owner.GetType().GetField(name, Instance)
+        FieldInfo field = (declaring ?? owner.GetType()).GetField(name, Instance)
                     ?? throw new ScenarioException($"HKMP has no field {owner.GetType().Name}.{name}.");
         return field.GetValue(owner) ?? throw new ScenarioException($"HKMP's {owner.GetType().Name}.{name} is not set.");
     }

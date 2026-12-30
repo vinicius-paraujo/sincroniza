@@ -29,7 +29,7 @@ public sealed class HostServerFailsStep : IStep
     public void Start()
     {
         _menu = HkmpMenu.Find();
-        _menu.DisablePvp();
+        _menu.SetHostChoices(balanceByRoom: false);
         GameManager.instance.gameConfig.disableSaveGame = true;
         _failureBefore = HkmpMenu.Hosting.LastFailure;
         _menu.PressHost(_username);

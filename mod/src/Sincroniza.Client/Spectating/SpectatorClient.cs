@@ -90,8 +90,13 @@ public sealed class SpectatorClient : MonoBehaviour
         On.CameraLockArea.Awake += (original, area) => { original(area); _camera.Track(area); };
         _fight.RosterChanged += () =>
         {
-            if (!_fight.Roster.Active) _session.End(_session.FightId, _session.Instance);
-            else if (HeroController.instance != null && !HeroController.instance.cState.transitioning)
+            if (Phase != SpectatorPhase.None)
+            {
+                if (_fight.Rosters.IsActive(_session.Instance)) return;
+                _session.End(_session.FightId, _session.Instance);
+            }
+            else if (_fight.Rosters.In(UnitySceneManager.GetActiveScene().name) != null
+                && HeroController.instance != null && !HeroController.instance.cState.transitioning)
                 BeginVoluntary(UnityEngine.Object.FindObjectsOfType<TransitionPoint>(true)
                     .FirstOrDefault(gate => gate.name == GameManager.instance.entryGateName));
         };
@@ -109,7 +114,7 @@ public sealed class SpectatorClient : MonoBehaviour
         {
             if (Phase == SpectatorPhase.None && HeroController.instance != null
                 && !HeroController.instance.cState.dead && PlayerData.instance.health > 0)
-                _fight.Roster.LeaveLocally(scene.name);
+                _fight.Rosters.LeaveLocally(scene.name);
             _shades.Restore(); _camera.Unloaded(scene);
         };
     }
@@ -118,9 +123,9 @@ public sealed class SpectatorClient : MonoBehaviour
     {
         HeroController hero = HeroController.instance;
         string scene = UnitySceneManager.GetActiveScene().name;
-        FightRoster roster = _fight.Roster;
+        FightRoster roster = _fight.Rosters.In(scene);
         if (Phase != SpectatorPhase.None || hero == null || hero.cState.dead || PlayerData.instance.health <= 0
-            || !roster.InScene(scene) || roster.LocalCanFight(scene)) return;
+            || roster == null || roster.LocalCanFight(scene)) return;
         if (gate == null || string.IsNullOrEmpty(gate.targetScene))
         {
             _log.Warn($"Spectator return has no entrance in {scene}; waiting for native entry.");

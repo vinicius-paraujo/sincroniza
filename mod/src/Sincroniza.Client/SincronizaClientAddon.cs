@@ -87,8 +87,9 @@ public sealed class SincronizaClientAddon : ClientAddon
 
         fight = new FightClient(Bosses, sender);
         fight.Register(clientApi.ClientManager, receiver);
-        CombatPlayers.Fight = fight.Roster;
-        new DifficultyScaler(Bosses, scene => fight.BalancedPlayers(scene, PlayerCount.Count), log).Register();
+        CombatPlayers.Fights = fight.Rosters;
+        var counted = new CountedPlayers(clientApi.ClientManager, PlayerCount);
+        new DifficultyScaler(Bosses, () => fight.BalancedPlayers(counted.Count), log).Register();
         new TraitorLordLanding(log).Register();
         new SoulMasterDescent(sender, receiver, clientApi.ClientManager, CombatPlayers, log).Register();
         var targeting = new BossTargeting(Bosses, new TargetPlayers(clientApi.ClientManager, CombatPlayers), clientApi.NetClient,
@@ -108,8 +109,8 @@ public sealed class SincronizaClientAddon : ClientAddon
         if (visuals != null) maskAtlas = visuals.MaskAtlas;
         indicator.AtlasOf = maskAtlas;
         var barrier = new BarrierClient(new FightStarts(Bosses, log), indicator, sender,
-            clientApi.ClientManager, clientApi.NetClient, () => PlayerCount.Count, log,
-            () => CombatPlayers.LocalSpectates, fight.ActiveHere);
+            clientApi.ClientManager, clientApi.NetClient, () => counted.Count, log,
+            () => CombatPlayers.LocalSpectates, fight.ActiveHere, counted.Includes);
         barrier.Register(receiver);
         new FightEndObserver(fight, () => clientApi.ClientManager.IsSceneHost, log).Register();
         SpectatorClient.Attach(clientApi.ClientManager, CombatPlayers, fight, Texts, maskAtlas, log);

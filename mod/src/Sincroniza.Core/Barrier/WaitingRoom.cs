@@ -5,9 +5,9 @@ using System.Linq;
 namespace Sincroniza.Core.Barrier;
 
 /// <summary>
-/// The players waiting at the start of each boss fight. When the number waiting reaches N, whether because
-/// the last player arrived or because N dropped when someone disconnected, a countdown begins; the fight
-/// starts only if nothing changed when it finishes.
+/// The players waiting at the start of each boss fight. When the number waiting reaches the number the fight
+/// requires, whether because the last player arrived or because someone it waited for left, a countdown begins;
+/// the fight starts only if nothing changed when it finishes.
 /// </summary>
 public sealed class WaitingRoom
 {
@@ -17,11 +17,14 @@ public sealed class WaitingRoom
     private readonly Dictionary<string, HashSet<ushort>> _waiting = new Dictionary<string, HashSet<ushort>>();
     private readonly Dictionary<string, WaitPoint> _points = new Dictionary<string, WaitPoint>();
     private readonly HashSet<string> _counting = new HashSet<string>();
-    private int _playerCount;
+    private readonly Func<string, int> _required;
+    // The requirement last announced for each fight, so a recount only disturbs the waits it changes.
+    private readonly Dictionary<string, int> _announced = new Dictionary<string, int>();
 
-    public WaitingRoom(int playerCount)
+    /// <param name="required">How many players the fight with the given id waits for at this moment.</param>
+    public WaitingRoom(Func<string, int> required)
     {
-        _playerCount = playerCount;
+        _required = required;
     }
 
     /// <summary>Raised with the fight id when the countdown finished with everyone still waiting.</summary>
@@ -58,6 +61,8 @@ public sealed class WaitingRoom
         // The first arrival fixes the point before Changed, so the announcement already carries it.
         if (at.HasValue && Waiting(fightId) == 0) _points[fightId] = at.Value;
 
+        if (Waiting(fightId) == 0) _announced[fightId] = _required(fightId);
+
         // A player waits at one fight at a time; arriving elsewhere means it left the previous one.
         LeaveAll(playerId, except: fightId);
 
@@ -89,13 +94,17 @@ public sealed class WaitingRoom
     /// <summary>A disconnected player stops waiting everywhere.</summary>
     public void Remove(ushort playerId) => LeaveAll(playerId, except: null);
 
-    /// <summary>Updates N. A lower N can complete a fight that was waiting for the player who left.</summary>
-    public void SetPlayerCount(int playerCount)
+    /// <summary>
+    /// Called when players joined, left or changed rooms. A lower requirement can complete a fight that was
+    /// waiting for the player who left.
+    /// </summary>
+    public void Recount()
     {
-        if (_playerCount == playerCount) return;
-        _playerCount = playerCount;
         foreach (string fightId in _waiting.Keys.ToList())
         {
+            int required = _required(fightId);
+            if (_announced[fightId] == required) continue;
+            _announced[fightId] = required;
             // Whoever joined or left must see the countdown again from the start.
             Cancel(fightId);
             Changed?.Invoke(fightId);
@@ -127,7 +136,11 @@ public sealed class WaitingRoom
         }
     }
 
-    private bool IsComplete(string fightId) => _playerCount > 0 && Waiting(fightId) >= _playerCount;
+    private bool IsComplete(string fightId)
+    {
+        int required = _required(fightId);
+        return required > 0 && Waiting(fightId) >= required;
+    }
 
     private void Cancel(string fightId)
     {

@@ -19,11 +19,12 @@ public sealed class DifficultyScaler
     private const string EliteResource = "Sincroniza.Difficulty.elite-enemies.json";
 
     private readonly DifficultyCatalog _catalog;
-    private readonly Func<string, int> _players;
+    private readonly Func<int> _players;
     private readonly ILog _log;
     private readonly Dictionary<HealthManager, DamageShare> _shares = new Dictionary<HealthManager, DamageShare>();
 
-    public DifficultyScaler(BossCatalog fights, Func<string, int> players, ILog log)
+    /// <param name="players">How many players the enemies of the local room are balanced for.</param>
+    public DifficultyScaler(BossCatalog fights, Func<int> players, ILog log)
     {
         _catalog = new DifficultyCatalog(fights, LoadElite());
         _players = players;
@@ -65,7 +66,7 @@ public sealed class DifficultyScaler
         DifficultyProfile profile = _catalog.For(self.gameObject.scene.name, self.gameObject.name);
         IScalingCurve curve = profile?.Curve(Adjustment.DamageTaken);
         if (curve == null) return false;
-        double factor = curve.Factor(_players(self.gameObject.scene.name));
+        double factor = curve.Factor(_players());
         share = ShareOf(self).Apply(full, factor);
         _log.Debug($"{self.name} ({profile.Name}): {origin}, {full} damage divided by {factor} = {share}, health {self.hp}.");
         return true;

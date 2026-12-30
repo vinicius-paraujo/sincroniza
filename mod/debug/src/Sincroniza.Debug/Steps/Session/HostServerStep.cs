@@ -14,18 +14,25 @@ public sealed class HostServerStep : IStep
     private readonly string _username;
     private readonly bool _newGame;
     private readonly string _port;
+    private readonly bool _byRoom;
+    private readonly bool _keepChoices;
     private HkmpMenu _menu;
     private bool _loading;
 
     /// <param name="newGame">Starts a new game in the slot instead of loading it; saving stays off, so the
     /// slot's file is never replaced.</param>
     /// <param name="port">The port to type, for settings that hold none; otherwise the menu's own is kept.</param>
-    public HostServerStep(int slot, string username, bool newGame = false, string port = null)
+    /// <param name="byRoom">Balances fights for the players in their room instead of everyone connected.</param>
+    /// <param name="keepChoices">Hosts with what chooseHosting pressed in the menu.</param>
+    public HostServerStep(int slot, string username, bool newGame = false, string port = null, bool byRoom = false,
+        bool keepChoices = false)
     {
         _slot = slot;
         _username = username;
         _newGame = newGame;
         _port = port;
+        _byRoom = byRoom;
+        _keepChoices = keepChoices;
     }
 
     public string Description => $"host a server as {_username} with {(_newGame ? "a new game in" : "save")} slot {_slot}";
@@ -34,7 +41,7 @@ public sealed class HostServerStep : IStep
     {
         _menu = HkmpMenu.Find();
         HostReadySignal.Clear();
-        _menu.DisablePvp();
+        if (!_keepChoices) _menu.SetHostChoices(_byRoom);
         GameManager.instance.gameConfig.disableSaveGame = true;
         _menu.PressHost(_username, _port);
     }

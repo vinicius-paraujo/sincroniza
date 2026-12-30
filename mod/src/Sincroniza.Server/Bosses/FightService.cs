@@ -11,14 +11,17 @@ using Sincroniza.Server.Session;
 
 namespace Sincroniza.Server.Bosses;
 
+/// <summary>
+/// The fights under way, one per room at most. Each keeps the players who began it, and every client hears of all of
+/// them, so a player already knows about a fight when entering its room.
+/// </summary>
 public sealed class FightService
 {
     private readonly IServerManager _manager;
     private readonly IServerAddonNetworkSender<PacketId> _sender;
     private readonly ILog _log;
-    private readonly HashSet<ushort> _inArena = new HashSet<ushort>();
-    private FightParticipants _participants;
-    private FightStatePacket _state;
+    // The last fight of each room, by the room's scene; it stays after its end until the room has another.
+    private readonly Dictionary<string, Fight> _fights = new Dictionary<string, Fight>();
     private uint _instance;
     private uint _sequence;
 
@@ -31,27 +34,27 @@ public sealed class FightService
     {
         receiver.RegisterPacketHandler<FightEndPacket>(PacketId.FightEnd, (id, packet) =>
         {
-            if (_state == null || packet.FightId != _state.FightId || packet.Instance != _state.Instance) return;
             IServerPlayer player = _manager.GetPlayer(id);
-            if (player == null || !_participants.CanFight(id) || player.CurrentScene != _state.Scene) return;
-            if (_participants.Complete()) Announce();
+            if (player?.CurrentScene == null || !_fights.TryGetValue(player.CurrentScene, out Fight fight)) return;
+            if (packet.FightId != fight.State.FightId || packet.Instance != fight.State.Instance) return;
+            if (fight.Participants.CanFight(id) && fight.Participants.Complete()) Announce(fight);
         });
-        _manager.PlayerLeaveSceneEvent += player => LeftArena(player.Id);
+        _manager.PlayerLeaveSceneEvent += ChangedRoom;
         _manager.EntityDeathEvent += BossDied;
         _manager.PlayerEnterSceneEvent += player =>
         {
-            if (_state == null) return;
-            if (player.CurrentScene == _state.Scene) _inArena.Add(player.Id);
-            else LeftArena(player.Id);
-            SendTo(player.Id);
+            ChangedRoom(player);
+            if (_fights.TryGetValue(player.CurrentScene, out Fight fight)) SendTo(player.Id, fight);
         };
         players.PlayerLeft += id =>
         {
-            _inArena.Remove(id);
-            if (_participants == null) return;
-            bool eligible = _participants.CanFight(id);
-            bool ended = _participants.Disconnect(id);
-            if (eligible || ended) Announce();
+            foreach (Fight fight in _fights.Values.ToArray())
+            {
+                fight.InArena.Remove(id);
+                bool eligible = fight.Participants.CanFight(id);
+                bool ended = fight.Participants.Disconnect(id);
+                if (eligible || ended) Announce(fight);
+            }
         };
     }
 
@@ -59,83 +62,123 @@ public sealed class FightService
     // counts its defeated bosses from these rather than from whichever copy happened to run the boss's death.
     private void BossDied(IEntityDeathEvent death)
     {
-        if (_state == null || !_state.Active || death.Scene != _state.Scene) return;
-        _log.Info($"Fight {_state.FightId} instance {_state.Instance}: {death.EntityName} died.");
+        if (!_fights.TryGetValue(death.Scene, out Fight fight) || !fight.State.Active) return;
+        _log.Info($"Fight {fight.State.FightId} instance {fight.State.Instance}: {death.EntityName} died.");
         _sender.BroadcastEvent(PacketId.BossDeath, new BossDeathPacket
         {
-            FightId = _state.FightId,
-            Instance = _state.Instance,
+            FightId = fight.State.FightId,
+            Instance = fight.State.Instance,
             Scene = death.Scene,
             EntityName = death.EntityName,
         });
     }
 
-    private void LeftArena(ushort id)
+    private void ChangedRoom(IServerPlayer player)
     {
-        if (!_inArena.Remove(id) || _participants?.LeaveArena(id) != true) return;
-        _log.Info($"Fight {_state.FightId} instance {_state.Instance}: player {id} withdrew; eligible {_participants.Eligible.Count()}.");
-        Announce();
+        foreach (Fight fight in _fights.Values.ToArray())
+        {
+            if (player.CurrentScene == fight.State.Scene) fight.InArena.Add(player.Id);
+            else LeftArena(fight, player.Id);
+        }
     }
 
-    public void Start(string fightId)
+    private void LeftArena(Fight fight, ushort id)
     {
-        if (_participants != null && _participants.Abandon())
+        if (!fight.InArena.Remove(id) || !fight.Participants.LeaveArena(id)) return;
+        _log.Info($"Fight {fight.State.FightId} instance {fight.State.Instance}: player {id} withdrew; eligible {fight.Participants.Eligible.Count()}.");
+        Announce(fight);
+    }
+
+    /// <summary>Begins a fight with the players in its room, whose number stays its balance until it ends.</summary>
+    public void Start(string fightId, string scene)
+    {
+        if (_fights.TryGetValue(scene, out Fight previous) && previous.Participants.Abandon())
         {
-            _log.Warn($"Fight {_state.FightId} instance {_state.Instance} never reported its end; closing it.");
-            Announce();
+            _log.Warn($"Fight {previous.State.FightId} instance {previous.State.Instance} never reported its end; closing it.");
+            Announce(previous);
         }
-        IServerPlayer[] players = _manager.Players.ToArray();
+        ushort[] players = _manager.Players.Where(player => player.CurrentScene == scene).Select(player => player.Id).ToArray();
         if (players.Length == 0) return;
-        _participants = new FightParticipants(players.Select(player => player.Id));
-        _state = new FightStatePacket { FightId = fightId, Instance = ++_instance, Scene = players[0].CurrentScene };
-        _inArena.Clear();
-        foreach (IServerPlayer player in players.Where(player => player.CurrentScene == _state.Scene)) _inArena.Add(player.Id);
-        Announce();
+        var fight = new Fight(players, new FightStatePacket { FightId = fightId, Instance = ++_instance, Scene = scene });
+        _fights[scene] = fight;
+        Announce(fight);
     }
 
     public void Report(ushort id, CombatStatus status)
     {
-        if (_participants == null) return;
-        bool eligible = _participants.CanFight(id);
-        bool ended = _participants.Report(id, status);
-        if (ended || eligible != _participants.CanFight(id)) Announce();
+        foreach (Fight fight in _fights.Values.ToArray())
+        {
+            bool eligible = fight.Participants.CanFight(id);
+            bool ended = fight.Participants.Report(id, status);
+            if (ended || eligible != fight.Participants.CanFight(id)) Announce(fight);
+        }
     }
 
+    /// <summary>Tells one player about every fight under way, wherever it is.</summary>
     public void SendTo(ushort id)
     {
-        if (_state == null) return;
-        SendRoster(id);
-        _sender.SendEvent(PacketId.FightState, _state, id);
+        foreach (Fight fight in _fights.Values.Where(fight => fight.State.Active)) SendTo(id, fight);
     }
 
-    private void SendRoster(ushort id)
+    private void SendTo(ushort id, Fight fight)
+    {
+        SendRoster(id, fight);
+        _sender.SendEvent(PacketId.FightState, fight.State, id);
+    }
+
+    private void SendRoster(ushort id, Fight fight)
     {
         _sender.SendEvent(PacketId.FightRoster, new FightRosterPacket
         {
-            FightId = _state.FightId,
-            Scene = _state.Scene,
-            Instance = _state.Instance,
-            Sequence = _state.Sequence,
-            Active = _state.Active,
-            InitialCount = (ushort)_participants.InitialCount,
-            LocalEligible = _participants.CanFight(id),
-            Eligible = _participants.Eligible.ToList(),
+            FightId = fight.State.FightId,
+            Scene = fight.State.Scene,
+            Instance = fight.State.Instance,
+            Sequence = fight.State.Sequence,
+            Active = fight.State.Active,
+            InitialCount = (ushort)fight.Participants.InitialCount,
+            LocalEligible = fight.Participants.CanFight(id),
+            Eligible = fight.Participants.Eligible.ToList(),
         }, id);
     }
 
-    private void Announce()
+    private void Announce(Fight fight)
     {
-        _state = new FightStatePacket
+        fight.State = new FightStatePacket
         {
-            FightId = _state.FightId,
-            Instance = _state.Instance,
-            Scene = _state.Scene,
-            Active = _participants.Active,
-            Victory = _participants.Victory,
+            FightId = fight.State.FightId,
+            Instance = fight.State.Instance,
+            Scene = fight.State.Scene,
+            Active = fight.Participants.Active,
+            Victory = fight.Participants.Victory,
             Sequence = ++_sequence,
         };
-        _log.Info($"Fight {_state.FightId} instance {_state.Instance}: active {_state.Active}, victory {_state.Victory}.");
-        foreach (IServerPlayer player in _manager.Players) SendRoster(player.Id);
-        _sender.BroadcastEvent(PacketId.FightState, _state);
+        _log.Info($"Fight {fight.State.FightId} instance {fight.State.Instance}: active {fight.State.Active}, victory {fight.State.Victory}, balanced for {fight.Participants.InitialCount}.");
+        try
+        {
+            foreach (IServerPlayer player in _manager.Players) SendRoster(player.Id, fight);
+            _sender.BroadcastEvent(PacketId.FightState, fight.State);
+        }
+        catch (System.InvalidOperationException)
+        {
+            // While the server stops, HKMP still reports departures but can no longer send. The exception would leave
+            // the other rooms' fights open for the next session.
+            _log.Info($"Fight {fight.State.FightId} instance {fight.State.Instance}: not announced, the server is stopping.");
+        }
+    }
+
+    private sealed class Fight
+    {
+        public Fight(ushort[] players, FightStatePacket state)
+        {
+            Participants = new FightParticipants(players);
+            InArena = new HashSet<ushort>(players);
+            State = state;
+        }
+
+        public FightParticipants Participants { get; }
+
+        public HashSet<ushort> InArena { get; }
+
+        public FightStatePacket State { get; set; }
     }
 }
