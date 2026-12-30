@@ -21,7 +21,7 @@ public sealed class HkmpPackage
 
     private static readonly IReadOnlyDictionary<string, string> Pinned = new Dictionary<string, string>
     {
-        ["HKMP.dll"] = "e4cf396a76c2d7a60bfa64bb53ce5be02bc2521e6bda1190103d31eed5237b59",
+        ["HKMP.dll"] = "4d44e0f7a7cf16abf28b74690701e98de34e3f8ba2fde91646c9b33f421c309c",
         ["BouncyCastle.Cryptography.dll"] = "3d7ced058d7264036323f8cfd87d3203761b5fe45dfddf1ebce069c1e36b81b8",
     };
 
@@ -88,7 +88,8 @@ public sealed class HkmpPackage
         "618c264366ad79584846fd7310542a6b7a50d5eb520c0b38961ad6ba0a4cd334",
         "0d556e89a70189cdae2c747065c9b74adff98faec4c8711e0d9f7cc50583616d",
         "3178d001dff577278313dcaaa233e1eebf8180fe0cf8b8b4264a6f83cd3e66b3",
-        "255095e20424bf76689f69fe637543bae9e686d5041699f2727e1b74bb97cc24"
+        "255095e20424bf76689f69fe637543bae9e686d5041699f2727e1b74bb97cc24",
+        "e4cf396a76c2d7a60bfa64bb53ce5be02bc2521e6bda1190103d31eed5237b59"
     };
 
     public static IReadOnlyList<string> Files { get; } = Pinned.Keys.ToArray();

@@ -4520,6 +4520,22 @@
             does not know never does, so nothing runs twice without a decision written down for it.
             </summary>
         </member>
+        <member name="T:Hkmp.Game.Client.Entity.Action.SpawnPose">
+            <summary>
+            Where the game's SpawnObjectFromGlobalPool action places the object it spawns.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Game.Client.Entity.Action.SpawnPose.Of(System.Nullable{UnityEngine.Vector3},UnityEngine.Vector3,System.Nullable{UnityEngine.Vector3},System.Nullable{UnityEngine.Vector3})">
+            <summary>
+            The position and rotation of the spawned object. With a spawn point, the offset is added to the point's
+            position and the point's rotation is used unless the action gives its own. Without one, the offset is the
+            position itself.
+            </summary>
+            <param name="point">The spawn point's position, or null without a spawn point.</param>
+            <param name="pointEuler">The spawn point's rotation, read only with a spawn point.</param>
+            <param name="offset">The action's position, or null when it has none.</param>
+            <param name="rotation">The action's rotation, or null when it has none.</param>
+        </member>
         <member name="T:Hkmp.Game.Client.Entity.Action.StateBoundActions">
             <summary>
             Actions a replica runs for as long as its machine stays in one state, such as a particle rate set every frame or a
@@ -12330,6 +12346,10 @@
             <summary>
             Whether full synchronisation of bosses, enemies, worlds, and saves is enabled.
             </summary>
+            <remarks>
+            On by default, so a settings file that is missing or lacks this value still hosts a shared world. Without it,
+            every player who joins is asked for a save of their own and each game runs its own enemies.
+            </remarks>
         </member>
         <member name="P:Hkmp.Game.Settings.ModSettings.ServerSettings">
             <summary>
@@ -13365,6 +13385,11 @@
         </member>
         <member name="M:Hkmp.Networking.Chunk.ServerChunkSender.SetSliceData(System.Byte,System.Byte,System.Byte,System.Byte[])">
             <inheritdoc />
+        </member>
+        <member name="T:Hkmp.Networking.Client.AddonMismatchDiagnostic">
+            <summary>
+            Describes the most useful explanation for a rejected addon list.
+            </summary>
         </member>
         <member name="T:Hkmp.Networking.Client.ClientConnectionManager">
             <summary>
@@ -21205,11 +21230,13 @@
             Callback method for when the client successfully connects.
             </summary>
         </member>
-        <member name="M:Hkmp.Ui.ConnectInterface.OnFailedConnect(Hkmp.Networking.Client.ConnectionFailedResult)">
+        <member name="M:Hkmp.Ui.ConnectInterface.OnFailedConnect(Hkmp.Networking.Client.ConnectionFailedResult,System.String,System.String[])">
             <summary>
             Callback method for when the client fails to connect.
             </summary>
             <param name="result">The result of the failed connection.</param>
+            <param name="addonFeedbackKey">The specific addon mismatch message, if one was identified.</param>
+            <param name="addonFeedbackArguments">Arguments to insert into the addon mismatch message.</param>
         </member>
         <member name="M:Hkmp.Ui.ConnectInterface.CreateConnectUi">
             <summary>
@@ -21808,11 +21835,13 @@
             Callback method for when the client successfully connects.
             </summary>
         </member>
-        <member name="M:Hkmp.Ui.UiManager.OnFailedConnect(Hkmp.Networking.Client.ConnectionFailedResult)">
+        <member name="M:Hkmp.Ui.UiManager.OnFailedConnect(Hkmp.Networking.Client.ConnectionFailedResult,System.String,System.String[])">
             <summary>
             Callback method for when the client fails to connect.
             </summary>
             <param name="result">The result of the failed connection.</param>
+            <param name="addonFeedbackKey">The specific addon mismatch message, if one was identified.</param>
+            <param name="addonFeedbackArguments">Arguments to insert into the addon mismatch message.</param>
         </member>
         <member name="M:Hkmp.Ui.UiManager.OnClientDisconnect">
             <summary>

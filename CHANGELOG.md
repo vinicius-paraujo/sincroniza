@@ -13,6 +13,9 @@ Every notable change to Sincroniza and to the HKMP build made for it, newest fir
 
 - The chosen HUD is kept when the game is reopened.
 - The spectator screen follows a change of the game's language.
+- Hosting without HKMP's settings file keeps Full Synchronisation on. Before, every player who joined was asked for a
+  save and enemies were not shared.
+- When a server refuses a player over an addon, the message tells which addon and why.
 
 ## 1.2.0b (2026-12-20)
 
