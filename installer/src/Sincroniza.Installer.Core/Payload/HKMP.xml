@@ -20601,10 +20601,15 @@
         <member name="M:Hkmp.Ui.Component.ButtonComponent.SetText(System.String)">
             <inheritdoc />
         </member>
+        <member name="F:Hkmp.Ui.Component.ButtonComponent.GameScale">
+            <summary>
+            The size of what is copied from the main menu, whose label is larger than the button's.
+            </summary>
+        </member>
         <member name="M:Hkmp.Ui.Component.ButtonComponent.AddGameCursors">
             <summary>
-            Shows the game's own menu cursors on both sides of the label, copied from a button of the main menu so the
-            mod ships none of the game's art. Without a main menu button to copy, the button stays without cursors.
+            Shows the game's own menu cursors on both sides of the label and its flash when pressed, copied from a button
+            of the main menu so the mod ships none of the game's art. Without a main menu button to copy, the button stays without cursors.
             </summary>
         </member>
         <member name="T:Hkmp.Ui.Component.ButtonComponent.ShownCursor">
@@ -20788,9 +20793,9 @@
             A part of the multiplayer form made of several images and texts that reacts to the mouse as one.
             </summary>
         </member>
-        <member name="P:Hkmp.Ui.Component.FormPartComponent.IsHover">
+        <member name="P:Hkmp.Ui.Component.FormPartComponent.State">
             <summary>
-            Whether the mouse is over the part.
+            The state of the part, eased as it changes.
             </summary>
         </member>
         <member name="F:Hkmp.Ui.Component.FormPartComponent._onPress">
@@ -20804,15 +20809,9 @@
             </summary>
             <param name="action">The action.</param>
         </member>
-        <member name="M:Hkmp.Ui.Component.FormPartComponent.SetGroupActive(System.Boolean)">
-            <inheritdoc />
-        </member>
-        <member name="M:Hkmp.Ui.Component.FormPartComponent.SetActive(System.Boolean)">
-            <inheritdoc />
-        </member>
         <member name="M:Hkmp.Ui.Component.FormPartComponent.Refresh">
             <summary>
-            Applies the colors and images of the current state.
+            Draws the current state.
             </summary>
         </member>
         <member name="M:Hkmp.Ui.Component.FormPartComponent.AddImage(UnityEngine.Vector2,UnityEngine.Vector2,UnityEngine.Sprite)">
@@ -21297,6 +21296,39 @@
             Get the preferred width of the text.
             </summary>
             <returns>The preferred width as float.</returns>
+        </member>
+        <member name="T:Hkmp.Ui.Component.Transition">
+            <summary>
+            Eases values between their resting state and their full state, such as a part under the mouse or a chosen option.
+            Values change at once while the object is hidden, so a part never appears halfway through a change.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Ui.Component.Transition.Add(UnityEngine.GameObject,System.Action)">
+            <summary>
+            Adds a transition to an object.
+            </summary>
+            <param name="target">The object, whose visibility the transition follows.</param>
+            <param name="changed">Called whenever a value changed, to draw it.</param>
+        </member>
+        <member name="P:Hkmp.Ui.Component.Transition.Hover">
+            <summary>
+            How much the mouse is over the part, from 0 to 1.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Ui.Component.Transition.On">
+            <summary>
+            How much the part is on or chosen, from 0 to 1.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Ui.Component.Transition.SetHover(System.Boolean)">
+            <summary>
+            Sets whether the mouse is over the part.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Ui.Component.Transition.SetOn(System.Boolean)">
+            <summary>
+            Sets whether the part is on or chosen.
+            </summary>
         </member>
         <member name="T:Hkmp.Ui.ConnectInterface">
             <summary>

@@ -13,7 +13,7 @@ Every notable change to Sincroniza and to the HKMP build made for it, newest fir
 
 ### Changed
 
-- The multiplayer menu has a new layout.
+- The multiplayer menu has a new layout, and its options and buttons are animated.
 - The spectator screen has a new look, with a mask for each living player from that player's HUD.
 - The spectator screen and the skins menu use the game's own menu arrows.
 

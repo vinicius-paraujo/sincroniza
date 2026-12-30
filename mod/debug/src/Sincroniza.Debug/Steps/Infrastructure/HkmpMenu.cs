@@ -2,6 +2,8 @@ using System.Reflection;
 using Hkmp.Api.Client;
 using Modding;
 using Sincroniza.Debug.Core;
+using UnityEngine;
+using UnityEngine.EventSystems;
 
 namespace Sincroniza.Debug.Steps;
 
@@ -58,6 +60,13 @@ public sealed class HkmpMenu
             case "global": Press("_globalCard"); return;
             case "room": Press("_roomCard"); return;
             case "pvp": Press("_pvpSwitch"); return;
+            case "pointRoom": Point("_roomCard", ExecuteEvents.pointerEnterHandler); return;
+            case "leaveRoom": Point("_roomCard", ExecuteEvents.pointerExitHandler); return;
+            case "pointOpen": Point("_serverButton", ExecuteEvents.pointerEnterHandler); return;
+            case "clickOpen":
+                Point("_serverButton", ExecuteEvents.pointerDownHandler);
+                Point("_serverButton", ExecuteEvents.pointerUpHandler);
+                return;
             case "portInUse": ShowHostingFailure("hostPortInUse"); return;
             case "localFailed": ShowHostingFailure("hostLocalFailed"); return;
         }
@@ -73,6 +82,17 @@ public sealed class HkmpMenu
     // Shows a reason hosting ended, as the host mode does.
     private void ShowHostingFailure(string key) =>
         _connectInterface.GetType().GetMethod("ShowHostingFailure", Instance).Invoke(_connectInterface, new object[] { key });
+
+    // Sends a part of the form what the mouse would.
+    private void Point<T>(string part, ExecuteEvents.EventFunction<T> handler) where T : IEventSystemHandler
+    {
+        object target = Field(_connectInterface, part);
+        System.Type type = target.GetType();
+        while (type.GetProperty("GameObject", Instance | BindingFlags.DeclaredOnly) == null && type.GetField("GameObject", Instance | BindingFlags.DeclaredOnly) == null)
+            type = type.BaseType ?? throw new ScenarioException($"HKMP's {part} has no object.");
+        var body = (GameObject)(type.GetProperty("GameObject", Instance)?.GetValue(target, null) ?? type.GetField("GameObject", Instance)?.GetValue(target));
+        ExecuteEvents.Execute(body, new PointerEventData(EventSystem.current), handler);
+    }
 
     // Presses an option of the host mode as a click does.
     private void Press(string part)
