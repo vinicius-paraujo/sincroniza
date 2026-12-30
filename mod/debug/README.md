@@ -50,6 +50,10 @@ A scenario is a JSON file with a name and a list of steps. Each step has an `act
 | `occupyHostPort` | none | Binds the port in HKMP's port field inside this game, as another program would, until `releaseHostPort`. |
 | `releaseHostPort` | none | Closes the socket of `occupyHostPort`. |
 | `failNextConnection` | none | Makes the next connection attempt of this game's client fail on its socket; the attempt after it runs as usual. |
+| `connectObservingSave` | `username`, `port` | Connects to a `hostServer` on the same machine and records whether the player went straight into the host's world or was asked for a save. Either passes. |
+| `enterAfterConnect` | `slot` | After `connectObservingSave`, picks the save if one was asked for and waits until the knight is in the room. |
+| `expectEnteredWithoutSave` | | Requires that `connectObservingSave` was not asked for a save. |
+| `observeSync` | | Records whether this copy runs with full synchronisation, its scene host role and the living enemies it shows. |
 | `joinServer` | `username`, `address` (optional, `127.0.0.1` by default) | Waits until a `hostServer` step on the same machine is ready, presses "Connect" in HKMP's menu and waits until the host's save has loaded the knight into the room. |
 
 Both test copies share HKMP's settings, so each one needs its own `username`; HKMP refuses a second player with a name already in use. `barrier-gog.json` and `barrier-steam.json` use these steps to start a two-player session without touching the menus.

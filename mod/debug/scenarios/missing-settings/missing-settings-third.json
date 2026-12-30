@@ -1,0 +1,141 @@
+{
+ "name": "missing-settings-third",
+ "allowInvincible": true,
+ "steps": [
+  {
+   "action": "resetSession",
+   "args": {},
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "waitForMenu",
+   "args": {},
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "missing-settings-host-in-room"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "connectObservingSave",
+   "args": {
+    "username": "Third",
+    "port": "19132"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "after-connect"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "enterAfterConnect",
+   "args": {
+    "slot": "4"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "action": "getUp",
+   "args": {},
+   "timeoutSeconds": 60
+  },
+  {
+   "action": "keepInvincible",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "goToScene",
+   "args": {
+    "scene": "Crossroads_01",
+    "gate": "top1"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "missing-settings-third-in-room"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectConnected",
+   "args": {
+    "others": "2"
+   },
+   "timeoutSeconds": 90
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "missing-settings-observe"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "observeSync",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "before-kill"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "missing-settings-third-observed"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "waitForSignal",
+   "args": {
+    "name": "missing-settings-killed"
+   },
+   "timeoutSeconds": 300
+  },
+  {
+   "action": "observeSync",
+   "args": {},
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "screenshot",
+   "args": {
+    "name": "after-kill"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "signal",
+   "args": {
+    "name": "missing-settings-third-done"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "wait",
+   "args": {
+    "seconds": "2"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "action": "expectEnteredWithoutSave",
+   "args": {},
+   "timeoutSeconds": 30
+  }
+ ]
+}

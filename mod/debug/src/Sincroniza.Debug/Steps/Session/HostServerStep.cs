@@ -13,16 +13,19 @@ public sealed class HostServerStep : IStep
     private readonly int _slot;
     private readonly string _username;
     private readonly bool _newGame;
+    private readonly string _port;
     private HkmpMenu _menu;
     private bool _loading;
 
     /// <param name="newGame">Starts a new game in the slot instead of loading it; saving stays off, so the
     /// slot's file is never replaced.</param>
-    public HostServerStep(int slot, string username, bool newGame = false)
+    /// <param name="port">The port to type, for settings that hold none; otherwise the menu's own is kept.</param>
+    public HostServerStep(int slot, string username, bool newGame = false, string port = null)
     {
         _slot = slot;
         _username = username;
         _newGame = newGame;
+        _port = port;
     }
 
     public string Description => $"host a server as {_username} with {(_newGame ? "a new game in" : "save")} slot {_slot}";
@@ -33,7 +36,7 @@ public sealed class HostServerStep : IStep
         HostReadySignal.Clear();
         _menu.DisablePvp();
         GameManager.instance.gameConfig.disableSaveGame = true;
-        _menu.PressHost(_username);
+        _menu.PressHost(_username, _port);
     }
 
     public StepResult Poll()

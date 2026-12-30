@@ -32,7 +32,7 @@ public static class GameSteps
         .Add("wait", spec => new WaitStep(Number(spec, "seconds"), clock))
         .Add("leaveWorld", spec => new LeaveWorldStep(Flag(spec, "stopHosting")))
         .Add("resetSession", spec => new ResetSessionStep(Flag(spec, "host")))
-        .Add("hostServer", spec => new HostServerStep(Int(spec, "slot"), spec.Arg("username"), Flag(spec, "newGame")))
+        .Add("hostServer", spec => new HostServerStep(Int(spec, "slot"), spec.Arg("username"), Flag(spec, "newGame"), Optional(spec, "port")))
         .Add("hostServerFails", spec => new HostServerFailsStep(Int(spec, "slot"), spec.Arg("username"), spec.Arg("reason")))
         .Add("occupyHostPort", _ => new HostPortStep(true))
         .Add("releaseHostPort", _ => new HostPortStep(false))
@@ -40,6 +40,10 @@ public static class GameSteps
         .Add("loseResumeAnswer", spec => new LoseResumeAnswerStep((float)Number(spec, "retryDelay")))
         .Add("dropRoomDescriptions", spec => new DropRoomDescriptionsStep(Int(spec, "count")))
         .Add("joinServer", spec => new JoinServerStep(Optional(spec, "address"), spec.Arg("username"), Optional(spec, "key")))
+        .Add("connectObservingSave", spec => new ConnectObservingSaveStep(spec.Arg("username"), spec.Arg("port")))
+        .Add("enterAfterConnect", spec => new EnterAfterConnectStep(Int(spec, "slot")))
+        .Add("observeSync", _ => new ObserveSyncStep())
+        .Add("expectEnteredWithoutSave", _ => new ExpectEnteredWithoutSaveStep())
         .Add("handOver", _ => new HandOverStep())
         .Add("armNextLoad", spec => new ArmNextLoadStep(Int(spec, "slot"),
             List(spec, "falseFields").ToDictionary(field => field, _ => false),

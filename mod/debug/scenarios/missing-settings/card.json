@@ -1,0 +1,12 @@
+{
+ "card": "missing-settings",
+ "cases": [
+  {
+   "id": "missing-settings",
+   "gog": "missing-settings-gog.json",
+   "steam": "missing-settings-steam.json",
+   "third": "missing-settings-third.json",
+   "purpose": "The GOG copy hosts and two copies enter; records whether they are asked for a save and whether enemies stay synchronised."
+  }
+ ]
+}

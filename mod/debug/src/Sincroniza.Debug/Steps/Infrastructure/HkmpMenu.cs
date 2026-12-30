@@ -107,17 +107,19 @@ public sealed class HkmpMenu
     }
 
     /// <summary>Types the username and presses "Host", which opens the save selection; loading a slot then starts the server.</summary>
-    public void PressHost(string username)
+    public void PressHost(string username, string port = null)
     {
         Type("_usernameInput", username);
+        if (port != null) Type("_portInput", port);
         Call("OnStartButtonPressed");
     }
 
-    /// <summary>Types the username and address and presses "Connect"; the port comes from the menu as HKMP filled it.</summary>
-    public void PressConnect(string address, string username)
+    /// <summary>Types the username and address and presses "Connect". Without a port, the menu keeps the one HKMP filled in.</summary>
+    public void PressConnect(string address, string username, string port = null)
     {
         Type("_usernameInput", username);
         Type("_addressInput", address);
+        if (port != null) Type("_portInput", port);
         Call("OnConnectButtonPressed");
     }
 
