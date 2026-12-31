@@ -8,6 +8,7 @@ using Sincroniza.Client.Visuals;
 using Sincroniza.Core.Localization;
 using Sincroniza.Core.Skins;
 using Sincroniza.Core.Visuals;
+using UnityEngine;
 
 namespace Sincroniza.Client.Skins;
 
@@ -21,6 +22,7 @@ internal sealed class RequestOwner : IVisualOwner
     private const int ListedPlayers = 4;
 
     private readonly SkinRequests _requests = new SkinRequests();
+    private readonly RetryInterval _retries = new RetryInterval();
     private readonly SkinLibrary _library;
     private readonly ChoiceOwner _choices;
     private readonly ModSettings _settings;
@@ -50,14 +52,18 @@ internal sealed class RequestOwner : IVisualOwner
         IReadOnlyList<SkinChoice> fetch = _requests.Observe(_choices.Known,
             skin => _library.Sheets.Has(skin) || _library.IsDownloading(skin),
             _library.State.Catalog.Lists, _settings.AutoDownloadOthers);
-        foreach (SkinChoice skin in fetch) _library.Want(skin, DownloadPriority.OtherPlayers);
+        foreach (SkinChoice skin in fetch.Where(skin => _retries.TryAsk(skin, Time.realtimeSinceStartup))) _library.Want(skin, DownloadPriority.OtherPlayers);
         if (_asking) return;
         if (_requests.ShouldAnnounce && PlayableMoment.Now()) Announce();
         else if (_requests.Pending.Count > 0 && PauseSettled()) Ask();
     }
 
     /// <summary>A new session starts with no requests and nothing refused.</summary>
-    public void Connected() => _requests.Reset();
+    public void Connected()
+    {
+        _requests.Reset();
+        _retries.Reset();
+    }
 
     public void Reset()
     {

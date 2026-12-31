@@ -26,6 +26,7 @@ public sealed class VisualDriver : MonoBehaviour
     private MenuOwner _menu;
     private HudOwner _hud;
     private RequestOwner _requests;
+    private UnlistedOwner _unlisted;
     private SkinLibrary _library;
     private uint _sequence;
     private Localizer _texts;
@@ -57,7 +58,7 @@ public sealed class VisualDriver : MonoBehaviour
     }
 
     internal void Initialize(IClientManager manager, INetClient network, IClientAddonNetworkSender<PacketId> sender,
-        SkinLibrary library, ModSettings settings, Localizer texts, FrameBoundary boundary, ChoiceOwner choices, LookOwner looks, RequestOwner requests, HudOwner hud, MenuOwner menu)
+        SkinLibrary library, ModSettings settings, Localizer texts, FrameBoundary boundary, ChoiceOwner choices, LookOwner looks, UnlistedOwner unlisted, RequestOwner requests, HudOwner hud, MenuOwner menu)
     {
         _manager = manager;
         _network = network;
@@ -71,6 +72,7 @@ public sealed class VisualDriver : MonoBehaviour
         _menu = menu;
         _hud = hud;
         _requests = requests;
+        _unlisted = unlisted;
     }
 
     /// <summary>Wears a confirmed skin and announces it; a skin not downloaded yet is fetched before anything else.</summary>
@@ -126,6 +128,7 @@ public sealed class VisualDriver : MonoBehaviour
         _boundary.Run(_library, _library.Tick);
         _boundary.Run(_choices, () => _choices.Tick(_manager.Players.Select(player => player.Id).ToList(), Time.unscaledDeltaTime));
         _boundary.Run(_looks, _looks.Tick);
+        _boundary.Run(_unlisted, _unlisted.Tick);
         _boundary.Run(_requests, _requests.Tick);
         _boundary.Run(_hud, _hud.Tick);
     }

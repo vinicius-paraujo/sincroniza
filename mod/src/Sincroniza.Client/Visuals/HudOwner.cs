@@ -20,7 +20,8 @@ internal sealed class HudOwner : IVisualOwner
     private readonly ChoiceOwner _choices;
     // The frame and the masks are drawn from the atlas; the soul orb is a sprite of its own.
     private readonly HudAtlases _atlases;
-    private SkinChoice _loaded = SkinChoice.Default, _asked = SkinChoice.Default;
+    private readonly RetryInterval _retries = new RetryInterval();
+    private SkinChoice _loaded = SkinChoice.Default;
     private Texture2D _atlas, _orb;
     private Sprite _orbSprite;
     private tk2dSprite _frame;
@@ -63,8 +64,9 @@ internal sealed class HudOwner : IVisualOwner
         SkinChoice wanted = _settings.Hud;
         if (!wanted.IsDefault && !_library.HudSheets.Has(wanted))
         {
-            if (wanted != _asked) _library.Want(wanted, DownloadPriority.OwnSkin);
-            _asked = wanted;
+            // An entry the catalog lacks is not a request yet, so it is asked for as soon as a newer catalog lists it.
+            if (_library.State.Huds.Lists(wanted) && !_library.IsDownloading(wanted) && _retries.TryAsk(wanted, Time.realtimeSinceStartup))
+                _library.Want(wanted, DownloadPriority.OwnSkin);
             wanted = SkinChoice.Default;
         }
         if (wanted != _loaded) Load(wanted);
@@ -75,7 +77,8 @@ internal sealed class HudOwner : IVisualOwner
     public void Reset()
     {
         Unload();
-        _loaded = _asked = SkinChoice.Default;
+        _loaded = SkinChoice.Default;
+        _retries.Reset();
         Find();
         Apply();
         _atlases.Reset();

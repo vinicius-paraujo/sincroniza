@@ -38,11 +38,12 @@ public static class VisualComposition
         var choices = new ChoiceOwner(sender, trace);
         var looks = new LookOwner(library, choices, settings, api.ClientManager, trace);
         var requests = new RequestOwner(library, choices, settings, api.ClientManager, texts, trace);
+        var unlisted = new UnlistedOwner(library, choices, settings);
         var hud = new HudOwner(library, settings, choices);
         MenuOwner menu = null;
         menu = new MenuOwner(library, hud, settings, texts, trace, driver.Choose, driver.ChooseHud, work => boundary.Run(menu, work), inFight);
         library.Sheets.Worn = looks.Worn;
-        driver.Initialize(api.ClientManager, api.NetClient, sender, library, settings, texts, boundary, choices, looks, requests, hud, menu);
+        driver.Initialize(api.ClientManager, api.NetClient, sender, library, settings, texts, boundary, choices, looks, unlisted, requests, hud, menu);
         VisualBody.Register();
 
         // The saved catalog may already name the chosen skin; the site is asked right away for a fresh one.
@@ -56,6 +57,7 @@ public static class VisualComposition
         {
             choices.Disconnected();
             requests.Connected();
+            unlisted.Connected();
             driver.SendChoice();
         };
         api.ClientManager.DisconnectEvent += choices.Disconnected;

@@ -231,6 +231,8 @@ public static class GameSteps
         .Add("holdQuickMap", spec => new HoldQuickMapStep(Flag(spec, "hold")))
         .Add("skinOption", spec => new SkinOptionStep(Flag(spec, "automatic")))
         .Add("forgetSkin", spec => new ForgetSkinStep(Skin(spec, "visual")))
+        .Add("unlistSkin", spec => new UnlistSkinStep(Skin(spec, "visual")))
+        .Add("skinSiteDown", spec => new SkinSiteDownStep(Flag(spec, "down")))
         .Add("dropSprint", spec => new DropSprintStep(Skin(spec, "visual")))
         .Add("hudLayout", spec => new HudLayoutStep(outputFolder))
         .Add("assertSprintFallback", spec => new SprintFallbackStep(Skin(spec, "visual")))

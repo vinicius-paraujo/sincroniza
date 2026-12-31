@@ -23,6 +23,10 @@ Every notable change to Sincroniza and to the HKMP build made for it, newest fir
 - The spectator screen follows a change of the game's language.
 - Hosting without HKMP's settings file keeps Full Synchronisation on. Before, every player who joined was asked for a
   save and enemies were not shared.
+- A skin published while the game was open is found when another player wears it. Before, that player kept the game's
+  knight until the game was reopened.
+- A HUD, the player's own or another player's, is requested again when its download fails. While the skins site is
+  unreachable, files are requested at most every 30 seconds instead of without pause.
 - When a server refuses a player over an addon, the message tells which addon and why.
 
 ## 1.2.0b (2026-12-20)
