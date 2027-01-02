@@ -10,7 +10,7 @@ a machine that stays on, so the group can play without one of them hosting.
 It is not an official HKMP release.
 
 Players connect to it with the Sincroniza installer's mod, on the same minor
-version as this server, like 1.2.x.
+version as this server, like 1.3.x.
 
 1. Extract the complete package and keep every file together.
 2. Open HKMPServer.exe. It listens on port 26950; to use another, start it
