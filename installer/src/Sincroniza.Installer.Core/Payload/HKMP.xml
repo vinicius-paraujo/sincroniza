@@ -11528,10 +11528,11 @@
             Callback method for when the server is shut down.
             </summary>
         </member>
-        <member name="M:Hkmp.Game.Server.ServerManager.HandleInvalidLoginAddons(Hkmp.Networking.Packet.Data.ServerInfo)">
+        <member name="M:Hkmp.Game.Server.ServerManager.HandleInvalidLoginAddons(Hkmp.Networking.Packet.Data.ClientInfo,Hkmp.Networking.Packet.Data.ServerInfo)">
             <summary>
-            Handle a login request for a client that has invalid addons.
+            Handle a login request for a client that has invalid addons. The log tells the host which ones differ.
             </summary>
+            <param name="clientInfo">The information from the client.</param>
             <param name="serverInfo">The server info instance to send to the client containing the invalid addons
             result.</param>
         </member>
@@ -13119,6 +13120,54 @@
             <param name="name">The name as a string.</param>
             <param name="description">The description as a string.</param>
         </member>
+        <member name="T:Hkmp.Networking.AddonDifferences">
+            <summary>
+            What keeps the networked addons of a client from matching the server's. Each addon is in one list at most.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Networking.AddonDifferences.Missing">
+            <summary>
+            The server's addons that the client does not have.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Networking.AddonDifferences.Disabled">
+            <summary>
+            The server's addons that the client has in the same version, but disabled.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Networking.AddonDifferences.OtherVersion">
+            <summary>
+            The addons that both have in different versions.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Networking.AddonDifferences.Extra">
+            <summary>
+            The client's enabled addons that the server does not have.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Networking.AddonDifferences.Between(System.Collections.Generic.IReadOnlyList{Hkmp.Networking.Packet.Data.AddonData},System.Collections.Generic.IReadOnlyList{Hkmp.Networking.Packet.Data.AddonData},System.Collections.Generic.IReadOnlyList{Hkmp.Networking.Packet.Data.AddonData})">
+            <summary>
+            Compares the addons of both sides.
+            </summary>
+            <param name="server">The networked addons of the server.</param>
+            <param name="loaded">The networked addons the client loaded, whether enabled or not.</param>
+            <param name="enabled">The networked addons the client presents to the server.</param>
+            <returns>The differences.</returns>
+        </member>
+        <member name="M:Hkmp.Networking.AddonDifferences.DescribeForServer(System.Collections.Generic.IReadOnlyList{Hkmp.Networking.Packet.Data.AddonData},System.Collections.Generic.IReadOnlyList{Hkmp.Networking.Packet.Data.AddonData})">
+            <summary>
+            Describes the differences for the server's log. The server only hears of enabled addons, so one that is
+            disabled in the client's game counts as missing.
+            </summary>
+            <param name="server">The networked addons of the server.</param>
+            <param name="client">The networked addons the client presented.</param>
+            <returns>The description.</returns>
+        </member>
+        <member name="M:Hkmp.Networking.AddonDifferences.List(System.Collections.Generic.IEnumerable{Hkmp.Networking.Packet.Data.AddonData})">
+            <summary>
+            The names and versions of the addons, separated by commas.
+            </summary>
+        </member>
         <member name="T:Hkmp.Networking.Chunk.ChunkReceiver">
             <summary>
             Class that processes and manages chunks by receiving slices of those chunks and sending acknowledgements for those
@@ -13411,7 +13460,12 @@
         </member>
         <member name="T:Hkmp.Networking.Client.AddonMismatchDiagnostic">
             <summary>
-            Describes the most useful explanation for a rejected addon list.
+            Explains a rejected addon list to the player: with one difference, what to do about it; with more, all of them.
+            </summary>
+        </member>
+        <member name="P:Hkmp.Networking.Client.AddonMismatchDiagnostic.Sentences">
+            <summary>
+            The sentences of the explanation, in order: the key of each translated text and its arguments.
             </summary>
         </member>
         <member name="T:Hkmp.Networking.Client.ClientConnectionManager">
@@ -18212,6 +18266,11 @@
             <param name="serverInfo">The server info instance that should be modified to reflect whether the client's
             connection is accepted or not.</param>
         </member>
+        <member name="M:Hkmp.Networking.Server.NetServer.DecideRequest(Hkmp.Networking.Server.NetServerClient,Hkmp.Game.Server.Sessions.Session{Hkmp.Networking.Server.NetServerClient},Hkmp.Networking.Packet.Data.ClientInfo,Hkmp.Networking.Packet.Data.ServerInfo)">
+            <summary>
+            Takes the player's live session back or enters the player anew, and prepares what follows the answer.
+            </summary>
+        </member>
         <member name="M:Hkmp.Networking.Server.NetServer.FindLiveSession(Hkmp.Networking.Packet.Data.ClientInfo)">
             <summary>
             The live session whose token the request presents, if it belongs to the same player.
@@ -18243,6 +18302,19 @@
             <summary>
             Refuses a connection: the reason is sent, and the connection ends once the client confirmed it or the
             admission deadline passed.
+            </summary>
+        </member>
+        <member name="M:Hkmp.Networking.Server.NetServer.RefuseAfterFailure(Hkmp.Networking.Server.NetServerClient,Hkmp.Networking.Packet.Data.ServerInfo)">
+            <summary>
+            Refuses a connection whose request failed halfway. The player may already be in the game for the server
+            manager and the addons, even in a session it just took back, so it leaves first.
+            </summary>
+            <param name="client">The connection.</param>
+            <param name="serverInfo">The answer, whatever was filled in so far.</param>
+        </member>
+        <member name="M:Hkmp.Networking.Server.NetServer.EndOnceAnswered(Hkmp.Networking.Server.NetServerClient,Hkmp.Networking.Packet.Data.ServerInfo)">
+            <summary>
+            Ends a refused connection once the client confirmed the answer.
             </summary>
         </member>
         <member name="M:Hkmp.Networking.Server.NetServer.OnClientInfoReceived(System.UInt16,Hkmp.Networking.Packet.Data.ClientInfo)">
@@ -21400,7 +21472,7 @@
             Callback method for when the client successfully connects.
             </summary>
         </member>
-        <member name="M:Hkmp.Ui.ConnectInterface.OnFailedConnect(Hkmp.Networking.Client.ConnectionFailedResult,System.String,System.String[])">
+        <member name="M:Hkmp.Ui.ConnectInterface.OnFailedConnect(Hkmp.Networking.Client.ConnectionFailedResult,Hkmp.Networking.Client.AddonMismatchDiagnostic)">
             <summary>
             Callback method for when the client fails to connect.
             </summary>
@@ -22073,7 +22145,7 @@
             Callback method for when the client successfully connects.
             </summary>
         </member>
-        <member name="M:Hkmp.Ui.UiManager.OnFailedConnect(Hkmp.Networking.Client.ConnectionFailedResult,System.String,System.String[])">
+        <member name="M:Hkmp.Ui.UiManager.OnFailedConnect(Hkmp.Networking.Client.ConnectionFailedResult,Hkmp.Networking.Client.AddonMismatchDiagnostic)">
             <summary>
             Callback method for when the client fails to connect.
             </summary>

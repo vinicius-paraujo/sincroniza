@@ -27,7 +27,10 @@ Every notable change to Sincroniza and to the HKMP build made for it, newest fir
   knight until the game was reopened.
 - A HUD, the player's own or another player's, is requested again when its download fails. While the skins site is
   unreachable, files are requested at most every 30 seconds instead of without pause.
-- When a server refuses a player over an addon, the message tells which addon and why.
+- When a server refuses a player over its addons, the message names every addon that differs, and so does the server's
+  log.
+- When a server fails while a player is entering, the player is refused with a message about the failure. Before, the
+  player could be left without an answer.
 
 ## 1.2.0b (2026-12-20)
 

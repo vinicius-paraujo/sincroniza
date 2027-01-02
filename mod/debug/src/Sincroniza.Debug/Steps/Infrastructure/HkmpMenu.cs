@@ -49,13 +49,15 @@ public sealed class HkmpMenu
     public void Open() => UIManager.instance.StartCoroutine((System.Collections.IEnumerator)_uiManager.GetType().GetMethod("GoToMultiplayerMenu", Instance).Invoke(_uiManager, null));
 
     /// <summary>
-    /// Shows a mode of the menu for a screenshot, presses one of the host's options, or shows the error of pressing
+    /// Shows a mode of the menu for a screenshot, presses one of the host's options, connects
+    /// to this machine on the port already typed, or shows the error of pressing
     /// Connect with no address.
     /// </summary>
     public void Preview(string state)
     {
         switch (state)
         {
+            case string port when port.StartsWith("port:"): Type("_portInput", port.Substring(5)); return;
             case "defaultPort": Type("_portInput", "26950"); return;
             case "global": Press("_globalCard"); return;
             case "room": Press("_roomCard"); return;
@@ -67,6 +69,7 @@ public sealed class HkmpMenu
                 Point("_serverButton", ExecuteEvents.pointerDownHandler);
                 Point("_serverButton", ExecuteEvents.pointerUpHandler);
                 return;
+            case "connect": PressConnect("127.0.0.1", "Turtle"); return;
             case "portInUse": ShowHostingFailure("hostPortInUse"); return;
             case "localFailed": ShowHostingFailure("hostLocalFailed"); return;
         }
